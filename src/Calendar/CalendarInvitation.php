@@ -9,6 +9,7 @@ use App\Entity\Organization;
 use App\Entity\User;
 use App\Mail\MailboxDelivery;
 use App\Mail\OrganizationMailer;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
@@ -24,6 +25,7 @@ final readonly class CalendarInvitation
         private UrlGeneratorInterface $urls,
         private TranslatorInterface $translator,
         private CalendarService $calendar,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -89,7 +91,7 @@ final readonly class CalendarInvitation
     /** Personal subscription: visible occurrences from 60 days back to one year ahead, expanded */
     public function feed(User $user): string
     {
-        $now = new \DateTimeImmutable();
+        $now = $this->clock->now();
         $events = [];
         foreach ($this->calendar->occurrences($user, $now->modify('-60 days'), $now->modify('+1 year')) as $occurrence) {
             $item = $occurrence->item;
