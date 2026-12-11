@@ -9,10 +9,13 @@ use App\Entity\CalendarItem;
 use App\Entity\User;
 use App\Enum\Recurrence;
 use App\Tests\AppTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Mime\Email;
 
 final class CalendarSeriesTest extends AppTestCase
 {
+    use ClockSensitiveTrait;
+
     private User $user;
 
     protected function setUp(): void
@@ -79,6 +82,8 @@ final class CalendarSeriesTest extends AppTestCase
 
     public function testIcalSubscription(): void
     {
+        // the feed reaches 60 days back
+        self::mockTime('2026-11-01 12:00');
         $item = $this->series();
         $item->exceptionFor(new \DateTimeImmutable('2026-10-19'))->setCancelled(true);
         $this->em()->flush();
