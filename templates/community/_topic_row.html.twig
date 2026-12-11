@@ -1,0 +1,39 @@
+{# Zeile der Themenliste (wie Discourse: Titel, Kategorie, Antworten, Aufrufe, letzte Aktivität). Variablen: topic, state (oder null), slug, show_category #}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% set unread = state ? max(0, topic.highestNumber - state.lastRead) : 0 %}
+{% set is_new = viewer.member and not state and topic.createdAt > viewer.member.createdAt %}
+{% set target = state and unread > 0 ? path('community_topic', {slug: slug, id: topic.id, number: state.lastRead + 1}) ~ '#post-' ~ (state.lastRead + 1) : path('community_topic', {slug: slug, id: topic.id}) %}
+<li class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 py-3 sm:grid-cols-[auto_1fr_4rem_4rem_5rem] sm:items-center {{ topic.deleted ? 'opacity-60' }}">
+    <div class="row-span-2 sm:row-span-1">{{ forum_ui.avatar(topic.author, 'size-9 text-xs') }}</div>
+    <div class="min-w-0">
+        <p class="flex flex-wrap items-center gap-x-1.5 text-base leading-snug">
+            {% if topic.pinned %}{{ ux_icon('lucide:pin', {class: 'size-4 shrink-0 text-slate-500', role: 'img', 'aria-label': 'community.topic.pinned'|trans}) }}{% endif %}
+            {% if topic.closed %}{{ ux_icon('lucide:lock', {class: 'size-4 shrink-0 text-slate-500', role: 'img', 'aria-label': 'community.topic.closed'|trans}) }}{% endif %}
+            {% if topic.solution %}{{ ux_icon('lucide:circle-check', {class: 'size-4 shrink-0 text-emerald-600', role: 'img', 'aria-label': 'community.solution.solved'|trans}) }}{% endif %}
+            <a href="{{ target }}" class="{{ state and unread == 0 ? 'text-slate-600' : 'font-medium text-slate-900' }} hover:underline">{{ topic.title }}</a>
+            {% if unread > 0 %}
+                <a href="{{ target }}" class="badge bg-brand-600 text-white" title="{{ 'community.topic.unread'|trans({'%count%': unread}) }}">{{ unread }}<span class="sr-only"> {{ 'community.topic.unread'|trans({'%count%': unread}) }}</span></a>
+            {% elseif is_new %}
+                <span class="badge bg-brand-100 text-brand-800">{{ 'community.topic.new'|trans }}</span>
+            {% endif %}
+            {% if topic.pending %}<span class="badge bg-amber-100 text-amber-900">{{ 'community.topic.pending'|trans }}</span>{% endif %}
+            {% if topic.deleted %}<span class="badge bg-red-100 text-red-800">{{ 'community.topic.deleted'|trans }}</span>{% endif %}
+        </p>
+        <p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+            {% if show_category|default(true) %}{{ forum_ui.category(topic.category, slug) }}{% endif %}
+            <span class="sm:hidden">
+                {{ 'community.topic.replies'|trans({'%count%': topic.replyCount}) }} · {{ forum_ui.time(topic.lastPostAt) }}
+            </span>
+        </p>
+    </div>
+    <p class="hidden text-center text-sm sm:block {{ topic.replyCount > 0 ? 'font-medium text-slate-800' : 'text-slate-500' }}">
+        {{ topic.replyCount }}<span class="sr-only"> {{ 'community.topic.replies'|trans({'%count%': topic.replyCount}) }}</span>
+    </p>
+    <p class="hidden text-center text-sm text-slate-500 sm:block">
+        {{ topic.views }}<span class="sr-only"> {{ 'community.topic.views'|trans({'%count%': topic.views}) }}</span>
+    </p>
+    <p class="hidden text-right text-sm text-slate-500 sm:block">
+        <a href="{{ path('community_topic', {slug: slug, id: topic.id, number: topic.highestNumber}) }}#post-{{ topic.highestNumber }}" class="hover:underline"
+           title="{{ 'community.topic.last_post'|trans({'%name%': topic.lastPoster and not topic.lastPoster.deleted ? topic.lastPoster.displayName : 'community.deleted_user'|trans}) }}">{{ forum_ui.time(topic.lastPostAt) }}</a>
+    </p>
+</li>

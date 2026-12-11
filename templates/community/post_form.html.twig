@@ -1,0 +1,18 @@
+{% extends 'community/_base.html.twig' %}
+
+{% block page_title %}{{ 'community.post.edit'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set back = path('community_topic', {slug: settings.slug, id: post.topic.id, number: post.number}) ~ '#post-' ~ post.number %}
+    <h1 class="mb-1 text-2xl font-semibold text-slate-900">{{ 'community.post.edit'|trans }}</h1>
+    <p class="mb-4 text-sm text-slate-600"><a href="{{ back }}" class="link">{{ post.topic.title }}</a> · #{{ post.number }}</p>
+    {{ form_start(form, {attr: {class: 'max-w-3xl'}}) }}
+        {{ form_errors(form) }}
+        {% if form.title is defined %}{{ form_row(form.title) }}{% endif %}
+        {{ include('community/_body.html.twig', {field: form.body}) }}
+        <div class="flex flex-wrap gap-2">
+            <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
+            <a href="{{ back }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

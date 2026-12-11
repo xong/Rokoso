@@ -1,0 +1,48 @@
+---
+routes: [community_]
+feature: public_page
+---
+# Forum auf der öffentlichen Seite
+
+Im Forum tauschen sich Eltern untereinander und mit euch aus. Lesen kann man je nach Kategorie öffentlich oder nur angemeldet, schreiben nur mit einem Forumprofil. Neue Mitglieder melden sich nur mit ihrer E-Mail-Adresse an, ein Passwort brauchen sie nicht.
+
+## Forum einschalten
+
+1. **Verwaltung → Öffentliche Seite**: den Baustein **Forum** aktivieren und speichern. Ihr braucht dafür eine Adresse (Slug) der öffentlichen Seite ([Öffentliche Seite](/help/oeffentliche-seite)).
+2. Mit **Neue Anmeldungen erlauben** können sich auch Personen ohne Rokoso-Konto registrieren. Ohne diese Einstellung können nur Mitglieder eurer Organisation mitschreiben.
+3. Unter **Begrüßung und Regeln des Forums** steht, was oben im Forum erscheint, z. B. Umgangsregeln.
+4. Solange das Forum aus ist, seht nur ihr als Administratoren eine **Vorschau**. So könnt ihr Kategorien vorbereiten.
+
+Beim ersten Einschalten legt Rokoso die Kategorie **Allgemein** an.
+
+## Anmelden
+
+- **Registrieren**: E-Mail-Adresse, Benutzername (für @-Erwähnungen) und auf Wunsch ein Name. Rokoso schickt einen Link, der eine Stunde lang gilt und nur einmal funktioniert.
+- **Anmelden**: Wer schon ein Profil hat, lässt sich wieder einen Link schicken oder meldet sich mit dem Rokoso-Passwort an.
+- Mitglieder eurer Organisation legen mit ihrem Rokoso-Konto nur noch ein Forumprofil an. Sie gelten von Anfang an als vertrauenswürdig.
+
+## Freigabe der ersten Beiträge
+
+Die ersten Beiträge neuer Mitglieder prüft die Moderation, bevor andere sie sehen. Nach zwei freigegebenen Beiträgen erscheinen weitere sofort. Unter **Moderation → Prüfen** stehen wartende und gemeldete Beiträge:
+
+- **Freigeben** oder **Ablehnen** (abgelehnte Beiträge werden gelöscht).
+- Bei gemeldeten Beiträgen die **Meldung bestätigen** (der Beitrag wird ausgeblendet) oder die **Meldung ablehnen**.
+
+## Mitmachen
+
+- **Thema eröffnen**, **Antworten** (auch auf einen bestimmten Beitrag) und Text mit Markdown formatieren.
+- Mit **@benutzername** jemanden erwähnen. Die Person bekommt eine Benachrichtigung.
+- **Gefällt mir**, **Lesezeichen** und **Melden** stehen unter jedem Beitrag.
+- Wer ein Thema eröffnet hat, kann eine Antwort als **Lösung** markieren (wenn die Kategorie das erlaubt).
+- Pro Thema wählt jede Person **Beobachten** (bei jeder Antwort benachrichtigt), **Verfolgen** (erscheint unter „Ungelesen“) oder **Stumm**. Bei **Normal** gibt es nur Benachrichtigungen für Antworten und Erwähnungen.
+- Benachrichtigungen kommen in die Glocke des Forums. Per E-Mail nur, wenn man das in den **Einstellungen** wählt (sofort oder einmal täglich). Jede Mail enthält einen Link zum Abbestellen.
+
+## Moderation
+
+- Administratoren eurer Organisation moderieren immer. Unter **Moderation → Mitglieder** könnt ihr weitere Personen zur Moderation ernennen, Mitglieder als vertrauenswürdig markieren oder **sperren**.
+- Unter **Moderation → Kategorien** legt ihr Kategorien an, sortiert sie und bestimmt, wer lesen darf, ob nur die Moderation neue Themen eröffnen darf und ob Lösungen markiert werden können.
+- Bei einem Thema könnt ihr es **anheften**, **schließen**, **verschieben** oder **löschen**.
+
+## Datenschutz
+
+Wer das Forum verlässt (**Einstellungen → Forum verlassen**), behält zwar die Beiträge im Forum, aber ohne Namen: Sie erscheinen als „Gelöschtes Profil“. Lesezeichen und Benachrichtigungen werden gelöscht. Dasselbe passiert, wenn jemand das ganze Rokoso-Konto löscht. Ergänzt das Forum in eurer Datenschutzerklärung.

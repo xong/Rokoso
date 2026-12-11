@@ -76,6 +76,19 @@ class PublicSettings
     #[ORM\Column(options: ['default' => false])]
     private bool $confidentialEnabled = false;
 
+    /** Public forum (/p/{slug}/forum) with its own sign-up */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $forumEnabled = false;
+
+    /** New people may sign up for the forum themselves */
+    #[ORM\Column(options: ['default' => true])]
+    private bool $forumSignup = true;
+
+    /** Welcome text and rules of the forum (Markdown), shown above the topic list and on sign-up */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 10000)]
+    private ?string $forumAbout = null;
+
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Assert\Length(max: 10000)]
     private ?string $privacyNotice = null;
@@ -151,7 +164,7 @@ class PublicSettings
     /** At least one feature is switched on */
     public function isActive(): bool
     {
-        return $this->infoEnabled || $this->contactEnabled || $this->surveysEnabled || $this->eventsEnabled || $this->subscribeEnabled || $this->confidentialEnabled;
+        return $this->infoEnabled || $this->contactEnabled || $this->surveysEnabled || $this->eventsEnabled || $this->subscribeEnabled || $this->confidentialEnabled || $this->forumEnabled;
     }
 
     /**
@@ -167,6 +180,7 @@ class PublicSettings
             'events' => [$this->eventsEnabled, Feature::Calendar],
             'subscribe' => [$this->subscribeEnabled, Feature::Contacts],
             'confidential' => [$this->confidentialEnabled, null],
+            'forum' => [$this->forumEnabled, null],
             default => throw new \InvalidArgumentException($part),
         };
 
@@ -299,6 +313,42 @@ class PublicSettings
     public function setConfidentialEnabled(bool $confidentialEnabled): static
     {
         $this->confidentialEnabled = $confidentialEnabled;
+
+        return $this;
+    }
+
+    public function isForumEnabled(): bool
+    {
+        return $this->forumEnabled;
+    }
+
+    public function setForumEnabled(bool $forumEnabled): static
+    {
+        $this->forumEnabled = $forumEnabled;
+
+        return $this;
+    }
+
+    public function isForumSignup(): bool
+    {
+        return $this->forumSignup;
+    }
+
+    public function setForumSignup(bool $forumSignup): static
+    {
+        $this->forumSignup = $forumSignup;
+
+        return $this;
+    }
+
+    public function getForumAbout(): ?string
+    {
+        return $this->forumAbout;
+    }
+
+    public function setForumAbout(?string $forumAbout): static
+    {
+        $this->forumAbout = null === $forumAbout || '' === trim($forumAbout) ? null : trim($forumAbout);
 
         return $this;
     }

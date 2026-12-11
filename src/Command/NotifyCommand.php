@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Calendar\CalendarService;
+use App\Community\CommunityMailer;
 use App\Entity\CalendarItem;
 use App\Entity\User;
 use App\Enum\CalendarItemType;
@@ -47,6 +48,7 @@ final readonly class NotifyCommand
         private FileStorage $files,
         private RetentionCleaner $retention,
         private LoggerInterface $logger,
+        private CommunityMailer $community,
     ) {
     }
 
@@ -75,6 +77,8 @@ final readonly class NotifyCommand
             }
         }
         $this->em->flush();
+        // public forums (opt-in per forum profile)
+        $mails += $this->community->sendDue($now);
 
         $purged = $this->public->purgeExpired();
         // files shared to the app (PWA) that were not saved within a day

@@ -1,0 +1,14 @@
+{% extends 'community/_base.html.twig' %}
+
+{% block page_title %}{{ 'community.link.title'|trans }}{% endblock %}
+
+{% block forum %}
+    <div class="mx-auto max-w-md py-6 text-center">
+        <h1 class="text-2xl font-semibold text-slate-900">{{ (signup ? 'community.link.signup_title' : 'community.link.title')|trans }}</h1>
+        <p class="mt-3 text-slate-700">{{ (signup ? 'community.link.signup_text' : 'community.link.text')|trans({'%name%': settings.organization.name}) }}</p>
+        <form method="post" action="{{ path('community_link', {slug: settings.slug, token: token}) }}" class="mt-6" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('community-link') }}">
+            <button type="submit" class="btn-primary">{{ (signup ? 'community.link.signup_submit' : 'community.link.submit')|trans }}</button>
+        </form>
+    </div>
+{% endblock %}

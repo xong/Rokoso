@@ -1,0 +1,20 @@
+{% extends 'community/_base.html.twig' %}
+
+{% block page_title %}{{ 'community.new_topic'|trans }}{% endblock %}
+
+{% block forum %}
+    <h1 class="mb-4 text-2xl font-semibold text-slate-900">{{ 'community.new_topic'|trans }}</h1>
+    {{ form_start(form, {attr: {class: 'max-w-3xl'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.title) }}
+        {{ form_row(form.category) }}
+        {{ include('community/_body.html.twig', {field: form.body}) }}
+        {% if viewer.member and not viewer.member.trusted and not viewer.moderator %}
+            <p class="mb-3 text-xs text-slate-500">{{ 'community.reply.review_hint'|trans }}</p>
+        {% endif %}
+        <div class="flex flex-wrap gap-2">
+            <button type="submit" class="btn-primary">{{ ux_icon('lucide:plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.topic.create'|trans }}</button>
+            <a href="{{ path('community_index', {slug: settings.slug}) }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

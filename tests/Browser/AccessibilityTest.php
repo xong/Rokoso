@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Browser;
 
 use App\Confidential\ConfidentialInbox;
+use App\Entity\CommunityCategory;
 use App\Entity\ContactGroup;
 use App\Entity\Facility;
 use App\Entity\MailAccount;
@@ -37,8 +38,10 @@ final class AccessibilityTest extends BrowserTestCase
         $account = (new MailAccount($organization))->setName('Postfach')->setEmailAddress(uniqid('a11y-').'@example.org')->setSenderName('SEV')
             ->setImapHost('imap.example.org')->setImapUsername('sev')->setSmtpHost('smtp.example.org');
         $settings = (new PublicSettings($organization))->setSlug(uniqid('a11y-'))->setConfidentialEnabled(true)
-            ->setInfoEnabled(true)->setIntro('Willkommen bei der **Stadtelternvertretung**.')->setContactEnabled(true)->setContactAccount($account)->setSubscribeEnabled(true);
+            ->setInfoEnabled(true)->setIntro('Willkommen bei der **Stadtelternvertretung**.')->setContactEnabled(true)->setContactAccount($account)->setSubscribeEnabled(true)
+            ->setForumEnabled(true);
         $this->em()->persist($account);
+        $this->em()->persist((new CommunityCategory($organization))->setName('Allgemein')->setSlug('allgemein')->setDescription('Fragen und Austausch'));
         $this->em()->persist((new ContactGroup($organization))->setName('Rundbrief')->setPublicSubscribe(true));
         $this->em()->persist((new Facility($organization))->setName('Kita Sonnenschein')->setDistrict('Nord'));
         $this->em()->persist($settings);
@@ -47,6 +50,10 @@ final class AccessibilityTest extends BrowserTestCase
 
         $this->client->request('GET', '/p/'.$settings->getSlug().'/confidential');
         $problems = [...$problems, ...$this->check('/p/…/confidential')];
+        foreach (['forum', 'forum/kategorien', 'forum/registrieren', 'forum/anmelden'] as $path) {
+            $this->client->request('GET', '/p/'.$settings->getSlug().'/'.$path);
+            $problems = [...$problems, ...$this->check('/p/…/'.$path)];
+        }
         // public start page in every design and color scheme (with the contact and subscription forms)
         foreach (PublicDesign::cases() as $design) {
             foreach ([Theme::Light, Theme::Dark] as $scheme) {
@@ -58,6 +65,10 @@ final class AccessibilityTest extends BrowserTestCase
             }
         }
         $this->login($user);
+        foreach (['forum/beitreten', 'forum/moderation', 'forum/moderation/mitglieder', 'forum/moderation/kategorien/neu'] as $path) {
+            $this->client->request('GET', '/p/'.$settings->getSlug().'/'.$path);
+            $problems = [...$problems, ...$this->check('/p/…/'.$path)];
+        }
         foreach (['light', 'dark'] as $theme) {
             foreach (self::PAGES as $path) {
                 $this->client->request('GET', $path);

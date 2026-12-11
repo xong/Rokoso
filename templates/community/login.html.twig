@@ -1,0 +1,54 @@
+{% extends 'community/_base.html.twig' %}
+
+{% block page_title %}{{ 'community.login.title'|trans }}{% endblock %}
+
+{% block forum %}
+    <h1 class="mb-6 text-center text-2xl font-semibold text-slate-900">{{ 'community.login.title'|trans }}</h1>
+    <div class="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+        <section class="card p-6" aria-labelledby="login-link-title">
+            <h2 id="login-link-title" class="text-lg font-semibold text-slate-900">{{ 'community.login.link_title'|trans }}</h2>
+            <p class="mt-1 mb-4 text-sm text-slate-600">{{ 'community.login.link_intro'|trans }}</p>
+            {{ form_start(form) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.email) }}
+                {{ form_rest(form) }}
+                <button type="submit" class="btn-primary w-full">{{ ux_icon('lucide:mail', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.login.link_submit'|trans }}</button>
+            {{ form_end(form) }}
+            {% if settings.forumSignup %}
+                <p class="mt-4 border-t border-slate-200 pt-4 text-sm text-slate-600">{{ 'community.login.new_here'|trans }} <a href="{{ path('community_signup', {slug: settings.slug}) }}" class="link">{{ 'community.signup.button'|trans }}</a></p>
+            {% endif %}
+        </section>
+
+        <section class="card p-6" aria-labelledby="login-password-title">
+            <h2 id="login-password-title" class="text-lg font-semibold text-slate-900">{{ 'community.login.password_title'|trans }}</h2>
+            <p class="mt-1 mb-4 text-sm text-slate-600">{{ 'community.login.password_intro'|trans }}</p>
+            <form method="post" action="{{ path('app_login') }}" data-turbo="false">
+                {% if error %}
+                    <div role="alert" class="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                {% endif %}
+                <div class="mb-4">
+                    <label for="community-username" class="label">{{ 'user.email'|trans }}</label>
+                    <input type="email" value="{{ last_username }}" name="_username" id="community-username" class="input" autocomplete="email" required>
+                </div>
+                <div class="mb-4">
+                    <div class="flex items-baseline justify-between">
+                        <label for="password" class="label">{{ 'user.password'|trans }}</label>
+                        <a href="{{ path('app_forgot_password') }}" class="link text-xs">{{ 'security.forgot'|trans }}</a>
+                    </div>
+                    <div class="relative" data-controller="password-reveal">
+                        <input type="password" name="_password" id="password" class="input pr-11" autocomplete="current-password" required data-password-reveal-target="input">
+                        {{ include('_partials/password_toggle.html.twig', {target: 'password'}) }}
+                    </div>
+                </div>
+                <div class="mb-5 flex items-center gap-2">
+                    <input type="checkbox" name="_remember_me" id="remember_me" class="size-4 accent-brand-600">
+                    <label for="remember_me" class="text-sm text-slate-700">{{ 'security.remember_me'|trans }}</label>
+                </div>
+                <input type="hidden" name="_target_path" value="{{ target }}">
+                <input type="hidden" name="_failure_path" value="{{ path('community_login', {slug: settings.slug, next: target}) }}">
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+                <button type="submit" class="btn-secondary w-full">{{ 'security.login'|trans }}</button>
+            </form>
+        </section>
+    </div>
+{% endblock %}

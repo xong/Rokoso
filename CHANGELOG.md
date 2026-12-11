@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.27.0 – 2026-12-11
+
+### Neu
+
+- **Forum auf der öffentlichen Seite:** Organisationen können auf ihrer öffentlichen Seite ein Forum öffnen (Verwaltung → Öffentliche Seite → Forum). Eltern melden sich nur mit ihrer E-Mail-Adresse an und bekommen einen Anmeldelink, Mitglieder nutzen ihr Rokoso-Konto. Pro Kategorie legt ihr fest, ob alle mitlesen dürfen oder nur angemeldete Forenmitglieder. Es gibt Themen mit Antworten, „Gefällt mir“, @-Erwähnungen, Lesezeichen, als Lösung markierte Antworten, angeheftete Themen, Suche, Profilseiten und Benachrichtigungen – per E-Mail nur, wenn man sie einschaltet. Die ersten Beiträge neuer Mitglieder prüft die Moderation, bevor sie erscheinen; gemeldete Beiträge landen ebenfalls dort.
+
 ## 0.26.0 – 2026-11-22
 
 ### Neu

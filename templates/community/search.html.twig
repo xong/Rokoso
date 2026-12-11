@@ -1,0 +1,22 @@
+{% extends 'community/_base.html.twig' %}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% block page_title %}{{ 'community.search.title'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    <h1 class="mb-4 text-2xl font-semibold text-slate-900">{{ query ? 'community.search.results'|trans({'%query%': query}) : 'community.search.title'|trans }}</h1>
+    {% if query == '' %}
+        <p class="text-slate-600">{{ 'community.search.hint'|trans }}</p>
+    {% elseif results is empty %}
+        {{ ui.empty('community.search.none', 'lucide:search') }}
+    {% else %}
+        <p class="mb-2 text-sm text-slate-500" role="status">{{ 'community.search.count'|trans({'%count%': results|length}) }}</p>
+        <ul role="list" class="divide-y divide-slate-200">
+            {% for post in results %}
+                {% include 'community/_post_result.html.twig' %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

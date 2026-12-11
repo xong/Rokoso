@@ -1,0 +1,43 @@
+{% extends 'community/_base.html.twig' %}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% block page_title %}{{ 'community.list.categories'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    {% set category = null %}
+    {% set period = 'jahr' %}
+    <h1 class="sr-only">{{ 'community.list.categories'|trans }} – {{ 'community.title'|trans }}</h1>
+    {{ include('community/_nav.html.twig') }}
+
+    {% if forum.categories is empty %}
+        {{ ui.empty('community.category.none', 'lucide:folder', viewer.admin ? path('community_category_new', {slug: slug}) : null, viewer.admin ? 'community.category.new' : null) }}
+    {% else %}
+        <ul role="list" class="divide-y divide-slate-200 border-y border-slate-200">
+            {% for c in forum.categories %}
+                <li class="grid gap-4 py-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" style="border-left: 4px solid {{ c.color }}; padding-left: 0.75rem">
+                    <div>
+                        <h2 class="flex items-center gap-1.5 text-base font-semibold">
+                            <a href="{{ path('community_category', {slug: slug, category: c.slug}) }}" class="text-slate-900 hover:underline">{{ c.name }}</a>
+                            {% if not c.public %}{{ ux_icon('lucide:lock', {class: 'size-3.5 text-slate-400', role: 'img', 'aria-label': 'community.access.members'|trans}) }}{% endif %}
+                        </h2>
+                        {% if c.description %}<p class="mt-1 text-sm text-slate-600">{{ c.description }}</p>{% endif %}
+                        <p class="mt-1 text-xs text-slate-500">{{ 'community.category.topics'|trans({'%count%': c.topicCount}) }}</p>
+                    </div>
+                    <ul role="list" class="space-y-2 text-sm" aria-label="{{ 'community.category.latest'|trans({'%name%': c.name}) }}">
+                        {% for topic in latest[c.id]|default([]) %}
+                            <li class="flex items-center gap-2">
+                                {{ forum_ui.avatar(topic.lastPoster ?? topic.author, 'size-6 text-[10px]') }}
+                                <a href="{{ path('community_topic', {slug: slug, id: topic.id}) }}" class="min-w-0 flex-1 truncate text-slate-800 hover:underline">{{ topic.title }}</a>
+                                <span class="shrink-0 text-xs text-slate-500">{{ forum_ui.time(topic.lastPostAt) }}</span>
+                            </li>
+                        {% else %}
+                            <li class="text-slate-500">{{ 'community.category.empty'|trans }}</li>
+                        {% endfor %}
+                    </ul>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

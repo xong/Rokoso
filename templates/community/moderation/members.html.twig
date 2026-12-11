@@ -1,0 +1,59 @@
+{% extends 'community/_base.html.twig' %}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% block page_title %}{{ 'community.moderation.members'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    {{ include('community/moderation/_nav.html.twig') }}
+
+    <form method="get" role="search" class="mb-4 flex max-w-md gap-2">
+        <label for="member-search" class="sr-only">{{ 'community.members.search'|trans }}</label>
+        <input type="search" id="member-search" name="q" value="{{ query }}" class="input" placeholder="{{ 'community.members.search'|trans }}">
+        <button type="submit" class="btn-secondary">{{ ux_icon('lucide:search', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'action.search'|trans }}</button>
+    </form>
+
+    {% if members is empty %}
+        {{ ui.empty('community.members.empty', 'lucide:users') }}
+    {% else %}
+        <ul role="list" class="divide-y divide-slate-200">
+            {% for m in members %}
+                <li class="flex flex-wrap items-center gap-3 py-3">
+                    {{ forum_ui.avatar(m, 'size-9 text-xs') }}
+                    <div class="min-w-0 flex-1">
+                        <p class="flex flex-wrap items-center gap-x-2">
+                            {{ forum_ui.user_link(m, slug) }}
+                            <span class="text-sm text-slate-500">@{{ m.username }}</span>
+                            {% if m.moderator %}<span class="badge bg-slate-100 text-slate-700">{{ 'community.badge.moderator'|trans }}</span>{% endif %}
+                            {% if m.trusted and not m.moderator %}<span class="badge bg-emerald-50 text-emerald-800">{{ 'community.members.trusted'|trans }}</span>{% endif %}
+                            {% if not m.trusted %}<span class="badge bg-amber-50 text-amber-900">{{ 'community.members.new'|trans }}</span>{% endif %}
+                            {% if m.suspended %}<span class="badge bg-red-100 text-red-800">{{ 'community.members.suspended'|trans }}</span>{% endif %}
+                        </p>
+                        <p class="text-xs text-slate-500">
+                            {{ 'community.members.stats'|trans({'%posts%': m.postCount, '%date%': m.createdAt|date('d.m.Y', 'Europe/Berlin')}) }}
+                            {% if viewer.admin %} · {{ m.user.email }}{% endif %}
+                        </p>
+                    </div>
+                    {% if not viewer.isAuthor(m) %}
+                        <div class="flex flex-wrap gap-1">
+                            {% if m.trusted and not m.moderator %}
+                                {{ ui.post_button(path('community_member_action', {slug: slug, id: m.id, action: 'untrust'}), 'community', 'community.members.untrust', {class: 'btn-ghost text-sm'}) }}
+                            {% elseif not m.trusted %}
+                                {{ ui.post_button(path('community_member_action', {slug: slug, id: m.id, action: 'trust'}), 'community', 'community.members.trust', {class: 'btn-ghost text-sm'}) }}
+                            {% endif %}
+                            {% if viewer.admin and not m.suspended %}
+                                {{ ui.post_button(path('community_member_action', {slug: slug, id: m.id, action: m.moderator ? 'unmoderator' : 'moderator'}), 'community', m.moderator ? 'community.members.unmoderator' : 'community.members.moderator', {class: 'btn-ghost text-sm'}) }}
+                            {% endif %}
+                            {% if m.suspended %}
+                                {{ ui.post_button(path('community_member_action', {slug: slug, id: m.id, action: 'unsuspend'}), 'community', 'community.suspend.lift', {class: 'btn-ghost text-sm'}) }}
+                            {% elseif not viewer.organization.isAdmin(m.user) %}
+                                <a href="{{ path('community_suspend', {slug: slug, id: m.id}) }}" class="btn-ghost text-sm">{{ 'community.suspend.title'|trans }}</a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

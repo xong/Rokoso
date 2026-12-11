@@ -1,0 +1,18 @@
+{% extends 'community/_base.html.twig' %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% block page_title %}{{ 'community.bookmarks.title'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    <h1 class="mb-4 text-2xl font-semibold text-slate-900">{{ 'community.bookmarks.title'|trans }}</h1>
+    {% if bookmarks is empty %}
+        {{ ui.empty('community.bookmarks.empty', 'lucide:bookmark') }}
+    {% else %}
+        <ul role="list" class="divide-y divide-slate-200">
+            {% for bookmark in bookmarks %}
+                {% include 'community/_post_result.html.twig' with {post: bookmark.post} %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

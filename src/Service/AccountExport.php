@@ -8,6 +8,8 @@ use App\Agent\AgentScope;
 use App\Entity\AgentToken;
 use App\Entity\CalendarItem;
 use App\Entity\Comment;
+use App\Entity\CommunityMember;
+use App\Entity\CommunityPost;
 use App\Entity\Draft;
 use App\Entity\ForumPost;
 use App\Entity\Membership;
@@ -61,6 +63,19 @@ final readonly class AccountExport
                 'topic' => $p->getTopic()->getTitle(),
                 'text' => $p->getBody(),
             ], $this->find(ForumPost::class, 'author', $user)),
+            'public_forum_profiles' => array_map(fn (CommunityMember $m): array => [
+                'organization' => $m->getOrganization()->getName(),
+                'username' => $m->getUsername(),
+                'name' => $m->getName(),
+                'bio' => $m->getBio(),
+                'email' => $m->getEmail()->value,
+                'since' => self::date($m->getCreatedAt()),
+                'posts' => array_map(static fn (CommunityPost $p): array => [
+                    'date' => self::date($p->getCreatedAt()),
+                    'topic' => $p->getTopic()->getTitle(),
+                    'text' => $p->getBody(),
+                ], $this->em->getRepository(CommunityPost::class)->findBy(['author' => $m], ['id' => 'ASC'])),
+            ], $this->em->getRepository(CommunityMember::class)->findBy(['user' => $user, 'deletedAt' => null], ['id' => 'ASC'])),
             'comments' => array_map(static fn (Comment $c): array => [
                 'date' => self::date($c->getCreatedAt()),
                 'text' => $c->getBody(),

@@ -6,7 +6,8 @@
 {% set org = settings ? settings.organization : null %}
 {% set design = settings ? settings.design.value : 'classic' %}
 {% set page_theme = settings ? settings.scheme.value : 'light' %}
-{% set width = design == 'plain' ? 'max-w-2xl' : 'max-w-3xl' %}
+{# wide: Forum (Themenlisten mit Spalten) #}
+{% set width = wide|default(false) ? 'max-w-5xl' : (design == 'plain' ? 'max-w-2xl' : 'max-w-3xl') %}
 {# Banner und Schlicht: auf der Startseite ist der Name im Kopf die Hauptüberschrift #}
 {% set title_in_header = org and not embed and design != 'classic' and app.request.attributes.get('_route') == 'public_home' %}
 
@@ -20,12 +21,18 @@
             {% set home_url = path('public_home', {slug: settings.slug}) %}
             {% set sections = public_sections(settings) %}
             {% set nav %}
-                {% if sections is not empty %}
+                {% set forum_url = settings.offers('forum') or app.request.attributes.get('_route') starts with 'community_' ? path('community_index', {slug: settings.slug}) : null %}
+                {% if sections is not empty or forum_url %}
+                    {% set nav_link = design == 'banner' ? 'text-white hover:bg-white/15' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' %}
                     <nav aria-label="{{ 'public.nav'|trans }}">
                         <ul role="list" class="flex flex-wrap gap-1 text-sm {{ design == 'plain' ? 'justify-center' }}">
-                            {% for anchor, label in sections %}
-                                <li><a href="{{ home_url }}#{{ anchor }}" class="block rounded-md px-3 py-1.5 {{ design == 'banner' ? 'text-white hover:bg-white/15' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">{{ label|trans }}</a></li>
+                            {% for anchor, label in sections|filter((label, anchor) => anchor != 'forum') %}
+                                <li><a href="{{ home_url }}#{{ anchor }}" class="block rounded-md px-3 py-1.5 {{ nav_link }}">{{ label|trans }}</a></li>
                             {% endfor %}
+                            {% if forum_url %}
+                                {% set in_forum = app.request.attributes.get('_route') starts with 'community_' %}
+                                <li><a href="{{ forum_url }}" class="block rounded-md px-3 py-1.5 {{ nav_link }} {{ in_forum ? 'font-semibold' }}" {% if in_forum %}aria-current="page"{% endif %}>{{ 'community.title'|trans }}</a></li>
+                            {% endif %}
                         </ul>
                     </nav>
                 {% endif %}

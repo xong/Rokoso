@@ -1,0 +1,28 @@
+{% extends 'community/_base.html.twig' %}
+
+{% block page_title %}{{ 'community.preferences.title'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    <div class="max-w-2xl">
+        <h1 class="mb-4 text-2xl font-semibold text-slate-900">{{ 'community.preferences.title'|trans }}</h1>
+        <p class="mb-4 text-sm text-slate-600">{{ 'community.preferences.username'|trans({'%username%': viewer.member.username}) }}</p>
+        {{ form_start(form, {attr: {class: 'card p-6'}}) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.bio) }}
+            {{ form_row(form.email) }}
+            {{ form_rest(form) }}
+            <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
+        {{ form_end(form) }}
+
+        <section class="mt-8 rounded-md p-6 ring-1 ring-red-200" aria-labelledby="leave-title">
+            <h2 id="leave-title" class="text-lg font-semibold text-red-800">{{ 'community.leave.title'|trans }}</h2>
+            <p class="mt-1 mb-4 text-sm text-slate-700">{{ 'community.leave.text'|trans }}</p>
+            <form method="post" action="{{ path('community_leave', {slug: slug}) }}" data-turbo-confirm="{{ 'community.leave.confirm'|trans }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('community-leave') }}">
+                <button type="submit" class="btn-danger">{{ ux_icon('lucide:trash-2', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.leave.submit'|trans }}</button>
+            </form>
+        </section>
+    </div>
+{% endblock %}

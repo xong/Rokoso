@@ -1,0 +1,392 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Controller;
+
+use App\Community\CommunityContext;
+use App\Community\CommunityMailer;
+use App\Entity\CommunityCategory;
+use App\Entity\CommunityMember;
+use App\Entity\CommunityNotification;
+use App\Entity\CommunityPost;
+use App\Entity\CommunityTopic;
+use App\Entity\Organization;
+use App\Entity\PublicSettings;
+use App\Entity\User;
+use App\Enum\CommunityAccess;
+use App\Enum\CommunityNotificationType;
+use App\Enum\NotificationEmail;
+use App\Participation\PublicGuard;
+use App\Repository\CommunityMemberRepository;
+use App\Security\AccountDeleter;
+use App\Tests\AppTestCase;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\DomCrawler\Crawler;
+
+/**
+ * Public forum: sign-up by mail link, review of first posts, visibility per category,
+ * likes, mentions, solutions, bookmarks, leaving and account deletion.
+ */
+final class CommunityTest extends AppTestCase
+{
+    private User $admin;
+    private Organization $org;
+    private PublicSettings $settings;
+    private CommunityCategory $category;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // the resend throttle of login links lives in the app cache
+        self::getContainer()->get(CacheItemPoolInterface::class)->clear();
+        $this->admin = $this->createUser('owner@example.org', 'Eva Owner');
+        $this->org = $this->createOrganization($this->admin);
+        $this->settings = (new PublicSettings($this->org))->setSlug('sev-test')->setForumEnabled(true);
+        $this->category = (new CommunityCategory($this->org))->setName('Allgemein')->setSlug('allgemein')->setSolutions(true);
+        $this->em()->persist($this->settings);
+        $this->em()->persist($this->category);
+        $this->em()->flush();
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     */
+    private function submitPublic(Crawler $crawler, string $button, array $values): Crawler
+    {
+        $form = $crawler->selectButton($button)->form();
+        $data = array_replace_recursive($form->getPhpValues(), $values);
+        $name = array_key_first($values);
+        \assert(\is_string($name));
+        $data[$name][PublicGuard::STAMP] = self::getContainer()->get(PublicGuard::class)->stamp(time() - 30);
+
+        return $this->client->request('POST', $form->getUri(), $data);
+    }
+
+    private function member(User $user, string $username, bool $trusted = true): CommunityMember
+    {
+        $member = self::getContainer()->get(CommunityContext::class)->join($this->settings, $user, $username, null);
+        $member->setTrustLevel($trusted ? 1 : 0);
+        $this->em()->flush();
+
+        return $member;
+    }
+
+    private function createTopic(string $title, string $body = 'Wer weiß, wann die Elternversammlung ist?'): CommunityTopic
+    {
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/thema/neu');
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->selectButton('Thema eröffnen')->form([
+            'topic[title]' => $title,
+            'topic[body]' => $body,
+        ]));
+        self::assertResponseRedirects();
+        $topic = $this->em()->getRepository(CommunityTopic::class)->findOneBy(['title' => $title]);
+        self::assertNotNull($topic);
+
+        return $topic;
+    }
+
+    /** Sends the POST form of a post or topic action shown on the current page. */
+    private function action(Crawler $crawler, string $suffix): void
+    {
+        $form = $crawler->filter('form[action$="'.$suffix.'"]');
+        self::assertGreaterThan(0, $form->count(), 'No form for '.$suffix);
+        $this->client->submit($form->first()->form());
+    }
+
+    public function testSignUpByMailLinkAndFirstPostIsReviewed(): void
+    {
+        $this->client->request('GET', '/p/sev-test/forum');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main', 'Hier gibt es noch keine Themen.');
+
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/registrieren');
+        self::assertResponseIsSuccessful();
+        $this->submitPublic($crawler, 'Registrieren', ['signup' => [
+            'email' => 'neu-forum@example.org', 'username' => 'neu.mama', 'name' => 'Nora Neu', 'notify' => '1', 'consent' => '1',
+        ]]);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main', 'Fast geschafft');
+        self::assertEmailCount(1);
+        self::assertNull($this->em()->getRepository(User::class)->findOneBy(['email' => 'neu-forum@example.org']));
+
+        // mail scanners only see a button; the POST signs in and creates account and profile
+        $link = $this->linkFromLastMail('/p/sev-test/forum/link/');
+        $crawler = $this->client->request('GET', $link);
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->selectButton('Anmeldung abschließen')->form());
+        self::assertResponseRedirects('/p/sev-test/forum');
+        $user = $this->em()->getRepository(User::class)->findOneBy(['email' => 'neu-forum@example.org']);
+        self::assertNotNull($user);
+        self::assertTrue($user->isVerified());
+        $member = self::getContainer()->get(CommunityMemberRepository::class)->findForUser($this->org, $user);
+        self::assertNotNull($member);
+        self::assertSame('neu.mama', $member->getUsername());
+        self::assertSame(NotificationEmail::Daily, $member->getEmail());
+        self::assertFalse($member->isTrusted());
+
+        // the link works only once
+        $this->client->request('GET', $link);
+        self::assertResponseStatusCodeSame(404);
+
+        // the first topic waits for approval and is hidden from others
+        $topic = $this->createTopic('Wann ist die Elternversammlung?');
+        self::assertTrue($topic->isPending());
+        $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        self::assertSelectorTextContains('main', 'nur du und die Moderation');
+
+        $this->client->restart();
+        $this->client->request('GET', '/p/sev-test/forum');
+        self::assertSelectorTextNotContains('main', 'Wann ist die Elternversammlung?');
+        $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        self::assertResponseStatusCodeSame(404);
+
+        // the admin approves it in the review queue
+        $this->login($this->admin);
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/moderation');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main', 'Wann ist die Elternversammlung?');
+        $this->action($crawler, '/approve');
+        $this->em()->clear();
+        $topic = $this->em()->getRepository(CommunityTopic::class)->find($topic->getId());
+        self::assertNotNull($topic);
+        self::assertFalse($topic->isPending());
+        $approved = $this->em()->getRepository(CommunityNotification::class)->findOneBy(['type' => CommunityNotificationType::Approved]);
+        self::assertNotNull($approved);
+
+        $this->client->restart();
+        $this->client->request('GET', '/p/sev-test/forum');
+        self::assertSelectorTextContains('main', 'Wann ist die Elternversammlung?');
+    }
+
+    public function testSignUpWithKnownAddressDoesNotRevealIt(): void
+    {
+        $this->createUser('bekannt@example.org', 'Bea Bekannt');
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/registrieren');
+        $this->submitPublic($crawler, 'Registrieren', ['signup' => [
+            'email' => 'bekannt@example.org', 'username' => 'bea', 'name' => '', 'consent' => '1',
+        ]]);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main', 'Fast geschafft');
+
+        $crawler = $this->client->request('GET', $this->linkFromLastMail('/p/sev-test/forum/link/'));
+        $this->client->submit($crawler->selectButton('Anmeldung abschließen')->form());
+        self::assertResponseRedirects('/p/sev-test/forum');
+        self::assertCount(1, $this->em()->getRepository(User::class)->findBy(['email' => 'bekannt@example.org']));
+        self::assertSame(1, $this->em()->getRepository(CommunityMember::class)->count(['username' => 'bea']));
+    }
+
+    public function testForumIsOnlyVisibleWhenEnabled(): void
+    {
+        $this->settings->setForumEnabled(false);
+        $this->em()->flush();
+
+        $this->client->request('GET', '/p/sev-test/forum');
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', '/p/sev-test');
+        self::assertSelectorNotExists('#forum-heading');
+
+        // admins of the organization see a preview
+        $this->login($this->admin);
+        $this->client->request('GET', '/p/sev-test/forum');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Vorschau');
+    }
+
+    public function testMembersOnlyCategoryIsHiddenFromGuests(): void
+    {
+        $intern = (new CommunityCategory($this->org))->setName('Intern')->setSlug('intern')->setAccess(CommunityAccess::Members);
+        $this->em()->persist($intern);
+        $this->em()->flush();
+        $this->login($this->createUser('mia@example.org', 'Mia Mitglied'));
+        $this->member($this->em()->getRepository(User::class)->findOneBy(['email' => 'mia@example.org']) ?? throw new \LogicException(), 'mia');
+
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/thema/neu');
+        $this->client->submit($crawler->selectButton('Thema eröffnen')->form([
+            'topic[category]' => (string) $intern->getId(),
+            'topic[title]' => 'Nur für Angemeldete',
+            'topic[body]' => 'Hier geht es um Interna.',
+        ]));
+        $topic = $this->em()->getRepository(CommunityTopic::class)->findOneBy(['title' => 'Nur für Angemeldete']);
+        self::assertNotNull($topic);
+        $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        self::assertResponseIsSuccessful();
+
+        $this->client->restart();
+        $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', '/p/sev-test/forum');
+        self::assertSelectorTextNotContains('main', 'Nur für Angemeldete');
+        $this->client->request('GET', '/p/sev-test/forum/suche?q=Interna');
+        self::assertSelectorTextNotContains('main', 'Nur für Angemeldete');
+    }
+
+    public function testLikesMentionsSolutionsAndBookmarks(): void
+    {
+        $anna = $this->createUser('anna-forum@example.org', 'Anna');
+        $ben = $this->createUser('ben-forum@example.org', 'Ben');
+        $annaMember = $this->member($anna, 'anna');
+        $benMember = $this->member($ben, 'ben');
+
+        $this->login($anna);
+        $topic = $this->createTopic('Frage zum Schulweg');
+        self::assertFalse($topic->isPending());
+
+        $this->login($ben);
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        $this->client->submit($crawler->selectButton('Antworten')->form(['reply[body]' => 'Hallo @anna, der Schulweg ist ausgeschildert.']));
+        self::assertResponseRedirects();
+        $answer = $this->em()->getRepository(CommunityPost::class)->findOneBy(['topic' => $topic, 'number' => 2]);
+        self::assertNotNull($answer);
+        $mention = $this->em()->getRepository(CommunityNotification::class)->findOneBy(['member' => $annaMember, 'type' => CommunityNotificationType::Mention]);
+        self::assertNotNull($mention);
+
+        // Anna likes the answer, marks it as the solution and bookmarks it
+        $this->login($anna);
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/benachrichtigungen');
+        self::assertSelectorTextContains('main', 'ben hat dich in „Frage zum Schulweg“ erwähnt');
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        $this->action($crawler, '/beitrag/'.$answer->getId().'/like');
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        $this->action($crawler, '/beitrag/'.$answer->getId().'/solution');
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        $this->action($crawler, '/beitrag/'.$answer->getId().'/bookmark');
+
+        $this->em()->clear();
+        $topic = $this->em()->getRepository(CommunityTopic::class)->find($topic->getId());
+        $benMember = $this->em()->getRepository(CommunityMember::class)->find($benMember->getId());
+        self::assertNotNull($topic);
+        self::assertNotNull($benMember);
+        self::assertSame($answer->getId(), $topic->getSolution()?->getId());
+        self::assertSame(1, $benMember->getLikesReceived());
+        $types = array_map(static fn (CommunityNotification $n): CommunityNotificationType => $n->getType(), $this->em()->getRepository(CommunityNotification::class)->findBy(['member' => $benMember]));
+        self::assertContains(CommunityNotificationType::Like, $types);
+        self::assertContains(CommunityNotificationType::Solution, $types);
+
+        $this->client->request('GET', '/p/sev-test/forum/lesezeichen');
+        self::assertSelectorTextContains('main', 'Frage zum Schulweg');
+        $this->client->request('GET', '/p/sev-test/forum/suche?q=ausgeschildert');
+        self::assertSelectorTextContains('main', 'Frage zum Schulweg');
+        $this->client->request('GET', '/p/sev-test/forum/u/ben');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main', 'ausgeschildert');
+    }
+
+    public function testNotificationMailsOnlyWithConsent(): void
+    {
+        $anna = $this->createUser('anna-mail@example.org', 'Anna');
+        $ben = $this->createUser('ben-mail@example.org', 'Ben');
+        $this->member($anna, 'anna')->setEmail(NotificationEmail::Instant);
+        $this->member($ben, 'ben');
+        $this->em()->flush();
+
+        $this->login($anna);
+        $topic = $this->createTopic('Mails im Forum');
+        $this->login($ben);
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        $this->client->submit($crawler->selectButton('Antworten')->form(['reply[body]' => 'Eine Antwort für @anna und dich.']));
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        $this->client->submit($crawler->selectButton('Antworten')->form(['reply[body]' => 'Und noch eine für @ben selbst.']));
+
+        $sent = self::getContainer()->get(CommunityMailer::class)->sendDue(new \DateTimeImmutable('+10 minutes'));
+        self::assertSame(1, $sent);
+        $email = self::getMailerMessage();
+        self::assertNotNull($email);
+        self::assertEmailAddressContains($email, 'To', 'anna-mail@example.org');
+        self::assertEmailHeaderSame($email, 'List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+        self::assertSame(0, self::getContainer()->get(CommunityMailer::class)->sendDue(new \DateTimeImmutable('+20 minutes')));
+    }
+
+    public function testLeavingAnonymisesPostsAndKeepsSuspension(): void
+    {
+        $anna = $this->createUser('anna-leave@example.org', 'Anna');
+        $member = $this->member($anna, 'anna');
+
+        $this->login($anna);
+        $topic = $this->createTopic('Ein Thema, das bleibt');
+        $member = $this->em()->getRepository(CommunityMember::class)->find($member->getId()) ?? throw new \LogicException();
+        $member->suspend(new \DateTimeImmutable('+7 days'), 'Bitte freundlich bleiben');
+        $this->em()->flush();
+
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/einstellungen');
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->selectButton('Forum verlassen')->form());
+        self::assertResponseRedirects('/p/sev-test/forum');
+
+        $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        self::assertSelectorTextContains('main', 'Gelöschtes Profil');
+        self::assertSelectorTextNotContains('main', 'anna');
+
+        // joining again creates a fresh profile, the suspension stays
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/beitreten');
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->selectButton('Profil anlegen')->form(['join[username]' => 'anna2']));
+        self::assertResponseRedirects();
+        $new = self::getContainer()->get(CommunityMemberRepository::class)->findForUser($this->org, $anna);
+        self::assertNotNull($new);
+        self::assertSame('anna2', $new->getUsername());
+        self::assertTrue($new->isSuspended());
+    }
+
+    public function testDeletingTheAccountAnonymisesForumProfiles(): void
+    {
+        $anna = $this->createUser('anna-delete@example.org', 'Anna');
+        $member = $this->member($anna, 'anna');
+        $this->login($anna);
+        $topic = $this->createTopic('Bleibt nach dem Löschen');
+
+        $repository = $this->em()->getRepository(User::class);
+        self::getContainer()->get(AccountDeleter::class)->delete($repository->find($anna->getId()) ?? throw new \LogicException(), $repository->find($this->admin->getId()) ?? throw new \LogicException());
+        $this->em()->clear();
+        $member = $this->em()->getRepository(CommunityMember::class)->find($member->getId());
+        $post = $this->em()->getRepository(CommunityPost::class)->findOneBy(['topic' => $topic->getId()]);
+        self::assertNotNull($post);
+        self::assertTrue(null === $member || $member->isDeleted());
+        self::assertSame('Wer weiß, wann die Elternversammlung ist?', $post->getBody());
+    }
+
+    public function testUnsubscribeLinkTurnsMailsOff(): void
+    {
+        $anna = $this->createUser('anna-unsub@example.org', 'Anna');
+        $member = $this->member($anna, 'anna')->setEmail(NotificationEmail::Daily);
+        $this->em()->flush();
+
+        $url = self::getContainer()->get(CommunityMailer::class)->unsubscribeUrl($member);
+        $crawler = $this->client->request('GET', $url);
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->selectButton('E-Mails abbestellen')->form());
+        self::assertResponseIsSuccessful();
+        $this->em()->clear();
+        self::assertSame(NotificationEmail::Off, $this->em()->getRepository(CommunityMember::class)->find($member->getId())?->getEmail());
+
+        $this->client->request('GET', $url.'x');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testModeratorsManageCategoriesAndSuspend(): void
+    {
+        $ben = $this->createUser('ben-mod@example.org', 'Ben');
+        $benMember = $this->member($ben, 'ben');
+
+        $this->login($this->admin);
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/moderation/kategorien/neu');
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->selectButton('Speichern')->form([
+            'category[name]' => 'Ankündigungen',
+            'category[slug]' => 'ankuendigungen',
+        ]));
+        self::assertResponseRedirects('/p/sev-test/forum/moderation/kategorien');
+        $this->client->request('GET', '/p/sev-test/forum/c/ankuendigungen');
+        self::assertResponseIsSuccessful();
+
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/moderation/mitglieder/'.$benMember->getId().'/sperren');
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->selectButton('Sperren')->form(['suspend[days]' => '7', 'suspend[reason]' => 'Zu viel Werbung']));
+        self::assertResponseRedirects('/p/sev-test/forum/u/ben');
+
+        $this->login($ben);
+        $this->client->request('GET', '/p/sev-test/forum/thema/neu');
+        self::assertResponseStatusCodeSame(403);
+    }
+}

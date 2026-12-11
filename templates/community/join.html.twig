@@ -1,0 +1,21 @@
+{% extends 'community/_base.html.twig' %}
+
+{% block page_title %}{{ 'community.join.title'|trans }}{% endblock %}
+
+{% block forum %}
+    <div class="mx-auto max-w-xl">
+        <h1 class="text-2xl font-semibold text-slate-900">{{ 'community.join.title'|trans }}</h1>
+        <p class="mt-2 mb-4 text-slate-700">{{ 'community.join.intro'|trans({'%name%': settings.organization.name, '%email%': account.email}) }}</p>
+        {% if settings.forumAbout %}
+            <div class="markdown mb-4 rounded-md bg-slate-50 p-4 text-sm ring-1 ring-slate-200">{{ settings.forumAbout|markdown }}</div>
+        {% endif %}
+        {{ form_start(form, {attr: {class: 'card p-6'}}) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.username) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.notify) }}
+            <p class="mb-4 text-xs text-slate-500">{{ 'community.join.privacy'|trans }} <a href="{{ path('public_privacy', {slug: settings.slug}) }}" class="link">{{ 'public.privacy.title'|trans }}</a></p>
+            <button type="submit" class="btn-primary">{{ 'community.join.submit'|trans }}</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

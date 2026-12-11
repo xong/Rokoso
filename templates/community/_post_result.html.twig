@@ -1,0 +1,18 @@
+{# Beitrag als Treffer (Suche, Profil, Lesezeichen). Variablen: post, slug #}
+{% import 'community/_macros.html.twig' as forum_ui %}
+<li class="flex gap-3 py-3">
+    {{ forum_ui.avatar(post.author, 'size-8 text-xs') }}
+    <div class="min-w-0 flex-1">
+        <p class="flex flex-wrap items-baseline gap-x-2">
+            <a href="{{ path('community_topic', {slug: slug, id: post.topic.id, number: post.number}) }}#post-{{ post.number }}" class="font-medium text-slate-900 hover:underline">{{ post.topic.title }}</a>
+            {% if not post.first %}<span class="text-xs text-slate-500">#{{ post.number }}</span>{% endif %}
+        </p>
+        <p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+            {{ forum_ui.category(post.topic.category, slug) }}
+            {{ forum_ui.user_link(post.author, slug, 'text-slate-600 hover:underline') }}
+            {{ forum_ui.time(post.createdAt) }}
+            {% if post.pending %}<span class="badge bg-amber-100 text-amber-900">{{ 'community.topic.pending'|trans }}</span>{% endif %}
+        </p>
+        <p class="mt-1 text-sm text-slate-700">{{ post.excerpt(220) }}</p>
+    </div>
+</li>

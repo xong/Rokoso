@@ -1,0 +1,70 @@
+{% extends 'community/_base.html.twig' %}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% block page_title %}{{ member.displayName }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    <header class="mb-6 flex flex-wrap items-start gap-4">
+        {{ forum_ui.avatar(member, 'size-20 text-2xl') }}
+        <div class="min-w-0 flex-1">
+            <h1 class="text-2xl font-semibold text-slate-900">{{ member.displayName }}</h1>
+            <p class="text-sm text-slate-500">@{{ member.username }}
+                {% if member.moderator %}<span class="badge ml-1 bg-slate-100 text-slate-700">{{ ux_icon('lucide:shield-check', {class: 'size-3', 'aria-hidden': 'true'}) }} {{ 'community.badge.moderator'|trans }}</span>{% endif %}
+            </p>
+            {% if member.bio %}<div class="markdown mt-2 max-w-prose text-sm text-slate-700">{{ member.bio|markdown(breaks: true) }}</div>{% endif %}
+            <dl class="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                <div><dt class="inline text-slate-500">{{ 'community.profile.joined'|trans }}</dt> <dd class="inline font-medium text-slate-800">{{ member.createdAt|date('d.m.Y', 'Europe/Berlin') }}</dd></div>
+                {% if member.lastSeenAt %}<div><dt class="inline text-slate-500">{{ 'community.profile.last_seen'|trans }}</dt> <dd class="inline font-medium text-slate-800">{{ forum_ui.time(member.lastSeenAt) }}</dd></div>{% endif %}
+                <div><dt class="inline text-slate-500">{{ 'community.profile.posts'|trans }}</dt> <dd class="inline font-medium text-slate-800">{{ member.postCount }}</dd></div>
+                <div><dt class="inline text-slate-500">{{ 'community.profile.likes'|trans }}</dt> <dd class="inline font-medium text-slate-800">{{ member.likesReceived }}</dd></div>
+            </dl>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            {% if viewer.isAuthor(member) %}
+                <a href="{{ path('community_preferences', {slug: slug}) }}" class="btn-secondary">{{ ux_icon('lucide:settings', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.preferences.title'|trans }}</a>
+            {% elseif viewer.moderator %}
+                {% if member.suspended %}
+                    {{ ui.post_button(path('community_member_action', {slug: slug, id: member.id, action: 'unsuspend'}), 'community', 'community.suspend.lift', {icon: 'lucide:user-check'}) }}
+                {% else %}
+                    <a href="{{ path('community_suspend', {slug: slug, id: member.id}) }}" class="btn-secondary">{{ ux_icon('lucide:user-x', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.suspend.title'|trans }}</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </header>
+
+    {% if viewer.moderator and member.suspended %}
+        <p class="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800 ring-1 ring-red-200">
+            {{ (member.suspendedUntil ? 'community.suspend.until' : 'community.suspend.forever')|trans({'%date%': member.suspendedUntil ? member.suspendedUntil|date('d.m.Y', 'Europe/Berlin') : ''}) }}
+            {% if member.suspendReason %}– {{ member.suspendReason }}{% endif %}
+        </p>
+    {% endif %}
+
+    <nav aria-label="{{ 'community.profile.activity'|trans }}" class="mb-2 flex gap-1 border-b border-slate-200">
+        {% for key, label in {posts: 'community.profile.tab_posts', topics: 'community.profile.tab_topics'} %}
+            <a href="{{ path('community_user', {slug: slug, username: member.username, tab: key == 'topics' ? 'themen' : null}) }}"
+               class="-mb-px border-b-2 px-3 py-2 text-sm {{ tab == key ? 'border-brand-600 font-medium text-slate-900' : 'border-transparent text-slate-600 hover:text-slate-900' }}" {% if tab == key %}aria-current="page"{% endif %}>{{ label|trans }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if tab == 'posts' %}
+        {% if posts is empty %}
+            {{ ui.empty('community.profile.no_posts', 'lucide:message-square') }}
+        {% else %}
+            <ul role="list" class="divide-y divide-slate-200">
+                {% for post in posts %}{% include 'community/_post_result.html.twig' %}{% endfor %}
+            </ul>
+        {% endif %}
+    {% else %}
+        {% if topic_list is empty %}
+            {{ ui.empty('community.profile.no_topics', 'lucide:messages-square') }}
+        {% else %}
+            <ul role="list" class="divide-y divide-slate-200">
+                {% for topic in topic_list %}
+                    {{ include('community/_topic_row.html.twig', {topic: topic, state: null, slug: slug, show_category: true}) }}
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endif %}
+{% endblock %}

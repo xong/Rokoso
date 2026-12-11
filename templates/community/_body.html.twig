@@ -1,0 +1,37 @@
+{# Textfeld eines Beitrags (BodyField) mit Markdown-Werkzeugleiste und @-Erwähnungen. Variable: field = form.body #}
+{% set attr = field.vars.attr %}
+<div data-controller="markdown-toolbar mention" class="mb-4"
+     data-mention-names-value="{{ attr['data-mention-names-value']|default('[]') }}"
+     data-mention-count-value="{{ 'notification.mention.count'|trans }}">
+    <div class="mb-1 flex flex-wrap items-end justify-between gap-2">
+        {{ form_label(field) }}
+        <div role="toolbar" aria-label="{{ 'compose.toolbar'|trans }}" aria-controls="{{ field.vars.id }}"
+             class="flex flex-wrap items-center gap-0.5 rounded-md ring-1 ring-slate-200"
+             data-action="keydown->markdown-toolbar#navigate">
+            {% for tool in [
+                {action: 'wrap', icon: 'lucide:bold', label: 'compose.format.bold', params: {before: '**', after: '**'}},
+                {action: 'wrap', icon: 'lucide:italic', label: 'compose.format.italic', params: {before: '_', after: '_'}},
+                {action: 'prefix', icon: 'lucide:list', label: 'compose.format.list', params: {prefix: '- '}},
+                {action: 'prefix', icon: 'lucide:list-ordered', label: 'compose.format.ordered', params: {prefix: '1. '}},
+                {action: 'prefix', icon: 'lucide:quote', label: 'compose.format.quote', params: {prefix: '> '}},
+                {action: 'link', icon: 'lucide:link', label: 'compose.format.link', params: {}},
+            ] %}
+                <button type="button" class="btn-icon size-8" tabindex="{{ loop.first ? 0 : -1 }}"
+                        aria-label="{{ tool.label|trans }}" title="{{ tool.label|trans }}"
+                        data-action="markdown-toolbar#{{ tool.action }}"
+                        {% for name, value in tool.params %}data-markdown-toolbar-{{ name }}-param="{{ value }}" {% endfor %}>
+                    {{ ux_icon(tool.icon, {class: 'size-4', 'aria-hidden': 'true'}) }}
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="relative">
+        {{ form_widget(field, {attr: attr|filter((value, key) => key != 'data-mention-names-value')|merge({
+            'data-markdown-toolbar-target': 'input',
+            'data-action': attr['data-action']|default('') ~ ' keydown->markdown-toolbar#shortcut',
+        })}) }}
+        {{ include('_partials/mention_list.html.twig') }}
+    </div>
+    {{ form_help(field) }}
+    {{ form_errors(field) }}
+</div>

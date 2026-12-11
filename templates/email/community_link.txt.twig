@@ -1,0 +1,6 @@
+{{ (signup ? 'community.mail.signup_text' : 'community.mail.link_text')|trans({'%org%': organization}) }}
+
+{{ url }}
+
+{{ 'community.mail.link_expires'|trans }}
+{{ include('email/_footer.txt.twig') }}

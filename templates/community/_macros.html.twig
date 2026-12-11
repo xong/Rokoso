@@ -1,0 +1,67 @@
+{# Bausteine des öffentlichen Forums. Einbinden mit {% import 'community/_macros.html.twig' as forum_ui %} #}
+
+{# Rundes Bild mit Initialen in fester Farbe je Benutzername; gelöschte Profile grau #}
+{% macro avatar(member, size = 'size-9 text-xs') %}
+    {% if member and not member.deleted %}
+        <twig:Avatar :name="member.displayName" :color="community_color(member.username)" :size="size" />
+    {% else %}
+        <span class="avatar {{ size }}" aria-hidden="true">?</span>
+    {% endif %}
+{% endmacro %}
+
+{# Name mit Link aufs Profil; gelöschte Profile ohne Link #}
+{% macro user_link(member, slug, class = 'font-medium text-slate-900 hover:underline') %}
+    {% if member and not member.deleted %}
+        <a href="{{ path('community_user', {slug: slug, username: member.username}) }}" class="{{ class }}">{{ member.displayName }}</a>
+    {% else %}
+        <span class="text-slate-500">{{ 'community.deleted_user'|trans }}</span>
+    {% endif %}
+{% endmacro %}
+
+{# Datum kompakt, vollständig im Tooltip und für Screenreader im datetime-Attribut #}
+{% macro time(date) %}
+    <time datetime="{{ date|date('c') }}" title="{{ date|date('d.m.Y H:i', 'Europe/Berlin') }}">{{ date|short_date }}</time>
+{% endmacro %}
+
+{# Kategorie als Farbpunkt mit Namen #}
+{% macro category(category, slug, link = true) %}
+    {% set inner %}
+        <span class="size-2.5 shrink-0 rounded-sm" style="background-color: {{ category.color }}" aria-hidden="true"></span>
+        {{ category.name }}
+        {% if not category.public %}{{ ux_icon('lucide:lock', {class: 'size-3 text-slate-400', 'aria-label': 'community.access.members'|trans, role: 'img'}) }}{% endif %}
+    {% endset %}
+    {% if link %}
+        <a href="{{ path('community_category', {slug: slug, category: category.slug}) }}" class="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 hover:underline">{{ inner }}</a>
+    {% else %}
+        <span class="inline-flex items-center gap-1.5 text-xs text-slate-600">{{ inner }}</span>
+    {% endif %}
+{% endmacro %}
+
+{# Seitenzahlen; url = Basis-URL ohne ?seite #}
+{% macro pagination(page, pages, url) %}
+    {% if pages > 1 %}
+        {% set sep = '?' in url ? '&' : '?' %}
+        <nav aria-label="{{ 'community.pagination'|trans }}" class="mt-6 flex flex-wrap items-center justify-center gap-1 text-sm">
+            {% if page > 1 %}
+                <a href="{{ url }}{{ page > 2 ? sep ~ 'seite=' ~ (page - 1) : '' }}" class="btn-ghost" rel="prev">{{ ux_icon('lucide:chevron-left', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.previous'|trans }}</a>
+            {% endif %}
+            {% for p in 1..pages %}
+                {% if p == 1 or p == pages or (p - page)|abs <= 2 %}
+                    <a href="{{ url }}{{ p > 1 ? sep ~ 'seite=' ~ p : '' }}" class="grid min-h-9 min-w-9 place-items-center rounded-md px-2 {{ p == page ? 'bg-brand-600 font-semibold text-white' : 'text-slate-700 hover:bg-slate-100' }}" {% if p == page %}aria-current="page"{% endif %}>{{ p }}</a>
+                {% elseif (p - page)|abs == 3 %}
+                    <span class="px-1 text-slate-400" aria-hidden="true">…</span>
+                {% endif %}
+            {% endfor %}
+            {% if page < pages %}
+                <a href="{{ url }}{{ sep }}seite={{ page + 1 }}" class="btn-ghost" rel="next">{{ 'community.next'|trans }} {{ ux_icon('lucide:chevron-right', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endmacro %}
+
+{# Kleines Zählerabzeichen (ungelesen, neu) #}
+{% macro count(value, label) %}
+    {% if value > 0 %}
+        <span class="badge bg-brand-600 text-white">{{ value }}<span class="sr-only"> {{ label|trans }}</span></span>
+    {% endif %}
+{% endmacro %}

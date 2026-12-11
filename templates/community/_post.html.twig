@@ -1,0 +1,182 @@
+{# Ein Beitrag in der Themenansicht. Variablen: post, topic, viewer, marks, by_number, flag_counts, form, slug #}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% import '_partials/ui.html.twig' as ui %}
+{% set n = post.number %}
+{% set author = post.author %}
+{% set own = viewer.isAuthor(author) %}
+{% set liked = post.id in marks.liked %}
+{% set bookmarked = post.id in marks.bookmarked %}
+{% set is_solution = topic.solution and topic.solution.id == post.id %}
+{% set url = path('community_topic', {slug: slug, id: topic.id, number: n}) ~ '#post-' ~ n %}
+{% set token = csrf_token('community') %}
+
+<li id="post-{{ n }}" class="scroll-mt-6 py-6 first:pt-2 {{ post.deleted ? 'opacity-60' }}">
+    <article class="flex gap-3" aria-labelledby="post-{{ n }}-label">
+        <div class="shrink-0">
+            {% if author and not author.deleted %}
+                <a href="{{ path('community_user', {slug: slug, username: author.username}) }}" tabindex="-1" aria-hidden="true">{{ forum_ui.avatar(author, 'size-10 text-sm') }}</a>
+            {% else %}
+                {{ forum_ui.avatar(null, 'size-10 text-sm') }}
+            {% endif %}
+        </div>
+        <div class="min-w-0 flex-1">
+            <header class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
+                <h2 id="post-{{ n }}-label" class="sr-only">{{ 'community.post.label'|trans({'%number%': n, '%name%': author and not author.deleted ? author.displayName : 'community.deleted_user'|trans}) }}</h2>
+                {{ forum_ui.user_link(author, slug) }}
+                {% if author and not author.deleted %}
+                    {% if author.name %}<span class="text-slate-500">@{{ author.username }}</span>{% endif %}
+                    {% if author.moderator or author.organization.isAdmin(author.user) %}
+                        <span class="badge bg-slate-100 text-slate-700">{{ ux_icon('lucide:shield-check', {class: 'size-3', 'aria-hidden': 'true'}) }} {{ 'community.badge.team'|trans }}</span>
+                    {% endif %}
+                {% endif %}
+                {% if post.replyTo and by_number[post.replyTo] is defined %}
+                    {% set parent = by_number[post.replyTo] %}
+                    <a href="{{ path('community_topic', {slug: slug, id: topic.id, number: parent.number}) }}#post-{{ parent.number }}" class="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 hover:underline">
+                        {{ ux_icon('lucide:reply', {class: 'size-3.5', 'aria-hidden': 'true'}) }}
+                        {{ 'community.post.in_reply_to'|trans({'%name%': parent.author and not parent.author.deleted ? parent.author.displayName : 'community.deleted_user'|trans}) }}
+                    </a>
+                {% endif %}
+                <a href="{{ url }}" class="ml-auto text-xs text-slate-500 hover:underline" title="{{ 'community.post.permalink'|trans }}">{{ forum_ui.time(post.createdAt) }}</a>
+            </header>
+
+            {% if post.pending %}
+                <p class="mt-2 flex items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-900 ring-1 ring-amber-200">
+                    {{ ux_icon('lucide:clock', {class: 'size-3.5 shrink-0', 'aria-hidden': 'true'}) }} {{ (own ? 'community.post.pending_own' : 'community.post.pending')|trans }}
+                </p>
+            {% endif %}
+            {% if post.deleted %}
+                <p class="mt-2 text-xs font-medium text-red-700">{{ 'community.post.deleted'|trans }}</p>
+            {% endif %}
+            {% if is_solution %}
+                <p class="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200">
+                    {{ ux_icon('lucide:circle-check', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'community.solution.badge'|trans }}
+                </p>
+            {% endif %}
+
+            {% if post.hidden %}
+                <details class="mt-2 rounded-md bg-slate-50 px-3 py-2 ring-1 ring-slate-200" {{ viewer.moderator ? 'open' }}>
+                    <summary class="cursor-pointer text-sm text-slate-600">{{ 'community.post.hidden'|trans }}</summary>
+                    <div class="markdown mt-2">{{ post|community_body(slug) }}</div>
+                </details>
+            {% else %}
+                <div class="markdown mt-2" data-community-composer-target="text" data-number="{{ n }}" data-header="{{ post.quoteHeader(url) }}">{{ post|community_body(slug) }}</div>
+            {% endif %}
+
+            {% if post.editedAt %}
+                <p class="mt-2 text-xs text-slate-500">{{ 'community.post.edited'|trans({'%date%': post.editedAt|date('d.m.Y H:i', 'Europe/Berlin')}) }}</p>
+            {% endif %}
+
+            {# Lösung im ersten Beitrag zusammengefasst, wie bei Discourse #}
+            {% if post.first and topic.solution and topic.solution.visible %}
+                {% set solution = topic.solution %}
+                <div class="mt-4 rounded-md bg-emerald-50 p-3 text-sm ring-1 ring-emerald-200">
+                    <p class="flex items-center gap-1.5 font-medium text-emerald-900">
+                        {{ ux_icon('lucide:circle-check', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                        {{ 'community.solution.by'|trans({'%name%': solution.author and not solution.author.deleted ? solution.author.displayName : 'community.deleted_user'|trans}) }}
+                    </p>
+                    <p class="mt-1 text-emerald-900">{{ solution.excerpt(240) }}</p>
+                    <a href="{{ path('community_topic', {slug: slug, id: topic.id, number: solution.number}) }}#post-{{ solution.number }}" class="link mt-1 inline-block">{{ 'community.solution.jump'|trans }}</a>
+                </div>
+            {% endif %}
+
+            {# Aktionen #}
+            {% if not post.deleted %}
+                <div class="mt-3 flex flex-wrap items-center gap-1 text-sm">
+                    {% if viewer.canParticipate and not own and not post.pending %}
+                        <form method="post" action="{{ path('community_post_action', {slug: slug, id: post.id, action: 'like'}) }}">
+                            <input type="hidden" name="_token" value="{{ token }}">
+                            <button type="submit" class="btn-ghost px-2 {{ liked ? 'text-rose-600' }}" aria-pressed="{{ liked ? 'true' : 'false' }}"
+                                    aria-label="{{ 'community.like.label'|trans({'%count%': post.likeCount}) }}" title="{{ (liked ? 'community.like.undo' : 'community.like.do')|trans }}">
+                                {{ ux_icon('lucide:heart', {class: 'size-4' ~ (liked ? ' fill-current' : ''), 'aria-hidden': 'true'}) }}
+                                {% if post.likeCount > 0 %}<span aria-hidden="true">{{ post.likeCount }}</span>{% endif %}
+                            </button>
+                        </form>
+                    {% elseif post.likeCount > 0 %}
+                        <span class="inline-flex items-center gap-1 px-2 text-slate-500" title="{{ 'community.like.count'|trans({'%count%': post.likeCount}) }}">
+                            {{ ux_icon('lucide:heart', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                            <span class="sr-only">{{ 'community.like.count'|trans({'%count%': post.likeCount}) }}</span><span aria-hidden="true">{{ post.likeCount }}</span>
+                        </span>
+                    {% endif %}
+
+                    {% if viewer.member %}
+                        <form method="post" action="{{ path('community_post_action', {slug: slug, id: post.id, action: 'bookmark'}) }}">
+                            <input type="hidden" name="_token" value="{{ token }}">
+                            <button type="submit" class="btn-icon {{ bookmarked ? 'text-brand-700' }}" aria-pressed="{{ bookmarked ? 'true' : 'false' }}"
+                                    aria-label="{{ 'community.bookmark.label'|trans }}" title="{{ (bookmarked ? 'community.bookmark.undo' : 'community.bookmark.do')|trans }}">
+                                {{ ux_icon(bookmarked ? 'lucide:bookmark-check' : 'lucide:bookmark', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    {% if viewer.canParticipate and not own and not post.pending %}
+                        <a href="{{ path('community_flag', {slug: slug, id: post.id}) }}" class="btn-icon" aria-label="{{ 'community.flag.title'|trans }}" title="{{ 'community.flag.title'|trans }}">
+                            {{ ux_icon('lucide:flag', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                        </a>
+                    {% endif %}
+
+                    {% if viewer.canEdit(post) %}
+                        <a href="{{ path('community_post_edit', {slug: slug, id: post.id}) }}" class="btn-icon" aria-label="{{ 'action.edit'|trans }}" title="{{ 'action.edit'|trans }}">
+                            {{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                        </a>
+                        {% if viewer.moderator or own %}
+                            {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'delete'}), 'community', post.first ? 'community.topic.delete' : 'community.post.delete', {
+                                icon: 'lucide:trash-2', icon_only: true, class: 'btn-icon',
+                                confirm: post.first ? 'community.topic.delete_confirm' : 'community.post.delete_confirm',
+                            }) }}
+                        {% endif %}
+                    {% endif %}
+
+                    {% if not post.first and post.visible and viewer.canMarkSolution(topic) %}
+                        {% if is_solution %}
+                            {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'unsolve'}), 'community', 'community.solution.unmark', {icon: 'lucide:circle-x', class: 'btn-ghost px-2'}) }}
+                        {% else %}
+                            {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'solution'}), 'community', 'community.solution.mark', {icon: 'lucide:circle-check', class: 'btn-ghost px-2'}) }}
+                        {% endif %}
+                    {% endif %}
+
+                    {% if form and post.visible and not post.hidden %}
+                        <span class="ml-auto flex items-center gap-1">
+                            <a href="{{ path('community_topic', {slug: slug, id: topic.id, seite: page > 1 ? page : null, zitat: n}) }}#antworten" class="btn-ghost px-2"
+                               data-action="community-composer#quote"
+                               data-community-composer-number-param="{{ n }}"
+                               data-community-composer-header-param="{{ post.quoteHeader(url) }}"
+                               data-community-composer-full-param="{{ post.quote(url) }}">
+                                {{ ux_icon('lucide:quote', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.post.quote'|trans }}
+                            </a>
+                            <a href="{{ path('community_topic', {slug: slug, id: topic.id, seite: page > 1 ? page : null, antwort: n}) }}#antworten" class="btn-ghost px-2"
+                               data-action="community-composer#reply"
+                               data-community-composer-number-param="{{ n }}"
+                               data-community-composer-name-param="{{ author and not author.deleted ? author.displayName : '' }}">
+                                {{ ux_icon('lucide:reply', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.post.reply'|trans }}
+                            </a>
+                        </span>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {# Moderation: Freigabe, Meldungen, Ausblenden, Wiederherstellen #}
+            {% if viewer.moderator %}
+                {% set flags = flag_counts[post.id]|default(0) %}
+                {% if post.pending or flags > 0 or post.deleted or post.hidden or not post.first %}
+                    <div class="mt-2 flex flex-wrap items-center gap-2 border-t border-dashed border-slate-200 pt-2 text-xs">
+                        <span class="font-medium text-slate-500">{{ 'community.moderation.short'|trans }}:</span>
+                        {% if post.pending %}
+                            {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'approve'}), 'community', 'community.review.approve', {icon: 'lucide:check', class: 'btn-secondary min-h-7 py-0.5 text-xs'}) }}
+                            {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'reject'}), 'community', 'community.review.reject', {icon: 'lucide:x', class: 'btn-secondary min-h-7 py-0.5 text-xs', confirm: 'community.review.reject_confirm'}) }}
+                        {% endif %}
+                        {% if flags > 0 %}
+                            <span class="badge bg-amber-100 text-amber-900">{{ ux_icon('lucide:flag', {class: 'size-3', 'aria-hidden': 'true'}) }} {{ 'community.review.flags'|trans({'%count%': flags}) }}</span>
+                            {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'agree'}), 'community', 'community.review.agree', {class: 'btn-secondary min-h-7 py-0.5 text-xs'}) }}
+                            {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'disagree'}), 'community', 'community.review.disagree', {class: 'btn-secondary min-h-7 py-0.5 text-xs'}) }}
+                        {% endif %}
+                        {% if post.deleted %}
+                            {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'restore'}), 'community', 'community.post.restore', {icon: 'lucide:rotate-ccw', class: 'btn-secondary min-h-7 py-0.5 text-xs'}) }}
+                        {% elseif not post.pending %}
+                            {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: post.hidden ? 'unhide' : 'hide'}), 'community', post.hidden ? 'community.post.unhide' : 'community.post.hide', {icon: post.hidden ? 'lucide:eye' : 'lucide:eye-off', class: 'btn-secondary min-h-7 py-0.5 text-xs'}) }}
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </article>
+</li>

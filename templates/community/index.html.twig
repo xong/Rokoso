@@ -1,0 +1,58 @@
+{% extends 'community/_base.html.twig' %}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% block page_title %}{{ category ? category.name : 'community.title'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    {% if category %}
+        <div class="mb-4">
+            <h1 class="flex items-center gap-2 text-2xl font-semibold text-slate-900">
+                <span class="size-4 rounded-sm" style="background-color: {{ category.color }}" aria-hidden="true"></span>
+                {{ category.name }}
+                {% if not category.public %}{{ ux_icon('lucide:lock', {class: 'size-4 text-slate-400', role: 'img', 'aria-label': 'community.access.members'|trans}) }}{% endif %}
+            </h1>
+            {% if category.description %}<p class="mt-1 text-slate-600">{{ category.description }}</p>{% endif %}
+        </div>
+    {% else %}
+        <h1 class="sr-only">{{ ('community.list.' ~ kind)|trans }} – {{ 'community.title'|trans }}</h1>
+        {% if settings.forumAbout and page == 1 and list == 'neueste' %}
+            <div class="markdown mb-4 text-slate-700">{{ settings.forumAbout|markdown }}</div>
+        {% endif %}
+    {% endif %}
+
+    {{ include('community/_nav.html.twig') }}
+
+    {% if topics is null %}
+        {{ ui.empty('community.list.login_hint', 'lucide:user', path('community_login', {slug: slug, next: app.request.pathInfo}), 'community.login.button') }}
+    {% elseif topics|length == 0 %}
+        {% set empty_text = {
+            latest: 'community.list.empty_latest',
+            new: 'community.list.empty_new',
+            unread: 'community.list.empty_unread',
+            top: 'community.list.empty_top',
+        }[kind] %}
+        {% if kind == 'latest' and viewer.canParticipate and (not category or viewer.canCreateTopic(category)) %}
+            {{ ui.empty(empty_text, 'lucide:messages-square', path('community_new_topic', {slug: slug, kategorie: category ? category.slug : null}), 'community.new_topic') }}
+        {% else %}
+            {{ ui.empty(empty_text, 'lucide:messages-square') }}
+        {% endif %}
+    {% else %}
+        <div class="hidden grid-cols-[auto_1fr_4rem_4rem_5rem] gap-x-3 border-b border-slate-200 pb-2 text-xs font-medium text-slate-500 sm:grid" aria-hidden="true">
+            <span class="col-span-2">{{ 'community.topic.column'|trans }}</span>
+            <span class="text-center">{{ 'community.topic.column_replies'|trans }}</span>
+            <span class="text-center">{{ 'community.topic.column_views'|trans }}</span>
+            <span class="text-right">{{ 'community.topic.column_activity'|trans }}</span>
+        </div>
+        <ul role="list" class="divide-y divide-slate-200">
+            {% for topic in topics %}
+                {{ include('community/_topic_row.html.twig', {topic: topic, state: states[topic.id]|default(null), slug: slug, show_category: not category}) }}
+            {% endfor %}
+        </ul>
+        {% set base = category
+            ? path('community_category', {slug: slug, category: category.slug, list: list})
+            : (list == 'neueste' ? path('community_index', {slug: slug}) : path('community_list', {slug: slug, list: list})) %}
+        {{ forum_ui.pagination(page, pages, kind == 'top' ? base ~ '?zeitraum=' ~ period : base) }}
+    {% endif %}
+{% endblock %}

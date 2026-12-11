@@ -1,0 +1,39 @@
+{% extends 'community/_base.html.twig' %}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% block page_title %}{{ 'community.moderation.categories'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    {{ include('community/moderation/_nav.html.twig') }}
+    <p class="mb-4"><a href="{{ path('community_category_new', {slug: slug}) }}" class="btn-primary">{{ ux_icon('lucide:plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.category.new'|trans }}</a></p>
+    {% if list is empty %}
+        {{ ui.empty('community.category.none', 'lucide:folder') }}
+    {% else %}
+        <ul role="list" class="divide-y divide-slate-200 border-y border-slate-200">
+            {% for c in list %}
+                <li class="flex flex-wrap items-center gap-3 py-3">
+                    <span class="size-4 shrink-0 rounded-sm" style="background-color: {{ c.color }}" aria-hidden="true"></span>
+                    <div class="min-w-0 flex-1">
+                        <a href="{{ path('community_category_edit', {slug: slug, id: c.id}) }}" class="font-medium text-slate-900 hover:underline">{{ c.name }}</a>
+                        <p class="text-xs text-slate-500">
+                            {{ c.access.label|trans }}
+                            {% if c.moderatorsOnly %} · {{ 'community.category.moderators_only_short'|trans }}{% endif %}
+                            {% if c.solutions %} · {{ 'community.category.solutions_short'|trans }}{% endif %}
+                            · {{ 'community.category.topics'|trans({'%count%': c.topicCount}) }}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        {% if not loop.first %}{{ ui.post_button(path('community_category_action', {slug: slug, id: c.id, action: 'up'}), 'community', 'community.category.up', {icon: 'lucide:arrow-up', icon_only: true, class: 'btn-icon'}) }}{% endif %}
+                        {% if not loop.last %}{{ ui.post_button(path('community_category_action', {slug: slug, id: c.id, action: 'down'}), 'community', 'community.category.down', {icon: 'lucide:arrow-down', icon_only: true, class: 'btn-icon'}) }}{% endif %}
+                        <a href="{{ path('community_category_edit', {slug: slug, id: c.id}) }}" class="btn-icon" aria-label="{{ 'action.edit'|trans }}: {{ c.name }}" title="{{ 'action.edit'|trans }}">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
+                        {% if c.topicCount == 0 %}
+                            {{ ui.post_button(path('community_category_action', {slug: slug, id: c.id, action: 'delete'}), 'community', 'action.delete', {icon: 'lucide:trash-2', icon_only: true, class: 'btn-icon', confirm: 'community.category.delete_confirm'}) }}
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

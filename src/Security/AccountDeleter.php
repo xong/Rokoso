@@ -19,6 +19,7 @@ use App\Entity\ShelfItem;
 use App\Entity\Signature;
 use App\Entity\User;
 use App\Entity\Watch;
+use App\Repository\CommunityMemberRepository;
 use App\Repository\OrganizationRepository;
 use App\Service\ImageUploader;
 use Doctrine\ORM\EntityManagerInterface;
@@ -34,6 +35,7 @@ final readonly class AccountDeleter
         private OrganizationRepository $organizations,
         private ImageUploader $images,
         private SecurityLog $log,
+        private CommunityMemberRepository $communityMembers,
     ) {
     }
 
@@ -58,6 +60,9 @@ final readonly class AccountDeleter
             ForumTopicRead::class => 'user', MessageRead::class => 'user', MessageUserState::class => 'user',
             AgentToken::class => 'user', OAuthCode::class => 'user'] as $class => $field) {
             $this->em->createQueryBuilder()->delete($class, 'x')->where('x.'.$field.' = :user')->setParameter('user', $user)->getQuery()->execute();
+        }
+        foreach ($this->communityMembers->findAllForUser($user) as $member) {
+            $this->communityMembers->anonymize($member);
         }
         $this->images->remove($user->getAvatar());
         $user->anonymize();

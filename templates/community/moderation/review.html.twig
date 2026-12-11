@@ -1,0 +1,88 @@
+{% extends 'community/_base.html.twig' %}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% block page_title %}{{ 'community.moderation.review'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    {{ include('community/moderation/_nav.html.twig') }}
+
+    {% macro item(post, slug, actions) %}
+        {% import 'community/_macros.html.twig' as forum_ui %}
+        <article class="card p-4" aria-labelledby="review-{{ post.id }}">
+            <header class="flex flex-wrap items-center gap-2 text-sm">
+                {{ forum_ui.avatar(post.author, 'size-7 text-[10px]') }}
+                {{ forum_ui.user_link(post.author, slug) }}
+                {{ forum_ui.time(post.createdAt) }}
+                <span class="text-slate-400" aria-hidden="true">·</span>
+                {{ forum_ui.category(post.topic.category, slug) }}
+            </header>
+            <h3 id="review-{{ post.id }}" class="mt-2 font-medium">
+                <a href="{{ path('community_topic', {slug: slug, id: post.topic.id, number: post.number}) }}#post-{{ post.number }}" class="text-slate-900 hover:underline">{{ post.topic.title }}</a>
+                {% if post.first %}<span class="badge ml-1 bg-slate-100 text-slate-700">{{ 'community.review.new_topic'|trans }}</span>{% else %}<span class="text-sm font-normal text-slate-500">#{{ post.number }}</span>{% endif %}
+            </h3>
+            <div class="markdown mt-2 max-h-72 overflow-y-auto text-sm">{{ post|community_body(slug) }}</div>
+            {{ actions }}
+        </article>
+    {% endmacro %}
+
+    <section aria-labelledby="review-pending" class="mb-8">
+        <h2 id="review-pending" class="mb-3 text-lg font-semibold text-slate-900">{{ 'community.review.pending'|trans }} <span class="text-slate-500">({{ pending|length }})</span></h2>
+        {% if pending is empty %}
+            <p class="text-sm text-slate-600">{{ 'community.review.pending_empty'|trans }}</p>
+        {% else %}
+            <ul role="list" class="space-y-4">
+                {% for post in pending %}
+                    <li>
+                        {% set actions %}
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'approve'}), 'community', 'community.review.approve', {icon: 'lucide:check', class: 'btn-primary'}) }}
+                                {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'reject'}), 'community', 'community.review.reject', {icon: 'lucide:x', confirm: 'community.review.reject_confirm'}) }}
+                                {% if post.author and not post.author.trusted %}
+                                    {{ ui.post_button(path('community_member_action', {slug: slug, id: post.author.id, action: 'trust'}), 'community', 'community.review.trust', {icon: 'lucide:user-check', class: 'btn-ghost'}) }}
+                                {% endif %}
+                            </div>
+                        {% endset %}
+                        {{ _self.item(post, slug, actions) }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    <section aria-labelledby="review-flagged">
+        <h2 id="review-flagged" class="mb-3 text-lg font-semibold text-slate-900">{{ 'community.review.flagged'|trans }} <span class="text-slate-500">({{ flagged|length }})</span></h2>
+        {% if flagged is empty %}
+            <p class="text-sm text-slate-600">{{ 'community.review.flagged_empty'|trans }}</p>
+        {% else %}
+            <ul role="list" class="space-y-4">
+                {% for entry in flagged %}
+                    {% set post = entry.post %}
+                    <li>
+                        {% set actions %}
+                            <ul role="list" class="mt-3 space-y-1 rounded-md bg-amber-50 p-3 text-sm ring-1 ring-amber-200">
+                                {% for flag in entry.flags %}
+                                    <li>
+                                        <span class="font-medium text-amber-900">{{ flag.reason.label|trans }}</span>
+                                        <span class="text-amber-900">– {{ flag.member and not flag.member.deleted ? flag.member.displayName : 'community.deleted_user'|trans }}, {{ forum_ui.time(flag.createdAt) }}</span>
+                                        {% if flag.message %}<p class="text-slate-700">{{ flag.message }}</p>{% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'agree'}), 'community', 'community.review.agree', {icon: 'lucide:eye-off', class: 'btn-primary'}) }}
+                                {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'disagree'}), 'community', 'community.review.disagree', {icon: 'lucide:check'}) }}
+                                {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'delete'}), 'community', 'community.post.delete', {icon: 'lucide:trash-2', class: 'btn-ghost', confirm: 'community.post.delete_confirm'}) }}
+                                {% if post.author and not post.author.deleted and not post.author.suspended %}
+                                    <a href="{{ path('community_suspend', {slug: slug, id: post.author.id}) }}" class="btn-ghost">{{ ux_icon('lucide:user-x', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.suspend.title'|trans }}</a>
+                                {% endif %}
+                            </div>
+                        {% endset %}
+                        {{ _self.item(post, slug, actions) }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'community/_base.html.twig' %}
+
+{% block page_title %}{{ 'community.signup.title'|trans }}{% endblock %}
+
+{% block forum %}
+    <div class="mx-auto grid max-w-4xl gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div>
+            <h1 class="text-2xl font-semibold text-slate-900">{{ 'community.signup.title'|trans }}</h1>
+            <p class="mt-2 text-slate-700">{{ 'community.signup.intro'|trans({'%name%': settings.organization.name}) }}</p>
+            {% if settings.forumAbout %}
+                <div class="markdown mt-4 rounded-md bg-slate-50 p-4 text-sm ring-1 ring-slate-200">{{ settings.forumAbout|markdown }}</div>
+            {% endif %}
+            <p class="mt-4 text-sm text-slate-600">{{ 'community.signup.has_account'|trans }} <a href="{{ path('community_login', {slug: settings.slug}) }}" class="link">{{ 'community.login.button'|trans }}</a></p>
+        </div>
+        <section class="card p-6" aria-labelledby="signup-form-title">
+            <h2 id="signup-form-title" class="sr-only">{{ 'community.signup.title'|trans }}</h2>
+            {{ form_start(form) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.email) }}
+                {{ form_row(form.username) }}
+                {{ form_row(form.name) }}
+                {{ form_row(form.notify) }}
+                {{ include('public/_consent.html.twig') }}
+                {{ form_rest(form) }}
+                <button type="submit" class="btn-primary w-full">{{ 'community.signup.submit'|trans }}</button>
+                <p class="mt-3 text-xs text-slate-500">{{ 'community.signup.mail_hint'|trans }}</p>
+            {{ form_end(form) }}
+        </section>
+    </div>
+{% endblock %}

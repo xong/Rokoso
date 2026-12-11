@@ -1,0 +1,12 @@
+{% if not single %}{{ 'community.mail.digest_intro'|trans({'%count%': items|length, '%org%': organization}) }}
+
+{% endif %}
+{% for item in items %}
+{{ item.text }} ({{ item.date|date('d.m.Y H:i') }})
+{% if item.excerpt %}> {{ item.excerpt }}
+{% endif %}
+{{ item.url }}
+
+{% endfor %}
+{{ 'community.mail.settings'|trans({'%org%': organization}) }} {{ settings_url }}
+{{ include('email/_footer.txt.twig') }}

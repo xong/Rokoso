@@ -33,6 +33,12 @@
                 {{ form_row(form.eventsEnabled) }}
                 {{ form_row(form.subscribeEnabled, {help_translation_parameters: {'%count%': subscribable}}) }}
                 {{ form_row(form.confidentialEnabled, {help_translation_parameters: {'%count%': settings.organization.confidants|length}}) }}
+                {{ form_row(form.forumEnabled) }}
+                {{ form_row(form.forumSignup) }}
+                {{ form_row(form.forumAbout) }}
+                {% if settings.forumEnabled and settings.slug %}
+                    <p class="mb-4 text-sm"><a href="{{ path('community_index', {slug: settings.slug}) }}" class="link" target="_blank" rel="noopener">{{ 'public.settings.forum_open'|trans }}</a></p>
+                {% endif %}
             </fieldset>
             <fieldset class="mb-6">
                 <legend class="mb-2 text-base font-semibold">{{ 'public.settings.appearance'|trans }}</legend>

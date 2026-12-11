@@ -1,0 +1,37 @@
+{% extends 'community/_base.html.twig' %}
+
+{% block page_title %}{{ 'community.flag.title'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set back = path('community_topic', {slug: settings.slug, id: post.topic.id, number: post.number}) ~ '#post-' ~ post.number %}
+    <h1 class="mb-1 text-2xl font-semibold text-slate-900">{{ 'community.flag.title'|trans }}</h1>
+    <p class="mb-4 max-w-3xl text-sm text-slate-600">{{ 'community.flag.intro'|trans }}</p>
+    <blockquote class="mb-4 max-w-3xl border-l-4 border-slate-300 pl-3 text-sm text-slate-700">
+        {{ post.excerpt(300) }}
+        <footer class="mt-1 text-xs text-slate-500"><a href="{{ back }}" class="link">{{ post.topic.title }} · #{{ post.number }}</a></footer>
+    </blockquote>
+    {{ form_start(form, {attr: {class: 'max-w-3xl'}}) }}
+        {{ form_errors(form) }}
+        <fieldset class="mb-4">
+            <legend class="label">{{ form.reason.vars.label|trans }}</legend>
+            <div class="space-y-2">
+                {% for choice in form.reason %}
+                    {% set reason = enum('App\\Enum\\CommunityFlagReason').from(choice.vars.value) %}
+                    <div class="flex items-start gap-2">
+                        {{ form_widget(choice, {attr: {class: 'mt-1 size-4 accent-brand-600', 'aria-describedby': choice.vars.id ~ '_help'}}) }}
+                        <div>
+                            <label for="{{ choice.vars.id }}" class="text-sm font-medium text-slate-800">{{ reason.label|trans }}</label>
+                            <p id="{{ choice.vars.id }}_help" class="text-xs text-slate-500">{{ reason.help|trans }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            {{ form_errors(form.reason) }}
+        </fieldset>
+        {{ form_row(form.message) }}
+        <div class="flex flex-wrap gap-2">
+            <button type="submit" class="btn-primary">{{ ux_icon('lucide:flag', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.flag.submit'|trans }}</button>
+            <a href="{{ back }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

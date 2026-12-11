@@ -1,0 +1,22 @@
+{% extends 'community/_base.html.twig' %}
+
+{% block page_title %}{{ (category.id ? 'community.category.edit' : 'community.category.new')|trans }}{% endblock %}
+
+{% block forum %}
+    {{ include('community/moderation/_nav.html.twig') }}
+    <h2 class="mb-4 text-lg font-semibold text-slate-900">{{ category.id ? category.name : 'community.category.new'|trans }}</h2>
+    {{ form_start(form, {attr: {class: 'max-w-2xl'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.slug) }}
+        {{ form_row(form.description) }}
+        {{ form_row(form.color) }}
+        {{ form_row(form.access) }}
+        {{ form_row(form.moderatorsOnly) }}
+        {{ form_row(form.solutions) }}
+        <div class="flex flex-wrap gap-2">
+            <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
+            <a href="{{ path('community_categories', {slug: settings.slug}) }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

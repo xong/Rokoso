@@ -1,0 +1,69 @@
+{# Reiter (Neueste, Neu, Ungelesen, Top, Kategorien), Kategoriewahl und „Neues Thema“. Variablen: list, category (optional), period #}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% set slug = settings.slug %}
+{% set category = category|default(null) %}
+{% set tabs = [
+    {list: 'neueste', label: 'community.list.latest'},
+    {list: 'neu', label: 'community.list.new', count: forum.new},
+    {list: 'ungelesen', label: 'community.list.unread', count: forum.unread},
+    {list: 'top', label: 'community.list.top'},
+] %}
+
+<div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+    {% if forum.categories|length > 1 or category %}
+        <div data-controller="community-jump" class="shrink-0">
+            <label for="community-category" class="sr-only">{{ 'community.category.choose'|trans }}</label>
+            <select id="community-category" class="input w-auto py-1.5 text-sm" data-action="community-jump#go">
+                <option value="{{ path(list == 'neueste' or list == 'kategorien' ? 'community_index' : 'community_list', list == 'neueste' or list == 'kategorien' ? {slug: slug} : {slug: slug, list: list}) }}">{{ 'community.category.all'|trans }}</option>
+                {% for c in forum.categories %}
+                    <option value="{{ path('community_category', {slug: slug, category: c.slug, list: list == 'kategorien' ? 'neueste' : list}) }}" {{ category and category.id == c.id ? 'selected' }}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    {% endif %}
+
+    <nav aria-label="{{ 'community.list.label'|trans }}" class="-mx-1 flex min-w-0 flex-1 overflow-x-auto">
+        <ul role="list" class="flex gap-1 px-1">
+            {% for tab in tabs %}
+                {% set url = category
+                    ? path('community_category', {slug: slug, category: category.slug, list: tab.list})
+                    : (tab.list == 'neueste' ? path('community_index', {slug: slug}) : path('community_list', {slug: slug, list: tab.list})) %}
+                {% set active = list == tab.list %}
+                {% if viewer.member or tab.count is not defined %}
+                    <li>
+                        <a href="{{ url }}" class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm whitespace-nowrap {{ active ? 'bg-brand-600 font-medium text-white' : 'text-slate-700 hover:bg-slate-100' }}" {% if active %}aria-current="page"{% endif %}>
+                            {{ tab.label|trans }}
+                            {% if tab.count|default(0) > 0 %}<span class="{{ active ? 'text-white/90' : 'text-brand-700' }} font-semibold">({{ tab.count }}<span class="sr-only"> {{ 'community.list.topics'|trans }}</span>)</span>{% endif %}
+                        </a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            {% if not category %}
+                <li>
+                    <a href="{{ path('community_list', {slug: slug, list: 'kategorien'}) }}" class="flex items-center rounded-md px-3 py-1.5 text-sm whitespace-nowrap {{ list == 'kategorien' ? 'bg-brand-600 font-medium text-white' : 'text-slate-700 hover:bg-slate-100' }}" {% if list == 'kategorien' %}aria-current="page"{% endif %}>
+                        {{ 'community.list.categories'|trans }}
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    {% if viewer.canParticipate and (not category or viewer.canCreateTopic(category)) %}
+        <a href="{{ path('community_new_topic', {slug: slug, kategorie: category ? category.slug : null}) }}" class="btn-primary shrink-0">
+            {{ ux_icon('lucide:plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.new_topic'|trans }}
+        </a>
+    {% elseif not viewer.member and not viewer.loggedIn %}
+        <a href="{{ path('community_login', {slug: slug, next: path('community_new_topic', {slug: slug, kategorie: category ? category.slug : null})}) }}" class="btn-primary shrink-0">
+            {{ ux_icon('lucide:plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.new_topic'|trans }}
+        </a>
+    {% endif %}
+</div>
+
+{% if list == 'top' %}
+    <nav aria-label="{{ 'community.period.label'|trans }}" class="mb-4 flex flex-wrap items-center gap-1 text-sm">
+        <span class="mr-1 text-slate-500" aria-hidden="true">{{ 'community.period.label'|trans }}:</span>
+        {% for key in ['woche', 'monat', 'jahr', 'alle'] %}
+            <a href="?zeitraum={{ key }}" class="rounded-full px-3 py-1 {{ period == key ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}" {% if period == key %}aria-current="true"{% endif %}>{{ ('community.period.' ~ key)|trans }}</a>
+        {% endfor %}
+    </nav>
+{% endif %}

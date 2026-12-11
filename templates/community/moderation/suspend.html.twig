@@ -1,0 +1,18 @@
+{% extends 'community/_base.html.twig' %}
+
+{% block page_title %}{{ 'community.suspend.title'|trans }}{% endblock %}
+
+{% block forum %}
+    {{ include('community/moderation/_nav.html.twig') }}
+    <h2 class="mb-1 text-lg font-semibold text-slate-900">{{ 'community.suspend.heading'|trans({'%name%': member.displayName}) }}</h2>
+    <p class="mb-4 max-w-2xl text-sm text-slate-600">{{ 'community.suspend.intro'|trans }}</p>
+    {{ form_start(form, {attr: {class: 'max-w-xl'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.days) }}
+        {{ form_row(form.reason) }}
+        <div class="flex flex-wrap gap-2">
+            <button type="submit" class="btn-danger">{{ ux_icon('lucide:user-x', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.suspend.submit'|trans }}</button>
+            <a href="{{ path('community_user', {slug: settings.slug, username: member.username}) }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

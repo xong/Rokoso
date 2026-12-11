@@ -9,6 +9,7 @@ use App\Entity\PublicTopic;
 use App\Entity\User;
 use App\Form\PublicSettingsFormType;
 use App\Form\PublicTopicFormType;
+use App\Repository\CommunityCategoryRepository;
 use App\Repository\ContactGroupRepository;
 use App\Repository\MailAccountRepository;
 use App\Repository\OrganizationRepository;
@@ -42,7 +43,7 @@ final class PublicSettingsController extends AbstractController
     }
 
     #[Route('', name: 'public_settings')]
-    public function edit(Request $request, Organization $organization, #[CurrentUser] User $user, MailAccountRepository $accounts, ContactGroupRepository $groups, TranslatorInterface $translator): Response
+    public function edit(Request $request, Organization $organization, #[CurrentUser] User $user, MailAccountRepository $accounts, ContactGroupRepository $groups, CommunityCategoryRepository $categories, TranslatorInterface $translator): Response
     {
         $settings = $this->settings->forOrganization($organization);
         $subscribable = \count($groups->findPublicSubscribe($organization));
@@ -53,6 +54,9 @@ final class PublicSettingsController extends AbstractController
         }
         if ($form->isSubmitted() && $form->isValid()) {
             $this->em->persist($settings);
+            if ($settings->isForumEnabled()) {
+                $categories->ensureDefault($organization, $translator->trans('community.category.default_name'), 'allgemein');
+            }
             $this->em->flush();
             $this->addFlash('success', 'flash.saved');
 
