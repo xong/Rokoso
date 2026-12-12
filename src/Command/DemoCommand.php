@@ -231,6 +231,9 @@ final readonly class DemoCommand
         if ($this->createCommunity()) {
             $io->writeln('Forum auf der öffentlichen Seite angelegt (eva@, bert@, lena@rokoso.test, Anmeldung per Link).');
         }
+        if ($this->createLongTopic()) {
+            $io->writeln('Langes Forenthema mit über 100 Antworten angelegt.');
+        }
 
         if ($mails) {
             $transport = Transport::fromDsn('smtp://127.0.0.1:3025?auto_tls=false');
@@ -317,29 +320,11 @@ final readonly class DemoCommand
             $this->em->persist($category);
         }
 
-        // forum-only people sign in with a link, like after the signup
-        $person = function (string $email, string $name): User {
-            $user = $this->users->findOneByEmail($email) ?? (new User())->setEmail($email)->setName($name)->setPassword('');
-            $this->em->persist($user->setVerified(true));
-
-            return $user;
-        };
-        // existing profiles (joined while trying it out) stay as they are
-        $member = function (User $user, string $username, ?string $bio, int $trust = 1) use ($org): CommunityMember {
-            $member = $this->em->getRepository(CommunityMember::class)->findOneBy(['organization' => $org, 'user' => $user, 'deletedAt' => null]);
-            if (null !== $member) {
-                return $member;
-            }
-            $member = (new CommunityMember($org, $user))->setUsername($username)->setName($user->getName())->setBio($bio)->setTrustLevel($trust);
-            $this->em->persist($member);
-
-            return $member;
-        };
-        $mDana = $member($dana, 'dana', 'Vorsitz der Stadtelternvertretung Musterstadt')->setModerator(true);
-        $mKim = $member($kim, 'kim', 'Schriftführung der Stadtelternvertretung');
-        $eva = $member($person('eva@rokoso.test', 'Eva Elternteil'), 'eva', 'Mutter von zwei Kindern an der Grundschule Nord');
-        $bert = $member($person('bert@rokoso.test', 'Bert Beispiel'), 'bert', null);
-        $lena = $member($person('lena@rokoso.test', 'Lena Neumann'), 'lena', null, 0);
+        $mDana = $this->forumMember($org, $dana, 'dana', 'Vorsitz der Stadtelternvertretung Musterstadt')->setModerator(true);
+        $mKim = $this->forumMember($org, $kim, 'kim', 'Schriftführung der Stadtelternvertretung');
+        $eva = $this->forumMember($org, $this->forumUser('eva@rokoso.test', 'Eva Elternteil'), 'eva', 'Mutter von zwei Kindern an der Grundschule Nord');
+        $bert = $this->forumMember($org, $this->forumUser('bert@rokoso.test', 'Bert Beispiel'), 'bert', null);
+        $lena = $this->forumMember($org, $this->forumUser('lena@rokoso.test', 'Lena Neumann'), 'lena', null, 0);
         $this->em->flush();
 
         /** @var list<array{CommunityPost, string}> $dates */
@@ -402,7 +387,158 @@ final readonly class DemoCommand
         // new member: the first topic waits for review by the moderators
         $start($general, $lena, 'Hallo aus der Kita Sonnenschein', 'Hallo, ich bin Lena und seit Kurzem Elternvertreterin in der Kita Sonnenschein. Gibt es hier auch andere Kita-Eltern? Ich würde mich gern über Erfahrungen mit dem Kita-Beirat austauschen.', '-30 minutes');
 
-        // spread the posts over the past weeks
+        $this->backdate($dates, [$welcome, $crossing, $election, $taxis, $council, $party]);
+
+        return true;
+    }
+
+    /**
+     * A long discussion with more than 100 replies (paging, timeline, jumping to unread posts). Added once.
+     *
+     * @return bool whether the topic was created
+     */
+    private function createLongTopic(): bool
+    {
+        $title = 'Ganztag an der Grundschule – wie läuft es bei euch?';
+        $settings = $this->em->getRepository(PublicSettings::class)->findOneBy(['slug' => 'sev-musterstadt']);
+        $category = null === $settings ? null : $this->em->getRepository(CommunityCategory::class)
+            ->findOneBy(['organization' => $settings->getOrganization(), 'slug' => 'allgemein']);
+        if (null === $settings || null === $category || null !== $this->em->getRepository(CommunityTopic::class)->findOneBy(['category' => $category, 'title' => $title])) {
+            return false;
+        }
+        $org = $settings->getOrganization();
+        $members = $this->em->getRepository(CommunityMember::class);
+        $dana = $members->findOneBy(['organization' => $org, 'username' => 'dana']) ?? $members->findOneBy(['organization' => $org, 'moderator' => true]);
+        if (null === $dana) {
+            return false;
+        }
+        $jana = $this->forumMember($org, $this->forumUser('jana@rokoso.test', 'Jana Jakobs'), 'jana', 'Elternvertreterin an der Grundschule Süd');
+        $people = [$jana, $this->forumMember($org, $this->forumUser('tom@rokoso.test', 'Tom Torres'), 'tom', null),
+            $this->forumMember($org, $this->forumUser('mo@rokoso.test', 'Mo Mertens'), 'mo', 'Papa von Zwillingen, 3. Klasse'),
+            $this->forumMember($org, $this->forumUser('sina@rokoso.test', 'Sina Schulz'), 'sina', null),
+            $this->forumMember($org, $this->forumUser('paul@rokoso.test', 'Paul Petersen'), 'paul', 'Hortbeirat')];
+        $this->em->flush();
+        foreach (['eva', 'bert', 'kim'] as $username) {
+            $known = $members->findOneBy(['organization' => $org, 'username' => $username]);
+            if (null !== $known && $known->isTrusted()) {
+                $people[] = $known;
+            }
+        }
+        $as = static fn (CommunityMember $m): Viewer => new Viewer($settings, $m, $m->isModerator());
+
+        $statements = [
+            'Bei uns endet der Ganztag um 16 Uhr, für Berufstätige ist das oft zu früh.',
+            'Das Mittagessen ist seit dem Anbieterwechsel deutlich besser geworden.',
+            'Die Hausaufgabenbetreuung klappt gut, die Kinder kommen fertig nach Hause.',
+            'Leider wechseln die Betreuerinnen und Betreuer sehr oft, das merkt man bei den Kindern.',
+            'Es fehlt ein ruhiger Raum, in den sich die Kinder zurückziehen können.',
+            'Die AGs am Nachmittag sind toll – Chor, Fußball und eine Garten-AG.',
+            'Die Ferienbetreuung gibt es bei uns nur drei Wochen im Sommer, das reicht nicht.',
+            'Ein fester Ansprechpartner für Eltern würde viel helfen.',
+            'Die Kosten für das Essen sind für einige Familien eine echte Hürde.',
+            'Wir haben einen Elternstammtisch zum Ganztag gegründet, der trifft sich einmal im Monat.',
+            'Die Räume sind vormittags Klassenzimmer und nachmittags Betreuung – das ist eng.',
+            'Gut finde ich, dass Lehrkräfte und Hort sich inzwischen regelmäßig absprechen.',
+            'Freitags endet die Betreuung schon um 14 Uhr, das ist für viele schwierig.',
+            'Die Anmeldung lief bei uns komplett digital und war unkompliziert.',
+            'Mein Kind ist nach dem langen Tag oft sehr müde.',
+            'Bewegung kommt zu kurz, der Schulhof ist nachmittags oft gesperrt.',
+            'Die Stadt hat zusätzliche Stellen angekündigt, aber noch ist davon nichts zu sehen.',
+            'Mit dem Rechtsanspruch auf Ganztag werden die Plätze noch knapper, fürchte ich.',
+            'Bei Krankheit im Team fällt die Betreuung manchmal kurzfristig aus.',
+            'Ein Wochenplan per App wäre super, damit man weiß, was nachmittags passiert.',
+            'Die Kinder dürfen das Essen mit aussuchen, das kommt gut an.',
+            'Es gibt zu wenige Plätze, einige Familien stehen auf der Warteliste.',
+            'Das Team gibt sich wirklich Mühe, trotz der schwierigen Lage.',
+            'Wir wünschen uns mehr Ausflüge, gerade in den Ferien.',
+            'Inklusion ist ein großes Thema – am Nachmittag fehlen Schulbegleitungen.',
+            'Der Übergang vom Unterricht in die Betreuung ist oft chaotisch.',
+        ];
+        $reactions = [
+            'Das kann ich nur bestätigen.', 'Spannend, so kenne ich das gar nicht.', 'Genau das ist bei uns auch das Problem.',
+            'Danke für den Tipp, das probiere ich aus!', 'Das sollten wir in den Gesamtelternbeirat mitnehmen.',
+            'Bei uns ist es zum Glück anders.', 'Gute Idee! Wer kümmert sich darum?', 'Das sehe ich etwas anders.',
+        ];
+        $updates = [
+            60 => "**Zwischenstand der Stadtelternvertretung:** Wir haben eure Punkte gesammelt – Betreuungszeiten, Personalwechsel, Ferienbetreuung und Räume – und bringen sie in den Gesamtelternbeirat ein.\n\nDanke für die vielen Beiträge, diskutiert gern weiter!",
+            110 => 'Kurzes Update: Das Schulamt hat zugesagt, die Ferienbetreuung für das nächste Jahr gemeinsam mit uns zu planen. Termine folgen hier.',
+        ];
+
+        /** @var list<array{CommunityPost, string}> $dates */
+        $dates = [];
+        $topic = (new CommunityTopic($category, $jana))->setTitle($title);
+        $first = $this->posting->createTopic($as($jana), $topic, "Seit diesem Schuljahr ist unsere Tochter im Ganztag. Mich interessiert, wie es an anderen Schulen läuft: Wie lange geht die Betreuung, wie ist das Essen, was klappt gut und was nicht?\n\nSammeln wir hier gern alles – die Stadtelternvertretung liest mit.");
+        $dates[] = [$first, '-21 days'];
+        /** @var array<int, array{string, CommunityMember}> $texts */
+        $texts = [];
+        // fixed seed: the same discussion on every run
+        $random = new \Random\Randomizer(new \Random\Engine\Mt19937(2026));
+        $previous = $jana;
+        for ($i = 1; $i <= 125; ++$i) {
+            do {
+                $author = $people[$random->getInt(0, \count($people) - 1)];
+            } while ($author === $previous);
+            $statement = $statements[($i * 7) % \count($statements)];
+            $reaction = $reactions[$i % \count($reactions)];
+            $replyTo = null;
+            if (isset($updates[$i])) {
+                $author = $dana;
+                $body = $updates[$i];
+            } elseif ($i > 5 && 4 === $i % 9) {
+                $replyTo = $i - 1 - $i % 6;
+                $body = '> '.$texts[$replyTo][0]."\n\n".$reaction.' '.$statement;
+            } elseif ($i > 3 && 7 === $i % 13) {
+                $body = '@'.$texts[$i - 2][1]->getUsername().' '.$reaction.' '.$statement;
+            } else {
+                $body = (1 === $i % 4 ? $reaction.' ' : '').$statement.(0 === $i % 3 ? ' '.$statements[($i * 11 + 5) % \count($statements)] : '');
+            }
+            $post = $this->posting->reply($as($author), $topic, $body, $replyTo);
+            // quotes take a sentence that really is in the post
+            $texts[$post->getNumber()] = [isset($updates[$i]) ? explode("\n", $body)[0] : $statement, $author];
+            $dates[] = [$post, \sprintf('-21 days +%d hours', $i * 4)];
+            $likes = [0, 1, 0, 2, 1, 3, 0, 1][$i % 8] + (isset($updates[$i]) ? 4 : 0);
+            $likers = array_values(array_filter($people, static fn (CommunityMember $m): bool => $m !== $author));
+            foreach (\array_slice($random->shuffleArray($likers), 0, $likes) as $liker) {
+                $this->posting->toggleLike($post, $liker);
+            }
+            $previous = $author;
+        }
+        $this->backdate($dates, [$topic]);
+
+        return true;
+    }
+
+    /** Forum-only people sign in with a link, like after the signup */
+    private function forumUser(string $email, string $name): User
+    {
+        $user = $this->users->findOneByEmail($email) ?? (new User())->setEmail($email)->setName($name)->setPassword('');
+        $this->em->persist($user->setVerified(true));
+
+        return $user;
+    }
+
+    /** Existing profiles (joined while trying it out) stay as they are */
+    private function forumMember(Organization $org, User $user, string $username, ?string $bio, int $trust = 1): CommunityMember
+    {
+        $member = $this->em->getRepository(CommunityMember::class)->findOneBy(['organization' => $org, 'user' => $user, 'deletedAt' => null]);
+        if (null === $member) {
+            $member = (new CommunityMember($org, $user))->setUsername($username)->setName($user->getName())->setBio($bio)->setTrustLevel($trust);
+            $this->em->persist($member);
+            // members since three weeks, before the first demo post
+            (new \ReflectionProperty(CommunityMember::class, 'createdAt'))->setValue($member, new \DateTimeImmutable('-3 weeks'));
+        }
+
+        return $member;
+    }
+
+    /**
+     * Spreads the posts over the past weeks (the entities stamp the current time) and updates the topic lists.
+     *
+     * @param list<array{CommunityPost, string}> $dates  post and relative date
+     * @param list<CommunityTopic>               $topics
+     */
+    private function backdate(array $dates, array $topics): void
+    {
         foreach ($dates as [$post, $when]) {
             $at = new \DateTimeImmutable($when);
             $this->em->createQuery('UPDATE App\Entity\CommunityPost p SET p.createdAt = :at WHERE p.id = :id')
@@ -413,15 +549,11 @@ final readonly class DemoCommand
             }
             $this->em->refresh($post);
         }
-        foreach ([$welcome, $crossing, $election, $taxis, $council, $party] as $topic) {
+        foreach ($topics as $topic) {
             $this->em->refresh($topic);
             $this->posting->refresh($topic);
         }
-        $this->em->createQuery('UPDATE App\Entity\CommunityMember m SET m.createdAt = :at WHERE m.organization = :org')
-            ->setParameter('at', new \DateTimeImmutable('-3 weeks'))->setParameter('org', $org)->execute();
         $this->em->flush();
-
-        return true;
     }
 
     private function firstPost(CommunityTopic $topic): CommunityPost
