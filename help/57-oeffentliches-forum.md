@@ -35,7 +35,7 @@ Die ersten Beiträge neuer Mitglieder prüft die Moderation, bevor andere sie se
 - **Gefällt mir**, **Lesezeichen** und **Melden** stehen unter jedem Beitrag.
 - Wer ein Thema eröffnet hat, kann eine Antwort als **Lösung** markieren (wenn die Kategorie das erlaubt).
 - Pro Thema wählt jede Person **Beobachten** (bei jeder Antwort benachrichtigt), **Verfolgen** (erscheint unter „Ungelesen“) oder **Stumm**. Bei **Normal** gibt es nur Benachrichtigungen für Antworten und Erwähnungen.
-- Benachrichtigungen kommen in die Glocke des Forums. Per E-Mail nur, wenn man das in den **Einstellungen** wählt (sofort oder einmal täglich). Jede Mail enthält einen Link zum Abbestellen.
+- Benachrichtigungen kommen in die Glocke des Forums; ein Klick zeigt die neuesten, mit **Alle als gelesen markieren**. Per E-Mail nur, wenn man das in den **Einstellungen** wählt (sofort oder einmal täglich). Jede Mail enthält einen Link zum Abbestellen.
 
 ## Lesen und antworten
 
@@ -45,9 +45,20 @@ Die ersten Beiträge neuer Mitglieder prüft die Moderation, bevor andere sie se
 - **Antworten** öffnet den Editor unten am Rand. Er zeigt, wem du antwortest, und bleibt offen, während du weiterliest. Mit den Knöpfen oben rechts verkleinerst oder vergrößerst du ihn. **Vorschau** zeigt den formatierten Text.
 - Markierst du Text in einem Beitrag, erscheint **Zitieren**. Der Text landet dann als Zitat im Editor.
 - Dein Entwurf bleibt im Browser gespeichert, bis du ihn sendest oder verwirfst. Nach dem Senden springt das Forum zu deiner Antwort.
-- „Antwort an …“ über einem Beitrag klappt den beantworteten Beitrag auf.
+- „Antwort an …“ über einem Beitrag klappt den beantworteten Beitrag auf. **„2 Antworten“** unter einem Beitrag klappt die Antworten darauf auf.
+- Kommen neue Antworten, während du liest, erscheint unten **„1 neue Antwort“**. Ein Klick bringt dich hin.
+- Ein Klick auf die Zahl neben dem Herz zeigt, wem der Beitrag gefällt.
+- Eigene Beiträge bearbeitest du über **… → Bearbeiten** direkt im Editor unten.
 
-**Tastenkürzel:** `j`/`k` nächster/vorheriger Beitrag · `r` auf das Thema antworten · `Umschalt+R` auf den gewählten Beitrag antworten · `l` Gefällt mir · `b` Lesezeichen · `Strg+Enter` senden · `Esc` Editor verkleinern bzw. Auswahl aufheben.
+**Tastenkürzel:** `?` zeigt alle Kürzel · `/` Suche · `g` und ein Buchstabe öffnet eine Liste (`g l` Neueste, `g u` Ungelesen, `g t` Top …) · `j`/`k` nächster/vorheriger Beitrag · `r` auf das Thema antworten · `Umschalt+R` auf den gewählten Beitrag antworten · `q` zitieren · `l` Gefällt mir · `b` Lesezeichen · `Strg+Enter` senden · `Esc` Editor verkleinern bzw. Auswahl aufheben.
+
+## Suchen
+
+Das Suchfeld oben durchsucht Titel und Beiträge. In den Treffern sind die Suchwörter markiert. Auf der Ergebnisseite grenzt du nach **Kategorie** und **Zeitraum** ein oder suchst **nur in Thementiteln und ersten Beiträgen**.
+
+## Hell oder dunkel
+
+Unten auf der Seite wählst du **Hell**, **Dunkel** oder **wie dein Gerät**. Das gilt für die ganze öffentliche Seite und wird im Browser gemerkt – auch ohne Anmeldung.
 
 ## Moderation
 

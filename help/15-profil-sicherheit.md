@@ -5,7 +5,7 @@ routes: [profile_]
 
 Unter **Mein Profil** unten in der Navigation verwaltest du dein Konto.
 
-- **Name und Bild**, dazu das **Farbschema**: hell, dunkel oder wie das Betriebssystem.
+- **Name und Bild**, dazu das **Farbschema**: hell, dunkel oder wie das Betriebssystem. Schneller geht es mit den drei Knöpfen unten in der Seitenleiste.
 - **Passwort** und **E-Mail-Adresse** – eine neue Adresse gilt erst, wenn du sie über den Link in der E-Mail bestätigt hast.
 - **Benachrichtigungen** – siehe [Benachrichtigungen](/help/benachrichtigungen).
 - **Kalender-Abo** – persönlicher Link für deinen Kalender auf Handy oder Rechner.

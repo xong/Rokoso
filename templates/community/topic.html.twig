@@ -17,7 +17,7 @@
     {% set last_date = total > 0 ? (stream|last)[1] : null %}
     {% set topic_url = path('community_topic', {slug: slug, id: topic.id}) %}
     <div data-controller="community-topic community-composer"
-         data-action="community-composer:posted->community-topic#posted keydown@document->community-topic#shortcut"
+         data-action="community-composer:posted->community-topic#posted community-composer:edited->community-topic#edited keydown@document->community-topic#shortcut visibilitychange@document->community-topic#visibility"
          data-community-topic-fragment-url-value="{{ path('community_posts', {slug: slug, id: topic.id}) }}"
          data-community-topic-read-url-value="{{ viewer.member ? path('community_read', {slug: slug, id: topic.id}) : '' }}"
          data-community-topic-topic-url-value="{{ topic_url }}"
@@ -28,6 +28,9 @@
          data-community-topic-dates-value="{{ stream|map(s => s[1])|json_encode }}"
          data-community-topic-position-value="{{ 'community.timeline.position'|trans }}"
          data-community-topic-valuetext-value="{{ 'community.timeline.valuetext'|trans }}"
+         data-community-topic-state-url-value="{{ path('community_state', {slug: slug, id: topic.id}) }}"
+         data-community-topic-new-one-value="{{ 'community.live.new_one'|trans }}"
+         data-community-topic-new-many-value="{{ 'community.live.new_many'|trans }}"
          data-community-composer-reply-label-value="{{ 'community.reply.to'|trans }}"
          data-community-composer-preview-url-value="{{ path('community_preview', {slug: slug}) }}"
          data-community-composer-token-value="{{ token }}"
@@ -35,13 +38,16 @@
          data-community-composer-discard-confirm-value="{{ 'community.composer.discard_confirm'|trans }}"
          data-community-composer-error-value="{{ 'community.composer.error'|trans }}"
          data-community-composer-empty-value="{{ 'community.composer.preview_empty'|trans }}"
-         data-community-composer-posted-value="{{ 'community.composer.posted'|trans }}">
+         data-community-composer-posted-value="{{ 'community.composer.posted'|trans }}"
+         data-community-composer-edit-label-value="{{ 'community.composer.edit_title'|trans }}"
+         data-community-composer-edited-value="{{ 'community.composer.edited'|trans }}"
+         data-community-composer-edit-confirm-value="{{ 'community.composer.edit_discard_confirm'|trans }}">
         <header class="mb-2">
             <h1 class="flex flex-wrap items-center gap-2 text-2xl font-semibold text-balance text-slate-900">
                 {% if topic.pinned %}{{ ux_icon('lucide:pin', {class: 'size-5 text-slate-500', role: 'img', 'aria-label': 'community.topic.pinned'|trans}) }}{% endif %}
                 {% if topic.closed %}{{ ux_icon('lucide:lock', {class: 'size-5 text-slate-500', role: 'img', 'aria-label': 'community.topic.closed'|trans}) }}{% endif %}
                 {% if topic.solution %}{{ ux_icon('lucide:circle-check', {class: 'size-5 text-emerald-600', role: 'img', 'aria-label': 'community.solution.solved'|trans}) }}{% endif %}
-                <span>{{ topic.title }}</span>
+                <span data-community-topic-target="heading">{{ topic.title }}</span>
             </h1>
             <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
                 {{ forum_ui.category(topic.category, slug) }}
@@ -219,6 +225,13 @@
             {% endif %}
         </div>
 
+        {# Neue Antworten anderer während des Lesens (community-topic fragt regelmäßig nach) #}
+        <button type="button" class="community-js-only community-new-pill btn-primary fixed left-1/2 z-30 -translate-x-1/2 rounded-full shadow-lg" hidden
+                data-community-topic-target="newPill" data-action="community-topic#showNew">
+            {{ ux_icon('lucide:arrow-down-to-line', {class: 'size-4', 'aria-hidden': 'true'}) }}
+            <span data-community-topic-target="newLabel"></span>
+        </button>
+
         {# Angedockter Editor (mit JavaScript unten fest, minimierbar); ohne JavaScript ein normales Formular am Ende #}
         {% if form %}
             <section id="antworten" class="community-composer mt-8 scroll-mt-6" data-state="static" aria-labelledby="reply-title"
@@ -226,7 +239,8 @@
                 <div class="community-composer-inner mx-auto flex h-full max-w-4xl flex-col">
                     <div class="community-composer-bar flex items-center gap-2" data-action="click->community-composer#barClick">
                         <h2 id="reply-title" class="flex min-w-0 items-center gap-2 text-lg font-semibold text-slate-900">
-                            {{ ux_icon('lucide:reply', {class: 'size-4 shrink-0 text-slate-500', 'aria-hidden': 'true'}) }}
+                            {{ ux_icon('lucide:reply', {class: 'community-reply-only size-4 shrink-0 text-slate-500', 'aria-hidden': 'true'}) }}
+                            {{ ux_icon('lucide:pencil', {class: 'community-edit-only size-4 shrink-0 text-slate-500', 'aria-hidden': 'true'}) }}
                             <span class="truncate" data-community-composer-target="title" data-default="{{ 'community.composer.reply_topic'|trans({'%title%': topic.title}) }}">{{ 'community.reply.title'|trans }}</span>
                         </h2>
                         <span class="community-js-only ml-auto flex shrink-0 items-center gap-0.5">
@@ -250,7 +264,12 @@
                         <p class="community-composer-note mt-2 text-sm text-slate-600">{{ 'community.topic.closed_moderator'|trans }}</p>
                     {% endif %}
                     {{ form_start(form, {attr: {class: 'community-composer-body mt-2 flex min-h-0 flex-1 flex-col', 'data-community-composer-target': 'form', 'data-action': 'community-composer#submit input->community-composer#changed'}}) }}
-                        <p class="mb-2 flex items-center gap-2 text-sm text-slate-600" data-community-composer-target="replyInfo" {{ form.replyTo.vars.value ? '' : 'hidden' }}>
+                        {# nur beim Bearbeiten des ersten Beitrags: Titel des Themas (ohne Bearbeiten deaktiviert, wird nicht gesendet) #}
+                        <div class="community-edit-only mb-3" data-community-composer-target="editTitle" hidden>
+                            <label for="community-edit-title" class="label">{{ 'community.field.title'|trans }}</label>
+                            <input type="text" id="community-edit-title" class="input" maxlength="200" minlength="5" required disabled data-community-composer-target="titleInput">
+                        </div>
+                        <p class="community-reply-only mb-2 flex items-center gap-2 text-sm text-slate-600" data-community-composer-target="replyInfo" {{ form.replyTo.vars.value ? '' : 'hidden' }}>
                             {{ ux_icon('lucide:corner-down-right', {class: 'size-4', 'aria-hidden': 'true'}) }}
                             <span data-community-composer-target="replyLabel">{{ form.replyTo.vars.value ? 'community.reply.to_number'|trans({'%number%': form.replyTo.vars.value}) : '' }}</span>
                             <button type="button" class="btn-icon size-7" data-action="community-composer#clearReply" aria-label="{{ 'community.reply.clear'|trans }}" title="{{ 'community.reply.clear'|trans }}">
@@ -268,13 +287,17 @@
                         {% endif %}
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="submit" class="btn-primary" data-community-composer-target="submit" aria-keyshortcuts="Control+Enter">
-                                {{ ux_icon('lucide:reply', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.reply.submit'|trans }}
+                                <span class="community-reply-only inline-flex items-center gap-2">{{ ux_icon('lucide:reply', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.reply.submit'|trans }}</span>
+                                <span class="community-edit-only inline-flex items-center gap-2">{{ ux_icon('lucide:check', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.composer.save_edit'|trans }}</span>
                             </button>
                             <button type="button" class="community-js-only btn-secondary" data-action="community-composer#togglePreview" data-community-composer-target="previewToggle" aria-pressed="false">
                                 {{ ux_icon('lucide:eye', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.composer.preview'|trans }}
                             </button>
-                            <button type="button" class="community-js-only btn-ghost text-sm text-slate-600" data-action="community-composer#discard" data-community-composer-target="discard" hidden>
+                            <button type="button" class="community-js-only community-reply-only btn-ghost text-sm text-slate-600" data-action="community-composer#discard" data-community-composer-target="discard" hidden>
                                 {{ 'community.composer.discard'|trans }}
+                            </button>
+                            <button type="button" class="community-edit-only btn-ghost text-sm text-slate-600" data-action="community-composer#cancelEdit">
+                                {{ 'community.composer.cancel_edit'|trans }}
                             </button>
                             <span class="community-js-only ml-auto text-xs text-slate-500 max-sm:hidden">{{ 'community.composer.shortcut'|trans }}</span>
                             <span class="sr-only" role="status" data-community-composer-target="status"></span>

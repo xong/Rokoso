@@ -63,7 +63,7 @@
     <nav aria-label="{{ 'community.period.label'|trans }}" class="mb-4 flex flex-wrap items-center gap-1 text-sm">
         <span class="mr-1 text-slate-500" aria-hidden="true">{{ 'community.period.label'|trans }}:</span>
         {% for key in ['woche', 'monat', 'jahr', 'alle'] %}
-            <a href="?zeitraum={{ key }}" class="rounded-full px-3 py-1 {{ period == key ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}" {% if period == key %}aria-current="true"{% endif %}>{{ ('community.period.' ~ key)|trans }}</a>
+            <a href="?zeitraum={{ key }}" class="rounded-full px-3 py-1 {{ period == key ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}" {% if period == key %}aria-current="true"{% endif %}>{{ ('community.period.' ~ key)|trans }}</a>
         {% endfor %}
     </nav>
 {% endif %}

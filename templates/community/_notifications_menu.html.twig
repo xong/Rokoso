@@ -1,0 +1,27 @@
+{# Menü der Glocke (community_notifications_menu): neueste Benachrichtigungen, „Alle gelesen“, Link zur Seite.
+   Wird als Turbo-Frame geladen, sobald das Menü aufgeht. Variablen: items, unread, slug, back #}
+{% import '_partials/ui.html.twig' as ui %}
+<turbo-frame id="community-bell" target="_top">
+    <div class="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2">
+        <h2 class="text-sm font-semibold text-slate-900">{{ 'community.notifications.title'|trans }}</h2>
+        {% if unread > 0 %}
+            {{ ui.post_button(path('community_notifications_read', {slug: slug}), 'community', 'community.notifications.mark_read', {
+                icon: 'lucide:check-check', icon_only: true, class: 'btn-icon',
+                fields: back ? {back: back} : {},
+            }) }}
+        {% endif %}
+    </div>
+    {% if items is empty %}
+        <p class="flex flex-col items-center gap-2 px-6 py-8 text-center text-sm text-slate-500">
+            {{ ux_icon('lucide:bell', {class: 'size-6 text-slate-300', 'aria-hidden': 'true'}) }}
+            {{ 'community.notifications.empty'|trans }}
+        </p>
+    {% else %}
+        <div class="max-h-[min(28rem,70vh)] overflow-y-auto overscroll-contain">
+            {{ include('community/_notification_items.html.twig', {items: items, slug: slug, compact: true}, with_context = false) }}
+        </div>
+    {% endif %}
+    <a href="{{ path('community_notifications', {slug: slug}) }}" class="flex items-center justify-center gap-1.5 border-t border-slate-100 px-3 py-2 text-sm font-medium text-brand-700 hover:bg-slate-50">
+        {{ 'community.notifications.all'|trans }} {{ ux_icon('lucide:arrow-right', {class: 'size-4', 'aria-hidden': 'true'}) }}
+    </a>
+</turbo-frame>

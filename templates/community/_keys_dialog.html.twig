@@ -1,0 +1,62 @@
+{# Übersicht der Tastenkürzel im Forum (Taste ?), geöffnet von community_keys_controller.js.
+   Die Links mit data-keys sind zugleich die Ziele für „g + Buchstabe“. Variablen: slug, me #}
+<dialog id="community-keys" data-community-keys-target="dialog" aria-labelledby="community-keys-heading"
+        data-action="click->community-keys#backdrop"
+        class="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-xl bg-surface p-0 text-slate-900 shadow-2xl ring-1 ring-slate-200 backdrop:bg-black/40">
+    <div class="flex items-center border-b border-slate-200 px-4 py-3">
+        <h2 id="community-keys-heading" class="font-semibold">{{ 'community.keys.title'|trans }}</h2>
+        <form method="dialog" class="ml-auto">
+            <button type="submit" class="btn-icon" aria-label="{{ 'action.close'|trans }}" autofocus>
+                {{ ux_icon('lucide:x', {class: 'size-4', 'aria-hidden': 'true'}) }}
+            </button>
+        </form>
+    </div>
+    <div class="grid max-h-[70vh] gap-x-8 gap-y-5 overflow-y-auto p-4 sm:grid-cols-2">
+        <section>
+            <h3 class="mb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase">{{ 'community.keys.general'|trans }}</h3>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+                <dt><kbd class="kbd">?</kbd></dt><dd>{{ 'community.keys.help'|trans }}</dd>
+                <dt><kbd class="kbd">/</kbd></dt><dd>{{ 'community.keys.search'|trans }}</dd>
+                <dt><kbd class="kbd">Esc</kbd></dt><dd>{{ 'community.keys.escape'|trans }}</dd>
+            </dl>
+            <h3 class="mt-5 mb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase">{{ 'community.keys.goto'|trans }}</h3>
+            {% set targets = [
+                {keys: 'l', url: path('community_index', {slug: slug}), label: 'community.list.latest'},
+                {keys: 'n', url: path('community_list', {slug: slug, list: 'neu'}), label: 'community.list.new', me: true},
+                {keys: 'u', url: path('community_list', {slug: slug, list: 'ungelesen'}), label: 'community.list.unread', me: true},
+                {keys: 't', url: path('community_list', {slug: slug, list: 'top'}), label: 'community.list.top'},
+                {keys: 'c', url: path('community_list', {slug: slug, list: 'kategorien'}), label: 'community.list.categories'},
+                {keys: 'b', url: path('community_bookmarks', {slug: slug}), label: 'community.bookmarks.title', me: true},
+                {keys: 'a', url: path('community_notifications', {slug: slug}), label: 'community.notifications.title', me: true},
+            ] %}
+            <ul class="grid gap-y-1 text-sm" role="list">
+                {% for target in targets|filter(t => me or not (t.me ?? false)) %}
+                    <li>
+                        <a href="{{ target.url }}" data-keys="g {{ target.keys }}" class="flex items-center gap-4 rounded px-1 py-0.5 hover:bg-slate-50">
+                            <span class="whitespace-nowrap"><kbd class="kbd">g</kbd> <kbd class="kbd">{{ target.keys }}</kbd></span>
+                            {{ target.label|trans }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+        <section>
+            <h3 class="mb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase">{{ 'community.keys.topic'|trans }}</h3>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+                <dt class="whitespace-nowrap"><kbd class="kbd">j</kbd> <kbd class="kbd">k</kbd></dt><dd>{{ 'community.keys.select'|trans }}</dd>
+                {% if me %}
+                    <dt><kbd class="kbd">r</kbd></dt><dd>{{ 'community.keys.reply_topic'|trans }}</dd>
+                    <dt class="whitespace-nowrap"><kbd class="kbd">⇧</kbd> + <kbd class="kbd">r</kbd></dt><dd>{{ 'community.keys.reply_post'|trans }}</dd>
+                    <dt><kbd class="kbd">q</kbd></dt><dd>{{ 'community.keys.quote'|trans }}</dd>
+                    <dt><kbd class="kbd">l</kbd></dt><dd>{{ 'community.keys.like'|trans }}</dd>
+                    <dt><kbd class="kbd">b</kbd></dt><dd>{{ 'community.keys.bookmark'|trans }}</dd>
+                    <dt class="whitespace-nowrap"><kbd class="kbd">Strg</kbd> + <kbd class="kbd">↵</kbd></dt><dd>{{ 'community.keys.send'|trans }}</dd>
+                {% endif %}
+                <dt class="whitespace-nowrap"><kbd class="kbd">Pos1</kbd> <kbd class="kbd">Ende</kbd></dt><dd>{{ 'community.keys.timeline'|trans }}</dd>
+            </dl>
+            {% if not me %}
+                <p class="mt-3 text-xs text-slate-500">{{ 'community.keys.login_hint'|trans }}</p>
+            {% endif %}
+        </section>
+    </div>
+</dialog>

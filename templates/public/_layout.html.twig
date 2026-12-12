@@ -5,7 +5,9 @@
 {% set embed = app.request.query.getBoolean('embed') %}
 {% set org = settings ? settings.organization : null %}
 {% set design = settings ? settings.design.value : 'classic' %}
-{% set page_theme = settings ? settings.scheme.value : 'light' %}
+{# Farbschema der Organisation; Besucher:innen können es per Umschalter im Fuß ändern (Cookie, ThemeController) #}
+{% set visitor_theme = app.request.cookies.get('public_theme') %}
+{% set page_theme = visitor_theme in ['light', 'dark', 'system'] ? visitor_theme : (settings ? settings.scheme.value : 'light') %}
 {# wide: Forum (Themenlisten mit Spalten) #}
 {% set width = wide|default(false) ? 'max-w-5xl' : (design == 'plain' ? 'max-w-2xl' : 'max-w-3xl') %}
 {# Banner und Schlicht: auf der Startseite ist der Name im Kopf die Hauptüberschrift #}
@@ -88,8 +90,9 @@
             {% block content %}{% endblock %}
         </main>
         {% if not embed and org %}
-            <footer class="mx-auto {{ width }} border-t border-slate-200 px-4 py-6 text-xs text-slate-500 {{ design == 'plain' ? 'text-center' }}">
+            <footer class="mx-auto flex {{ width }} flex-wrap items-center gap-3 border-t border-slate-200 px-4 py-6 text-xs text-slate-500 {{ design == 'plain' ? 'justify-center' : 'justify-between' }}">
                 <a href="{{ path('public_privacy', {slug: settings.slug}) }}" class="link">{{ 'public.privacy.title'|trans }}</a>
+                {{ include('_partials/theme_switch.html.twig', {scope: 'public', slug: settings.slug, current: page_theme}) }}
             </footer>
         {% endif %}
     </div>

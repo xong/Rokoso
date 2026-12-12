@@ -24,7 +24,7 @@ Der **unsichtbare Spamschutz** arbeitet mit einem versteckten Feld, einer Mindes
 Unter **Aussehen** legt ihr fest, wie die Seite wirkt:
 
 - **Design** – *Klassisch* (schmale Kopfzeile, Inhalte in Karten), *Banner* (großer farbiger Kopf mit eurem Namen) oder *Schlicht* (zentrierter Kopf, Überschriften mit Serifen, ohne Kästen).
-- **Farbschema** – *Hell*, *Dunkel* oder *Automatisch* (folgt der Einstellung im Gerät der Besucher). Neu eingerichtete Seiten sind hell.
+- **Farbschema** – *Hell*, *Dunkel* oder *Automatisch* (folgt der Einstellung im Gerät der Besucher). Neu eingerichtete Seiten sind hell. Besucher:innen können unten auf der Seite selbst umstellen; ihre Wahl gilt dann nur für sie.
 - **Akzentfarbe** – für Knöpfe, Links und den Banner. Ohne Auswahl gilt die Farbe eurer Organisation.
 
 ## Vertraulicher Kontakt

@@ -7,6 +7,37 @@
 {% block forum %}
     {% set slug = settings.slug %}
     <h1 class="mb-4 text-2xl font-semibold text-slate-900">{{ query ? 'community.search.results'|trans({'%query%': query}) : 'community.search.title'|trans }}</h1>
+    <form method="get" action="{{ path('community_search', {slug: slug}) }}" role="search" data-controller="autosubmit" data-backup="off"
+          class="mb-4 flex flex-wrap items-end gap-3 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200" aria-label="{{ 'community.search.filter'|trans }}">
+        <div class="min-w-48 flex-1">
+            <label for="community-search-q" class="label">{{ 'community.search.label'|trans }}</label>
+            <input type="search" id="community-search-q" name="q" value="{{ query }}" class="input w-full" enterkeyhint="search"
+                   data-community-keys-target="search" aria-keyshortcuts="/" {{ query == '' ? 'autofocus' }}>
+        </div>
+        <div>
+            <label for="community-search-category" class="label">{{ 'community.search.category'|trans }}</label>
+            <select id="community-search-category" name="kategorie" class="input" data-action="autosubmit#submit">
+                <option value="">{{ 'community.search.all_categories'|trans }}</option>
+                {% for c in categories %}
+                    <option value="{{ c.slug }}" {{ filter.kategorie == c.slug ? 'selected' }}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="community-search-period" class="label">{{ 'community.period.label'|trans }}</label>
+            <select id="community-search-period" name="zeitraum" class="input" data-action="autosubmit#submit">
+                {% for key in ['alle', 'jahr', 'monat', 'woche'] %}
+                    <option value="{{ key == 'alle' ? '' : key }}" {{ filter.zeitraum == key ? 'selected' }}>{{ ('community.search.period_' ~ key)|trans }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <label class="flex items-center gap-2 pb-2 text-sm text-slate-700">
+            <input type="checkbox" name="in" value="themen" class="size-4 accent-brand-600" {{ filter.in == 'themen' ? 'checked' }} data-action="autosubmit#submit">
+            {{ 'community.search.topics_only'|trans }}
+        </label>
+        <button type="submit" class="btn-primary">{{ ux_icon('lucide:search', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.search.submit'|trans }}</button>
+    </form>
+
     {% if query == '' %}
         <p class="text-slate-600">{{ 'community.search.hint'|trans }}</p>
     {% elseif results is empty %}
@@ -15,7 +46,7 @@
         <p class="mb-2 text-sm text-slate-500" role="status">{{ 'community.search.count'|trans({'%count%': results|length}) }}</p>
         <ul role="list" class="divide-y divide-slate-200">
             {% for post in results %}
-                {% include 'community/_post_result.html.twig' %}
+                {% include 'community/_post_result.html.twig' with {query: query} %}
             {% endfor %}
         </ul>
     {% endif %}

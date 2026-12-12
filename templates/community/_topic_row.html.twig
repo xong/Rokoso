@@ -1,9 +1,10 @@
-{# Zeile der Themenliste (wie Discourse: Titel, Kategorie, Antworten, Aufrufe, letzte Aktivität). Variablen: topic, state (oder null), slug, show_category #}
+{# Zeile der Themenliste (wie Discourse: Titel, Kategorie, Antworten, Aufrufe, letzte Aktivität). Variablen: topic, state (oder null), slug, show_category, posters (Beteiligte, optional: eigene Spalte ab lg) #}
 {% import 'community/_macros.html.twig' as forum_ui %}
 {% set unread = state ? max(0, topic.highestNumber - state.lastRead) : 0 %}
 {% set is_new = viewer.member and not state and topic.createdAt > viewer.member.createdAt %}
 {% set target = state and unread > 0 ? path('community_topic', {slug: slug, id: topic.id, number: state.lastRead + 1}) ~ '#post-' ~ (state.lastRead + 1) : path('community_topic', {slug: slug, id: topic.id}) %}
-<li class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 py-3 sm:grid-cols-[auto_1fr_4rem_4rem_5rem] sm:items-center {{ topic.deleted ? 'opacity-60' }}">
+{% set posters = posters|default(null) %}
+<li class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 py-3 sm:grid-cols-[auto_1fr_4rem_4rem_5rem] sm:items-center {{ posters is not null ? 'lg:grid-cols-[auto_1fr_8rem_4rem_4rem_5rem]' }} {{ topic.deleted ? 'opacity-60' }}">
     <div class="row-span-2 sm:row-span-1">{{ forum_ui.avatar(topic.author, 'size-9 text-xs') }}</div>
     <div class="min-w-0">
         <p class="flex flex-wrap items-center gap-x-1.5 text-base leading-snug">
@@ -26,6 +27,14 @@
             </span>
         </p>
     </div>
+    {% if posters is not null %}
+        <p class="hidden justify-end -space-x-1.5 lg:flex">
+            {% for member in posters %}
+                <span title="{{ member.displayName }}" class="rounded-full ring-2 ring-surface">{{ forum_ui.avatar(member, 'size-7 text-[10px]') }}</span>
+            {% endfor %}
+            <span class="sr-only">{{ 'community.topic.posters'|trans({'%names%': posters|map(m => m.displayName)|join(', ')}) }}</span>
+        </p>
+    {% endif %}
     <p class="hidden text-center text-sm sm:block {{ topic.replyCount > 0 ? 'font-medium text-slate-800' : 'text-slate-500' }}">
         {{ topic.replyCount }}<span class="sr-only"> {{ 'community.topic.replies'|trans({'%count%': topic.replyCount}) }}</span>
     </p>

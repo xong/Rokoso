@@ -12,7 +12,7 @@ final class SurveyTest extends AppTestCase
     {
         $this->createOrganization($this->login());
         $this->client->request('GET', '/surveys/new');
-        self::assertSelectorTextContains('form', 'im nächsten Schritt');
+        self::assertSelectorTextContains('main form', 'im nächsten Schritt');
 
         $this->client->submitForm('Weiter zu den Fragen', ['survey_form[title]' => 'Schulweg']);
         self::assertResponseRedirects();

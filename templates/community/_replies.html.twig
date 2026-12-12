@@ -1,0 +1,30 @@
+{# Antworten auf einen Beitrag, unter ihm aufgeklappt (community_replies). Variablen: replies, topic, viewer, slug #}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% if replies is empty %}
+    <p class="text-sm text-slate-500">{{ 'community.replies.none'|trans }}</p>
+{% else %}
+    <ol role="list" class="space-y-3">
+        {% for reply in replies %}
+            {% set author = reply.author %}
+            <li class="flex gap-2.5">
+                {{ forum_ui.avatar(author, 'size-7 text-[10px]') }}
+                <div class="min-w-0 flex-1">
+                    <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-slate-500">
+                        {{ forum_ui.user_link(author, slug, 'font-medium text-slate-800 hover:underline') }}
+                        {{ forum_ui.time(reply.createdAt) }}
+                        {% if reply.pending %}<span class="badge bg-amber-100 text-amber-900">{{ 'community.topic.pending'|trans }}</span>{% endif %}
+                        <a href="{{ path('community_topic', {slug: slug, id: topic.id, number: reply.number}) }}#post-{{ reply.number }}" class="link ml-auto"
+                           data-action="community-topic#jump" data-community-topic-number-param="{{ reply.number }}">
+                            {{ 'community.replies.jump'|trans({'%number%': reply.number}) }}
+                        </a>
+                    </p>
+                    {% if reply.hidden or reply.deleted %}
+                        <p class="mt-1 text-sm italic text-slate-500">{{ (reply.deleted ? 'community.post.deleted' : 'community.replies.hidden')|trans }}</p>
+                    {% else %}
+                        <div class="markdown mt-1 text-sm">{{ reply|community_body(slug) }}</div>
+                    {% endif %}
+                </div>
+            </li>
+        {% endfor %}
+    </ol>
+{% endif %}

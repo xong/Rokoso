@@ -18,19 +18,29 @@
         </p>
     {% endif %}
 
+    <div data-controller="community-keys" data-action="keydown@document->community-keys#key:capture turbo:morph@document->community-keys#reveal">
     <div class="mb-6 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-4">
         <a href="{{ path('community_index', {slug: slug}) }}" class="mr-auto flex items-center gap-2 text-lg font-semibold text-slate-900">
             {{ ux_icon('lucide:messages-square', {class: 'size-5 text-brand-700', 'aria-hidden': 'true'}) }}
             {{ 'community.title'|trans }}
         </a>
 
+        {# auf der Suchseite steht das Suchfeld mit den Filtern im Inhalt #}
+        {% if app.request.attributes.get('_route') != 'community_search' %}
         <form method="get" action="{{ path('community_search', {slug: slug}) }}" role="search" class="order-last w-full sm:order-none sm:w-auto">
             <label for="community-search" class="sr-only">{{ 'community.search.label'|trans }}</label>
             <div class="relative">
                 {{ ux_icon('lucide:search', {class: 'pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-slate-400', 'aria-hidden': 'true'}) }}
-                <input type="search" id="community-search" name="q" value="{{ query|default('') }}" class="input pl-8 sm:w-56" placeholder="{{ 'community.search.placeholder'|trans }}" enterkeyhint="search">
+                <input type="search" id="community-search" name="q" value="{{ query|default('') }}" class="input pl-8 sm:w-56" placeholder="{{ 'community.search.placeholder'|trans }}" enterkeyhint="search"
+                       data-community-keys-target="search" aria-keyshortcuts="/">
             </div>
         </form>
+        {% endif %}
+
+        <button type="button" class="btn-icon max-sm:hidden" hidden data-community-keys-target="button" data-action="community-keys#open" aria-haspopup="dialog" aria-keyshortcuts="?"
+                aria-label="{{ 'community.keys.title'|trans }}" title="{{ 'community.keys.title'|trans }} (?)">
+            {{ ux_icon('lucide:keyboard', {class: 'size-5', 'aria-hidden': 'true'}) }}
+        </button>
 
         {% if me %}
             {% if viewer.moderator %}
@@ -40,11 +50,22 @@
                     {% if forum.review > 0 %}<span class="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-amber-500 px-1 text-[10px] leading-4 font-semibold text-white" aria-hidden="true">{{ forum.review }}</span>{% endif %}
                 </a>
             {% endif %}
-            <a href="{{ path('community_notifications', {slug: slug}) }}" class="btn-icon relative" title="{{ 'community.notifications.title'|trans }}"
-               aria-label="{{ 'community.notifications.title'|trans }}{% if forum.notifications > 0 %} ({{ 'community.notifications.unread'|trans({'%count%': forum.notifications}) }}){% endif %}">
-                {{ ux_icon('lucide:bell', {class: 'size-5', 'aria-hidden': 'true'}) }}
-                {% if forum.notifications > 0 %}<span class="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[10px] leading-4 font-semibold text-white" aria-hidden="true">{{ forum.notifications }}</span>{% endif %}
-            </a>
+            <details class="relative" data-controller="dropdown" data-action="keydown.esc->dropdown#close">
+                <summary class="btn-icon relative cursor-pointer list-none [&::-webkit-details-marker]:hidden" title="{{ 'community.notifications.title'|trans }}"
+                         aria-label="{{ 'community.notifications.title'|trans }}{% if forum.notifications > 0 %} ({{ 'community.notifications.unread'|trans({'%count%': forum.notifications}) }}){% endif %}">
+                    {{ ux_icon('lucide:bell', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                    {% if forum.notifications > 0 %}<span class="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[10px] leading-4 font-semibold text-white" aria-hidden="true">{{ forum.notifications }}</span>{% endif %}
+                </summary>
+                <div class="absolute right-0 z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-lg bg-surface shadow-lg ring-1 ring-slate-200">
+                    {# lädt erst beim Öffnen; ohne JavaScript bleibt der Link zur Seite #}
+                    <turbo-frame id="community-bell" loading="lazy" target="_top"
+                                 src="{{ path('community_notifications_menu', {slug: slug, back: app.request.requestUri}) }}">
+                        <a href="{{ path('community_notifications', {slug: slug}) }}" class="flex items-center justify-center gap-1.5 px-3 py-3 text-sm font-medium text-brand-700 hover:bg-slate-50">
+                            {{ 'community.notifications.all'|trans }} {{ ux_icon('lucide:arrow-right', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                        </a>
+                    </turbo-frame>
+                </div>
+            </details>
             <details class="relative" data-controller="dropdown" data-action="keydown.esc->dropdown#close">
                 <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full p-0.5 hover:ring-2 hover:ring-slate-200 [&::-webkit-details-marker]:hidden"
                          aria-label="{{ 'community.menu.label'|trans({'%name%': me.displayName}) }}" title="{{ me.displayName }}">
@@ -69,6 +90,10 @@
                     {% for item in menu_items %}
                         <li><a href="{{ item.url }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">{{ ux_icon(item.icon, {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }} {{ item.label|trans }}</a></li>
                     {% endfor %}
+                    <li class="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-2 text-slate-700">
+                        <span aria-hidden="true">{{ 'user.theme.label'|trans }}</span>
+                        {{ include('_partials/theme_switch.html.twig', {scope: 'public', slug: slug, current: page_theme}) }}
+                    </li>
                     <li class="border-t border-slate-100">
                         <a href="{{ path('app_logout', {back: app.request.pathInfo}) }}" data-turbo="false" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">{{ ux_icon('lucide:log-out', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }} {{ 'nav.logout'|trans }}</a>
                     </li>
@@ -92,4 +117,7 @@
     {% endif %}
 
     {% block forum %}{% endblock %}
+
+    {{ include('community/_keys_dialog.html.twig') }}
+    </div>
 {% endblock %}

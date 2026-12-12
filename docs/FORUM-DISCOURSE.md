@@ -27,8 +27,8 @@ Discourse fühlt sich an wie **ein durchgehendes Gespräch** mit einem Editor, d
 | Weiterlesen | Thema öffnet beim zuletzt gelesenen Beitrag; Sprung „zuletzt gelesen“ in der Zeitleiste | Liste verlinkt auf `lastRead+1`, sonst nichts | B | erledigt |
 | Gelesen-Status | zählt Beiträge, die wirklich im Blick waren | ganze Seite gilt beim Öffnen als gelesen | B | erledigt |
 | Ende des Themas | Fußleiste: Antworten, Lesezeichen, Teilen, Benachrichtigungsstufe; darunter „Vorgeschlagene Themen“ | Benachrichtigungsstufe und Moderation, keine Vorschläge | B | erledigt |
-| Tastatur | `j`/`k`, `r`, `Umschalt+R`, `l`, `b`, `#`, `?` | keine Kürzel | B | erledigt: `j`/`k`, `r`, `Umschalt+R`, `l`, `b`, Esc (ohne `#` und `?`) |
-| Neue Beiträge während des Lesens | Hinweis „1 neue Antwort“ live | nur nach Neuladen | C | offen |
+| Tastatur | `j`/`k`, `r`, `Umschalt+R`, `l`, `b`, `#`, `?` | keine Kürzel | B | erledigt: `j`/`k`, `r`, `Umschalt+R`, `q`, `l`, `b`, Esc, `?`, `/`, `g`+Buchstabe (ohne `#`) |
+| Neue Beiträge während des Lesens | Hinweis „1 neue Antwort“ live | nur nach Neuladen | C | erledigt (Abfrage alle 30 s, Zahl im Tab-Titel) |
 
 ## Beiträge
 
@@ -38,8 +38,8 @@ Discourse fühlt sich an wie **ein durchgehendes Gespräch** mit einem Editor, d
 | Aktionen ohne Seitensprung | Like, Lesezeichen usw. ändern nur den Beitrag | POST mit Umleitung; mit Endlos-Strom würde die Seite springen | A | erledigt |
 | Link teilen | kopiert den Beitragslink | nur der Zeitstempel als Link | B | erledigt |
 | „Antwort an“ | Klick klappt den beantworteten Beitrag direkt darüber auf | Link springt (oft auf eine andere Seite) | B | erledigt |
-| Antworten auf einen Beitrag | „2 Antworten“ unter dem Beitrag, klappt sie auf | fehlt | C | offen |
-| Wer hat geliked | Klick auf die Zahl zeigt die Avatare | nur die Zahl | C | offen |
+| Antworten auf einen Beitrag | „2 Antworten“ unter dem Beitrag, klappt sie auf | fehlt | C | erledigt |
+| Wer hat geliked | Klick auf die Zahl zeigt die Avatare | nur die Zahl | C | erledigt |
 | Hervorhebung | angesprungener Beitrag kurz farbig hinterlegt | fehlt | A | erledigt |
 
 ## Editor (Antworten)
@@ -53,27 +53,27 @@ Discourse fühlt sich an wie **ein durchgehendes Gespräch** mit einem Editor, d
 | Entwurf | wird gespeichert, überlebt Neuladen | öffentliche Seiten haben die Formularsicherung abgeschaltet | B | erledigt (im Browser) |
 | Nach dem Senden | Editor schließt, neuer Beitrag erscheint im Strom und wird hervorgehoben | Umleitung auf die letzte Seite, Turbo verliert `#post-n`, man landet nicht bei der Antwort | A | erledigt |
 | Strg+Enter / Esc | senden / minimieren | fehlt | B | erledigt |
-| Bearbeiten im Editor | Bearbeiten öffnet denselben Editor | eigene Seite | C | offen |
+| Bearbeiten im Editor | Bearbeiten öffnet denselben Editor | eigene Seite | C | erledigt (Seite bleibt als Rückfall ohne JavaScript) |
 
 ## Themenlisten, Kategorien, Kopf
 
 | Punkt | Discourse | Rokoso vorher | Prio | Status |
 |---|---|---|---|---|
-| Spalten | Thema, Teilnehmende (Avatare), Antworten, Aufrufe, Aktivität | ein Avatar (Ersteller:in) | C | offen |
-| Neu/ungelesen | blauer Punkt für neue Themen, Zahl für ungelesene Antworten | Zahl vorhanden, kein Punkt für neue Themen | C | offen |
+| Spalten | Thema, Teilnehmende (Avatare), Antworten, Aufrufe, Aktivität | ein Avatar (Ersteller:in) | C | erledigt (bis zu 5 Beteiligte ab breiten Bildschirmen) |
+| Neu/ungelesen | blauer Punkt für neue Themen, Zahl für ungelesene Antworten | Zahl vorhanden, kein Punkt für neue Themen | C | erledigt (Abzeichen „Neu“ statt Punkt – lesbar ohne Farbe) |
 | Kategorie-Abzeichen | Farbiges Kästchen + Name | Farbpunkt + Name | – | passt |
 | Kopf | Suche, Glocke, Avatar-Menü | vorhanden | – | passt |
-| Benachrichtigungen | Aufklappmenü an der Glocke | eigene Seite | C | offen |
+| Benachrichtigungen | Aufklappmenü an der Glocke | eigene Seite | C | erledigt (Menü lädt beim Öffnen, Seite bleibt) |
 
 ## Weitere Bereiche
 
-- **Suche**: Treffer mit Auszug, aber ohne Hervorhebung der Suchwörter und ohne Filter (Kategorie, Zeitraum). Prio C, offen.
+- **Suche**: Treffer mit Auszug um die Fundstelle, Suchwörter markiert, Filter nach Kategorie, Zeitraum und „nur Themen“. Erledigt. Discourse hat zusätzlich Operatoren wie `@name` oder `#kategorie` im Suchfeld – bewusst nicht, die Filter sind für Eltern verständlicher.
 - **Profile**: Kennzahlen, Beiträge und Themen sind da. Es fehlen „Likes erhalten/gegeben“ als Liste und das Abzeichen-System. Prio C, bewusst klein gehalten.
 - **Moderation**: Prüfwarteschlange, Meldungen, Sperren und Verschieben sind da. Sie sind funktional sinnvoller als Discourse für kleine Vereine, deshalb kein Handlungsbedarf.
 - **Mobil**:
   - Seitenzahlen und Knopfreihen brechen um.
   - Neu: Fortschrittsbalken unten, Editor fast im Vollbild, Aktionen ins „…“-Menü verschoben.
-- **Dunkelmodus**: läuft über die Farbvariablen. Neue Elemente nutzen `bg-surface`.
+- **Dunkelmodus**: läuft über die Farbvariablen. Neue Elemente nutzen `bg-surface`. Umschalter Hell/System/Dunkel unten im Forum und auf der öffentlichen Seite (Cookie, auch ohne Konto).
 - **Ohne JavaScript**:
   - Blätterlinks bleiben als Rückfall, auch für Suchmaschinen.
   - Antworten funktioniert über das Formular am Ende.
@@ -88,3 +88,11 @@ Discourse fühlt sich an wie **ein durchgehendes Gespräch** mit einem Editor, d
 - `POST /vorschau` rendert die Vorschau.
 - Antworten per fetch liefern JSON mit der Nummer.
 - Beitragsaktionen mit Header `X-Community-Fragment` liefern den neu gerenderten Beitrag.
+
+## Nachtrag (Entscheidung 103)
+
+- `GET /t/{id}/stand` liefert Nummern und Daten aller sichtbaren Beiträge für den Live-Hinweis.
+- `GET /t/{id}/beitrag/{n}/antworten` und `GET /beitrag/{id}/likes` liefern Fragmente zum Aufklappen.
+- Bearbeiten im Editor: `community_post_edit` mit `Accept: application/json` (GET lädt Text und Titel, POST speichert, 422 bei Fehlern).
+- `community_keys_controller.js` für Kürzel auf allen Forenseiten, `_keys_dialog.html.twig` als Übersicht.
+- Glocke: `<details>` mit lazy Turbo-Frame `community_notifications_menu`.

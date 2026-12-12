@@ -363,4 +363,23 @@ final class PublicTest extends AppTestCase
         self::assertSelectorExists(\sprintf('[data-design="plain"][style="--org-color: %s"]', $this->org->getColor()));
         self::assertSelectorTextContains('header h1', 'SEV Musterstadt');
     }
+
+    public function testVisitorsChooseTheirOwnColorScheme(): void
+    {
+        $crawler = $this->client->request('GET', '/p/sev-test');
+        self::assertSelectorExists('form[data-controller="theme-switch"] button[value="light"][aria-pressed="true"]');
+
+        $this->client->submit($crawler->filter('form[data-controller="theme-switch"] button[value="dark"]')->form());
+        self::assertResponseRedirects('/p/sev-test');
+        $cookie = $this->client->getCookieJar()->get('public_theme', '/p');
+        self::assertSame('dark', $cookie?->getValue());
+        $this->client->followRedirect();
+        self::assertSelectorExists('html[data-theme="dark"]', 'the choice of the visitor beats the scheme of the page');
+        self::assertSelectorExists('form[data-controller="theme-switch"] button[value="dark"][aria-pressed="true"]');
+
+        // unknown values change nothing, and the way back stays on this site
+        $this->client->request('POST', '/p/sev-test/farbschema', ['theme' => 'pink', 'back' => '//evil.example']);
+        self::assertResponseRedirects('/p/sev-test');
+        self::assertSame('dark', $this->client->getCookieJar()->get('public_theme', '/p')?->getValue());
+    }
 }

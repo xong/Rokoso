@@ -1,0 +1,20 @@
+{# Benachrichtigungen als Liste – Seite „Benachrichtigungen“ und Menü der Glocke. Variablen: items, slug, compact (Menü) #}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% set compact = compact|default(false) %}
+<ul role="list" class="divide-y divide-slate-200 {{ compact ? 'text-sm' }}">
+    {% for n in items %}
+        <li class="relative flex gap-3 {{ compact ? 'px-3 py-2.5 hover:bg-slate-50' : 'py-3' }} {{ n.read ? '' : (compact ? 'bg-brand-50' : 'bg-brand-50 -mx-2 px-2 rounded-md') }}">
+            <span class="mt-0.5 grid {{ compact ? 'size-7' : 'size-8' }} shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600">{{ ux_icon(n.type.icon, {class: 'size-4', 'aria-hidden': 'true'}) }}</span>
+            <div class="min-w-0 flex-1">
+                <a href="{{ path('community_topic', {slug: slug, id: n.topic.id, number: n.post.number}) }}#post-{{ n.post.number }}"
+                   class="text-sm text-slate-800 {{ compact ? 'after:absolute after:inset-0' : 'hover:underline' }} {{ n.read ? '' : 'font-medium' }}">
+                    {% if not n.read %}<span class="sr-only">{{ 'community.notifications.new'|trans }}: </span>{% endif %}
+                    {{ ('community.notification.' ~ n.type.value)|trans({'%actor%': n.actor and not n.actor.deleted ? n.actor.displayName : 'community.someone'|trans, '%topic%': n.topic.title}) }}
+                </a>
+                <p class="mt-0.5 {{ compact ? 'line-clamp-1 text-xs' : 'line-clamp-2 text-sm' }} text-slate-600">{{ n.post.excerpt(compact ? 90 : 160) }}</p>
+                <p class="mt-0.5 text-xs text-slate-500">{{ forum_ui.time(n.createdAt) }}</p>
+            </div>
+            {% if not n.read and compact %}<span class="mt-2 size-2 shrink-0 rounded-full bg-brand-600" aria-hidden="true"></span>{% endif %}
+        </li>
+    {% endfor %}
+</ul>

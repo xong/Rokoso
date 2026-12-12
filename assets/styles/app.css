@@ -234,6 +234,7 @@
 @layer components {
     :root:not([data-community-stream]) .community-js-only { display: none !important; }
     :root[data-community-stream] .community-pager { display: none; }
+    :root[data-community-stream] .community-no-js { display: none; }
     /* Nachladen gleicht community-topic selbst aus; Chrome liest die Verankerung des Fensters auch von body */
     :root[data-community-stream], :root[data-community-stream] body { overflow-anchor: none; }
 
@@ -277,6 +278,19 @@
     .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write > div > .relative { flex: 1; min-height: 4rem; }
     .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write textarea { height: 100% !important; resize: none; }
     .community-composer-spacer { height: var(--composer-height, 0px); }
+    /* Bearbeiten im Editor (data-mode="edit"): Antwort-Teile aus, Bearbeiten-Teile an */
+    .community-composer[data-mode="edit"] .community-reply-only,
+    .community-composer:not([data-mode="edit"]) .community-edit-only { display: none !important; }
+    .community-composer[data-mode="edit"] { border-top-color: var(--color-amber-500); }
+
+    /* Hinweis „n neue Antworten“ über dem Editor */
+    .community-new-pill { bottom: calc(var(--composer-height, 0px) + 1rem + env(safe-area-inset-bottom)); }
+    .community-new-pill:not([hidden]) { animation: community-pill-in 0.25s ease-out; }
+    /* nur transform – die Mitte setzt Tailwind über die Eigenschaft translate */
+    @keyframes community-pill-in { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
+
+    /* Suchtreffer markiert */
+    .community-mark { border-radius: 0.125rem; background: var(--color-amber-100); color: inherit; padding-inline: 0.0625rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

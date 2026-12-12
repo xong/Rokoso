@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Community\Viewer;
 use App\Entity\CommunityBookmark;
+use App\Entity\CommunityCategory;
 use App\Entity\CommunityFlag;
 use App\Entity\CommunityLike;
 use App\Entity\CommunityMember;
@@ -98,6 +99,54 @@ class CommunityPostRepository extends ServiceEntityRepository
         return array_map(static fn (array $row): array => [(int) $row['number'], $row['createdAt']->getTimestamp()], $rows);
     }
 
+    /**
+     * Number of answers ("Antwort an") per post the viewer sees. Like Discourse, a single answer that is
+     * the very next post is left out – it already stands right below.
+     *
+     * @param list<int> $numbers
+     *
+     * @return array<int, int> number => answers
+     */
+    public function replyCounts(Viewer $viewer, CommunityTopic $topic, array $numbers): array
+    {
+        if ([] === $numbers) {
+            return [];
+        }
+        /** @var list<array{number: int, replyTo: int}> $rows */
+        $rows = $this->inTopicQuery($viewer, $topic)
+            ->select('p.number', 'p.replyTo')
+            ->resetDQLPart('join')
+            ->andWhere('p.replyTo IN (:numbers)')->setParameter('numbers', $numbers)
+            ->getQuery()->getArrayResult();
+        $replies = [];
+        foreach ($rows as $row) {
+            $replies[(int) $row['replyTo']][] = (int) $row['number'];
+        }
+        $counts = [];
+        foreach ($replies as $number => $list) {
+            if (1 < \count($list) || $list[0] !== $number + 1) {
+                $counts[$number] = \count($list);
+            }
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Answers to a post (expanded below it).
+     *
+     * @return list<CommunityPost>
+     */
+    public function replies(Viewer $viewer, CommunityTopic $topic, int $number, int $limit = 50): array
+    {
+        /* @var list<CommunityPost> */
+        return $this->inTopicQuery($viewer, $topic)
+            ->andWhere('p.replyTo = :number')->setParameter('number', $number)
+            ->orderBy('p.number', \SortDirection::Ascending)
+            ->setMaxResults($limit)
+            ->getQuery()->getResult();
+    }
+
     public function countInTopic(Viewer $viewer, CommunityTopic $topic): int
     {
         return (int) $this->inTopicQuery($viewer, $topic)->select('COUNT(p.id)')->getQuery()->getSingleScalarResult();
@@ -143,13 +192,24 @@ class CommunityPostRepository extends ServiceEntityRepository
     }
 
     /**
-     * Full-text search (title and text) in the topics the viewer may see.
+     * Words of a search (at least two characters, at most five words) – also used to mark the hits.
+     *
+     * @return list<string>
+     */
+    public static function searchWords(string $query): array
+    {
+        return \array_slice(array_values(array_filter(preg_split('/\s+/u', trim($query)) ?: [], static fn (string $w): bool => mb_strlen($w) >= 2)), 0, 5);
+    }
+
+    /**
+     * Full-text search (title and text) in the topics the viewer may see, optionally in one category,
+     * since a date or only in the first posts (topics).
      *
      * @return list<CommunityPost>
      */
-    public function search(Viewer $viewer, string $query, int $limit = 50): array
+    public function search(Viewer $viewer, string $query, int $limit = 50, ?CommunityCategory $category = null, ?\DateTimeImmutable $since = null, bool $topicsOnly = false): array
     {
-        $words = array_slice(array_filter(preg_split('/\s+/', trim($query)) ?: [], static fn (string $w): bool => mb_strlen($w) >= 2), 0, 5);
+        $words = self::searchWords($query);
         if ([] === $words) {
             return [];
         }
@@ -163,6 +223,15 @@ class CommunityPostRepository extends ServiceEntityRepository
             ->andWhere('t.pending = false')
             ->orderBy('p.createdAt', \SortDirection::Descending)
             ->setMaxResults($limit);
+        if (null !== $category) {
+            $qb->andWhere('t.category = :category')->setParameter('category', $category);
+        }
+        if (null !== $since) {
+            $qb->andWhere('p.createdAt >= :since')->setParameter('since', $since);
+        }
+        if ($topicsOnly) {
+            $qb->andWhere('p.number = 1');
+        }
         foreach ($words as $i => $word) {
             $qb->andWhere(\sprintf('p.body LIKE :w%1$d OR (p.number = 1 AND t.title LIKE :w%1$d)', $i))
                 ->setParameter('w'.$i, '%'.addcslashes($word, '%_').'%');
@@ -303,15 +372,75 @@ class CommunityPostRepository extends ServiceEntityRepository
     }
 
     /**
-     * Who liked a post (names under the post).
+     * Who liked a post (avatars below the post), first likes first; left profiles are skipped.
      *
-     * @return list<string>
+     * @return list<CommunityMember>
      */
-    public function likers(CommunityPost $post, int $limit = 20): array
+    public function likers(CommunityPost $post, int $limit = 50): array
     {
-        return array_values(array_map(strval(...), $this->getEntityManager()->createQuery(
-            'SELECT m.username FROM App\Entity\CommunityLike l JOIN l.member m WHERE l.post = :post ORDER BY l.createdAt ASC',
-        )->setParameter('post', $post)->setMaxResults($limit)->getSingleColumnResult()));
+        /** @var list<CommunityLike> $likes */
+        $likes = $this->getEntityManager()->createQuery(
+            'SELECT l, m, u FROM App\Entity\CommunityLike l JOIN l.member m LEFT JOIN m.user u WHERE l.post = :post ORDER BY l.createdAt ASC',
+        )->setParameter('post', $post)->setMaxResults($limit)->getResult();
+
+        return array_values(array_filter(array_map(static fn (CommunityLike $l): CommunityMember => $l->getMember(), $likes), static fn (CommunityMember $m): bool => !$m->isDeleted()));
+    }
+
+    /**
+     * Who takes part in the listed topics (like the avatars of the Discourse topic list): the author first,
+     * then the others by their latest post. One query for the whole page; hidden, pending and deleted posts do not count.
+     *
+     * @param iterable<CommunityTopic> $topics
+     *
+     * @return array<int, list<CommunityMember>> topic id => up to $limit members
+     */
+    public function posters(iterable $topics, int $limit = 5): array
+    {
+        $authors = [];
+        foreach ($topics as $topic) {
+            $authors[(int) $topic->getId()] = $topic->getAuthor();
+        }
+        if ([] === $authors) {
+            return [];
+        }
+        /** @var list<array{topic: int, member: int, last: int}> $rows */
+        $rows = $this->getEntityManager()->createQuery(
+            'SELECT IDENTITY(p.topic) AS topic, IDENTITY(p.author) AS member, MAX(p.number) AS last FROM App\Entity\CommunityPost p
+             WHERE p.topic IN (:topics) AND p.author IS NOT NULL AND p.deletedAt IS NULL AND p.pending = false AND p.hiddenAt IS NULL
+             GROUP BY p.topic, p.author ORDER BY last DESC',
+        )->setParameter('topics', array_keys($authors))->getArrayResult();
+
+        $ids = [];
+        foreach ($rows as $row) {
+            $topicId = (int) $row['topic'];
+            $memberId = (int) $row['member'];
+            if ($memberId !== $authors[$topicId]?->getId() && \count($ids[$topicId] ?? []) < $limit - 1) {
+                $ids[$topicId][] = $memberId;
+            }
+        }
+        $members = [];
+        $wanted = array_merge([], ...array_values($ids));
+        if ([] !== $wanted) {
+            /** @var list<CommunityMember> $found */
+            $found = $this->getEntityManager()->createQuery('SELECT m, u FROM App\Entity\CommunityMember m LEFT JOIN m.user u WHERE m.id IN (:ids)')
+                ->setParameter('ids', array_unique($wanted))->getResult();
+            foreach ($found as $member) {
+                $members[(int) $member->getId()] = $member;
+            }
+        }
+
+        $posters = [];
+        foreach ($authors as $topicId => $author) {
+            $list = null !== $author && !$author->isDeleted() ? [$author] : [];
+            foreach ($ids[$topicId] ?? [] as $id) {
+                if (isset($members[$id]) && !$members[$id]->isDeleted()) {
+                    $list[] = $members[$id];
+                }
+            }
+            $posters[$topicId] = $list;
+        }
+
+        return $posters;
     }
 
     private function moderationQuery(Organization $organization): QueryBuilder

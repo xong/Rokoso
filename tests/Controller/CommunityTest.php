@@ -389,6 +389,21 @@ final class CommunityTest extends AppTestCase
         return (string) $crawler->filter('[data-community-topic-token-value]')->attr('data-community-topic-token-value');
     }
 
+    /**
+     * Sends JSON like the docked editor and returns the decoded answer.
+     *
+     * @param array<string, string> $data
+     *
+     * @return array<mixed>
+     */
+    private function postJson(string $url, array $data): array
+    {
+        $this->client->request('POST', $url, [], [], ['HTTP_ACCEPT' => 'application/json', 'CONTENT_TYPE' => 'application/json'], (string) json_encode($data));
+        $answer = json_decode((string) $this->client->getResponse()->getContent(), true);
+
+        return \is_array($answer) ? $answer : [];
+    }
+
     public function testEndlessTopicViewLoadsPostsAndTracksReading(): void
     {
         $anna = $this->createUser('anna-stream@example.org', 'Anna');
@@ -487,6 +502,175 @@ final class CommunityTest extends AppTestCase
         self::assertSame([1], $this->numbers($crawler));
         self::assertSame('true', $crawler->filter('[data-shortcut="like"]')->attr('aria-pressed'));
         self::assertSame(1, $this->em()->getRepository(CommunityPost::class)->find($first->getId())?->getLikeCount());
+    }
+
+    public function testRepliesLikersAndLiveStateOfATopic(): void
+    {
+        $anna = $this->createUser('anna-live@example.org', 'Anna');
+        $ben = $this->createUser('ben-live@example.org', 'Ben');
+        $this->member($anna, 'anna');
+        $benMember = $this->member($ben, 'ben');
+        $this->login($anna);
+        $topic = $this->createTopic('Antworten aufklappen');
+        $id = $topic->getId();
+        $this->addReplies($topic, $benMember, 2);
+        // #3 answers #1 – not the very next post, so #1 shows "1 Antwort"
+        $third = $this->em()->getRepository(CommunityPost::class)->findOneBy(['topic' => $id, 'number' => 3]);
+        $first = $this->em()->getRepository(CommunityPost::class)->findOneBy(['topic' => $id, 'number' => 1]);
+        self::assertNotNull($third);
+        self::assertNotNull($first);
+        $third->setReplyTo(1);
+        $this->em()->flush();
+
+        $this->login($ben);
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$id);
+        $token = $this->token($crawler);
+        $toggle = $crawler->filter('#post-1 [aria-controls="post-1-replies"]');
+        self::assertCount(1, $toggle);
+        self::assertStringContainsString('1 Antwort', $toggle->text());
+        self::assertCount(0, $crawler->filter('[aria-controls="post-2-replies"]'));
+
+        $crawler = $this->client->request('GET', (string) $toggle->attr('data-url'));
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('Antwort Nummer 3', $crawler->text());
+        self::assertSelectorExists('[data-community-topic-number-param="3"]');
+
+        // who liked it, opened below the post
+        $this->client->request('POST', '/p/sev-test/forum/beitrag/'.$first->getId().'/like', ['_token' => $token]);
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/beitrag/'.$first->getId().'/likes');
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $crawler->filter('a[href="/p/sev-test/forum/u/ben"]'));
+
+        // the live state lists numbers and dates for "n neue Antworten"
+        $this->client->request('GET', '/p/sev-test/forum/t/'.$id.'/stand');
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        $state = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertSame([1, 2, 3], array_column($state['stream'], 0));
+        self::assertSame('Antworten aufklappen', $state['title']);
+    }
+
+    public function testEditingInTheDockedEditorByJson(): void
+    {
+        $anna = $this->createUser('anna-edit@example.org', 'Anna');
+        $ben = $this->createUser('ben-edit@example.org', 'Ben');
+        $this->member($anna, 'anna');
+        $this->member($ben, 'ben');
+        $this->login($anna);
+        $topic = $this->createTopic('Bearbeiten im Editor', 'Der erste Text des Themas.');
+        $first = $this->em()->getRepository(CommunityPost::class)->findOneBy(['topic' => $topic->getId(), 'number' => 1]);
+        self::assertNotNull($first);
+        $url = '/p/sev-test/forum/beitrag/'.$first->getId().'/bearbeiten';
+        $json = ['HTTP_ACCEPT' => 'application/json', 'CONTENT_TYPE' => 'application/json'];
+
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        $token = $this->token($crawler);
+        self::assertSelectorExists('[data-action~="community-composer#edit"][data-community-composer-url-param="'.$url.'"]');
+
+        $this->client->request('GET', $url, [], [], $json);
+        self::assertResponseIsSuccessful();
+        self::assertSame(
+            ['body' => 'Der erste Text des Themas.', 'title' => 'Bearbeiten im Editor', 'number' => 1],
+            json_decode((string) $this->client->getResponse()->getContent(), true),
+        );
+
+        $this->postJson($url, ['_token' => 'falsch', 'body' => 'Neu', 'title' => 'Neuer Titel']);
+        self::assertResponseStatusCodeSame(403);
+        $errors = $this->postJson($url, ['_token' => $token, 'body' => 'Ein neuer Text.', 'title' => 'Kurz']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertArrayHasKey('errors', $errors);
+        self::assertNotEmpty($errors['errors']);
+
+        $data = $this->postJson($url, ['_token' => $token, 'body' => 'Ein **neuer** Text.', 'title' => 'Bearbeitet im Editor']);
+        self::assertResponseIsSuccessful();
+        self::assertSame(1, $data['number']);
+        self::assertSame('Bearbeitet im Editor', $data['title']);
+        self::assertStringContainsString('<strong>neuer</strong>', $data['html']);
+        self::assertStringContainsString('id="post-1"', $data['html']);
+        $this->em()->clear();
+        self::assertSame('Bearbeitet im Editor', $this->em()->getRepository(CommunityTopic::class)->find($topic->getId())?->getTitle());
+
+        // others may not edit
+        $this->login($ben);
+        $this->client->request('GET', $url, [], [], $json);
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testSearchHighlightsAndFiltersTheHits(): void
+    {
+        $anna = $this->createUser('anna-search@example.org', 'Anna');
+        $this->member($anna, 'anna');
+        $this->login($anna);
+        $topic = $this->createTopic('Ferienbetreuung im Sommer', 'Gibt es eine Ferienbetreuung an der Grundschule?');
+        $org = $this->em()->find(Organization::class, $this->org->getId()) ?? throw new \LogicException();
+        $this->em()->persist((new CommunityCategory($org))->setName('Schule')->setSlug('schule'));
+        $this->em()->flush();
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        $this->client->submit($crawler->filter('form[action$="/antworten"]')->form(['reply[body]' => str_repeat('Lange Einleitung ohne das Wort. ', 5).'Die Ferienbetreuung <b>beginnt</b> im Juli.']));
+        self::assertResponseRedirects();
+
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/suche?q=ferienbetreuung');
+        self::assertResponseIsSuccessful();
+        self::assertCount(2, $crawler->filter('main a.font-medium[href*="#post-"]'));
+        self::assertSame('Ferienbetreuung', $crawler->filter('mark.community-mark')->first()->text());
+        // the reply starts the snippet just before the hit and keeps its HTML escaped
+        $snippet = $crawler->filter('main li')->reduce(static fn (Crawler $li): bool => str_contains($li->text(), 'Juli'));
+        self::assertStringStartsWith('…', $snippet->filter('p.text-sm')->text());
+        self::assertCount(0, $snippet->filter('b'));
+        // the header search gives way to the search field with filters
+        self::assertCount(0, $crawler->filter('#community-search'));
+        self::assertCount(1, $crawler->filter('#community-search-q[value="ferienbetreuung"]'));
+
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/suche?q=ferienbetreuung&in=themen');
+        self::assertCount(1, $crawler->filter('main a.font-medium[href*="#post-"]'));
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/suche?q=ferienbetreuung&kategorie=schule');
+        self::assertCount(0, $crawler->filter('main a.font-medium[href*="#post-"]'));
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/suche?q=ferienbetreuung&kategorie=allgemein&zeitraum=woche');
+        self::assertCount(2, $crawler->filter('main a.font-medium[href*="#post-"]'));
+        self::assertCount(1, $crawler->filter('#community-search-category option[value="allgemein"][selected]'));
+        // unknown filter values are ignored, empty ones dropped by the EmptyQueryListener
+        $this->client->request('GET', '/p/sev-test/forum/suche?q=ferienbetreuung&kategorie=gibtsnicht&zeitraum=morgen');
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testBellMenuAndPostersOfTheTopicList(): void
+    {
+        $anna = $this->createUser('anna-bell@example.org', 'Anna');
+        $ben = $this->createUser('ben-bell@example.org', 'Ben');
+        $this->member($anna, 'anna');
+        $this->member($ben, 'ben');
+        $this->login($anna);
+        $topic = $this->createTopic('Glocke und Beteiligte');
+
+        $this->login($ben);
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        $this->client->submit($crawler->filter('form[action$="/antworten"]')->form(['reply[body]' => 'Hallo @anna, ich bin dabei.']));
+        $crawler = $this->client->request('GET', '/p/sev-test/forum');
+        $row = $crawler->filter('main li')->reduce(static fn (Crawler $li): bool => str_contains($li->text(), 'Glocke und Beteiligte'));
+        // the author of the topic first, then the others by their last post
+        self::assertSame(['anna', 'ben'], $row->filter('span.ring-surface[title]')->each(static fn (Crawler $c): string => (string) $c->attr('title')));
+
+        $this->login($anna);
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        self::assertCount(1, $crawler->filter('turbo-frame#community-bell[loading="lazy"]'));
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/benachrichtigungen/neueste?back=/p/sev-test/forum/t/'.$topic->getId());
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        self::assertStringContainsString('ben hat dich in „Glocke und Beteiligte“ erwähnt', $crawler->filter('turbo-frame#community-bell')->text());
+
+        // "Alle gelesen" returns to the page the menu was opened on – but only to a local path
+        $form = $crawler->filter('form[action$="/benachrichtigungen/gelesen"]')->form();
+        self::assertSame('/p/sev-test/forum/t/'.$topic->getId(), $form->getValues()['back']);
+        $this->client->submit($form);
+        self::assertResponseRedirects('/p/sev-test/forum/t/'.$topic->getId());
+        $this->client->submit($form, ['back' => '//evil.example/']);
+        self::assertResponseRedirects('/p/sev-test/forum/benachrichtigungen');
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/benachrichtigungen/neueste');
+        self::assertCount(0, $crawler->filter('form[action$="/benachrichtigungen/gelesen"]'));
+
+        $this->client->request('GET', '/logout');
+        $this->client->request('GET', '/p/sev-test/forum/benachrichtigungen/neueste');
+        self::assertResponseRedirects();
     }
 
     public function testModeratorsManageCategoriesAndSuspend(): void

@@ -3,3 +3,4 @@ import './stimulus_bootstrap.js';
 import './pwa.js';
 import './autogrow.js';
 import './form_backup.js';
+import './theme.js';

@@ -31,7 +31,7 @@
         {% if not category.public %}{{ ux_icon('lucide:lock', {class: 'size-3 text-slate-400', 'aria-label': 'community.access.members'|trans, role: 'img'}) }}{% endif %}
     {% endset %}
     {% if link %}
-        <a href="{{ path('community_category', {slug: slug, category: category.slug}) }}" class="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 hover:underline">{{ inner }}</a>
+        <a href="{{ path('community_category', {slug: slug, category: category.slug}) }}" class="-my-1 inline-flex items-center gap-1.5 py-1 text-xs text-slate-600 hover:text-slate-900 hover:underline">{{ inner }}</a>
     {% else %}
         <span class="inline-flex items-center gap-1.5 text-xs text-slate-600">{{ inner }}</span>
     {% endif %}

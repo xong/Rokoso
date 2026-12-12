@@ -1,5 +1,4 @@
 {% extends 'community/_base.html.twig' %}
-{% import 'community/_macros.html.twig' as forum_ui %}
 {% import '_partials/ui.html.twig' as ui %}
 
 {% block page_title %}{{ 'community.notifications.title'|trans }}{% endblock %}
@@ -15,20 +14,6 @@
     {% if items is empty %}
         {{ ui.empty('community.notifications.empty', 'lucide:bell') }}
     {% else %}
-        <ul role="list" class="divide-y divide-slate-200">
-            {% for n in items %}
-                <li class="flex gap-3 py-3 {{ n.read ? '' : 'bg-brand-50 -mx-2 px-2 rounded-md' }}">
-                    <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600">{{ ux_icon(n.type.icon, {class: 'size-4', 'aria-hidden': 'true'}) }}</span>
-                    <div class="min-w-0 flex-1">
-                        <a href="{{ path('community_topic', {slug: slug, id: n.topic.id, number: n.post.number}) }}#post-{{ n.post.number }}" class="text-sm text-slate-800 hover:underline {{ n.read ? '' : 'font-medium' }}">
-                            {% if not n.read %}<span class="sr-only">{{ 'community.notifications.new'|trans }}: </span>{% endif %}
-                            {{ ('community.notification.' ~ n.type.value)|trans({'%actor%': n.actor and not n.actor.deleted ? n.actor.displayName : 'community.someone'|trans, '%topic%': n.topic.title}) }}
-                        </a>
-                        <p class="mt-0.5 line-clamp-2 text-sm text-slate-600">{{ n.post.excerpt(160) }}</p>
-                        <p class="mt-0.5 text-xs text-slate-500">{{ forum_ui.time(n.createdAt) }}</p>
-                    </div>
-                </li>
-            {% endfor %}
-        </ul>
+        {{ include('community/_notification_items.html.twig', {items: items, slug: slug}, with_context = false) }}
     {% endif %}
 {% endblock %}

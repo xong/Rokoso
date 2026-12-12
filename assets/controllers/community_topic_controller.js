@@ -7,6 +7,8 @@ import * as Turbo from '@hotwired/turbo';
  * - die Zeitleiste (Desktop) bzw. die Fortschrittsanzeige (mobil) zeigt die Position und springt per Klick, Ziehen oder Tasten,
  * - die Adresse folgt dem gelesenen Beitrag (/t/{id}/{nummer}), gelesene Beiträge meldet community_read,
  * - Aktionen an Beiträgen (Gefällt mir, Lesezeichen, Löschen …) ersetzen nur den Beitrag,
+ * - neue Antworten anderer erscheinen beim Lesen als „n neue Antworten“ (community_state, alle 30 Sekunden bei sichtbarem Tab),
+ * - im Editor bearbeitete Beiträge ersetzen nur sich selbst (community-composer:edited),
  * - Tastenkürzel: j/k Beitrag vor/zurück, r antworten, Umschalt+r auf den Beitrag antworten, l Gefällt mir, b Lesezeichen.
  * Ohne JavaScript bleiben Seitenzahlen und normale Formulare.
  */
@@ -16,9 +18,10 @@ document.addEventListener('turbo:visit', (event) => {
 });
 
 const LOAD_MARGIN = 800;
+const POLL_INTERVAL = 30000;
 
 export default class extends Controller {
-    static targets = ['list', 'post', 'before', 'after', 'status', 'track', 'handle', 'fill', 'label', 'date', 'panel', 'range', 'pill', 'bar', 'pillLabel'];
+    static targets = ['list', 'post', 'before', 'after', 'status', 'track', 'handle', 'fill', 'label', 'date', 'panel', 'range', 'pill', 'bar', 'pillLabel', 'heading', 'newPill', 'newLabel'];
     static values = {
         fragmentUrl: String,
         readUrl: String,
@@ -30,6 +33,9 @@ export default class extends Controller {
         dates: Array,
         position: String,
         valuetext: String,
+        stateUrl: String,
+        newOne: String,
+        newMany: String,
     };
 
     connect() {
@@ -40,6 +46,8 @@ export default class extends Controller {
         this.loading = { before: false, after: false };
         this.current = 0;
         this.read = this.lastReadValue;
+        this.fresh = [];
+        this.polledAt = Date.now();
         this.sentRead = this.lastReadValue;
         this.dateFormat = new Intl.DateTimeFormat(document.documentElement.lang || 'de', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -84,6 +92,7 @@ export default class extends Controller {
             this.observeSentinels();
             this.update();
         });
+        this.schedulePoll();
     }
 
     disconnect() {
@@ -98,6 +107,8 @@ export default class extends Controller {
         this.frame = null;
         clearTimeout(this.readTimer);
         clearTimeout(this.keyTimer);
+        clearTimeout(this.pollTimer);
+        this.pollTimer = null;
         window.removeEventListener('scroll', this.onScroll);
         window.removeEventListener('resize', this.onScroll);
         window.removeEventListener('pagehide', this.onLeave);
@@ -299,6 +310,127 @@ export default class extends Controller {
         }
     }
 
+    /* Links auf Beiträge desselben Themas (Bezug, aufgeklappte Antworten) springen ohne Neuladen */
+    jump(event) {
+        const number = Number(event.params.number);
+        if (!number || !this.observer) {
+            return;
+        }
+        event.preventDefault();
+        this.jumpTo(number, { highlight: true, focus: true });
+    }
+
+    /* Im Editor bearbeiteter Beitrag: nur ihn ersetzen, beim ersten Beitrag auch den Titel */
+    edited(event) {
+        const { number, html, title, message } = event.detail;
+        const post = this.postElement(number);
+        const [replacement] = this.parse(html ?? '');
+        if (post && replacement) {
+            post.replaceWith(replacement);
+            this.highlight(replacement);
+            this.focusPost(replacement);
+        }
+        this.setTitle(title);
+        if (message) {
+            this.announce(message);
+        }
+    }
+
+    setTitle(title) {
+        if (!title || !this.hasHeadingTarget) {
+            return;
+        }
+        const old = this.headingTarget.textContent;
+        if (old !== title) {
+            this.headingTarget.textContent = title;
+            document.title = document.title.replace(old, title);
+        }
+    }
+
+    /* ---------- Neue Antworten (live) ---------- */
+
+    schedulePoll() {
+        clearTimeout(this.pollTimer);
+        if (this.stateUrlValue && this.observer) {
+            this.pollTimer = setTimeout(() => this.poll(), POLL_INTERVAL);
+        }
+    }
+
+    visibility() {
+        if (document.visibilityState === 'visible' && this.observer && Date.now() - this.polledAt > POLL_INTERVAL / 2) {
+            this.poll();
+        }
+    }
+
+    async poll() {
+        clearTimeout(this.pollTimer);
+        if (document.visibilityState !== 'visible') {
+            // im Hintergrund nicht fragen; visibility() holt es beim Zurückkehren nach
+            this.polledAt = 0;
+
+            return;
+        }
+        this.polledAt = Date.now();
+        try {
+            const response = await fetch(this.stateUrlValue, { headers: { Accept: 'application/json' } });
+            if (response.ok) {
+                this.applyState(await response.json());
+            }
+        } catch {
+            // beim nächsten Mal wieder
+        }
+        this.schedulePoll();
+    }
+
+    applyState({ stream, title }) {
+        if (!this.observer || !Array.isArray(stream) || stream.length === 0) {
+            return;
+        }
+        const known = new Set(this.streamValue);
+        const added = stream.map((entry) => entry[0]).filter((number) => !known.has(number) && number > this.maxNumber());
+        this.streamValue = stream.map((entry) => entry[0]);
+        this.datesValue = stream.map((entry) => entry[1]);
+        this.setTitle(title);
+        if (added.length === 0) {
+            this.render(this.indexOf(this.current));
+
+            return;
+        }
+        this.fresh = [...new Set([...this.fresh, ...added])];
+        // Ende geladen: der Platzhalter lädt die neuen Beiträge, sobald er ins Bild kommt
+        if (this.hasAfterTarget && this.afterTarget.hidden && this.lastNumber() < this.maxNumber()) {
+            this.afterTarget.hidden = false;
+            this.observeSentinels();
+        }
+        this.update();
+        this.renderFresh(true);
+    }
+
+    renderFresh(announce = false) {
+        if (!this.hasNewPillTarget) {
+            return;
+        }
+        this.fresh = this.fresh.filter((number) => number > this.read);
+        const count = this.fresh.length;
+        this.newPillTarget.hidden = count === 0;
+        if (count === 0) {
+            return;
+        }
+        const label = (count === 1 ? this.newOneValue : this.newManyValue).replace('%count%', String(count));
+        this.newLabelTarget.textContent = label;
+        if (announce) {
+            this.announce(label);
+        }
+    }
+
+    showNew() {
+        const first = Math.min(...this.fresh);
+        this.newPillTarget.hidden = true;
+        if (Number.isFinite(first)) {
+            this.jumpTo(first, { highlight: true, focus: true });
+        }
+    }
+
     /* ---------- Position, Adresse, gelesen ---------- */
 
     update() {
@@ -331,6 +463,9 @@ export default class extends Controller {
         }
         if (!this.dragging && !this.keyTimer && !this.rangeActive) {
             this.render(this.indexOf(current));
+        }
+        if (this.fresh.length > 0) {
+            this.renderFresh();
         }
     }
 
@@ -595,6 +730,9 @@ export default class extends Controller {
                 break;
             case 'b':
                 selected?.querySelector('[data-shortcut="bookmark"]')?.click();
+                break;
+            case 'q':
+                (selected ?? this.postElement(this.current))?.querySelector('[data-shortcut="quote"]')?.click();
                 break;
             case 'Escape':
                 if (!selected) {

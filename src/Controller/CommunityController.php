@@ -88,6 +88,51 @@ final class CommunityController extends AbstractCommunityController
         return $this->render('community/_posts.html.twig', $this->postContext($viewer, $topic, $list));
     }
 
+    /**
+     * Current stream of a topic (numbers and dates of the visible posts): the topic view asks every now and then
+     * and shows "n neue Antworten", like Discourse.
+     */
+    #[Route('/t/{id<\d+>}/stand', name: 'community_state', methods: ['GET'])]
+    public function state(string $slug, int $id): Response
+    {
+        $viewer = $this->context->viewer($slug);
+        $topic = $this->findTopic($viewer, $id);
+
+        $response = $this->json(['stream' => $this->posts->stream($viewer, $topic), 'title' => $topic->getTitle()]);
+        $response->headers->set('Cache-Control', 'no-store');
+
+        return $response;
+    }
+
+    /** Answers to a post, expanded below it ("3 Antworten"). */
+    #[Route('/t/{id<\d+>}/beitrag/{number<\d+>}/antworten', name: 'community_replies', methods: ['GET'])]
+    public function replies(string $slug, int $id, int $number): Response
+    {
+        $viewer = $this->context->viewer($slug);
+        $topic = $this->findTopic($viewer, $id);
+
+        return $this->render('community/_replies.html.twig', [
+            'viewer' => $viewer,
+            'slug' => $slug,
+            'topic' => $topic,
+            'replies' => $this->posts->replies($viewer, $topic, $number),
+        ]);
+    }
+
+    /** Who liked a post (opens below the post when the number is clicked). */
+    #[Route('/beitrag/{id<\d+>}/likes', name: 'community_likers', methods: ['GET'])]
+    public function likers(string $slug, int $id): Response
+    {
+        $viewer = $this->context->viewer($slug);
+        $post = $this->findPost($viewer, $id);
+
+        return $this->render('community/_likers.html.twig', [
+            'slug' => $slug,
+            'post' => $post,
+            'likers' => $this->posts->likers($post),
+        ]);
+    }
+
     /** Reading position of the endless topic view (posts that were in view). */
     #[Route('/t/{id<\d+>}/gelesen', name: 'community_read', methods: ['POST'])]
     public function read(Request $request, string $slug, int $id): Response
@@ -152,12 +197,7 @@ final class CommunityController extends AbstractCommunityController
             return $this->redirect($this->postUrl($viewer, $post));
         }
         if ($json) {
-            $errors = [];
-            foreach ($form->getErrors(true) as $error) {
-                $errors[] = $error->getMessage();
-            }
-
-            return $this->json(['errors' => array_values(array_unique($errors))], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->formErrors($form);
         }
 
         $last = (int) ceil(max(1, $this->posts->countInTopic($viewer, $topic)) / CommunityPostRepository::PER_PAGE);
@@ -213,15 +253,39 @@ final class CommunityController extends AbstractCommunityController
         if (!$viewer->canEdit($post)) {
             throw $this->createAccessDeniedException();
         }
-        $form = $this->createForm(PostEditType::class, ['body' => $post->getBody(), 'title' => $post->getTopic()->getTitle()], [
+        $topic = $post->getTopic();
+        // the docked editor of the topic view loads and saves by fetch (JSON) and replaces only the post
+        $json = \in_array('application/json', $request->getAcceptableContentTypes(), true);
+        if ($json && $request->isMethod('GET')) {
+            return $this->json(['body' => $post->getBody(), 'title' => $post->isFirst() ? $topic->getTitle() : null, 'number' => $post->getNumber()]);
+        }
+        $form = $this->createForm(PostEditType::class, ['body' => $post->getBody(), 'title' => $topic->getTitle()], [
             'with_title' => $post->isFirst(),
-            'mentions' => $members->mentionNames($viewer->getOrganization(), $post->getTopic()),
+            'mentions' => $members->mentionNames($viewer->getOrganization(), $topic),
+            // fetch sends the token of the forum instead
+            'csrf_protection' => !$json,
         ]);
-        $form->handleRequest($request);
+        if ($json && $request->isMethod('POST')) {
+            $this->checkToken($request, 'community');
+            $payload = $request->getPayload();
+            $form->submit(['body' => $payload->getString('body')] + ($post->isFirst() ? ['title' => $payload->getString('title')] : []));
+        } else {
+            $form->handleRequest($request);
+        }
         if ($form->isSubmitted() && $form->isValid()) {
             $this->posting->edit($post, (string) $form->get('body')->getData(), $post->isFirst() ? (string) $form->get('title')->getData() : null);
+            if ($json) {
+                return $this->json([
+                    'number' => $post->getNumber(),
+                    'title' => $topic->getTitle(),
+                    'html' => $this->renderView('community/_posts.html.twig', $this->postContext($viewer, $topic, [$post])),
+                ]);
+            }
 
             return $this->redirect($this->postUrl($viewer, $post));
+        }
+        if ($json) {
+            return $this->formErrors($form);
         }
 
         return $this->forum($viewer, 'community/post_form.html.twig', ['form' => $form, 'post' => $post], $this->status($form));
@@ -387,10 +451,24 @@ final class CommunityController extends AbstractCommunityController
     {
         $viewer = $this->context->viewer($slug);
         $query = trim($request->query->getString('q'));
+        $categories = $this->categories->findReadable($viewer);
+        $categorySlug = $request->query->getString('kategorie');
+        $category = null;
+        foreach ($categories as $candidate) {
+            if ($candidate->getSlug() === $categorySlug) {
+                $category = $candidate;
+            }
+        }
+        $period = $request->query->getString('zeitraum');
+        $period = \array_key_exists($period, self::PERIODS) ? $period : 'alle';
+        $since = self::PERIODS[$period];
+        $topicsOnly = 'themen' === $request->query->getString('in');
 
         return $this->forum($viewer, 'community/search.html.twig', [
             'query' => $query,
-            'results' => '' === $query ? [] : $this->posts->search($viewer, $query),
+            'categories' => $categories,
+            'filter' => ['kategorie' => $category?->getSlug() ?? '', 'zeitraum' => $period, 'in' => $topicsOnly ? 'themen' : ''],
+            'results' => '' === $query ? [] : $this->posts->search($viewer, $query, 50, $category, null === $since ? null : new \DateTimeImmutable($since), $topicsOnly),
         ]);
     }
 
@@ -407,6 +485,27 @@ final class CommunityController extends AbstractCommunityController
         return $this->forum($viewer, 'community/notifications.html.twig', ['items' => $items]);
     }
 
+    /** Latest notifications for the menu of the bell (a lazy Turbo frame, loaded when the menu opens). */
+    #[Route('/benachrichtigungen/neueste', name: 'community_notifications_menu', methods: ['GET'])]
+    public function notificationsMenu(Request $request, string $slug): Response
+    {
+        $viewer = $this->context->viewer($slug);
+        if (null === $viewer->member) {
+            throw $this->createAccessDeniedException();
+        }
+        $items = array_values(array_filter($this->notifications->forMember($viewer->member, 12), static fn (CommunityNotification $n): bool => $viewer->canSeePost($n->getPost())));
+
+        $response = $this->render('community/_notifications_menu.html.twig', [
+            'slug' => $slug,
+            'items' => \array_slice($items, 0, 8),
+            'unread' => $this->notifications->countUnread($viewer->member),
+            'back' => $this->safeBack($request->query->getString('back')),
+        ]);
+        $response->headers->set('Cache-Control', 'no-store');
+
+        return $response;
+    }
+
     #[Route('/benachrichtigungen/gelesen', name: 'community_notifications_read', methods: ['POST'])]
     public function notificationsRead(Request $request, string $slug): Response
     {
@@ -417,8 +516,16 @@ final class CommunityController extends AbstractCommunityController
         $this->checkToken($request, 'community');
         \assert(null !== $viewer->member);
         $this->notifications->markAllRead($viewer->member);
+        // from the menu of the bell back to the page it was opened on
+        $back = $this->safeBack($request->getPayload()->getString('back'));
 
-        return $this->redirectToRoute('community_notifications', ['slug' => $slug]);
+        return null !== $back ? $this->redirect($back) : $this->redirectToRoute('community_notifications', ['slug' => $slug]);
+    }
+
+    /** A path on this site to go back to, or null (no open redirect). */
+    private function safeBack(string $back): ?string
+    {
+        return str_starts_with($back, '/') && !str_starts_with($back, '//') && !str_contains($back, '\\') ? $back : null;
     }
 
     #[Route('/lesezeichen', name: 'community_bookmarks', methods: ['GET'])]
@@ -455,6 +562,7 @@ final class CommunityController extends AbstractCommunityController
             'page' => $page,
             'pages' => null === $topics ? 1 : max(1, (int) ceil(\count($topics) / \App\Repository\CommunityTopicRepository::PER_PAGE)),
             'states' => null === $topics ? [] : $this->topics->topicUsers($viewer->member, $topics),
+            'posters' => null === $topics ? [] : $this->posts->posters($topics),
         ]);
     }
 
@@ -541,6 +649,7 @@ final class CommunityController extends AbstractCommunityController
             'posts' => $list,
             'by_number' => $byNumber,
             'marks' => $this->posts->marks($viewer->member, $list),
+            'reply_counts' => $this->posts->replyCounts($viewer, $topic, array_map(static fn (CommunityPost $p): int => $p->getNumber(), $list)),
             'can_reply' => $viewer->canReply($topic),
             'flag_counts' => $viewer->moderator ? $this->flagCounts($list) : [],
         ];
@@ -633,6 +742,21 @@ final class CommunityController extends AbstractCommunityController
         $cache->save($item);
         $topic->countView();
         $this->em->flush();
+    }
+
+    /**
+     * Validation errors for the docked editor (fetch).
+     *
+     * @param FormInterface<mixed> $form
+     */
+    private function formErrors(FormInterface $form): Response
+    {
+        $errors = [];
+        foreach ($form->getErrors(true) as $error) {
+            $errors[] = $error->getMessage();
+        }
+
+        return $this->json(['errors' => array_values(array_unique($errors))], Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
     private function allow(bool $allowed): void

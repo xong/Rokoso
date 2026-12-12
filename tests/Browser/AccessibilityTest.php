@@ -93,6 +93,18 @@ final class AccessibilityTest extends BrowserTestCase
             $this->client->waitForAttributeToContain('[data-community-composer-target="dock"]', 'data-state', 'open');
             $problems = [...$problems, ...$this->check('/p/…/forum/t/… Editor ('.$scheme->value.')')];
         }
+        // search with hits and filters, the shortcut overview and the menu of the bell
+        $this->client->request('GET', '/p/'.$settings->getSlug().'/forum/suche?q=Grundschule');
+        $this->client->waitFor('main');
+        $problems = [...$problems, ...$this->check('/p/…/forum/suche')];
+        $this->client->executeScript('document.querySelector(\'[data-action~="community-keys#open"]\').click()');
+        $this->client->waitForVisibility('#community-keys');
+        $problems = [...$problems, ...$this->check('/p/…/forum Tastenkürzel')];
+        $this->client->request('GET', '/p/'.$settings->getSlug().'/forum');
+        $this->client->waitFor('main');
+        $this->client->executeScript('document.querySelector(\'#community-bell\').closest(\'details\').open = true');
+        $this->client->waitFor('#community-bell h2');
+        $problems = [...$problems, ...$this->check('/p/…/forum Glocke')];
         foreach (['light', 'dark'] as $theme) {
             foreach (self::PAGES as $path) {
                 $this->client->request('GET', $path);

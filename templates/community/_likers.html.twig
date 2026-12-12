@@ -1,0 +1,16 @@
+{# Wem ein Beitrag gefällt (community_likers), unter dem Beitrag aufgeklappt. Variablen: likers, post, slug #}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% set others = post.likeCount - likers|length %}
+<p class="mb-2 text-xs font-medium text-slate-500">{{ 'community.like.count'|trans({'%count%': post.likeCount}) }}</p>
+<ul role="list" class="flex flex-wrap gap-1.5">
+    {% for member in likers %}
+        <li>
+            <a href="{{ path('community_user', {slug: slug, username: member.username}) }}" class="inline-flex items-center gap-1.5 rounded-full bg-surface py-0.5 pl-0.5 pr-2.5 text-xs text-slate-700 ring-1 ring-slate-200 hover:text-slate-900 hover:ring-slate-300">
+                {{ forum_ui.avatar(member, 'size-6 text-[9px]') }} {{ member.displayName }}
+            </a>
+        </li>
+    {% endfor %}
+    {% if others > 0 %}
+        <li class="inline-flex items-center px-1 text-xs text-slate-500">{{ 'community.like.others'|trans({'%count%': others}) }}</li>
+    {% endif %}
+</ul>

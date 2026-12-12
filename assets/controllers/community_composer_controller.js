@@ -6,7 +6,9 @@ import { generateCsrfHeaders, removeCsrfToken } from './csrf_protection_controll
  * Angedockter Antwort-Editor im Forum (wie Discourse):
  * - „Antworten“, „Zitieren“ und markierter Text öffnen den Editor unten am Bildschirm, die Beiträge bleiben lesbar,
  * - verkleinern (Esc), vergrößern, schließen; der Entwurf bleibt im Browser erhalten (localStorage pro Thema),
- * - Vorschau über community_preview, Senden per fetch (Strg+Enter); danach springt community-topic zur neuen Antwort.
+ * - Vorschau über community_preview, Senden per fetch (Strg+Enter); danach springt community-topic zur neuen Antwort,
+ * - „Bearbeiten“ lädt einen Beitrag in den Editor (data-mode="edit", beim ersten Beitrag mit Titel); ein angefangener
+ *   Antwort-Entwurf wartet so lange und kommt danach zurück.
  * Ohne JavaScript ist der Editor ein normales Formular am Ende der Seite (?antwort=N bzw. ?zitat=N).
  */
 const OPEN = ['open', 'max'];
@@ -15,6 +17,7 @@ export default class extends Controller {
     static targets = [
         'dock', 'title', 'minimize', 'maximize', 'form', 'body', 'replyTo', 'replyInfo', 'replyLabel',
         'write', 'preview', 'previewToggle', 'error', 'submit', 'discard', 'status', 'quoteButton', 'text',
+        'editTitle', 'titleInput',
     ];
 
     static values = {
@@ -27,6 +30,9 @@ export default class extends Controller {
         empty: String,
         posted: String,
         draft: String,
+        editLabel: String,
+        edited: String,
+        editConfirm: String,
     };
 
     connect() {
@@ -70,6 +76,9 @@ export default class extends Controller {
         this.resize?.disconnect();
         clearTimeout(this.saveTimer);
         if (this.hasDockTarget) {
+            if (this.editing) {
+                this.endEdit();
+            }
             this.saveDraft();
         }
         const root = document.documentElement;
@@ -140,6 +149,11 @@ export default class extends Controller {
     }
 
     close() {
+        if (this.editing) {
+            this.cancelEdit();
+
+            return;
+        }
         this.saveDraft();
         if (this.bodyTarget.value.trim() !== '') {
             this.minimize();
@@ -152,6 +166,11 @@ export default class extends Controller {
     }
 
     discard() {
+        if (this.editing) {
+            this.cancelEdit();
+
+            return;
+        }
         if (this.bodyTarget.value.trim() !== '' && !window.confirm(this.discardConfirmValue)) {
             return;
         }
@@ -202,6 +221,9 @@ export default class extends Controller {
             return;
         }
         event.preventDefault();
+        if (!this.leaveEdit()) {
+            return;
+        }
         this.remember(event);
         this.clearReply(false);
         this.open();
@@ -212,6 +234,9 @@ export default class extends Controller {
             return;
         }
         event.preventDefault();
+        if (!this.leaveEdit()) {
+            return;
+        }
         this.remember(event);
         const { number, name } = event.params;
         this.setReply(number, name);
@@ -223,6 +248,9 @@ export default class extends Controller {
             return;
         }
         event.preventDefault();
+        if (!this.leaveEdit()) {
+            return;
+        }
         this.remember(event);
         const { number, name, full } = event.params;
         this.setReply(number, name);
@@ -241,7 +269,7 @@ export default class extends Controller {
     }
 
     quoteSelection() {
-        if (!this.selection || !this.hasDockTarget) {
+        if (!this.selection || !this.hasDockTarget || !this.leaveEdit()) {
             return;
         }
         const { number, name, header, text } = this.selection;
@@ -277,6 +305,11 @@ export default class extends Controller {
     /* Titel = Thema; der Bezug steht darunter (mit „Bezug entfernen“), im verkleinerten Editor im Titel */
     updateTitle() {
         const title = this.titleTarget;
+        if (this.editing) {
+            title.textContent = this.editLabelValue.replace('%number%', String(this.editing.number));
+
+            return;
+        }
         const minimized = this.state === 'min' && this.replyToTarget.value;
         title.textContent = minimized ? this.replyLabelTarget.textContent : title.dataset.default;
     }
@@ -302,7 +335,7 @@ export default class extends Controller {
     /* ---------- Entwurf ---------- */
 
     changed(event) {
-        if (event.target === this.bodyTarget) {
+        if (event.target === this.bodyTarget || (this.hasTitleInputTarget && event.target === this.titleInputTarget)) {
             this.showError(null);
             this.updateDiscard();
             this.scheduleSave();
@@ -310,6 +343,9 @@ export default class extends Controller {
     }
 
     updateDiscard() {
+        if (this.editing) {
+            return;
+        }
         this.discardTarget.hidden = this.bodyTarget.value.trim() === '';
     }
 
@@ -320,6 +356,10 @@ export default class extends Controller {
 
     saveDraft() {
         clearTimeout(this.saveTimer);
+        if (this.editing) {
+            // beim Bearbeiten steht der Antwort-Entwurf in this.editing.stash
+            return;
+        }
         const body = this.bodyTarget.value;
         if (body.trim() === '') {
             this.removeDraft();
@@ -413,6 +453,11 @@ export default class extends Controller {
 
             return;
         }
+        if (this.editing) {
+            await this.submitEdit();
+
+            return;
+        }
         this.sending = true;
         this.submitTarget.disabled = true;
         this.formTarget.setAttribute('aria-busy', 'true');
@@ -447,19 +492,172 @@ export default class extends Controller {
 
             return;
         }
-        let message = this.errorValue;
+        this.showError(await this.errorMessage(response));
+        this.open();
+    }
+
+    /* ---------- Bearbeiten ---------- */
+
+    async edit(event) {
+        if (!this.hasDockTarget) {
+            return;
+        }
+        event.preventDefault();
+        const url = event.params.url;
+        const trigger = event.currentTarget;
+        if (this.editing?.url === url) {
+            this.open();
+
+            return;
+        }
+        if (this.editing && !this.leaveEdit()) {
+            return;
+        }
+        let data;
+        try {
+            const response = await fetch(url, { headers: { Accept: 'application/json' } });
+            if (response.redirected || !response.ok) {
+                // keine Berechtigung mehr, Profil fehlt …: normale Bearbeiten-Seite
+                Turbo.visit(url);
+
+                return;
+            }
+            data = await response.json();
+        } catch {
+            Turbo.visit(url);
+
+            return;
+        }
+        this.remember({ currentTarget: trigger });
+        // angefangene Antwort beiseitelegen
+        this.saveDraft();
+        this.editing = {
+            url,
+            number: data.number,
+            body: data.body,
+            title: data.title,
+            stash: { body: this.bodyTarget.value, replyTo: this.replyToTarget.value, name: this.replyName ?? '' },
+        };
+        this.dockTarget.dataset.mode = 'edit';
+        this.showError(null);
+        const withTitle = typeof data.title === 'string';
+        this.editTitleTarget.hidden = !withTitle;
+        this.titleInputTarget.disabled = !withTitle;
+        this.titleInputTarget.value = withTitle ? data.title : '';
+        this.bodyTarget.value = data.body;
+        this.bodyTarget.dispatchEvent(new Event('input', { bubbles: true }));
+        this.updateTitle();
+        if (this.state !== 'max') {
+            this.setState('open');
+        }
+        if (withTitle) {
+            this.titleInputTarget.focus({ preventScroll: true });
+        } else {
+            this.focusBody(true);
+        }
+    }
+
+    get editChanged() {
+        if (!this.editing) {
+            return false;
+        }
+        const titleChanged = !this.titleInputTarget.disabled && this.titleInputTarget.value !== this.editing.title;
+
+        return titleChanged || this.bodyTarget.value !== this.editing.body;
+    }
+
+    /* Bearbeiten verlassen (nach Rückfrage bei Änderungen); true = Editor ist wieder frei */
+    leaveEdit() {
+        if (!this.editing) {
+            return true;
+        }
+        if (this.editChanged && !window.confirm(this.editConfirmValue)) {
+            return false;
+        }
+        this.endEdit();
+
+        return true;
+    }
+
+    cancelEdit() {
+        if (!this.leaveEdit()) {
+            return;
+        }
+        this.setState(this.bodyTarget.value.trim() !== '' ? 'min' : 'closed');
+        this.returnFocus();
+    }
+
+    endEdit() {
+        const { stash } = this.editing;
+        this.editing = null;
+        delete this.dockTarget.dataset.mode;
+        this.editTitleTarget.hidden = true;
+        this.titleInputTarget.disabled = true;
+        this.titleInputTarget.value = '';
+        this.showError(null);
+        this.showWrite();
+        this.bodyTarget.value = stash.body;
+        this.bodyTarget.dispatchEvent(new Event('input', { bubbles: true }));
+        if (stash.replyTo) {
+            this.setReply(stash.replyTo, stash.name);
+        } else {
+            this.clearReply(false);
+        }
+        this.updateTitle();
+        this.updateDiscard();
+    }
+
+    async submitEdit() {
+        if (this.sending) {
+            return;
+        }
+        const payload = { _token: this.tokenValue, body: this.bodyTarget.value };
+        if (!this.titleInputTarget.disabled) {
+            payload.title = this.titleInputTarget.value;
+        }
+        this.sending = true;
+        this.submitTarget.disabled = true;
+        this.formTarget.setAttribute('aria-busy', 'true');
+        let response;
+        try {
+            response = await fetch(this.editing.url, {
+                method: 'POST',
+                body: JSON.stringify(payload),
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+            });
+        } catch {
+            response = null;
+        } finally {
+            this.sending = false;
+            this.submitTarget.disabled = false;
+            this.formTarget.setAttribute('aria-busy', 'false');
+        }
+        if (response?.ok && !response.redirected) {
+            const data = await response.json();
+            this.endEdit();
+            this.opener = null;
+            this.setState(this.bodyTarget.value.trim() !== '' ? 'min' : 'closed');
+            this.dispatch('edited', { detail: { number: data.number, html: data.html, title: data.title, message: this.editedValue } });
+
+            return;
+        }
+        this.showError(await this.errorMessage(response));
+        this.open();
+    }
+
+    async errorMessage(response) {
         if (response?.status === 422) {
             try {
                 const data = await response.json();
                 if (Array.isArray(data.errors) && data.errors.length > 0) {
-                    message = data.errors.join(' ');
+                    return data.errors.join(' ');
                 }
             } catch {
                 // allgemeine Meldung
             }
         }
-        this.showError(message);
-        this.open();
+
+        return this.errorValue;
     }
 
     showError(message) {

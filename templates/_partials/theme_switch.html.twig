@@ -1,0 +1,16 @@
+{# Farbschema-Umschalter: Hell, wie Betriebssystem, Dunkel (theme-switch-Controller wendet es sofort an).
+   Parameter: scope ('public' = Cookie für öffentliche Seiten, 'account' = Profileinstellung), slug (bei public), current, class #}
+{% set action = scope == 'public' ? path('public_theme', {slug: slug}) : path('profile_theme') %}
+<form method="post" action="{{ action }}" data-turbo="false" data-controller="theme-switch" data-theme-switch-scope-value="{{ scope }}"
+      role="group" aria-label="{{ 'user.theme.label'|trans }}"
+      class="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-slate-100 p-0.5 ring-1 ring-slate-200 {{ class|default('') }}">
+    <input type="hidden" name="back" value="{{ app.request.requestUri }}">
+    {% if scope != 'public' %}<input type="hidden" name="_token" value="{{ csrf_token('theme') }}">{% endif %}
+    {% for value, icon in {light: 'lucide:sun', system: 'lucide:monitor', dark: 'lucide:moon'} %}
+        <button type="submit" name="theme" value="{{ value }}" data-action="theme-switch#choose"
+                aria-pressed="{{ current == value ? 'true' : 'false' }}" aria-label="{{ ('user.theme.' ~ value)|trans }}" title="{{ ('user.theme.' ~ value)|trans }}"
+                class="grid size-7 place-items-center rounded-full text-slate-500 transition-colors hover:text-slate-900 aria-pressed:bg-surface aria-pressed:text-brand-700 aria-pressed:shadow-sm aria-pressed:ring-1 aria-pressed:ring-slate-200">
+            {{ ux_icon(icon, {class: 'size-4', 'aria-hidden': 'true'}) }}
+        </button>
+    {% endfor %}
+</form>

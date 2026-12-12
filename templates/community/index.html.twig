@@ -39,15 +39,16 @@
             {{ ui.empty(empty_text, 'lucide:messages-square') }}
         {% endif %}
     {% else %}
-        <div class="hidden grid-cols-[auto_1fr_4rem_4rem_5rem] gap-x-3 border-b border-slate-200 pb-2 text-xs font-medium text-slate-500 sm:grid" aria-hidden="true">
+        <div class="hidden grid-cols-[auto_1fr_4rem_4rem_5rem] gap-x-3 border-b border-slate-200 pb-2 text-xs font-medium text-slate-500 sm:grid lg:grid-cols-[auto_1fr_8rem_4rem_4rem_5rem]" aria-hidden="true">
             <span class="col-span-2">{{ 'community.topic.column'|trans }}</span>
+            <span class="hidden text-right lg:block">{{ 'community.topic.column_posters'|trans }}</span>
             <span class="text-center">{{ 'community.topic.column_replies'|trans }}</span>
             <span class="text-center">{{ 'community.topic.column_views'|trans }}</span>
             <span class="text-right">{{ 'community.topic.column_activity'|trans }}</span>
         </div>
         <ul role="list" class="divide-y divide-slate-200">
             {% for topic in topics %}
-                {{ include('community/_topic_row.html.twig', {topic: topic, state: states[topic.id]|default(null), slug: slug, show_category: not category}) }}
+                {{ include('community/_topic_row.html.twig', {topic: topic, state: states[topic.id]|default(null), posters: posters[topic.id]|default([]), slug: slug, show_category: not category}) }}
             {% endfor %}
         </ul>
         {% set base = category

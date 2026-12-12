@@ -14,8 +14,9 @@
 {% set can_flag = viewer.canParticipate and not own and not post.pending %}
 {% set can_delete = viewer.canEdit(post) and (viewer.moderator or own) %}
 {% set menu_item = 'flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900' %}
+{% set replies = reply_counts[n]|default(0) %}
 
-<li id="post-{{ n }}" class="community-post scroll-mt-4 py-5 first:pt-2 {{ post.deleted ? 'opacity-60' }}" data-number="{{ n }}" data-date="{{ post.createdAt|date('U') }}" data-community-topic-target="post">
+<li id="post-{{ n }}" class="community-post scroll-mt-4 py-5 first:pt-2 {{ post.deleted ? 'opacity-60' }}" data-number="{{ n }}" data-date="{{ post.createdAt|date('U') }}" data-community-topic-target="post" data-controller="community-expand">
     <article class="flex gap-3" aria-labelledby="post-{{ n }}-label">
         <div class="shrink-0">
             {% if author and not author.deleted %}
@@ -56,7 +57,8 @@
                         {% if viewer.canSeePost(parent) and parent.visible and not parent.hidden %}
                             <p class="mt-1 text-slate-700">{{ parent.excerpt(400) }}</p>
                         {% endif %}
-                        <a href="{{ path('community_topic', {slug: slug, id: topic.id, number: parent.number}) }}#post-{{ parent.number }}" class="link mt-1 inline-block text-xs">{{ 'community.post.parent_jump'|trans }}</a>
+                        <a href="{{ path('community_topic', {slug: slug, id: topic.id, number: parent.number}) }}#post-{{ parent.number }}" class="link mt-1 inline-block text-xs"
+                           data-action="community-topic#jump" data-community-topic-number-param="{{ parent.number }}">{{ 'community.post.parent_jump'|trans }}</a>
                     </div>
                 </details>
             {% endif %}
@@ -104,6 +106,16 @@
             {# Aktionsleiste wie bei Discourse: rechtsbündig, Seltenes im „…“-Menü #}
             {% if not post.deleted %}
                 <div class="mt-3 flex flex-wrap items-center justify-end gap-0.5 text-sm text-slate-500">
+                    {# „3 Antworten“ klappt die Antworten auf diesen Beitrag hier auf (wie Discourse) #}
+                    {% if replies > 0 %}
+                        <button type="button" class="community-js-only group btn-ghost mr-auto px-2 text-slate-600" aria-expanded="false" aria-controls="post-{{ n }}-replies"
+                                data-action="community-expand#toggle" data-url="{{ path('community_replies', {slug: slug, id: topic.id, number: n}) }}">
+                            {{ ux_icon('lucide:message-circle-reply', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                            {{ 'community.replies.toggle'|trans({'%count%': replies}) }}
+                            {{ ux_icon('lucide:chevron-down', {class: 'size-3.5 transition-transform group-aria-expanded:rotate-180', 'aria-hidden': 'true'}) }}
+                        </button>
+                    {% endif %}
+
                     {% if not post.first and post.visible and viewer.canMarkSolution(topic) %}
                         {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: is_solution ? 'unsolve' : 'solution'}), 'community', is_solution ? 'community.solution.unmark' : 'community.solution.mark', {
                             icon: is_solution ? 'lucide:circle-x' : 'lucide:circle-check', class: 'btn-ghost px-2 text-slate-600',
@@ -111,19 +123,30 @@
                         }) }}
                     {% endif %}
 
-                    {% if viewer.canParticipate and not own and not post.pending %}
-                        <form method="post" action="{{ path('community_post_action', {slug: slug, id: post.id, action: 'like'}) }}" class="mr-auto sm:mr-0">
-                            <input type="hidden" name="_token" value="{{ token }}">
-                            <button type="submit" class="btn-ghost px-2 {{ liked ? 'text-rose-600' : 'text-slate-500' }}" aria-pressed="{{ liked ? 'true' : 'false' }}" data-shortcut="like"
-                                    aria-label="{{ 'community.like.label'|trans({'%count%': post.likeCount}) }}" title="{{ (liked ? 'community.like.undo' : 'community.like.do')|trans }}">
-                                {% if post.likeCount > 0 %}<span aria-hidden="true">{{ post.likeCount }}</span>{% endif %}
-                                {{ ux_icon('lucide:heart', {class: 'size-4' ~ (liked ? ' fill-current' : ''), 'aria-hidden': 'true'}) }}
-                            </button>
-                        </form>
-                    {% elseif post.likeCount > 0 %}
-                        <span class="mr-auto inline-flex min-h-9 items-center gap-1 px-2 sm:mr-0" title="{{ 'community.like.count'|trans({'%count%': post.likeCount}) }}">
-                            <span class="sr-only">{{ 'community.like.count'|trans({'%count%': post.likeCount}) }}</span><span aria-hidden="true">{{ post.likeCount }}</span>
-                            {{ ux_icon('lucide:heart', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                    {# Gefällt mir: die Zahl zeigt, wem; das Herz schaltet um #}
+                    {% set can_like = viewer.canParticipate and not own and not post.pending %}
+                    {% if can_like or post.likeCount > 0 %}
+                        <span class="inline-flex items-center {{ replies > 0 ? '' : 'mr-auto sm:mr-0' }}">
+                            {% if post.likeCount > 0 %}
+                                <button type="button" class="community-js-only btn-ghost min-w-9 justify-center px-1.5 text-slate-600" aria-expanded="false" aria-controls="post-{{ n }}-likers"
+                                        data-action="community-expand#toggle" data-url="{{ path('community_likers', {slug: slug, id: post.id}) }}"
+                                        aria-label="{{ 'community.like.who'|trans({'%count%': post.likeCount}) }}" title="{{ 'community.like.who'|trans({'%count%': post.likeCount}) }}">{{ post.likeCount }}</button>
+                            {% endif %}
+                            {% if can_like %}
+                                <form method="post" action="{{ path('community_post_action', {slug: slug, id: post.id, action: 'like'}) }}">
+                                    <input type="hidden" name="_token" value="{{ token }}">
+                                    <button type="submit" class="btn-ghost px-2 {{ liked ? 'text-rose-600' : 'text-slate-500' }}" aria-pressed="{{ liked ? 'true' : 'false' }}" data-shortcut="like"
+                                            aria-label="{{ 'community.like.label'|trans({'%count%': post.likeCount}) }}" title="{{ (liked ? 'community.like.undo' : 'community.like.do')|trans }}">
+                                        {% if post.likeCount > 0 %}<span class="community-no-js" aria-hidden="true">{{ post.likeCount }}</span>{% endif %}
+                                        {{ ux_icon('lucide:heart', {class: 'community-like-icon size-4' ~ (liked ? ' fill-current' : ''), 'aria-hidden': 'true'}) }}
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="inline-flex min-h-9 items-center gap-1 px-2" title="{{ 'community.like.count'|trans({'%count%': post.likeCount}) }}">
+                                    <span class="community-no-js"><span class="sr-only">{{ 'community.like.count'|trans({'%count%': post.likeCount}) }}</span><span aria-hidden="true">{{ post.likeCount }}</span></span>
+                                    {{ ux_icon('lucide:heart', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                                </span>
+                            {% endif %}
                         </span>
                     {% endif %}
 
@@ -156,6 +179,7 @@
                                     <li>
                                         <a href="{{ path('community_topic', {slug: slug, id: topic.id, number: n, zitat: n}) }}#antworten" class="{{ menu_item }}"
                                            data-action="community-composer#quote dropdown#close"
+                                           data-shortcut="quote"
                                            data-community-composer-number-param="{{ n }}"
                                            data-community-composer-name-param="{{ author and not author.deleted ? author.displayName : '' }}"
                                            data-community-composer-full-param="{{ post.quote(url) }}">
@@ -165,7 +189,8 @@
                                 {% endif %}
                                 {% if viewer.canEdit(post) %}
                                     <li>
-                                        <a href="{{ path('community_post_edit', {slug: slug, id: post.id}) }}" class="{{ menu_item }}">
+                                        <a href="{{ path('community_post_edit', {slug: slug, id: post.id}) }}" class="{{ menu_item }}"
+                                           data-action="community-composer#edit dropdown#close" data-community-composer-url-param="{{ path('community_post_edit', {slug: slug, id: post.id}) }}">
                                             {{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'action.edit'|trans }}
                                         </a>
                                     </li>
@@ -198,6 +223,12 @@
                         </a>
                     {% endif %}
                 </div>
+                {% if post.likeCount > 0 %}
+                    <div id="post-{{ n }}-likers" class="mt-2 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200" hidden></div>
+                {% endif %}
+                {% if replies > 0 %}
+                    <section id="post-{{ n }}-replies" class="mt-3 border-l-2 border-brand-600/40 pl-4" aria-label="{{ 'community.replies.label'|trans({'%number%': n}) }}" hidden></section>
+                {% endif %}
             {% endif %}
 
             {# Moderation: Freigabe, Meldungen, Ausblenden, Wiederherstellen #}

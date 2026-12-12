@@ -57,6 +57,29 @@ final class NavigationTest extends AppTestCase
         self::assertSelectorExists('input[name="profile_form[theme]"][value="dark"][checked]');
     }
 
+    public function testColourThemeIsSwitchedFromTheSidebar(): void
+    {
+        $this->login();
+        $crawler = $this->client->request('GET', '/');
+        $switch = $crawler->filter('form[data-controller="theme-switch"]');
+        self::assertCount(1, $switch);
+        self::assertSame('true', $switch->filter('button[value="system"]')->attr('aria-pressed'));
+
+        // the controller sends the form by fetch and gets 204, without it the page reloads
+        $this->client->request('POST', '/profile/theme', [
+            'theme' => 'dark',
+            '_token' => $switch->filter('input[name="_token"]')->attr('value'),
+        ], [], ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseStatusCodeSame(204);
+        $this->client->request('GET', '/');
+        self::assertSelectorExists('html[data-theme="dark"]');
+
+        $this->client->request('POST', '/profile/theme', ['theme' => 'light', '_token' => 'falsch', 'back' => '/calendar']);
+        self::assertResponseRedirects('/calendar');
+        $this->client->request('GET', '/');
+        self::assertSelectorExists('html[data-theme="dark"]', 'no change without a valid token');
+    }
+
     public function testSidebarIsGroupedWithComposeMenuAndBottomBar(): void
     {
         $this->login();
