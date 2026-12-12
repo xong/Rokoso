@@ -1,0 +1,4 @@
+{# Beiträge als <li> für den Endlos-Strom (community_posts) und für Aktionen per fetch. Variablen siehe _post.html.twig #}
+{% for post in posts %}
+    {{ include('community/_post.html.twig') }}
+{% endfor %}

@@ -14,8 +14,8 @@ export default class extends Controller {
         this.start = -1;
         this.listTarget.id = `mention-${Math.random().toString(36).slice(2)}`;
         this.inputTarget.setAttribute('aria-autocomplete', 'list');
+        // kein aria-expanded: an Textfeldern (Rolle textbox) nicht erlaubt; die Statuszeile meldet die Vorschläge
         this.inputTarget.setAttribute('aria-controls', this.listTarget.id);
-        this.inputTarget.setAttribute('aria-expanded', 'false');
     }
 
     update() {
@@ -73,7 +73,6 @@ export default class extends Controller {
         }
         this.listTarget.hidden = true;
         this.listTarget.replaceChildren();
-        this.inputTarget.setAttribute('aria-expanded', 'false');
         this.inputTarget.removeAttribute('aria-activedescendant');
         this.matches = [];
     }
@@ -116,7 +115,6 @@ export default class extends Controller {
         this.listTarget.replaceChildren(...options);
         const wasHidden = this.listTarget.hidden;
         this.listTarget.hidden = false;
-        this.inputTarget.setAttribute('aria-expanded', 'true');
         this.inputTarget.setAttribute('aria-activedescendant', options[this.active].id);
         options[this.active].scrollIntoView({ block: 'nearest' });
         if (wasHidden && this.hasStatusTarget) {

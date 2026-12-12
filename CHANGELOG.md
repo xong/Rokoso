@@ -9,6 +9,9 @@ Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nut
 ### Neu
 
 - **Forum auf der öffentlichen Seite:** Organisationen können auf ihrer öffentlichen Seite ein Forum öffnen (Verwaltung → Öffentliche Seite → Forum). Eltern melden sich nur mit ihrer E-Mail-Adresse an und bekommen einen Anmeldelink, Mitglieder nutzen ihr Rokoso-Konto. Pro Kategorie legt ihr fest, ob alle mitlesen dürfen oder nur angemeldete Forenmitglieder. Es gibt Themen mit Antworten, „Gefällt mir“, @-Erwähnungen, Lesezeichen, als Lösung markierte Antworten, angeheftete Themen, Suche, Profilseiten und Benachrichtigungen – per E-Mail nur, wenn man sie einschaltet. Die ersten Beiträge neuer Mitglieder prüft die Moderation, bevor sie erscheinen; gemeldete Beiträge landen ebenfalls dort.
+- **Lesen wie in einem Gespräch:** Themen laden beim Scrollen weiter – nach unten und nach oben –, statt in Seiten zu blättern. Rechts zeigt eine Zeitleiste, wo du im Thema stehst (am Handy unten eine Anzeige „12 / 128“); du kannst sie ziehen, um zu springen. Die Adresse im Browser zeigt immer den Beitrag, den du gerade liest, und lässt sich so weitergeben. Ein Thema öffnet beim ersten ungelesenen Beitrag.
+- **Antworten, ohne die Stelle zu verlieren:** „Antworten“ öffnet den Editor unten am Bildschirmrand, mit dem Hinweis, wem du antwortest. Du kannst ihn verkleinern, vergrößern, eine Vorschau ansehen und markierten Text zitieren. Der Entwurf bleibt erhalten, auch nach dem Neuladen. Nach dem Senden springt das Forum zu deiner Antwort.
+- **Schneller im Forum:** „Gefällt mir“, Lesezeichen und Moderation wirken sofort, ohne dass die Seite neu lädt. Tastenkürzel: `j`/`k` nächster/vorheriger Beitrag, `r` antworten, `l` gefällt mir, `b` Lesezeichen, Strg+Enter senden.
 
 ## 0.26.0 – 2026-11-22
 

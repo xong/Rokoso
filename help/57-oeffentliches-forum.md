@@ -37,6 +37,18 @@ Die ersten Beiträge neuer Mitglieder prüft die Moderation, bevor andere sie se
 - Pro Thema wählt jede Person **Beobachten** (bei jeder Antwort benachrichtigt), **Verfolgen** (erscheint unter „Ungelesen“) oder **Stumm**. Bei **Normal** gibt es nur Benachrichtigungen für Antworten und Erwähnungen.
 - Benachrichtigungen kommen in die Glocke des Forums. Per E-Mail nur, wenn man das in den **Einstellungen** wählt (sofort oder einmal täglich). Jede Mail enthält einen Link zum Abbestellen.
 
+## Lesen und antworten
+
+- Ein Thema lädt beim Scrollen weitere Beiträge – nach unten und nach oben. Es öffnet beim ersten Beitrag, den du noch nicht gelesen hast.
+- Rechts zeigt die **Zeitleiste**, bei welchem Beitrag du bist. Zieh den Griff oder klick auf **Anfang** bzw. **Ende**, um zu springen. Am Handy tippst du unten auf die Anzeige (z. B. „12 / 128“).
+- Die Adresse im Browser zeigt den Beitrag, den du gerade liest. Kopierst du sie, landen andere genau dort. Über das Kettensymbol unter einem Beitrag kopierst du seinen Link.
+- **Antworten** öffnet den Editor unten am Rand. Er zeigt, wem du antwortest, und bleibt offen, während du weiterliest. Mit den Knöpfen oben rechts verkleinerst oder vergrößerst du ihn. **Vorschau** zeigt den formatierten Text.
+- Markierst du Text in einem Beitrag, erscheint **Zitieren**. Der Text landet dann als Zitat im Editor.
+- Dein Entwurf bleibt im Browser gespeichert, bis du ihn sendest oder verwirfst. Nach dem Senden springt das Forum zu deiner Antwort.
+- „Antwort an …“ über einem Beitrag klappt den beantworteten Beitrag auf.
+
+**Tastenkürzel:** `j`/`k` nächster/vorheriger Beitrag · `r` auf das Thema antworten · `Umschalt+R` auf den gewählten Beitrag antworten · `l` Gefällt mir · `b` Lesezeichen · `Strg+Enter` senden · `Esc` Editor verkleinern bzw. Auswahl aufheben.
+
 ## Moderation
 
 - Administratoren eurer Organisation moderieren immer. Unter **Moderation → Mitglieder** könnt ihr weitere Personen zur Moderation ernennen, Mitglieder als vertrauenswürdig markieren oder **sperren**.

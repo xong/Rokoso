@@ -227,6 +227,58 @@
     }
 }
 
+/*
+ * Forum, Themenansicht (community_topic_controller setzt data-community-stream am <html>):
+ * mit JavaScript Endlos-Scroll statt Seitenzahlen, Zeitleiste, angedockter Editor (community_composer_controller).
+ */
+@layer components {
+    :root:not([data-community-stream]) .community-js-only { display: none !important; }
+    :root[data-community-stream] .community-pager { display: none; }
+    /* Nachladen gleicht community-topic selbst aus; Chrome liest die Verankerung des Fensters auch von body */
+    :root[data-community-stream], :root[data-community-stream] body { overflow-anchor: none; }
+
+    /* angesprungener bzw. neuer Beitrag leuchtet kurz auf, per Tastatur gewählter bleibt markiert */
+    .community-post { position: relative; isolation: isolate; }
+    .community-post::before {
+        content: ""; position: absolute; inset: 0 -0.75rem; z-index: -1; border-radius: 0.5rem;
+        background: var(--color-brand-100); opacity: 0; pointer-events: none;
+    }
+    .community-post[data-highlight]::before { animation: community-highlight 2.4s ease-out; }
+    .community-post[data-selected]::before { opacity: 1; background: var(--color-slate-100); box-shadow: inset 3px 0 0 var(--color-brand-600); }
+    @keyframes community-highlight { 0%, 30% { opacity: 1; } 100% { opacity: 0; } }
+
+    /* Zeitleiste: Griff wird per --position (0–1) verschoben */
+    .community-timeline-handle { top: calc(var(--position, 0) * (100% - 2.5rem)); transition: top 0.12s ease-out; }
+    .community-timeline-fill { height: calc(var(--position, 0) * (100% - 2.5rem)); transition: height 0.12s ease-out; }
+    .community-timeline[data-dragging] :is(.community-timeline-handle, .community-timeline-fill) { transition: none; }
+    .community-progress { bottom: calc(var(--composer-height, 0px) + 1rem + env(safe-area-inset-bottom)); }
+    :root[data-composer-open] .community-progress { display: none !important; }
+
+    /* angedockter Editor */
+    .community-composer[data-state="closed"] { display: none; }
+    .community-composer:is([data-state="open"], [data-state="max"], [data-state="min"]) {
+        position: fixed; inset-inline: 0; bottom: 0; z-index: 40; margin: 0;
+        padding: 0.5rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+        background: var(--color-surface); border-top: 3px solid var(--color-brand-600);
+        box-shadow: 0 -10px 30px rgb(0 0 0 / 0.15);
+    }
+    .community-composer[data-state="open"] { height: min(30rem, 60dvh); }
+    .community-composer[data-state="max"] { height: calc(100dvh - 2rem); }
+    .community-composer[data-state="min"] { cursor: pointer; }
+    .community-composer[data-state="min"] :is(.community-composer-body, .community-composer-note) { display: none !important; }
+    .community-composer[data-state="min"] h2 { font-size: 0.95rem; }
+    .community-composer:not([data-state="min"]) .community-icon-restore,
+    .community-composer[data-state="min"] .community-icon-min { display: none; }
+    @media (max-width: 639px) {
+        .community-composer:is([data-state="open"], [data-state="max"]) { top: 0; height: auto; border-top: 0; }
+    }
+    /* Textfeld füllt den Editor */
+    .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write > div { display: flex; height: 100%; flex-direction: column; margin-bottom: 0.75rem; }
+    .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write > div > .relative { flex: 1; min-height: 4rem; }
+    .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write textarea { height: 100% !important; resize: none; }
+    .community-composer-spacer { height: var(--composer-height, 0px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;

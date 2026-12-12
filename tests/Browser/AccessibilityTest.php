@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Browser;
 
+use App\Community\CommunityContext;
 use App\Confidential\ConfidentialInbox;
 use App\Entity\CommunityCategory;
+use App\Entity\CommunityPost;
+use App\Entity\CommunityTopic;
 use App\Entity\ContactGroup;
 use App\Entity\Facility;
 use App\Entity\MailAccount;
@@ -41,7 +44,8 @@ final class AccessibilityTest extends BrowserTestCase
             ->setInfoEnabled(true)->setIntro('Willkommen bei der **Stadtelternvertretung**.')->setContactEnabled(true)->setContactAccount($account)->setSubscribeEnabled(true)
             ->setForumEnabled(true);
         $this->em()->persist($account);
-        $this->em()->persist((new CommunityCategory($organization))->setName('Allgemein')->setSlug('allgemein')->setDescription('Fragen und Austausch'));
+        $category = (new CommunityCategory($organization))->setName('Allgemein')->setSlug('allgemein')->setDescription('Fragen und Austausch');
+        $this->em()->persist($category);
         $this->em()->persist((new ContactGroup($organization))->setName('Rundbrief')->setPublicSubscribe(true));
         $this->em()->persist((new Facility($organization))->setName('Kita Sonnenschein')->setDistrict('Nord'));
         $this->em()->persist($settings);
@@ -68,6 +72,26 @@ final class AccessibilityTest extends BrowserTestCase
         foreach (['forum/beitreten', 'forum/moderation', 'forum/moderation/mitglieder', 'forum/moderation/kategorien/neu'] as $path) {
             $this->client->request('GET', '/p/'.$settings->getSlug().'/'.$path);
             $problems = [...$problems, ...$this->check('/p/…/'.$path)];
+        }
+        // topic view with timeline and docked editor (closed and open)
+        $member = static::getContainer()->get(CommunityContext::class)->join($settings, $user, uniqid('a11y'), null);
+        $topic = (new CommunityTopic($category, $member))->setTitle('Ganztag an der Grundschule');
+        $this->em()->persist($topic);
+        for ($i = 1; $i <= 3; ++$i) {
+            $post = (new CommunityPost($topic, $member))->setBody('Beitrag **'.$i.'** im Thema.')->setNumber($topic->nextNumber());
+            $this->em()->persist($post->setReplyTo($i > 1 ? 1 : null));
+        }
+        $topic->setHighestNumber(3)->setPostCount(3);
+        $this->em()->flush();
+        foreach ([Theme::Light, Theme::Dark] as $scheme) {
+            $settings->setScheme($scheme);
+            $this->em()->flush();
+            $this->client->request('GET', '/p/'.$settings->getSlug().'/forum/t/'.$topic->getId().'/2');
+            $this->client->waitFor('[data-community-topic-target="list"]');
+            $problems = [...$problems, ...$this->check('/p/…/forum/t/… ('.$scheme->value.')')];
+            $this->client->executeScript('document.querySelector(\'[data-action~="community-composer#replyTopic"]\').click()');
+            $this->client->waitForAttributeToContain('[data-community-composer-target="dock"]', 'data-state', 'open');
+            $problems = [...$problems, ...$this->check('/p/…/forum/t/… Editor ('.$scheme->value.')')];
         }
         foreach (['light', 'dark'] as $theme) {
             foreach (self::PAGES as $path) {

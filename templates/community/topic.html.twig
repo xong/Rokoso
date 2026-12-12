@@ -4,12 +4,40 @@
 
 {% block page_title %}{{ topic.title }}{% endblock %}
 
+{#
+   Themenansicht wie bei Discourse: Beiträge laden beim Scrollen in beide Richtungen nach (community-topic),
+   rechts eine Zeitleiste (mobil eine Fortschrittsanzeige unten), die Adresse folgt dem gelesenen Beitrag.
+   Antworten im angedockten Editor (community-composer). Ohne JavaScript: Seitenzahlen und Antwortformular am Ende.
+#}
 {% block forum %}
     {% set slug = settings.slug %}
     {% set token = csrf_token('community') %}
-    <div data-controller="community-composer" data-community-composer-reply-label-value="{{ 'community.reply.to'|trans }}">
+    {% set total = stream|length %}
+    {% set first_date = total > 0 ? (stream|first)[1] : null %}
+    {% set last_date = total > 0 ? (stream|last)[1] : null %}
+    {% set topic_url = path('community_topic', {slug: slug, id: topic.id}) %}
+    <div data-controller="community-topic community-composer"
+         data-action="community-composer:posted->community-topic#posted keydown@document->community-topic#shortcut"
+         data-community-topic-fragment-url-value="{{ path('community_posts', {slug: slug, id: topic.id}) }}"
+         data-community-topic-read-url-value="{{ viewer.member ? path('community_read', {slug: slug, id: topic.id}) : '' }}"
+         data-community-topic-topic-url-value="{{ topic_url }}"
+         data-community-topic-token-value="{{ token }}"
+         data-community-topic-target-value="{{ target ?? 0 }}"
+         data-community-topic-last-read-value="{{ last_read }}"
+         data-community-topic-stream-value="{{ stream|map(s => s[0])|json_encode }}"
+         data-community-topic-dates-value="{{ stream|map(s => s[1])|json_encode }}"
+         data-community-topic-position-value="{{ 'community.timeline.position'|trans }}"
+         data-community-topic-valuetext-value="{{ 'community.timeline.valuetext'|trans }}"
+         data-community-composer-reply-label-value="{{ 'community.reply.to'|trans }}"
+         data-community-composer-preview-url-value="{{ path('community_preview', {slug: slug}) }}"
+         data-community-composer-token-value="{{ token }}"
+         data-community-composer-draft-key-value="community-draft:{{ slug }}:{{ topic.id }}"
+         data-community-composer-discard-confirm-value="{{ 'community.composer.discard_confirm'|trans }}"
+         data-community-composer-error-value="{{ 'community.composer.error'|trans }}"
+         data-community-composer-empty-value="{{ 'community.composer.preview_empty'|trans }}"
+         data-community-composer-posted-value="{{ 'community.composer.posted'|trans }}">
         <header class="mb-2">
-            <h1 class="flex flex-wrap items-center gap-2 text-2xl font-semibold text-slate-900">
+            <h1 class="flex flex-wrap items-center gap-2 text-2xl font-semibold text-balance text-slate-900">
                 {% if topic.pinned %}{{ ux_icon('lucide:pin', {class: 'size-5 text-slate-500', role: 'img', 'aria-label': 'community.topic.pinned'|trans}) }}{% endif %}
                 {% if topic.closed %}{{ ux_icon('lucide:lock', {class: 'size-5 text-slate-500', role: 'img', 'aria-label': 'community.topic.closed'|trans}) }}{% endif %}
                 {% if topic.solution %}{{ ux_icon('lucide:circle-check', {class: 'size-5 text-emerald-600', role: 'img', 'aria-label': 'community.solution.solved'|trans}) }}{% endif %}
@@ -22,112 +50,243 @@
             </p>
         </header>
 
-        {# Kennzahlen wie bei Discourse unter dem ersten Beitrag – hier oben kompakt #}
-        <dl class="mb-2 flex flex-wrap gap-x-6 gap-y-1 border-b border-slate-200 pb-3 text-xs text-slate-500">
-            <div><dt class="inline">{{ 'community.topic.created'|trans }}</dt> <dd class="inline font-medium text-slate-700">{{ forum_ui.time(topic.createdAt) }}</dd></div>
-            <div><dt class="inline">{{ 'community.topic.column_activity'|trans }}</dt> <dd class="inline font-medium text-slate-700">{{ forum_ui.time(topic.lastPostAt) }}</dd></div>
-            <div><dt class="inline">{{ 'community.topic.column_replies'|trans }}</dt> <dd class="inline font-medium text-slate-700">{{ topic.replyCount }}</dd></div>
-            <div><dt class="inline">{{ 'community.topic.column_views'|trans }}</dt> <dd class="inline font-medium text-slate-700">{{ topic.views }}</dd></div>
-            <div><dt class="inline">{{ 'community.topic.likes'|trans }}</dt> <dd class="inline font-medium text-slate-700">{{ topic.likeCount }}</dd></div>
-        </dl>
+        <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_10rem] lg:gap-10">
+            <div class="min-w-0">
+                <dl class="mb-2 flex flex-wrap gap-x-6 gap-y-1 border-b border-slate-200 pb-3 text-xs text-slate-500">
+                    <div><dt class="inline">{{ 'community.topic.created'|trans }}</dt> <dd class="inline font-medium text-slate-700">{{ forum_ui.time(topic.createdAt) }}</dd></div>
+                    <div><dt class="inline">{{ 'community.topic.column_activity'|trans }}</dt> <dd class="inline font-medium text-slate-700">{{ forum_ui.time(topic.lastPostAt) }}</dd></div>
+                    <div><dt class="inline">{{ 'community.topic.column_replies'|trans }}</dt> <dd class="inline font-medium text-slate-700">{{ topic.replyCount }}</dd></div>
+                    <div><dt class="inline">{{ 'community.topic.column_views'|trans }}</dt> <dd class="inline font-medium text-slate-700">{{ topic.views }}</dd></div>
+                    <div><dt class="inline">{{ 'community.topic.likes'|trans }}</dt> <dd class="inline font-medium text-slate-700">{{ topic.likeCount }}</dd></div>
+                </dl>
 
-        {{ forum_ui.pagination(page, pages, path('community_topic', {slug: slug, id: topic.id})) }}
+                <div class="community-pager">{{ forum_ui.pagination(page, pages, topic_url) }}</div>
 
-        <ol role="list" class="divide-y divide-slate-200">
-            {% for post in posts %}
-                {{ include('community/_post.html.twig') }}
-            {% endfor %}
-        </ol>
+                {# Lädt frühere Beiträge, sobald sichtbar; der Knopf hilft ohne Scrollen (Tastatur) #}
+                <div class="community-js-only flex justify-center py-3" data-community-topic-target="before" {{ page == 1 ? 'hidden' }}>
+                    <button type="button" class="btn-ghost text-sm" data-action="community-topic#loadBefore">
+                        {{ ux_icon('lucide:chevron-up', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.timeline.earlier'|trans }}
+                    </button>
+                </div>
 
-        {{ forum_ui.pagination(page, pages, path('community_topic', {slug: slug, id: topic.id})) }}
+                <ol role="list" class="community-stream divide-y divide-slate-200" data-community-topic-target="list" aria-busy="false">
+                    {{ include('community/_posts.html.twig') }}
+                </ol>
 
-        {# Steuerung am Ende des Themas: Benachrichtigungsstufe und Moderation #}
-        <div class="mt-6 flex flex-wrap items-start gap-4 border-t border-slate-200 pt-4">
-            {% if viewer.member and state %}
-                <form method="post" action="{{ path('community_topic_action', {slug: slug, id: topic.id, action: 'watch'}) }}" class="flex flex-wrap items-end gap-2" data-controller="autosubmit">
-                    <input type="hidden" name="_token" value="{{ token }}">
-                    <div>
-                        <label for="community-watch" class="label">{{ 'community.watch.label'|trans }}</label>
-                        <select id="community-watch" name="level" class="input w-auto" data-action="autosubmit#submit" aria-describedby="community-watch-help">
-                            {% for level in enum('App\\Enum\\CommunityWatch').cases() %}
-                                <option value="{{ level.value }}" {{ state.level == level ? 'selected' }}>{{ level.label|trans }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <noscript><button type="submit" class="btn-secondary">{{ 'action.save'|trans }}</button></noscript>
-                    <p id="community-watch-help" class="w-full text-xs text-slate-500">{{ state.level.help|trans }}</p>
-                </form>
-            {% endif %}
+                <div class="community-js-only flex justify-center py-3" data-community-topic-target="after" {{ page == pages ? 'hidden' }}>
+                    <button type="button" class="btn-ghost text-sm" data-action="community-topic#loadAfter">
+                        {{ ux_icon('lucide:chevron-down', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.timeline.later'|trans }}
+                    </button>
+                </div>
+                <p class="sr-only" role="status" data-community-topic-target="status"></p>
 
-            {% if viewer.moderator %}
-                <div class="ml-auto flex flex-wrap items-center gap-2">
-                    <span class="text-sm font-medium text-slate-500">{{ 'community.moderation.short'|trans }}:</span>
-                    {{ ui.post_button(path('community_topic_action', {slug: slug, id: topic.id, action: topic.pinned ? 'unpin' : 'pin'}), 'community', topic.pinned ? 'community.topic.unpin' : 'community.topic.pin', {icon: 'lucide:pin'}) }}
-                    {{ ui.post_button(path('community_topic_action', {slug: slug, id: topic.id, action: topic.closed ? 'open' : 'close'}), 'community', topic.closed ? 'community.topic.open' : 'community.topic.close', {icon: topic.closed ? 'lucide:lock-open' : 'lucide:lock'}) }}
-                    {% if topic.deleted %}
-                        {{ ui.post_button(path('community_topic_action', {slug: slug, id: topic.id, action: 'restore'}), 'community', 'community.topic.restore', {icon: 'lucide:rotate-ccw'}) }}
+                <div class="community-pager">{{ forum_ui.pagination(page, pages, topic_url) }}</div>
+
+                {# Ende des Themas: Antworten, Benachrichtigungsstufe, Moderation #}
+                <div class="mt-6 flex flex-wrap items-start gap-4 border-t border-slate-200 pt-4">
+                    {% if form %}
+                        <a href="#antworten" class="btn-primary" data-action="community-composer#replyTopic" aria-keyshortcuts="R">
+                            {{ ux_icon('lucide:reply', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.post.reply'|trans }}
+                        </a>
                     {% endif %}
-                    {% if move_categories|length > 1 %}
-                        <form method="post" action="{{ path('community_topic_action', {slug: slug, id: topic.id, action: 'move'}) }}" class="flex items-center gap-1">
+                    {% if viewer.member and state %}
+                        <form method="post" action="{{ path('community_topic_action', {slug: slug, id: topic.id, action: 'watch'}) }}" class="flex flex-wrap items-center gap-2" data-controller="autosubmit">
                             <input type="hidden" name="_token" value="{{ token }}">
-                            <label for="community-move" class="sr-only">{{ 'community.topic.move_to'|trans }}</label>
-                            <select id="community-move" name="category" class="input w-auto py-1.5">
-                                {% for c in move_categories %}
-                                    <option value="{{ c.id }}" {{ c.id == topic.category.id ? 'selected' }}>{{ c.name }}</option>
+                            <label for="community-watch" class="sr-only">{{ 'community.watch.label'|trans }}</label>
+                            {{ ux_icon('lucide:bell', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}
+                            <select id="community-watch" name="level" class="input w-auto" data-action="autosubmit#submit" aria-describedby="community-watch-help">
+                                {% for level in enum('App\\Enum\\CommunityWatch').cases() %}
+                                    <option value="{{ level.value }}" {{ state.level == level ? 'selected' }}>{{ level.label|trans }}</option>
                                 {% endfor %}
                             </select>
-                            <button type="submit" class="btn-secondary">{{ ux_icon('lucide:folder-input', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.topic.move'|trans }}</button>
+                            <noscript><button type="submit" class="btn-secondary">{{ 'action.save'|trans }}</button></noscript>
+                            <p id="community-watch-help" class="w-full text-xs text-slate-500">{{ state.level.help|trans }}</p>
                         </form>
                     {% endif %}
+
+                    {% if viewer.moderator %}
+                        <div class="ml-auto flex flex-wrap items-center gap-2">
+                            <span class="text-sm font-medium text-slate-500">{{ 'community.moderation.short'|trans }}:</span>
+                            {{ ui.post_button(path('community_topic_action', {slug: slug, id: topic.id, action: topic.pinned ? 'unpin' : 'pin'}), 'community', topic.pinned ? 'community.topic.unpin' : 'community.topic.pin', {icon: 'lucide:pin'}) }}
+                            {{ ui.post_button(path('community_topic_action', {slug: slug, id: topic.id, action: topic.closed ? 'open' : 'close'}), 'community', topic.closed ? 'community.topic.open' : 'community.topic.close', {icon: topic.closed ? 'lucide:lock-open' : 'lucide:lock'}) }}
+                            {% if topic.deleted %}
+                                {{ ui.post_button(path('community_topic_action', {slug: slug, id: topic.id, action: 'restore'}), 'community', 'community.topic.restore', {icon: 'lucide:rotate-ccw'}) }}
+                            {% endif %}
+                            {% if move_categories|length > 1 %}
+                                <form method="post" action="{{ path('community_topic_action', {slug: slug, id: topic.id, action: 'move'}) }}" class="flex items-center gap-1">
+                                    <input type="hidden" name="_token" value="{{ token }}">
+                                    <label for="community-move" class="sr-only">{{ 'community.topic.move_to'|trans }}</label>
+                                    <select id="community-move" name="category" class="input w-auto py-1.5">
+                                        {% for c in move_categories %}
+                                            <option value="{{ c.id }}" {{ c.id == topic.category.id ? 'selected' }}>{{ c.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn-secondary">{{ ux_icon('lucide:folder-input', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.topic.move'|trans }}</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if not form %}
+                    <section class="mt-6" aria-labelledby="reply-title">
+                        <h2 id="reply-title" class="sr-only">{{ 'community.reply.title'|trans }}</h2>
+                        {% if topic.closed %}
+                            <p class="flex items-center gap-2 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-600 ring-1 ring-slate-200">
+                                {{ ux_icon('lucide:lock', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.topic.closed_notice'|trans }}
+                            </p>
+                        {% elseif not viewer.member %}
+                            <div class="rounded-md bg-slate-50 p-4 text-sm text-slate-700 ring-1 ring-slate-200">
+                                <p>{{ 'community.reply.login_hint'|trans }}</p>
+                                <p class="mt-3 flex flex-wrap gap-2">
+                                    {% if viewer.loggedIn %}
+                                        <a href="{{ path('community_join', {slug: slug, next: app.request.pathInfo}) }}" class="btn-primary">{{ 'community.join.button'|trans }}</a>
+                                    {% else %}
+                                        <a href="{{ path('community_login', {slug: slug, next: app.request.pathInfo}) }}" class="btn-primary">{{ 'community.login.button'|trans }}</a>
+                                        {% if settings.forumSignup %}<a href="{{ path('community_signup', {slug: slug}) }}" class="btn-secondary">{{ 'community.signup.button'|trans }}</a>{% endif %}
+                                    {% endif %}
+                                </p>
+                            </div>
+                        {% endif %}
+                    </section>
+                {% endif %}
+
+                {# Weitere Themen: Ungelesenes und Neues zuerst, wie „Vorgeschlagene Themen“ bei Discourse #}
+                {% if suggested is not empty %}
+                    <section class="mt-10" aria-labelledby="suggested-title">
+                        <h2 id="suggested-title" class="mb-2 text-lg font-semibold text-slate-900">{{ 'community.suggested.title'|trans }}</h2>
+                        <ul role="list" class="divide-y divide-slate-200 border-y border-slate-200">
+                            {% for t in suggested %}
+                                {{ include('community/_topic_row.html.twig', {topic: t, state: suggested_states[t.id]|default(null), slug: slug, viewer: viewer, show_category: true}, with_context = false) }}
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+            </div>
+
+            {# Zeitleiste (Desktop): Anfang, ziehbarer Regler mit Position und Datum, Ende #}
+            {% if total > 1 %}
+                <aside class="community-js-only hidden lg:block" aria-label="{{ 'community.timeline.label'|trans }}">
+                    <div class="sticky top-6 flex flex-col gap-2 text-sm">
+                        {% if form %}
+                            <button type="button" class="btn-primary mb-3 justify-center" data-action="community-composer#replyTopic" aria-keyshortcuts="R">
+                                {{ ux_icon('lucide:reply', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.post.reply'|trans }}
+                            </button>
+                        {% endif %}
+                        <button type="button" class="text-left text-slate-500 hover:text-slate-900" data-action="community-topic#jumpFirst">
+                            <span class="block font-medium">{{ 'community.timeline.start'|trans }}</span>
+                            <span class="text-xs">{{ first_date|date('m/Y', 'Europe/Berlin') }}</span>
+                        </button>
+                        <div class="community-timeline relative my-1 h-[min(22rem,45vh)] cursor-pointer touch-none border-l-2 border-slate-200 focus-visible:outline-offset-4"
+                             role="slider" tabindex="0" aria-orientation="vertical"
+                             aria-label="{{ 'community.timeline.label'|trans }}"
+                             aria-valuemin="1" aria-valuemax="{{ total }}" aria-valuenow="1"
+                             data-community-topic-target="track"
+                             data-action="pointerdown->community-topic#dragStart keydown->community-topic#trackKey">
+                            <div class="community-timeline-fill absolute -left-0.5 top-0 w-0.5 bg-slate-400" data-community-topic-target="fill"></div>
+                            <div class="community-timeline-handle absolute -left-[3px] flex items-start gap-2 pl-0" data-community-topic-target="handle">
+                                <span class="h-10 w-1 rounded-full bg-brand-600" aria-hidden="true"></span>
+                                <span class="whitespace-nowrap leading-tight">
+                                    <span class="block font-semibold text-slate-900" data-community-topic-target="label">1 / {{ total }}</span>
+                                    <span class="block text-xs text-slate-500" data-community-topic-target="date"></span>
+                                </span>
+                            </div>
+                        </div>
+                        <button type="button" class="text-left text-slate-500 hover:text-slate-900" data-action="community-topic#jumpLast">
+                            <span class="block font-medium">{{ 'community.timeline.end'|trans }}</span>
+                            <span class="text-xs">{{ last_date|date('m/Y', 'Europe/Berlin') }}</span>
+                        </button>
+                    </div>
+                </aside>
+
+                {# Mobil: Fortschritt unten rechts, öffnet Anfang/Regler/Ende #}
+                <div class="community-js-only community-progress fixed right-4 z-30 flex flex-col items-end gap-2 lg:hidden" data-community-topic-target="progress">
+                    <div id="community-progress-panel" class="w-64 rounded-xl bg-surface p-3 shadow-lg ring-1 ring-slate-200" data-community-topic-target="panel" hidden>
+                        <div class="flex items-center justify-between gap-2 text-sm">
+                            <button type="button" class="btn-ghost px-2" data-action="community-topic#jumpFirst">{{ ux_icon('lucide:chevrons-up', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.timeline.start'|trans }}</button>
+                            <button type="button" class="btn-ghost px-2" data-action="community-topic#jumpLast">{{ 'community.timeline.end'|trans }} {{ ux_icon('lucide:chevrons-down', {class: 'size-4', 'aria-hidden': 'true'}) }}</button>
+                        </div>
+                        <label for="community-progress-range" class="sr-only">{{ 'community.timeline.label'|trans }}</label>
+                        <input type="range" id="community-progress-range" min="1" max="{{ total }}" value="1" class="mt-2 w-full accent-brand-600"
+                               data-community-topic-target="range" data-action="input->community-topic#rangeInput change->community-topic#rangeChange">
+                    </div>
+                    <button type="button" class="community-progress-pill relative overflow-hidden rounded-full bg-surface px-4 py-2 text-sm font-semibold text-slate-800 shadow-lg ring-1 ring-slate-200"
+                            aria-expanded="false" aria-controls="community-progress-panel" data-community-topic-target="pill" data-action="community-topic#togglePanel">
+                        <span class="absolute inset-y-0 left-0 bg-brand-600/15" data-community-topic-target="bar" aria-hidden="true"></span>
+                        <span class="relative" data-community-topic-target="pillLabel">1 / {{ total }}</span>
+                    </button>
                 </div>
             {% endif %}
         </div>
 
-        {# Antworten #}
-        <section id="antworten" class="mt-8 scroll-mt-6" aria-labelledby="reply-title">
-            {% if form %}
-                <h2 id="reply-title" class="mb-3 text-lg font-semibold text-slate-900">{{ 'community.reply.title'|trans }}</h2>
-                {% if topic.closed %}
-                    <p class="mb-3 text-sm text-slate-600">{{ 'community.topic.closed_moderator'|trans }}</p>
-                {% endif %}
-                {{ form_start(form, {attr: {'data-community-composer-target': 'form'}}) }}
-                    <p class="mb-2 flex items-center gap-2 text-sm text-slate-600" data-community-composer-target="replyInfo" {{ form.replyTo.vars.value ? '' : 'hidden' }}>
-                        {{ ux_icon('lucide:reply', {class: 'size-4', 'aria-hidden': 'true'}) }}
-                        <span data-community-composer-target="replyLabel">{{ form.replyTo.vars.value ? 'community.reply.to_number'|trans({'%number%': form.replyTo.vars.value}) : '' }}</span>
-                        <button type="button" class="btn-icon size-7" data-action="community-composer#clearReply" aria-label="{{ 'community.reply.clear'|trans }}" title="{{ 'community.reply.clear'|trans }}">
-                            {{ ux_icon('lucide:x', {class: 'size-4', 'aria-hidden': 'true'}) }}
-                        </button>
-                    </p>
-                    {{ form_widget(form.replyTo) }}
-                    {{ include('community/_body.html.twig', {field: form.body}) }}
-                    {% if viewer.member and not viewer.member.trusted and not viewer.moderator %}
-                        <p class="mb-3 text-xs text-slate-500">{{ 'community.reply.review_hint'|trans }}</p>
+        {# Angedockter Editor (mit JavaScript unten fest, minimierbar); ohne JavaScript ein normales Formular am Ende #}
+        {% if form %}
+            <section id="antworten" class="community-composer mt-8 scroll-mt-6" data-state="static" aria-labelledby="reply-title"
+                     data-community-composer-target="dock" data-action="keydown->community-composer#key">
+                <div class="community-composer-inner mx-auto flex h-full max-w-4xl flex-col">
+                    <div class="community-composer-bar flex items-center gap-2" data-action="click->community-composer#barClick">
+                        <h2 id="reply-title" class="flex min-w-0 items-center gap-2 text-lg font-semibold text-slate-900">
+                            {{ ux_icon('lucide:reply', {class: 'size-4 shrink-0 text-slate-500', 'aria-hidden': 'true'}) }}
+                            <span class="truncate" data-community-composer-target="title" data-default="{{ 'community.composer.reply_topic'|trans({'%title%': topic.title}) }}">{{ 'community.reply.title'|trans }}</span>
+                        </h2>
+                        <span class="community-js-only ml-auto flex shrink-0 items-center gap-0.5">
+                            <button type="button" class="btn-icon" data-action="community-composer#toggleMinimize" data-community-composer-target="minimize"
+                                    aria-label="{{ 'community.composer.minimize'|trans }}" title="{{ 'community.composer.minimize'|trans }}"
+                                    data-label-min="{{ 'community.composer.minimize'|trans }}" data-label-restore="{{ 'community.composer.restore'|trans }}">
+                                {{ ux_icon('lucide:chevron-down', {class: 'size-4 community-icon-min', 'aria-hidden': 'true'}) }}
+                                {{ ux_icon('lucide:chevron-up', {class: 'size-4 community-icon-restore', 'aria-hidden': 'true'}) }}
+                            </button>
+                            <button type="button" class="btn-icon max-sm:hidden" data-action="community-composer#toggleMaximize" data-community-composer-target="maximize" aria-pressed="false"
+                                    aria-label="{{ 'community.composer.maximize'|trans }}" title="{{ 'community.composer.maximize'|trans }}">
+                                {{ ux_icon('lucide:maximize-2', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                            </button>
+                            <button type="button" class="btn-icon" data-action="community-composer#close"
+                                    aria-label="{{ 'community.composer.close'|trans }}" title="{{ 'community.composer.close'|trans }}">
+                                {{ ux_icon('lucide:x', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                            </button>
+                        </span>
+                    </div>
+                    {% if topic.closed %}
+                        <p class="community-composer-note mt-2 text-sm text-slate-600">{{ 'community.topic.closed_moderator'|trans }}</p>
                     {% endif %}
-                    <button type="submit" class="btn-primary">{{ ux_icon('lucide:reply', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.reply.submit'|trans }}</button>
-                {{ form_end(form) }}
-            {% elseif topic.closed %}
-                <h2 id="reply-title" class="sr-only">{{ 'community.reply.title'|trans }}</h2>
-                <p class="flex items-center gap-2 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-600 ring-1 ring-slate-200">
-                    {{ ux_icon('lucide:lock', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.topic.closed_notice'|trans }}
-                </p>
-            {% elseif not viewer.member %}
-                <h2 id="reply-title" class="sr-only">{{ 'community.reply.title'|trans }}</h2>
-                <div class="rounded-md bg-slate-50 p-4 text-sm text-slate-700 ring-1 ring-slate-200">
-                    <p>{{ 'community.reply.login_hint'|trans }}</p>
-                    <p class="mt-3 flex flex-wrap gap-2">
-                        {% if viewer.loggedIn %}
-                            <a href="{{ path('community_join', {slug: slug, next: app.request.pathInfo}) }}" class="btn-primary">{{ 'community.join.button'|trans }}</a>
-                        {% else %}
-                            <a href="{{ path('community_login', {slug: slug, next: app.request.pathInfo}) }}" class="btn-primary">{{ 'community.login.button'|trans }}</a>
-                            {% if settings.forumSignup %}<a href="{{ path('community_signup', {slug: slug}) }}" class="btn-secondary">{{ 'community.signup.button'|trans }}</a>{% endif %}
+                    {{ form_start(form, {attr: {class: 'community-composer-body mt-2 flex min-h-0 flex-1 flex-col', 'data-community-composer-target': 'form', 'data-action': 'community-composer#submit input->community-composer#changed'}}) }}
+                        <p class="mb-2 flex items-center gap-2 text-sm text-slate-600" data-community-composer-target="replyInfo" {{ form.replyTo.vars.value ? '' : 'hidden' }}>
+                            {{ ux_icon('lucide:corner-down-right', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                            <span data-community-composer-target="replyLabel">{{ form.replyTo.vars.value ? 'community.reply.to_number'|trans({'%number%': form.replyTo.vars.value}) : '' }}</span>
+                            <button type="button" class="btn-icon size-7" data-action="community-composer#clearReply" aria-label="{{ 'community.reply.clear'|trans }}" title="{{ 'community.reply.clear'|trans }}">
+                                {{ ux_icon('lucide:x', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                            </button>
+                        </p>
+                        {{ form_widget(form.replyTo) }}
+                        <div class="community-composer-write min-h-0 flex-1" data-community-composer-target="write">
+                            {{ include('community/_body.html.twig', {field: form.body}) }}
+                        </div>
+                        <div class="markdown community-composer-preview mb-4 min-h-0 flex-1 overflow-y-auto rounded-md bg-slate-50 p-3 ring-1 ring-slate-200" data-community-composer-target="preview" aria-live="polite" hidden></div>
+                        <p class="mb-2 text-sm text-red-700" role="alert" data-community-composer-target="error" hidden></p>
+                        {% if viewer.member and not viewer.member.trusted and not viewer.moderator %}
+                            <p class="mb-3 text-xs text-slate-500">{{ 'community.reply.review_hint'|trans }}</p>
                         {% endif %}
-                    </p>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="submit" class="btn-primary" data-community-composer-target="submit" aria-keyshortcuts="Control+Enter">
+                                {{ ux_icon('lucide:reply', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.reply.submit'|trans }}
+                            </button>
+                            <button type="button" class="community-js-only btn-secondary" data-action="community-composer#togglePreview" data-community-composer-target="previewToggle" aria-pressed="false">
+                                {{ ux_icon('lucide:eye', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.composer.preview'|trans }}
+                            </button>
+                            <button type="button" class="community-js-only btn-ghost text-sm text-slate-600" data-action="community-composer#discard" data-community-composer-target="discard" hidden>
+                                {{ 'community.composer.discard'|trans }}
+                            </button>
+                            <span class="community-js-only ml-auto text-xs text-slate-500 max-sm:hidden">{{ 'community.composer.shortcut'|trans }}</span>
+                            <span class="sr-only" role="status" data-community-composer-target="status"></span>
+                        </div>
+                    {{ form_end(form) }}
                 </div>
-            {% endif %}
-        </section>
+            </section>
+            <div class="community-composer-spacer" aria-hidden="true"></div>
+        {% endif %}
 
         {# Zitieren einer Textauswahl: Knopf erscheint über der Auswahl #}
-        <button type="button" hidden class="btn-secondary fixed z-30 shadow-md" data-community-composer-target="quoteButton" data-action="mousedown->community-composer#keep community-composer#quoteSelection">
+        <button type="button" hidden class="btn-secondary fixed z-50 shadow-md" data-community-composer-target="quoteButton" data-action="mousedown->community-composer#keep community-composer#quoteSelection">
             {{ ux_icon('lucide:quote', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.post.quote'|trans }}
         </button>
     </div>

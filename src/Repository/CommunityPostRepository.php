@@ -64,6 +64,40 @@ class CommunityPostRepository extends ServiceEntityRepository
             ->getQuery()->getResult();
     }
 
+    /**
+     * Next posts after resp. before a number (endless stream of the topic view).
+     *
+     * @return list<CommunityPost>
+     */
+    public function around(Viewer $viewer, CommunityTopic $topic, int $number, bool $after, int $limit = self::PER_PAGE): array
+    {
+        /** @var list<CommunityPost> $posts */
+        $posts = $this->inTopicQuery($viewer, $topic)
+            ->andWhere($after ? 'p.number > :number' : 'p.number < :number')->setParameter('number', $number)
+            ->orderBy('p.number', $after ? \SortDirection::Ascending : \SortDirection::Descending)
+            ->setMaxResults($limit)
+            ->getQuery()->getResult();
+
+        return $after ? $posts : array_reverse($posts);
+    }
+
+    /**
+     * Numbers and dates of all posts the viewer sees, in order (timeline and stream of the topic view).
+     *
+     * @return list<array{0: int, 1: int}>
+     */
+    public function stream(Viewer $viewer, CommunityTopic $topic): array
+    {
+        /** @var list<array{number: int, createdAt: \DateTimeImmutable}> $rows */
+        $rows = $this->inTopicQuery($viewer, $topic)
+            ->select('p.number', 'p.createdAt')
+            ->resetDQLPart('join')
+            ->orderBy('p.number', \SortDirection::Ascending)
+            ->getQuery()->getArrayResult();
+
+        return array_map(static fn (array $row): array => [(int) $row['number'], $row['createdAt']->getTimestamp()], $rows);
+    }
+
     public function countInTopic(Viewer $viewer, CommunityTopic $topic): int
     {
         return (int) $this->inTopicQuery($viewer, $topic)->select('COUNT(p.id)')->getQuery()->getSingleScalarResult();

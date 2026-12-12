@@ -6,6 +6,7 @@ namespace App\Tests\Controller;
 
 use App\Community\CommunityContext;
 use App\Community\CommunityMailer;
+use App\Community\CommunityPosting;
 use App\Entity\CommunityCategory;
 use App\Entity\CommunityMember;
 use App\Entity\CommunityNotification;
@@ -235,7 +236,7 @@ final class CommunityTest extends AppTestCase
 
         $this->login($ben);
         $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
-        $this->client->submit($crawler->selectButton('Antworten')->form(['reply[body]' => 'Hallo @anna, der Schulweg ist ausgeschildert.']));
+        $this->client->submit($crawler->filter('form[action$="/antworten"]')->form(['reply[body]' => 'Hallo @anna, der Schulweg ist ausgeschildert.']));
         self::assertResponseRedirects();
         $answer = $this->em()->getRepository(CommunityPost::class)->findOneBy(['topic' => $topic, 'number' => 2]);
         self::assertNotNull($answer);
@@ -285,9 +286,9 @@ final class CommunityTest extends AppTestCase
         $topic = $this->createTopic('Mails im Forum');
         $this->login($ben);
         $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
-        $this->client->submit($crawler->selectButton('Antworten')->form(['reply[body]' => 'Eine Antwort für @anna und dich.']));
+        $this->client->submit($crawler->filter('form[action$="/antworten"]')->form(['reply[body]' => 'Eine Antwort für @anna und dich.']));
         $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
-        $this->client->submit($crawler->selectButton('Antworten')->form(['reply[body]' => 'Und noch eine für @ben selbst.']));
+        $this->client->submit($crawler->filter('form[action$="/antworten"]')->form(['reply[body]' => 'Und noch eine für @ben selbst.']));
 
         $sent = self::getContainer()->get(CommunityMailer::class)->sendDue(new \DateTimeImmutable('+10 minutes'));
         self::assertSame(1, $sent);
@@ -362,6 +363,130 @@ final class CommunityTest extends AppTestCase
 
         $this->client->request('GET', $url.'x');
         self::assertResponseStatusCodeSame(404);
+    }
+
+    /** Adds numbered replies directly, without notifications. */
+    private function addReplies(CommunityTopic $topic, CommunityMember $author, int $count): void
+    {
+        $topic = $this->em()->getRepository(CommunityTopic::class)->find($topic->getId()) ?? throw new \LogicException();
+        $author = $this->em()->getRepository(CommunityMember::class)->find($author->getId()) ?? throw new \LogicException();
+        for ($i = 0; $i < $count; ++$i) {
+            $number = $topic->nextNumber();
+            $this->em()->persist((new CommunityPost($topic, $author))->setBody('Antwort Nummer '.$number)->setNumber($number));
+        }
+        $topic->setHighestNumber($number ?? $topic->getHighestNumber())->setPostCount($topic->getPostCount() + $count);
+        $this->em()->flush();
+    }
+
+    /** @return list<int> */
+    private function numbers(Crawler $crawler): array
+    {
+        return array_map(intval(...), $crawler->filter('li[data-number]')->each(static fn (Crawler $li): string => (string) $li->attr('data-number')));
+    }
+
+    private function token(Crawler $crawler): string
+    {
+        return (string) $crawler->filter('[data-community-topic-token-value]')->attr('data-community-topic-token-value');
+    }
+
+    public function testEndlessTopicViewLoadsPostsAndTracksReading(): void
+    {
+        $anna = $this->createUser('anna-stream@example.org', 'Anna');
+        $ben = $this->createUser('ben-stream@example.org', 'Ben');
+        $this->member($anna, 'anna');
+        $benMember = $this->member($ben, 'ben');
+        $this->login($anna);
+        $topic = $this->createTopic('Langes Thema');
+        $this->addReplies($topic, $benMember, 44);
+        $id = $topic->getId();
+
+        // a number in the URL shows the page of that post and marks it as the target
+        $this->login($ben);
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$id.'/30');
+        self::assertResponseIsSuccessful();
+        self::assertSame(range(21, 40), $this->numbers($crawler));
+        self::assertSelectorExists('[data-community-topic-target-value="30"]');
+        $token = $this->token($crawler);
+
+        // the stream loads the next and earlier posts as fragments
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$id.'/beitraege?after=40');
+        self::assertSame(range(41, 45), $this->numbers($crawler));
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$id.'/beitraege?before=21');
+        self::assertSame(range(1, 20), $this->numbers($crawler));
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$id.'/beitraege?near=10');
+        self::assertContains(10, $this->numbers($crawler));
+        self::assertSame(5, $this->numbers($crawler)[0]);
+
+        // the reading position only moves forward and needs the token
+        $state = static fn (): int => self::getContainer()->get(CommunityPosting::class)->state(
+            self::getContainer()->get('doctrine')->getManager()->find(CommunityTopic::class, $id) ?? throw new \LogicException(),
+            self::getContainer()->get('doctrine')->getManager()->find(CommunityMember::class, $benMember->getId()) ?? throw new \LogicException(),
+        )->getLastRead();
+        $this->client->request('POST', '/p/sev-test/forum/t/'.$id.'/gelesen', ['_token' => 'falsch', 'number' => 40]);
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('POST', '/p/sev-test/forum/t/'.$id.'/gelesen', ['_token' => $token, 'number' => 40]);
+        self::assertResponseStatusCodeSame(204);
+        $this->client->request('POST', '/p/sev-test/forum/t/'.$id.'/gelesen', ['_token' => $token, 'number' => 12]);
+        $this->client->request('POST', '/p/sev-test/forum/t/'.$id.'/gelesen', ['_token' => $token, 'number' => 999]);
+        $this->em()->clear();
+        self::assertSame(45, $state());
+    }
+
+    public function testDockedEditorRepliesByJsonAndPreviews(): void
+    {
+        $anna = $this->createUser('anna-dock@example.org', 'Anna');
+        $ben = $this->createUser('ben-dock@example.org', 'Ben');
+        $this->member($anna, 'anna');
+        $this->member($ben, 'ben');
+        $this->login($anna);
+        $topic = $this->createTopic('Antworten im Editor');
+        $id = $topic->getId();
+
+        $this->login($ben);
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$id);
+        $token = $this->token($crawler);
+        $this->client->request('POST', '/p/sev-test/forum/vorschau', ['_token' => $token, 'body' => 'Hallo **@anna**']);
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('<strong>', (string) $this->client->getResponse()->getContent());
+
+        $form = $crawler->filter('form[action$="/antworten"]')->form();
+        $values = $form->getPhpValues();
+        $values['reply']['body'] = '';
+        $this->client->request('POST', $form->getUri(), $values, [], ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertNotEmpty(json_decode((string) $this->client->getResponse()->getContent(), true)['errors']);
+
+        $values['reply']['body'] = 'Eine Antwort aus dem angedockten Editor.';
+        $values['reply']['replyTo'] = '1';
+        $this->client->request('POST', $form->getUri(), $values, [], ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseIsSuccessful();
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertSame(2, $data['number']);
+        self::assertStringEndsWith('/t/'.$id.'/2#post-2', $data['url']);
+        $post = $this->em()->getRepository(CommunityPost::class)->findOneBy(['topic' => $id, 'number' => 2]);
+        self::assertNotNull($post);
+        self::assertSame(1, $post->getReplyTo());
+    }
+
+    public function testPostActionsReturnTheChangedPostAsFragment(): void
+    {
+        $anna = $this->createUser('anna-fragment@example.org', 'Anna');
+        $ben = $this->createUser('ben-fragment@example.org', 'Ben');
+        $this->member($anna, 'anna');
+        $this->member($ben, 'ben');
+        $this->login($anna);
+        $topic = $this->createTopic('Gefällt mir ohne Neuladen');
+        $first = $this->em()->getRepository(CommunityPost::class)->findOneBy(['topic' => $topic->getId(), 'number' => 1]);
+        self::assertNotNull($first);
+
+        $this->login($ben);
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        $token = $this->token($crawler);
+        $crawler = $this->client->request('POST', '/p/sev-test/forum/beitrag/'.$first->getId().'/like', ['_token' => $token], [], ['HTTP_X_COMMUNITY_FRAGMENT' => '1']);
+        self::assertResponseIsSuccessful();
+        self::assertSame([1], $this->numbers($crawler));
+        self::assertSame('true', $crawler->filter('[data-shortcut="like"]')->attr('aria-pressed'));
+        self::assertSame(1, $this->em()->getRepository(CommunityPost::class)->find($first->getId())?->getLikeCount());
     }
 
     public function testModeratorsManageCategoriesAndSuspend(): void

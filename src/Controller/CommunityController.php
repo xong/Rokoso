@@ -15,6 +15,8 @@ use App\Form\Community\PostEditType;
 use App\Form\Community\ReplyType;
 use App\Form\Community\TopicType;
 use App\Repository\CommunityMemberRepository;
+use App\Repository\CommunityPostRepository;
+use App\Twig\CommunityExtension;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -61,7 +63,60 @@ final class CommunityController extends AbstractCommunityController
         $this->countView($request, $topic, $cache);
         $page = null !== $number ? $this->posts->pageOf($viewer, $topic, $number) : $request->query->getInt('seite', 1);
 
-        return $this->showTopic($request, $viewer, $topic, $page, $members);
+        // only what was in view counts as read: the landing post, or the whole page when paging without JavaScript
+        return $this->showTopic($request, $viewer, $topic, $page, $members, target: $number, readPage: null === $number && $request->query->has('seite'));
+    }
+
+    /**
+     * Posts of the endless topic view: ?after=N (next ones), ?before=N (earlier ones), ?near=N (window around N).
+     */
+    #[Route('/t/{id<\d+>}/beitraege', name: 'community_posts', methods: ['GET'])]
+    public function postsFragment(Request $request, string $slug, int $id): Response
+    {
+        $viewer = $this->context->viewer($slug);
+        $topic = $this->findTopic($viewer, $id);
+        $query = $request->query;
+        if ($query->has('near')) {
+            $near = $query->getInt('near');
+            $list = [...$this->posts->around($viewer, $topic, $near, false, 5), ...$this->posts->around($viewer, $topic, $near - 1, true)];
+        } elseif ($query->has('before')) {
+            $list = $this->posts->around($viewer, $topic, $query->getInt('before'), false);
+        } else {
+            $list = $this->posts->around($viewer, $topic, $query->getInt('after'), true);
+        }
+
+        return $this->render('community/_posts.html.twig', $this->postContext($viewer, $topic, $list));
+    }
+
+    /** Reading position of the endless topic view (posts that were in view). */
+    #[Route('/t/{id<\d+>}/gelesen', name: 'community_read', methods: ['POST'])]
+    public function read(Request $request, string $slug, int $id): Response
+    {
+        $viewer = $this->context->viewer($slug);
+        $member = $viewer->member;
+        if (null === $member) {
+            return new Response(null, Response::HTTP_NO_CONTENT);
+        }
+        $this->checkToken($request, 'community');
+        $topic = $this->findTopic($viewer, $id);
+        $number = min($request->getPayload()->getInt('number'), $topic->getHighestNumber());
+        if (0 < $number) {
+            $this->posting->read($topic, $member, $number);
+        }
+
+        return new Response(null, Response::HTTP_NO_CONTENT);
+    }
+
+    /** Preview of the editor: Markdown with linked mentions, like the saved post. */
+    #[Route('/vorschau', name: 'community_preview', methods: ['POST'])]
+    public function preview(Request $request, string $slug, CommunityExtension $markdown): Response
+    {
+        $viewer = $this->context->viewer($slug);
+        $this->allow($viewer->canParticipate());
+        $this->checkToken($request, 'community');
+        $body = mb_substr($request->getPayload()->getString('body'), 0, CommunityPost::MAX_LENGTH);
+
+        return new Response($markdown->render($body, $viewer->getOrganization(), $slug));
     }
 
     #[Route('/t/{id<\d+>}/antworten', name: 'community_reply', methods: ['POST'])]
@@ -77,17 +132,35 @@ final class CommunityController extends AbstractCommunityController
         }
         $form = $this->replyForm($viewer, $topic, $members);
         $form->handleRequest($request);
+        // the docked editor sends by fetch and wants the number of the new post to jump to it
+        $json = \in_array('application/json', $request->getAcceptableContentTypes(), true);
         if ($form->isSubmitted() && $form->isValid()) {
             $replyTo = $form->get('replyTo')->getData();
             $post = $this->posting->reply($viewer, $topic, (string) $form->get('body')->getData(), is_numeric($replyTo) ? (int) $replyTo : null);
+            if ($json) {
+                return $this->json([
+                    'number' => $post->getNumber(),
+                    'date' => $post->getCreatedAt()->getTimestamp(),
+                    'url' => $this->postUrl($viewer, $post),
+                    'message' => $post->isPending() ? $this->translator->trans('community.flash.pending') : null,
+                ]);
+            }
             if ($post->isPending()) {
                 $this->addFlash('info', 'community.flash.pending');
             }
 
             return $this->redirect($this->postUrl($viewer, $post));
         }
+        if ($json) {
+            $errors = [];
+            foreach ($form->getErrors(true) as $error) {
+                $errors[] = $error->getMessage();
+            }
 
-        $last = (int) ceil(max(1, $this->posts->countInTopic($viewer, $topic)) / \App\Repository\CommunityPostRepository::PER_PAGE);
+            return $this->json(['errors' => array_values(array_unique($errors))], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $last = (int) ceil(max(1, $this->posts->countInTopic($viewer, $topic)) / CommunityPostRepository::PER_PAGE);
 
         return $this->showTopic($request, $viewer, $topic, $last, $members, $form);
     }
@@ -168,6 +241,8 @@ final class CommunityController extends AbstractCommunityController
         $topic = $post->getTopic();
         $member = $viewer->member;
         $own = $viewer->isAuthor($post->getAuthor());
+        // the endless topic view sends by fetch and replaces only this post
+        $fragment = $request->headers->has('X-Community-Fragment');
 
         switch ($action) {
             case 'like':
@@ -182,8 +257,11 @@ final class CommunityController extends AbstractCommunityController
             case 'delete':
                 $this->allow($viewer->moderator || ($own && $viewer->canEdit($post)));
                 $this->posting->delete($post);
-                $this->addFlash('success', $post->isFirst() ? 'community.flash.topic_deleted' : 'community.flash.post_deleted');
-                if ($post->isFirst() && !$viewer->moderator) {
+                $leave = $post->isFirst() && !$viewer->moderator;
+                if ($leave || !$fragment) {
+                    $this->addFlash('success', $post->isFirst() ? 'community.flash.topic_deleted' : 'community.flash.post_deleted');
+                }
+                if ($leave) {
                     return $this->redirectToRoute('community_index', ['slug' => $slug]);
                 }
                 break;
@@ -212,6 +290,12 @@ final class CommunityController extends AbstractCommunityController
             default:
                 $this->denyUnlessModerator($viewer);
                 $this->posting->resolveFlags($post, 'agree' === $action);
+        }
+        if ($fragment) {
+            // a solution changes the first post (summary) and the former solution as well: the view reloads them
+            $list = $viewer->canSeePost($post) ? [$post] : [];
+
+            return $this->render('community/_posts.html.twig', $this->postContext($viewer, $topic, $list));
         }
 
         return $this->back($request, $this->postUrl($viewer, $post));
@@ -385,29 +469,60 @@ final class CommunityController extends AbstractCommunityController
     }
 
     /**
-     * @param FormInterface<mixed>|null $form reply form with errors
+     * @param FormInterface<mixed>|null $form     reply form with errors
+     * @param int|null                  $target   number the page was opened at (the view scrolls there)
+     * @param bool                      $readPage the whole page counts as read (paging without JavaScript)
      */
-    private function showTopic(Request $request, Viewer $viewer, CommunityTopic $topic, int $page, CommunityMemberRepository $members, ?FormInterface $form = null): Response
+    private function showTopic(Request $request, Viewer $viewer, CommunityTopic $topic, int $page, CommunityMemberRepository $members, ?FormInterface $form = null, ?int $target = null, bool $readPage = false): Response
     {
         $total = $this->posts->countInTopic($viewer, $topic);
-        $pages = max(1, (int) ceil($total / \App\Repository\CommunityPostRepository::PER_PAGE));
+        $pages = max(1, (int) ceil($total / CommunityPostRepository::PER_PAGE));
         $page = min(max(1, $page), $pages);
         $list = $this->posts->page($viewer, $topic, $page);
 
         $member = $viewer->member;
         $state = null;
+        $lastRead = 0;
         if (null !== $member) {
-            $read = 0;
+            $lastRead = $this->topics->topicUser($topic, $member)?->getLastRead() ?? 0;
+            $visible = 0;
             foreach ($list as $post) {
                 if ($post->isVisible()) {
-                    $read = max($read, $post->getNumber());
+                    $visible = max($visible, $post->getNumber());
                 }
             }
-            $this->posting->read($topic, $member, $read);
+            $this->posting->read($topic, $member, $readPage ? $visible : min($visible, $target ?? 1));
             $state = $this->topics->topicUser($topic, $member);
         }
 
-        // "in reply to": authors of answered posts that are on other pages
+        if (null === $form && $viewer->canReply($topic)) {
+            $form = $this->replyForm($viewer, $topic, $members, $this->prefill($request, $viewer, $topic));
+        }
+
+        return $this->forum($viewer, 'community/topic.html.twig', $this->postContext($viewer, $topic, $list) + [
+            'page' => $page,
+            'pages' => $pages,
+            'state' => $state,
+            'last_read' => $lastRead,
+            'target' => $target,
+            'stream' => $this->posts->stream($viewer, $topic),
+            'form' => $form,
+            'suggested' => $suggested = $this->suggested($viewer, $topic),
+            'suggested_states' => $this->topics->topicUsers($member, $suggested),
+            'move_categories' => $viewer->moderator ? $this->categories->findForOrganization($viewer->getOrganization()) : [],
+        ], null !== $form ? $this->status($form) : null);
+    }
+
+    /**
+     * Everything _post.html.twig needs for a list of posts of a topic.
+     *
+     * @param list<CommunityPost> $list
+     *
+     * @return array<string, mixed>
+     */
+    private function postContext(Viewer $viewer, CommunityTopic $topic, array $list): array
+    {
+        // "in reply to": answered posts that are not in the list
         $byNumber = [];
         foreach ($list as $post) {
             $byNumber[$post->getNumber()] = $post;
@@ -419,22 +534,41 @@ final class CommunityController extends AbstractCommunityController
             }
         }
 
-        if (null === $form && $viewer->canReply($topic)) {
-            $form = $this->replyForm($viewer, $topic, $members, $this->prefill($request, $viewer, $topic));
-        }
-
-        return $this->forum($viewer, 'community/topic.html.twig', [
+        return [
+            'viewer' => $viewer,
+            'slug' => $viewer->getSlug(),
             'topic' => $topic,
             'posts' => $list,
             'by_number' => $byNumber,
-            'page' => $page,
-            'pages' => $pages,
-            'state' => $state,
-            'marks' => $this->posts->marks($member, $list),
-            'form' => $form,
+            'marks' => $this->posts->marks($viewer->member, $list),
+            'can_reply' => $viewer->canReply($topic),
             'flag_counts' => $viewer->moderator ? $this->flagCounts($list) : [],
-            'move_categories' => $viewer->moderator ? $this->categories->findForOrganization($viewer->getOrganization()) : [],
-        ], null !== $form ? $this->status($form) : null);
+        ];
+    }
+
+    /**
+     * "More topics" at the end of a topic: unread and new ones first, then the latest of the category and of the forum.
+     *
+     * @return list<CommunityTopic>
+     */
+    private function suggested(Viewer $viewer, CommunityTopic $topic): array
+    {
+        $sources = null === $viewer->member ? [] : [$this->topics->unread($viewer, null, 1), $this->topics->new($viewer, null, 1)];
+        $sources[] = $this->topics->latest($viewer, $topic->getCategory(), 1);
+        $sources[] = $this->topics->latest($viewer, null, 1);
+        $list = [];
+        foreach ($sources as $source) {
+            foreach ($source as $candidate) {
+                if ($candidate !== $topic && !$candidate->isDeleted()) {
+                    $list[(int) $candidate->getId()] = $candidate;
+                }
+                if (5 === \count($list)) {
+                    break 2;
+                }
+            }
+        }
+
+        return array_values($list);
     }
 
     /**

@@ -7,6 +7,7 @@ namespace App\Twig;
 use App\Community\CommunityNotifier;
 use App\Entity\CommunityCategory;
 use App\Entity\CommunityPost;
+use App\Entity\Organization;
 use App\Repository\CommunityMemberRepository;
 use App\Service\MarkdownRenderer;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -29,10 +30,15 @@ final readonly class CommunityExtension
     #[AsTwigFilter('community_body', isSafe: ['html'])]
     public function body(CommunityPost $post, string $slug): string
     {
-        $body = $post->getBody();
+        return $this->render($post->getBody(), $post->getTopic()->getOrganization(), $slug);
+    }
+
+    /** Markdown of a post (also unsaved text for the preview) with linked mentions. */
+    public function render(string $body, Organization $organization, string $slug): string
+    {
         [$mentioned] = CommunityNotifier::names($body);
         $known = [];
-        foreach ($this->members->findByUsernames($post->getTopic()->getOrganization(), $mentioned) as $member) {
+        foreach ($this->members->findByUsernames($organization, $mentioned) as $member) {
             $known[$member->getUsername()] = $this->urls->generate('community_user', ['slug' => $slug, 'username' => $member->getUsername()]);
         }
         if ([] !== $known) {
