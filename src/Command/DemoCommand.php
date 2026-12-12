@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Community\CommunityPosting;
+use App\Community\Viewer;
 use App\Entity\AgendaItem;
 use App\Entity\Attendance;
 use App\Entity\CalendarItem;
 use App\Entity\Comment;
+use App\Entity\CommunityCategory;
+use App\Entity\CommunityMember;
+use App\Entity\CommunityPost;
+use App\Entity\CommunityTopic;
 use App\Entity\Contact;
 use App\Entity\ContactGroup;
 use App\Entity\Draft;
@@ -44,6 +50,7 @@ use App\Entity\Watch;
 use App\Entity\WikiPage;
 use App\Enum\AttendanceStatus;
 use App\Enum\CalendarItemType;
+use App\Enum\CommunityAccess;
 use App\Enum\FacilityRole;
 use App\Enum\MailEncryption;
 use App\Enum\MailRuleField;
@@ -85,6 +92,7 @@ final readonly class DemoCommand
         private UrlGeneratorInterface $urls,
         private MeetingService $meetings,
         private FileStorage $files,
+        private CommunityPosting $posting,
     ) {
     }
 
@@ -220,6 +228,9 @@ final readonly class DemoCommand
             $this->em->flush();
             $io->success('Demo angelegt: demo@rokoso.test / demo-passwort (und kim@rokoso.test, Gast schule@rokoso.test)');
         }
+        if ($this->createCommunity()) {
+            $io->writeln('Forum auf der öffentlichen Seite angelegt (eva@, bert@, lena@rokoso.test, Anmeldung per Link).');
+        }
 
         if ($mails) {
             $transport = Transport::fromDsn('smtp://127.0.0.1:3025?auto_tls=false');
@@ -267,6 +278,155 @@ final readonly class DemoCommand
         }
 
         return 0;
+    }
+
+    /**
+     * Public forum with categories, members (Dana moderates, Lena is new and waits for review), topics,
+     * replies, likes, a solution and a bookmark. Added once, also to an existing demo.
+     *
+     * @return bool whether the forum was created
+     */
+    private function createCommunity(): bool
+    {
+        $settings = $this->em->getRepository(PublicSettings::class)->findOneBy(['slug' => 'sev-musterstadt']);
+        $dana = $this->users->findOneByEmail('demo@rokoso.test');
+        $kim = $this->users->findOneByEmail('kim@rokoso.test');
+        if (null === $settings || null === $dana || null === $kim) {
+            return false;
+        }
+        $org = $settings->getOrganization();
+        $categories = $this->em->getRepository(CommunityCategory::class);
+        if (0 < $this->em->getRepository(CommunityTopic::class)->count(['category' => $categories->findBy(['organization' => $org])])) {
+            return false;
+        }
+        $settings->setForumEnabled(true);
+
+        $general = $categories->findOneBy(['organization' => $org, 'slug' => 'allgemein'])
+            ?? (new CommunityCategory($org))->setName('Allgemein')->setSlug('allgemein');
+        $general->setDescription('Austausch über alles rund um Schule und Kita')->setPosition(1);
+        $news = (new CommunityCategory($org))->setName('Ankündigungen')->setSlug('ankuendigungen')->setPosition(0)
+            ->setDescription('Neuigkeiten der Stadtelternvertretung')->setColor(CommunityCategory::COLORS[2])->setModeratorsOnly(true);
+        $way = (new CommunityCategory($org))->setName('Schulweg & Verkehr')->setSlug('schulweg')->setPosition(2)
+            ->setDescription('Zebrastreifen, Elterntaxis, Laufbus und sichere Wege')->setColor(CommunityCategory::COLORS[1]);
+        $questions = (new CommunityCategory($org))->setName('Fragen & Antworten')->setSlug('fragen')->setPosition(3)
+            ->setDescription('Fragen zur Elternarbeit – die beste Antwort wird als Lösung markiert')->setColor(CommunityCategory::COLORS[3])->setSolutions(true);
+        $internal = (new CommunityCategory($org))->setName('Elternvertretungen')->setSlug('elternvertretungen')->setPosition(4)
+            ->setDescription('Nur für angemeldete Mitglieder: Austausch der Klassen- und Schulelternvertretungen')
+            ->setColor(CommunityCategory::COLORS[4])->setAccess(CommunityAccess::Members);
+        foreach ([$general, $news, $way, $questions, $internal] as $category) {
+            $this->em->persist($category);
+        }
+
+        // forum-only people sign in with a link, like after the signup
+        $person = function (string $email, string $name): User {
+            $user = $this->users->findOneByEmail($email) ?? (new User())->setEmail($email)->setName($name)->setPassword('');
+            $this->em->persist($user->setVerified(true));
+
+            return $user;
+        };
+        // existing profiles (joined while trying it out) stay as they are
+        $member = function (User $user, string $username, ?string $bio, int $trust = 1) use ($org): CommunityMember {
+            $member = $this->em->getRepository(CommunityMember::class)->findOneBy(['organization' => $org, 'user' => $user, 'deletedAt' => null]);
+            if (null !== $member) {
+                return $member;
+            }
+            $member = (new CommunityMember($org, $user))->setUsername($username)->setName($user->getName())->setBio($bio)->setTrustLevel($trust);
+            $this->em->persist($member);
+
+            return $member;
+        };
+        $mDana = $member($dana, 'dana', 'Vorsitz der Stadtelternvertretung Musterstadt')->setModerator(true);
+        $mKim = $member($kim, 'kim', 'Schriftführung der Stadtelternvertretung');
+        $eva = $member($person('eva@rokoso.test', 'Eva Elternteil'), 'eva', 'Mutter von zwei Kindern an der Grundschule Nord');
+        $bert = $member($person('bert@rokoso.test', 'Bert Beispiel'), 'bert', null);
+        $lena = $member($person('lena@rokoso.test', 'Lena Neumann'), 'lena', null, 0);
+        $this->em->flush();
+
+        /** @var list<array{CommunityPost, string}> $dates */
+        $dates = [];
+        $as = static fn (CommunityMember $m): Viewer => new Viewer($settings, $m, $m->isModerator());
+        $start = function (CommunityCategory $category, CommunityMember $author, string $title, string $body, string $when) use ($as, &$dates): CommunityTopic {
+            $topic = (new CommunityTopic($category, $author))->setTitle($title);
+            $dates[] = [$this->posting->createTopic($as($author), $topic, $body), $when];
+
+            return $topic;
+        };
+        /** @param list<CommunityMember> $likes */
+        $reply = function (CommunityTopic $topic, CommunityMember $author, string $body, string $when, array $likes = [], ?int $replyTo = null) use ($as, &$dates): CommunityPost {
+            $post = $this->posting->reply($as($author), $topic, $body, $replyTo);
+            $dates[] = [$post, $when];
+            foreach ($likes as $like) {
+                $this->posting->toggleLike($post, $like);
+            }
+
+            return $post;
+        };
+        $like = function (CommunityTopic $topic, CommunityMember ...$members): void {
+            foreach ($members as $m) {
+                $this->posting->toggleLike($this->firstPost($topic), $m);
+            }
+        };
+
+        $welcome = $start($news, $mDana, 'Willkommen im Forum der Stadtelternvertretung!', "Schön, dass ihr da seid! Hier können sich Eltern aus allen Schulen und Kitas in Musterstadt austauschen, Fragen stellen und sich gegenseitig helfen.\n\n**Ein paar Regeln:**\n\n- Bleibt freundlich und sachlich – auch wenn es um ärgerliche Themen geht.\n- Nennt keine Namen von Kindern, Lehrkräften oder anderen Eltern.\n- Passt ein Beitrag nicht hierher, meldet ihn über die Fahne. Wir schauen ihn uns dann an.\n\nDie ersten Beiträge neuer Mitglieder schalten wir kurz frei, danach geht alles sofort online.\n\nViel Spaß beim Austauschen!\nDana für die Stadtelternvertretung", '-14 days');
+        $welcome->setPinned(true);
+        $like($welcome, $mKim, $eva, $bert);
+        $reply($welcome, $eva, 'Super, dass es das jetzt gibt! Bisher lief bei uns alles über drei verschiedene Messenger-Gruppen 😅', '-13 days', [$mDana, $mKim, $bert]);
+        $question = $reply($welcome, $bert, 'Danke für die klaren Regeln. Kann ich mich benachrichtigen lassen, wenn es in einem Thema etwas Neues gibt?', '-12 days');
+        $reply($welcome, $mKim, '@bert ja: Oben in jedem Thema kannst du „Beobachten“ wählen. Ob du zusätzlich E-Mails bekommst, stellst du in deinen Einstellungen ein.', '-12 days +2 hours', [$bert], $question->getNumber());
+
+        $crossing = $start($way, $eva, 'Zebrastreifen an der Grundschule Nord – wer macht mit?', "Hallo zusammen,\n\nan der Kreuzung Hauptstraße/Schulweg vor der Grundschule Nord gibt es immer noch keinen Zebrastreifen. Morgens ist dort wegen der Elterntaxis viel los, und die Kinder laufen zwischen den Autos durch.\n\nIch würde gerne Unterschriften sammeln und das Thema an die Stadt geben. Wer macht mit?", '-6 days');
+        $like($crossing, $bert, $mKim, $mDana);
+        $reply($crossing, $bert, 'Bin dabei! Mein Sohn geht dort in die 2. Klasse. Ich kann vor den Herbstferien an zwei Morgen an der Schule stehen und Unterschriften sammeln.', '-6 days +3 hours', [$eva]);
+        $plan = $reply($crossing, $mKim, 'Danke, @eva! Wir haben das Thema schon beim Ordnungsamt angesprochen. Eine Unterschriftenliste hilft uns im Gespräch sehr. Ich bringe es in die nächste Sitzung der Stadtelternvertretung ein.', '-5 days', [$eva, $bert]);
+        $reply($crossing, $eva, "> Ich bringe es in die nächste Sitzung der Stadtelternvertretung ein.\n\nPrima, dann bereite ich eine Liste vor und stelle sie hier rein.", '-5 days +4 hours', [], $plan->getNumber());
+        $status = $reply($crossing, $mDana, 'Kurzer Zwischenstand: Die Stadt prüft den Standort, eine Verkehrszählung ist für November geplant. Wir bleiben dran und melden uns hier, sobald es Neues gibt.', '-2 days', [$eva, $bert, $mKim]);
+        $this->posting->toggleBookmark($status, $eva);
+
+        $election = $start($questions, $bert, 'Wie läuft die Wahl der Schulelternvertretung ab?', 'Ich bin zum ersten Mal Klassenelternvertreter und frage mich, wie die Wahl der Schulelternvertretung abläuft. Wer lädt dazu ein, und worauf muss ich achten?', '-4 days');
+        $reply($election, $eva, 'Bei uns hat die Schulleitung eingeladen, ungefähr drei Wochen nach den Wahlen in den Klassen. Mehr weiß ich leider auch nicht.', '-4 days +2 hours');
+        $answer = $reply($election, $mKim, "Eingeladen wird von der bisherigen Vorsitzenden der Schulelternvertretung, sonst von der Schulleitung. Wählbar sind alle Klassenelternvertretungen.\n\nWichtig:\n\n1. Einladung mit Tagesordnung rechtzeitig verschicken\n2. Ein Protokoll führen (wer wurde mit wie vielen Stimmen gewählt?)\n3. Das Ergebnis der Schulleitung und uns mitteilen\n\nWir haben ein Merkblatt zu den Elternwahlen – schreib uns gerne über das Kontaktformular.", '-3 days', [$bert, $eva, $mDana]);
+        $reply($election, $bert, 'Danke, @kim, das hilft mir sehr!', '-3 days +4 hours', [$mKim]);
+        $this->posting->markSolution($election, $answer, $bert);
+
+        $taxis = $start($general, $eva, 'Elterntaxis vor der Schule – was hilft bei euch?', 'Bei uns stehen morgens die Autos in zweiter Reihe. Habt ihr Ideen, was dagegen wirklich hilft? Hol- und Bringzonen, Laufbus, Aktionstage?', '-1 day');
+        $reply($taxis, $bert, 'Wir haben seit dem Sommer einen **Laufbus**: Treffpunkt an der Bäckerei, ein Elternteil läuft vorneweg. Die Kinder finden es super, und es kommen deutlich weniger Autos.', '-20 hours', [$eva, $mDana]);
+        $reply($taxis, $mKim, 'Eine Hol- und Bringzone ein paar hundert Meter vor der Schule hat an der Grundschule Süd gut funktioniert. Wichtig war, dass die Schulleitung mitgezogen hat.', '-3 hours');
+
+        $council = $start($internal, $mKim, 'Vorbereitung Gesamtelternbeirat am Donnerstag', "Für Donnerstag sammeln wir Themen. Bisher auf der Liste:\n\n1. Schulwegsicherheit (Zebrastreifen Grundschule Nord)\n2. Ganztag: Stand der Planungen\n3. Digitale Elternbriefe\n\nWas fehlt noch?", '-2 days');
+        $reply($council, $mDana, 'Bitte noch die Sanierung der Turnhalle aufnehmen, dazu kamen mehrere Nachfragen.', '-1 day', [$mKim]);
+
+        $party = $start($news, $mDana, 'Rückblick: Sommerfest', 'Danke an alle, die beim Sommerfest mitgeholfen haben! Rund 400 Gäste, 38 Kuchen und ein trockener Nachmittag – besser hätte es nicht laufen können.', '-2 months');
+        $reply($party, $eva, 'Es war wunderschön, danke an das ganze Team!', '-2 months +1 day', [$mDana]);
+        $party->setClosed(true);
+
+        // new member: the first topic waits for review by the moderators
+        $start($general, $lena, 'Hallo aus der Kita Sonnenschein', 'Hallo, ich bin Lena und seit Kurzem Elternvertreterin in der Kita Sonnenschein. Gibt es hier auch andere Kita-Eltern? Ich würde mich gern über Erfahrungen mit dem Kita-Beirat austauschen.', '-30 minutes');
+
+        // spread the posts over the past weeks
+        foreach ($dates as [$post, $when]) {
+            $at = new \DateTimeImmutable($when);
+            $this->em->createQuery('UPDATE App\Entity\CommunityPost p SET p.createdAt = :at WHERE p.id = :id')
+                ->setParameter('at', $at)->setParameter('id', $post->getId())->execute();
+            if ($post->isFirst()) {
+                $this->em->createQuery('UPDATE App\Entity\CommunityTopic t SET t.createdAt = :at, t.lastPostAt = :at WHERE t.id = :id')
+                    ->setParameter('at', $at)->setParameter('id', $post->getTopic()->getId())->execute();
+            }
+            $this->em->refresh($post);
+        }
+        foreach ([$welcome, $crossing, $election, $taxis, $council, $party] as $topic) {
+            $this->em->refresh($topic);
+            $this->posting->refresh($topic);
+        }
+        $this->em->createQuery('UPDATE App\Entity\CommunityMember m SET m.createdAt = :at WHERE m.organization = :org')
+            ->setParameter('at', new \DateTimeImmutable('-3 weeks'))->setParameter('org', $org)->execute();
+        $this->em->flush();
+
+        return true;
+    }
+
+    private function firstPost(CommunityTopic $topic): CommunityPost
+    {
+        return $this->em->getRepository(CommunityPost::class)->findOneBy(['topic' => $topic, 'number' => 1]) ?? throw new \LogicException('Topic without first post.');
     }
 
     /**
