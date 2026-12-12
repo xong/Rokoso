@@ -272,6 +272,7 @@ Grundlage: Vergleich mit Front/Help Scout/Zammad (gemeinsames Postfach), Nextclo
 - [x] 38.6 Prio C: Hinweis auf neue Antworten während des Lesens, „n Antworten“ unter einem Beitrag, wer hat „Gefällt mir“ gegeben, Bearbeiten im Editor, Beteiligte in Themenlisten, Glocke als Aufklappmenü (Entscheidung 103)
 - [x] 38.7 Suche mit markierten Treffern und Filtern (Kategorie, Zeitraum, nur Themen); Tastenkürzel `?`, `/`, `g`+Buchstabe, `q`
 - [x] 38.8 Farbschema umschalten (Hell/System/Dunkel): in der App unten in der Seitenleiste, auf öffentlichen Seiten und im Forum für Besucher:innen per Cookie
+- [x] 38.8a Demodaten: 100 weitere Forenthemen über zehn Monate (Seitenblättern, geschlossene und unbeantwortete Themen); `app:demo` setzt die Debug-Sammler pro Thema zurück, damit es mit 128 MB auskommt
 - [ ] 38.9 Test durch den Projektinhaber, danach Merge nach `main`
 
 **Bewusst nicht geplant:** eigener Chat/Video (Videolink bei Termin/Sitzung genügt), gemeinsames Bearbeiten von Office-Dokumenten, Newsletter mit Öffnungs-Tracking, vollwertiges CRM, automatische Übersetzung von Eltern-Mails (Datenschutz).

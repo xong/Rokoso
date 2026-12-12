@@ -71,10 +71,12 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\Transport;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Local demo data: user demo@rokoso.test (password "demo-passwort"), organization, projects and a mail
@@ -93,6 +95,9 @@ final readonly class DemoCommand
         private MeetingService $meetings,
         private FileStorage $files,
         private CommunityPosting $posting,
+        // in dev the debug collectors (queries, logs, events) keep growing – too much for the many demo topics
+        #[Autowire('@services_resetter')]
+        private ResetInterface $resetter,
     ) {
     }
 
@@ -233,6 +238,9 @@ final readonly class DemoCommand
         }
         if ($this->createLongTopic()) {
             $io->writeln('Langes Forenthema mit über 100 Antworten angelegt.');
+        }
+        if ($this->createManyTopics()) {
+            $io->writeln('100 weitere Forenthemen angelegt.');
         }
 
         if ($mails) {
@@ -504,6 +512,127 @@ final readonly class DemoCommand
             $previous = $author;
         }
         $this->backdate($dates, [$topic]);
+
+        return true;
+    }
+
+    /**
+     * 100 more topics over all categories and the past months (topic lists with many pages, filters, top). Added once.
+     *
+     * @return bool whether the topics were created
+     */
+    private function createManyTopics(): bool
+    {
+        $settings = $this->em->getRepository(PublicSettings::class)->findOneBy(['slug' => 'sev-musterstadt']);
+        if (null === $settings) {
+            return false;
+        }
+        $org = $settings->getOrganization();
+        $categories = [];
+        foreach ($this->em->getRepository(CommunityCategory::class)->findBy(['organization' => $org]) as $category) {
+            $categories[$category->getSlug()] = $category;
+        }
+        $marker = 'Schulbuchausleihe – wie macht ihr das?';
+        if (!isset($categories['allgemein']) || null !== $this->em->getRepository(CommunityTopic::class)->findOneBy(['category' => array_values($categories), 'title' => $marker])) {
+            return false;
+        }
+        $peopleIds = [];
+        foreach ($this->em->getRepository(CommunityMember::class)->findBy(['organization' => $org, 'deletedAt' => null], ['id' => 'ASC']) as $member) {
+            if ($member->isTrusted() && !$member->isSuspended()) {
+                $peopleIds[] = $member->getId();
+            }
+        }
+        if (\count($peopleIds) < 3 || null === $this->em->getRepository(CommunityMember::class)->findOneBy(['id' => $peopleIds, 'moderator' => true])) {
+            return false;
+        }
+        $settingsId = $settings->getId();
+        $categoryIds = array_map(static fn (CommunityCategory $c): ?int => $c->getId(), $categories);
+        // the entity manager is cleared after every topic (otherwise every flush checks all earlier posts and memory runs out)
+        /** @return array{PublicSettings, list<CommunityMember>, list<CommunityMember>, array<string, CommunityCategory>} */
+        $load = function () use ($settingsId, $peopleIds, $categoryIds): array {
+            $settings = $this->em->find(PublicSettings::class, $settingsId) ?? throw new \LogicException('Public settings gone.');
+            $people = array_map(fn (?int $id): CommunityMember => $this->em->find(CommunityMember::class, $id) ?? throw new \LogicException('Member gone.'), $peopleIds);
+            $categories = array_map(fn (?int $id): CommunityCategory => $this->em->find(CommunityCategory::class, $id) ?? throw new \LogicException('Category gone.'), $categoryIds);
+
+            return [$settings, $people, array_values(array_filter($people, static fn (CommunityMember $m): bool => $m->isModerator())), $categories];
+        };
+
+        // subject => category slug (falls back to "allgemein" when the category does not exist)
+        $subjects = [
+            'Schulbuchausleihe' => 'allgemein', 'Klassenfahrt ins Ausland' => 'fragen', 'Elternbeiträge in der Kita' => 'allgemein',
+            'Laufbus am Morgen' => 'schulweg', 'Fahrradprüfung in der 4. Klasse' => 'schulweg', 'Tempo 30 vor Schulen' => 'schulweg',
+            'Elternabend online oder vor Ort' => 'fragen', 'Handyregeln an der Schule' => 'allgemein', 'Förderverein gründen' => 'fragen',
+            'Schulessen und Bio-Anteil' => 'allgemein', 'Sanierung der Toiletten' => 'elternvertretungen', 'Ganztagsplätze für das nächste Jahr' => 'elternvertretungen',
+            'Unterrichtsausfall im Winter' => 'allgemein', 'Übergang Kita – Grundschule' => 'fragen', 'Schulwegplan der Stadt' => 'schulweg',
+            'Hitzefrei und Raumtemperaturen' => 'allgemein', 'Digitale Elternbriefe' => 'elternvertretungen', 'Läuse in der Klasse' => 'fragen',
+            'Kosten für Arbeitshefte' => 'allgemein', 'Elterncafé am Freitag' => 'allgemein', 'Busverbindung zur Gesamtschule' => 'schulweg',
+            'Wahl der Klassenelternvertretung' => 'fragen', 'Spielplatz auf dem Schulhof' => 'allgemein', 'Haushaltsmittel für Schulen' => 'elternvertretungen',
+            'Termine für die Halbjahreszeugnisse' => 'ankuendigungen',
+        ];
+        $places = ['Grundschule Nord', 'Grundschule Süd', 'Gesamtschule Ost', 'Kita Sonnenschein', 'Gymnasium am Park'];
+        $templates = ['%s – wie macht ihr das?', '%s: Wer hat Tipps?', '%s (%s)', 'Update: %s'];
+        $openings = [
+            'Bei uns an der %2$s ist gerade „%1$s“ ein großes Thema. Wie ist das bei euch geregelt?',
+            'Ich wollte mal in die Runde fragen: Hat jemand Erfahrungen mit dem Thema „%1$s“? Bei uns an der %2$s gibt es dazu viele Fragen.',
+            "Kurz zusammengefasst, was wir an der %2\$s zum Thema „%1\$s“ wissen:\n\n- Die Schulleitung ist informiert\n- Es gibt noch keine Lösung\n- Beim nächsten Elternabend soll es besprochen werden\n\nHabt ihr Ideen?",
+            'Zum Thema „%1$s“ würde ich gern sammeln, was an anderen Schulen gut funktioniert. Die Stadtelternvertretung kann das dann gebündelt weitergeben.',
+        ];
+        $answers = [
+            'Bei uns läuft das über den Förderverein, das klappt ganz gut.', 'Das haben wir letztes Jahr auch diskutiert – am Ende hat die Schulkonferenz entschieden.',
+            'Gute Frage, das würde mich auch interessieren.', 'Wir haben dazu einen Brief an die Schulleitung geschrieben. Ich kann ihn gern teilen.',
+            'Bei uns gibt es dafür eine feste Ansprechperson im Sekretariat.', 'Das hängt stark von der Schule ab, eine einheitliche Regel gibt es nicht.',
+            'Danke fürs Zusammentragen! Ich nehme das mit in unsere nächste Sitzung.', 'Wir haben gute Erfahrungen damit gemacht, das früh im Schuljahr anzusprechen.',
+            'Bei uns ist das leider immer noch ungeklärt.', 'Vielleicht kann die Stadtelternvertretung da mal beim Schulamt nachfragen?',
+            'Das ist bei uns genauso, viele Eltern sind unzufrieden.', 'Ich schaue nach, wie wir das gemacht haben, und melde mich.',
+        ];
+
+        // fixed seed: the same topics on every run
+        $random = new \Random\Randomizer(new \Random\Engine\Mt19937(100));
+        $i = 0;
+        foreach ($templates as $t => $template) {
+            foreach ($subjects as $subject => $slug) {
+                [$settings, $people, $moderators, $categories] = $load();
+                $as = static fn (CommunityMember $m): Viewer => new Viewer($settings, $m, $m->isModerator());
+                /** @var list<array{CommunityPost, string}> $dates */
+                $dates = [];
+                $category = $categories[$slug] ?? $categories['allgemein'];
+                $place = $places[($i + $t) % \count($places)];
+                $title = \sprintf($template, $subject, $place);
+                $author = $category->isModeratorsOnly() ? $moderators[$i % \count($moderators)] : $people[$random->getInt(0, \count($people) - 1)];
+                // spread from about ten months ago up to yesterday, oldest first
+                $hoursAgo = 24 + (99 - $i) * 72 + $random->getInt(0, 40);
+                $topic = (new CommunityTopic($category, $author))->setTitle($title);
+                $dates[] = [$this->posting->createTopic($as($author), $topic, \sprintf($openings[$i % \count($openings)], $subject, $place)), \sprintf('-%d hours', $hoursAgo)];
+
+                $replies = 0 === $i % 7 ? 0 : $random->getInt(1, 9);
+                $at = $hoursAgo;
+                for ($r = 1; $r <= $replies && $at > 2; ++$r) {
+                    do {
+                        $replier = $people[$random->getInt(0, \count($people) - 1)];
+                    } while ($replier === $author && 1 === $r);
+                    $at = max(1, $at - $random->getInt(1, 30));
+                    $post = $this->posting->reply($as($replier), $topic, $answers[$random->getInt(0, \count($answers) - 1)], null);
+                    $dates[] = [$post, \sprintf('-%d hours', $at)];
+                    if (0 === $random->getInt(0, 2)) {
+                        $this->posting->toggleLike($post, $author !== $replier ? $author : $people[0]);
+                    }
+                }
+                $likers = array_values(array_filter($people, static fn (CommunityMember $m): bool => $m !== $author));
+                foreach (\array_slice($random->shuffleArray($likers), 0, $random->getInt(0, 5)) as $liker) {
+                    $this->posting->toggleLike($this->firstPost($topic), $liker);
+                }
+                if (0 === $i % 23) {
+                    $topic->setClosed(true);
+                    $this->em->flush();
+                }
+                $this->backdate($dates, [$topic]);
+                $this->em->createQuery('UPDATE App\Entity\CommunityTopic t SET t.views = :views WHERE t.id = :id')
+                    ->setParameter('views', 5 + $replies * $random->getInt(4, 25) + $random->getInt(0, 60))->setParameter('id', $topic->getId())->execute();
+                $this->em->clear();
+                $this->resetter->reset();
+                ++$i;
+            }
+        }
 
         return true;
     }
