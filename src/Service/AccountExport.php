@@ -8,8 +8,10 @@ use App\Agent\AgentScope;
 use App\Entity\AgentToken;
 use App\Entity\CalendarItem;
 use App\Entity\Comment;
+use App\Entity\CommunityConversationMember;
 use App\Entity\CommunityGroupMember;
 use App\Entity\CommunityMember;
+use App\Entity\CommunityMessage;
 use App\Entity\CommunityPost;
 use App\Entity\Draft;
 use App\Entity\ForumPost;
@@ -84,6 +86,18 @@ final readonly class AccountExport
                     'topic' => $p->getTopic()->getTitle(),
                     'text' => $p->getBody(),
                 ], $this->em->getRepository(CommunityPost::class)->findBy(['author' => $m], ['id' => 'ASC'])),
+                'allow_messages' => $m->isAllowMessages(),
+                // private conversations: who took part and the own messages (those of the others are theirs)
+                'conversations' => array_map(fn (CommunityConversationMember $p): array => [
+                    'subject' => $p->getConversation()->getSubject(),
+                    'since' => self::date($p->getConversation()->getCreatedAt()),
+                    'participants' => array_map(static fn (CommunityConversationMember $o): string => $o->getMember()->getUsername(), $p->getConversation()->getParticipants()),
+                    'left' => $p->hasLeft(),
+                    'messages' => array_map(static fn (CommunityMessage $message): array => [
+                        'date' => self::date($message->getCreatedAt()),
+                        'text' => $message->getBody(),
+                    ], $this->em->getRepository(CommunityMessage::class)->findBy(['conversation' => $p->getConversation(), 'author' => $m], ['id' => 'ASC'])),
+                ], $this->em->getRepository(CommunityConversationMember::class)->findBy(['member' => $m], ['id' => 'ASC'])),
             ], $this->em->getRepository(CommunityMember::class)->findBy(['user' => $user, 'deletedAt' => null], ['id' => 'ASC'])),
             'comments' => array_map(static fn (Comment $c): array => [
                 'date' => self::date($c->getCreatedAt()),

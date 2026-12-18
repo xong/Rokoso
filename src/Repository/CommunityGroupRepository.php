@@ -80,6 +80,15 @@ class CommunityGroupRepository extends ServiceEntityRepository
         return $this->getEntityManager()->getRepository(CommunityGroupMember::class)->findOneBy(['group' => $group, 'member' => $member]);
     }
 
+    /** Both are active members of the same closed group (they know each other, e.g. parents of one class). */
+    public function shareGroup(CommunityMember $a, CommunityMember $b): bool
+    {
+        return (int) $this->getEntityManager()->createQuery(
+            'SELECT COUNT(a.id) FROM App\Entity\CommunityGroupMember a JOIN App\Entity\CommunityGroupMember b ON b.group = a.group
+             WHERE a.member = :a AND b.member = :b AND a.pending = false AND b.pending = false',
+        )->setParameter('a', $a)->setParameter('b', $b)->getSingleScalarResult() > 0;
+    }
+
     /**
      * Memberships of a forum profile by category id (active and pending).
      *

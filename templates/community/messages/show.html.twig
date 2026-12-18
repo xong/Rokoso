@@ -1,0 +1,88 @@
+{% extends 'community/_base.html.twig' %}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% block page_title %}{{ include('community/messages/_title.html.twig', {conversation: conversation, member: participant.member}, with_context = false) }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    {% set me = participant.member %}
+    {% set new_shown = false %}
+    <div class="max-w-3xl">
+        <a href="{{ path('community_messages', {slug: slug}) }}" class="mb-2 inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900">{{ ux_icon('lucide:arrow-left', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.messages.title'|trans }}</a>
+        <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+                <h1 class="text-2xl font-semibold text-slate-900">{{ include('community/messages/_title.html.twig', {conversation: conversation, member: me}, with_context = false) }}</h1>
+                <p class="mt-1 text-sm text-slate-600">
+                    <span class="sr-only">{{ 'community.messages.participants'|trans }}:</span>
+                    {% for p in conversation.participants %}
+                        {%- if p.member.id == me.id %}{{ 'community.messages.you'|trans }}{% else %}{{ forum_ui.user_link(p.member, slug, 'font-medium text-slate-800 hover:underline') }}{% endif -%}
+                        {%- if p.hasLeft %} <span class="text-slate-400">({{ 'community.messages.left_badge'|trans }})</span>{% endif -%}
+                        {{- not loop.last ? ', ' -}}
+                    {% endfor %}
+                </p>
+            </div>
+            {% if not participant.hasLeft %}
+                {{ ui.post_button(path('community_conversation_leave', {slug: slug, id: conversation.id}), 'community-conversation', 'community.messages.leave', {icon: 'lucide:log-out', class: 'btn-ghost text-sm', confirm: 'community.messages.leave_confirm'}) }}
+            {% endif %}
+        </header>
+
+        <ol role="list" class="space-y-4" data-messages>
+            {% for message in messages %}
+                {% set author = message.author %}
+                {% set mine = author and author.id == me.id %}
+                {% if unread_since and not new_shown and not mine and message.createdAt >= unread_since %}
+                    {% set new_shown = true %}
+                    <li class="flex items-center gap-2 text-xs font-semibold tracking-wide text-brand-700 uppercase" id="neu" data-new-line>
+                        <span class="h-px flex-1 bg-brand-600/40"></span>{{ 'community.messages.new_line'|trans }}<span class="h-px flex-1 bg-brand-600/40"></span>
+                    </li>
+                {% endif %}
+                <li id="nachricht-{{ message.id }}" class="flex items-start gap-3 {{ mine ? 'flex-row-reverse' : '' }}">
+                    {{ forum_ui.avatar(author) }}
+                    <div class="min-w-0 max-w-[85%] rounded-lg px-4 py-2 {{ mine ? 'bg-brand-50 ring-1 ring-brand-100' : 'bg-surface ring-1 ring-slate-200' }}">
+                        <p class="text-xs text-slate-500">
+                            {% if mine %}{{ 'community.messages.you'|trans }}{% else %}{{ forum_ui.user_link(author, slug, 'font-medium text-slate-800 hover:underline') }}{% endif %}
+                            · {{ forum_ui.time(message.createdAt) }}
+                        </p>
+                        {% if message.deleted %}
+                            <p class="mt-1 text-sm text-slate-500 italic">{{ 'community.messages.deleted'|trans }}</p>
+                        {% else %}
+                            <div class="markdown mt-1">{{ message|community_message(slug) }}</div>
+                            {% if not mine and author %}
+                                {% if message.reported and not message.reviewed %}
+                                    <p class="mt-1 text-xs text-amber-700">{{ ux_icon('lucide:flag', {class: 'inline size-3', 'aria-hidden': 'true'}) }} {{ 'community.messages.reported_badge'|trans }}</p>
+                                {% else %}
+                                    <details class="mt-1 text-xs">
+                                        <summary class="cursor-pointer text-slate-500 hover:text-slate-800">{{ 'community.messages.report'|trans }}</summary>
+                                        <form method="post" action="{{ path('community_message_report', {slug: slug, id: message.id}) }}" class="mt-2 space-y-2" data-backup="off">
+                                            <p class="text-slate-600">{{ 'community.messages.report_intro'|trans }}</p>
+                                            <input type="hidden" name="_token" value="{{ csrf_token('community-conversation') }}">
+                                            <label for="report-{{ message.id }}" class="label">{{ 'community.messages.report_reason'|trans }}</label>
+                                            <textarea id="report-{{ message.id }}" name="reason" rows="2" maxlength="1000" class="input" data-autogrow="false"></textarea>
+                                            <button type="submit" class="btn-secondary text-sm">{{ ux_icon('lucide:flag', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.messages.report_title'|trans }}</button>
+                                        </form>
+                                    </details>
+                                {% endif %}
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ol>
+
+        <div id="ende" class="mt-6">
+            {% if form %}
+                {{ form_start(form, {attr: {class: 'card p-4'}}) }}
+                    {{ form_errors(form) }}
+                    {{ include('community/_body.html.twig', {field: form.body}) }}
+                    {{ form_rest(form) }}
+                    <button type="submit" class="btn-primary">{{ ux_icon('lucide:send', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.messages.send'|trans }}</button>
+                {{ form_end(form) }}
+            {% else %}
+                <p class="rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-600 ring-1 ring-slate-200" data-no-reply>
+                    {{ (viewer.canParticipate ? 'community.messages.alone' : 'community.messages.cannot_reply')|trans }}
+                </p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -22,6 +22,9 @@
             </dl>
         </div>
         <div class="flex flex-wrap gap-2">
+            {% if can_message %}
+                <a href="{{ path('community_message_new', {slug: slug, an: member.username}) }}" class="btn-primary">{{ ux_icon('lucide:message-circle', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.messages.write'|trans }}</a>
+            {% endif %}
             {% if viewer.isAuthor(member) %}
                 <a href="{{ path('community_preferences', {slug: slug}) }}" class="btn-secondary">{{ ux_icon('lucide:settings', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.preferences.title'|trans }}</a>
             {% elseif viewer.moderator %}

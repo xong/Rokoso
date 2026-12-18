@@ -71,9 +71,19 @@ Unten auf der Seite wählst du **Hell**, **Dunkel** oder **wie dein Gerät**. Da
 - Unter **Moderation → Kategorien** legt ihr Kategorien an, sortiert sie und bestimmt, wer lesen darf, ob nur die Moderation neue Themen eröffnen darf und ob Lösungen markiert werden können.
 - Bei einem Thema könnt ihr es **anheften**, **schließen**, **verschieben** oder **löschen**.
 
+## Private Nachrichten
+
+Mitglieder des Forums können sich direkt schreiben, zu zweit oder mit bis zu zehn Personen:
+
+- **Nachricht schreiben** im Profil eines Mitglieds oder **Neue Nachricht** auf der Seite **Nachrichten** (Sprechblase oben im Forum, die Zahl zeigt Gespräche mit Neuem). Empfänger:innen gebt ihr mit Nutzernamen an, z. B. `@anna, @bert`.
+- **Wer darf beginnen?** Mitglieder, deren erste Beiträge freigegeben sind (und alle Mitglieder eurer Organisation). Neue Profile schreiben bis dahin nur der Moderation und Mitgliedern ihrer geschlossenen Gruppen. Antworten dürfen alle, die im Gespräch sind.
+- **Wer liest mit?** Nur die Beteiligten – auch Moderation und Administration nicht. Push-Benachrichtigungen und E-Mails nennen nur, wer geschrieben hat; eine E-Mail kommt einmal, bis ihr das Gespräch gelesen habt.
+- **Melden:** Unter jeder Nachricht anderer steht **Melden**. Die Moderation sieht unter **Prüfen** nur diese eine Nachricht und kann sie behalten, entfernen oder das Profil sperren.
+- **Keine Nachrichten bekommen:** In den **Einstellungen** des Forums „Private Nachrichten … empfangen“ ausschalten. Laufende Gespräche bleiben; mit **Gespräch verlassen** verschwindet eines aus der Liste, und ihr bekommt daraus nichts mehr.
+
 ## Datenschutz
 
-Wer das Forum verlässt (**Einstellungen → Forum verlassen**), behält zwar die Beiträge im Forum, aber ohne Namen: Sie erscheinen als „Gelöschtes Profil“. Lesezeichen und Benachrichtigungen werden gelöscht. Dasselbe passiert, wenn jemand das ganze Rokoso-Konto löscht. Ergänzt das Forum in eurer Datenschutzerklärung.
+Wer das Forum verlässt (**Einstellungen → Forum verlassen**), behält zwar die Beiträge im Forum, aber ohne Namen: Sie erscheinen als „Gelöschtes Profil“. Lesezeichen und Benachrichtigungen werden gelöscht, aus privaten Gesprächen tritt das Profil aus (die Nachrichten bleiben ebenfalls ohne Namen). Dasselbe passiert, wenn jemand das ganze Rokoso-Konto löscht. Ergänzt das Forum in eurer Datenschutzerklärung.
 
 ## Geschlossene Gruppen
 

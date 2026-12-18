@@ -1,0 +1,22 @@
+{% extends 'community/_base.html.twig' %}
+
+{% block page_title %}{{ 'community.messages.new'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    <div class="max-w-2xl">
+        <a href="{{ path('community_messages', {slug: slug}) }}" class="mb-2 inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900">{{ ux_icon('lucide:arrow-left', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.messages.title'|trans }}</a>
+        <h1 class="mb-4 text-2xl font-semibold text-slate-900">{{ 'community.messages.new'|trans }}</h1>
+        {{ form_start(form, {attr: {class: 'card p-6'}}) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.recipients) }}
+            {{ form_row(form.subject) }}
+            {{ include('community/_body.html.twig', {field: form.body}) }}
+            {{ form_rest(form) }}
+            <div class="flex flex-wrap gap-2">
+                <button type="submit" class="btn-primary">{{ ux_icon('lucide:send', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.messages.send'|trans }}</button>
+                <a href="{{ path('community_messages', {slug: slug}) }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

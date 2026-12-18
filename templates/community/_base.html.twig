@@ -58,6 +58,11 @@
                     {% if forum.review > 0 %}<span class="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-amber-500 px-1 text-[10px] leading-4 font-semibold text-white" aria-hidden="true">{{ forum.review }}</span>{% endif %}
                 </a>
             {% endif %}
+            <a href="{{ path('community_messages', {slug: slug}) }}" class="btn-icon relative" title="{{ 'community.messages.title'|trans }}" data-messages-link
+               aria-label="{{ 'community.messages.title'|trans }}{% if forum.messages > 0 %} ({{ 'community.messages.unread'|trans({'%count%': forum.messages}) }}){% endif %}">
+                {{ ux_icon('lucide:message-circle', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                {% if forum.messages > 0 %}<span class="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[10px] leading-4 font-semibold text-white" aria-hidden="true">{{ forum.messages }}</span>{% endif %}
+            </a>
             <details class="relative" data-controller="dropdown" data-action="keydown.esc->dropdown#close">
                 <summary class="btn-icon relative cursor-pointer list-none [&::-webkit-details-marker]:hidden" title="{{ 'community.notifications.title'|trans }}"
                          aria-label="{{ 'community.notifications.title'|trans }}{% if forum.notifications > 0 %} ({{ 'community.notifications.unread'|trans({'%count%': forum.notifications}) }}){% endif %}">
@@ -88,6 +93,7 @@
                     </li>
                     {% set menu_items = [
                         {url: path('community_user', {slug: slug, username: me.username}), icon: 'lucide:user', label: 'community.menu.profile'},
+                        {url: path('community_messages', {slug: slug}), icon: 'lucide:message-circle', label: 'community.menu.messages', count: forum.messages, count_label: 'community.messages.unread', count_class: 'bg-brand-600'},
                         {url: path('community_bookmarks', {slug: slug}), icon: 'lucide:bookmark', label: 'community.bookmarks.title'},
                         {url: path('community_groups', {slug: slug}), icon: 'lucide:users-round', label: 'community.group.title', count: forum.requests},
                         {url: path('community_preferences', {slug: slug}), icon: 'lucide:settings', label: 'community.preferences.title'},
@@ -100,7 +106,7 @@
                     {% endif %}
                     {% for item in menu_items %}
                         <li><a href="{{ item.url }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">{{ ux_icon(item.icon, {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }} {{ item.label|trans }}
-                            {% if item.count|default(0) > 0 %}<span class="ml-auto rounded-full bg-amber-500 px-1.5 text-[10px] leading-4 font-semibold text-white">{{ item.count }}<span class="sr-only"> {{ 'community.group.requests_open'|trans({'%count%': item.count}) }}</span></span>{% endif %}
+                            {% if item.count|default(0) > 0 %}<span class="ml-auto rounded-full {{ item.count_class|default('bg-amber-500') }} px-1.5 text-[10px] leading-4 font-semibold text-white">{{ item.count }}<span class="sr-only"> {{ item.count_label|default('community.group.requests_open')|trans({'%count%': item.count}) }}</span></span>{% endif %}
                         </a></li>
                     {% endfor %}
                     {# Wechsel zwischen den Foren des Kontos und zur Übersicht der App #}

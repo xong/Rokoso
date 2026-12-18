@@ -12,6 +12,7 @@ use App\Entity\CommunityCategory;
 use App\Entity\CommunityPost;
 use App\Entity\CommunityTopic;
 use App\Repository\CommunityCategoryRepository;
+use App\Repository\CommunityConversationRepository;
 use App\Repository\CommunityGroupRepository;
 use App\Repository\CommunityNotificationRepository;
 use App\Repository\CommunityPostRepository;
@@ -43,6 +44,7 @@ abstract class AbstractCommunityController extends AbstractController
         protected readonly CommunityGroupRepository $groups,
         protected readonly CommunityForums $forums,
         protected readonly OrganizationRepository $organizations,
+        protected readonly CommunityConversationRepository $conversations,
     ) {
     }
 
@@ -62,9 +64,11 @@ abstract class AbstractCommunityController extends AbstractController
             'forum' => [
                 'categories' => $this->categories->findReadable($viewer),
                 'notifications' => null === $member ? 0 : $this->notifications->countUnread($member),
+                // private conversations with something new
+                'messages' => null === $member ? 0 : $this->conversations->countUnread($member),
                 'new' => $this->topics->countNew($viewer),
                 'unread' => $this->topics->countUnread($viewer),
-                'review' => $viewer->forumModerator ? $this->posts->countReview($viewer->getOrganization()) : 0,
+                'review' => $viewer->forumModerator ? $this->posts->countReview($viewer->getOrganization()) + $this->conversations->countReported($viewer->getOrganization()) : 0,
                 // requests waiting for the groups I lead
                 'requests' => null === $member ? 0 : $this->groups->countRequestsFor($member),
                 // the other forums of the account (switch in the account menu)

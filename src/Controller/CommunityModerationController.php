@@ -32,8 +32,30 @@ final class CommunityModerationController extends AbstractCommunityController
         return $this->forum($viewer, 'community/moderation/review.html.twig', [
             'pending' => $this->posts->pending($organization),
             'flagged' => $this->posts->flagged($organization),
+            // private messages: only the reported one, never the rest of the conversation
+            'messages' => $this->conversations->reported($organization),
             'section' => 'review',
         ]);
+    }
+
+    /** Reported private message: keep it, or remove its text (a note stays in the conversation). */
+    #[Route('/nachricht/{id<\d+>}/{action<keep|delete>}', name: 'community_message_review', methods: ['POST'])]
+    public function messageReview(Request $request, string $slug, int $id, string $action): Response
+    {
+        $viewer = $this->moderator($slug);
+        $this->checkToken($request, 'community');
+        $message = $this->conversations->findReported($viewer->getOrganization(), $id);
+        if (null === $message) {
+            throw $this->createNotFoundException();
+        }
+        if ('delete' === $action) {
+            $message->delete();
+        }
+        $message->markReviewed();
+        $this->em->flush();
+        $this->addFlash('success', 'delete' === $action ? 'community.review.message_deleted' : 'community.review.message_kept');
+
+        return $this->redirectToRoute('community_review', ['slug' => $slug]);
     }
 
     #[Route('/mitglieder', name: 'community_members', methods: ['GET'])]

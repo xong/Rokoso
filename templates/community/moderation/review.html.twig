@@ -85,4 +85,38 @@
             </ul>
         {% endif %}
     </section>
+
+    <section aria-labelledby="review-messages" class="mt-8" data-reported-messages>
+        <h2 id="review-messages" class="mb-1 text-lg font-semibold text-slate-900">{{ 'community.review.messages'|trans }} <span class="text-slate-500">({{ messages|length }})</span></h2>
+        <p class="mb-3 text-sm text-slate-600">{{ 'community.review.messages_intro'|trans }}</p>
+        {% if messages is empty %}
+            <p class="text-sm text-slate-600">{{ 'community.review.flagged_empty'|trans }}</p>
+        {% else %}
+            <ul role="list" class="space-y-4">
+                {% for message in messages %}
+                    <li>
+                        <article class="card p-4" aria-label="{{ 'community.review.messages'|trans }}">
+                            <header class="flex flex-wrap items-center gap-2 text-sm">
+                                {{ forum_ui.avatar(message.author, 'size-7 text-[10px]') }}
+                                {{ forum_ui.user_link(message.author, slug) }}
+                                {{ forum_ui.time(message.createdAt) }}
+                            </header>
+                            <div class="markdown mt-2 max-h-72 overflow-y-auto text-sm">{{ message|community_message(slug) }}</div>
+                            <div class="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
+                                {{ 'community.review.message_reported_by'|trans({'%name%': message.reportedBy and not message.reportedBy.deleted ? message.reportedBy.displayName : 'community.deleted_user'|trans, '%date%': message.reportedAt|date('d.m.Y H:i', 'Europe/Berlin')}) }}
+                                {% if message.reportReason %}<p class="text-slate-700">{{ message.reportReason }}</p>{% endif %}
+                            </div>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                {{ ui.post_button(path('community_message_review', {slug: slug, id: message.id, action: 'delete'}), 'community', 'community.review.message_delete', {icon: 'lucide:trash-2', class: 'btn-primary', confirm: 'community.review.message_delete_confirm'}) }}
+                                {{ ui.post_button(path('community_message_review', {slug: slug, id: message.id, action: 'keep'}), 'community', 'community.review.message_keep', {icon: 'lucide:check'}) }}
+                                {% if message.author and not message.author.deleted and not message.author.suspended %}
+                                    <a href="{{ path('community_suspend', {slug: slug, id: message.author.id}) }}" class="btn-ghost">{{ ux_icon('lucide:user-x', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.review.message_suspend'|trans }}</a>
+                                {% endif %}
+                            </div>
+                        </article>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
 {% endblock %}

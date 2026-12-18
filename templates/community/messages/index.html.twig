@@ -1,0 +1,51 @@
+{% extends 'community/_base.html.twig' %}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% block page_title %}{{ 'community.messages.title'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    {% set me = viewer.member %}
+    <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-semibold text-slate-900">{{ 'community.messages.title'|trans }}</h1>
+            <p class="mt-1 max-w-prose text-sm text-slate-600">{{ 'community.messages.intro'|trans }}</p>
+        </div>
+        {% if viewer.canParticipate %}
+            <a href="{{ path('community_message_new', {slug: slug}) }}" class="btn-primary shrink-0">{{ ux_icon('lucide:plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.messages.new'|trans }}</a>
+        {% endif %}
+    </div>
+
+    {% if participations is empty %}
+        {{ ui.empty('community.messages.empty', 'lucide:message-circle') }}
+    {% else %}
+        <ul role="list" class="divide-y divide-slate-200 border-y border-slate-200" data-conversations>
+            {% for participation in participations %}
+                {% set conversation = participation.conversation %}
+                {% set message = last[conversation.id]|default(null) %}
+                {% set others = conversation.participants|filter(p => p.member.id != me.id) %}
+                <li class="relative flex items-start gap-3 py-3 {{ participation.unread ? 'font-semibold' : '' }}" {% if participation.unread %}data-unread{% endif %}>
+                    <div class="flex shrink-0 -space-x-3">
+                        {% for p in others|slice(0, 2) %}{{ forum_ui.avatar(p.member, 'size-9 text-xs ring-2 ring-surface') }}{% endfor %}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <a href="{{ path('community_conversation', {slug: slug, id: conversation.id}) }}" class="truncate text-slate-900 after:absolute after:inset-0 hover:underline">
+                                {{- include('community/messages/_title.html.twig', {conversation: conversation, member: me}, with_context = false) -}}
+                            </a>
+                            <span class="shrink-0 text-xs font-normal text-slate-500">{{ forum_ui.time(conversation.lastMessageAt) }}</span>
+                        </div>
+                        {% if message %}
+                            <p class="truncate text-sm {{ participation.unread ? 'text-slate-800' : 'font-normal text-slate-500' }}">
+                                {%- if message.author and message.author.id == me.id %}{{ 'community.messages.you'|trans }}: {% elseif message.author and others|length > 1 %}{{ message.author.displayName }}: {% endif -%}
+                                {{- message.deleted ? 'community.messages.deleted'|trans : message.excerpt -}}
+                            </p>
+                        {% endif %}
+                    </div>
+                    {% if participation.unread %}<span class="mt-2 size-2.5 shrink-0 rounded-full bg-brand-600" aria-hidden="true"></span><span class="sr-only">{{ 'community.messages.new_line'|trans }}</span>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

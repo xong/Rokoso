@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\CommunityConversation;
+use App\Entity\CommunityConversationMember;
 use App\Entity\CommunityGroup;
 use App\Entity\CommunityMember;
 use App\Entity\CommunityTopic;
@@ -50,6 +52,15 @@ class CommunityMemberRepository extends ServiceEntityRepository
             ->setParameter('member', $member)->getResult();
         foreach (['CommunityBookmark', 'CommunityNotification', 'CommunityTopicUser', 'CommunityGroupMember'] as $entity) {
             $em->createQuery('DELETE FROM App\Entity\\'.$entity.' x WHERE x.member = :member')->setParameter('member', $member)->execute();
+        }
+        // private conversations: the profile leaves them (its messages stay without a name, like posts);
+        // conversations nobody is left in are deleted
+        /** @var list<CommunityConversationMember> $participations */
+        $participations = $em->getRepository(CommunityConversationMember::class)->findBy(['member' => $member]);
+        $conversations = $em->getRepository(CommunityConversation::class);
+        foreach ($participations as $participation) {
+            $participation->leave();
+            $conversations->removeIfAbandoned($participation->getConversation());
         }
         $this->images->remove($member->getAvatar());
         $member->anonymize();

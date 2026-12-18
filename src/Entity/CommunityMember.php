@@ -48,6 +48,10 @@ class CommunityMember
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $avatar = null;
 
+    /** Others may start private conversations with this profile */
+    #[ORM\Column(options: ['default' => true])]
+    private bool $allowMessages = true;
+
     /** 0 = new (posts are reviewed), 1 = trusted */
     #[ORM\Column(type: 'smallint')]
     private int $trustLevel = 0;
@@ -161,6 +165,18 @@ class CommunityMember
     public function setBio(?string $bio): static
     {
         $this->bio = null === $bio || '' === trim($bio) ? null : trim($bio);
+
+        return $this;
+    }
+
+    public function isAllowMessages(): bool
+    {
+        return $this->allowMessages;
+    }
+
+    public function setAllowMessages(bool $allowMessages): static
+    {
+        $this->allowMessages = $allowMessages;
 
         return $this;
     }

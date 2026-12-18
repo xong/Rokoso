@@ -1,0 +1,3 @@
+{# Titel eines Gesprächs: Betreff oder die anderen Beteiligten. Variablen: conversation, member (eigenes Profil) #}
+{%- set others = conversation.participants|filter(p => p.member.id != member.id)|map(p => p.member.deleted ? 'community.deleted_user'|trans : p.member.displayName) -%}
+{{- conversation.subject ?: 'community.messages.no_subject'|trans({'%names%': others|join(', ')}) -}}

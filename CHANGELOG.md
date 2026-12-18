@@ -4,6 +4,13 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.31.0 – 2026-12-18
+
+### Neu
+
+- **Private Nachrichten im Forum:** Über „Nachricht schreiben“ im Profil eines Mitglieds oder das Sprechblasen-Symbol oben im Forum schreibt ihr euch direkt – zu zweit oder in kleiner Runde. Lesen können nur die Beteiligten, auch die Moderation nicht. Neue Gespräche beginnen können Mitglieder, deren erste Beiträge freigegeben sind; neue Mitglieder schreiben bis dahin der Moderation oder Mitgliedern ihrer geschlossenen Gruppen. Push und E-Mail sagen nur, wer geschrieben hat.
+- **Melden und abschalten:** Eine unangenehme Nachricht könnt ihr der Moderation melden – sie sieht dann nur diese eine Nachricht. In den Forum-Einstellungen lässt sich der Empfang privater Nachrichten abschalten, und jedes Gespräch kann man verlassen.
+
 ## 0.30.1 – 2026-12-18
 
 ### Verbessert

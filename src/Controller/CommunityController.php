@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Community\CommunityMessages;
 use App\Community\Viewer;
 use App\Entity\CommunityCategory;
 use App\Entity\CommunityNotification;
@@ -435,7 +436,7 @@ final class CommunityController extends AbstractCommunityController
     }
 
     #[Route('/u/{username}', name: 'community_user', methods: ['GET'])]
-    public function user(Request $request, string $slug, string $username, CommunityMemberRepository $members): Response
+    public function user(Request $request, string $slug, string $username, CommunityMemberRepository $members, CommunityMessages $messages): Response
     {
         $viewer = $this->context->viewer($slug);
         $member = $members->findByUsername($viewer->getOrganization(), $username);
@@ -449,6 +450,8 @@ final class CommunityController extends AbstractCommunityController
             'tab' => $tab,
             'posts' => 'posts' === $tab ? $this->posts->byAuthor($viewer, $member) : [],
             'topic_list' => 'topics' === $tab ? $this->topics->byAuthor($viewer, $member) : [],
+            // button "Nachricht schreiben" only where starting a conversation would work
+            'can_message' => null !== $viewer->member && $messages->canWrite($viewer) && null === $messages->refusal($viewer->member, $member),
         ]);
     }
 

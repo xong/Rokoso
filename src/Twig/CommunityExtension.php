@@ -6,6 +6,7 @@ namespace App\Twig;
 
 use App\Community\CommunityNotifier;
 use App\Entity\CommunityCategory;
+use App\Entity\CommunityMessage;
 use App\Entity\CommunityPost;
 use App\Entity\Organization;
 use App\Repository\CommunityMemberRepository;
@@ -32,6 +33,13 @@ final readonly class CommunityExtension
     public function body(CommunityPost $post, string $slug): string
     {
         return $this->render($post->getBody(), $post->getTopic()->getOrganization(), $slug);
+    }
+
+    /** Markdown of a private message, like a post */
+    #[AsTwigFilter('community_message', isSafe: ['html'])]
+    public function message(CommunityMessage $message, string $slug): string
+    {
+        return $this->render($message->getBody(), $message->getConversation()->getOrganization(), $slug);
     }
 
     /** Markdown of a post (also unsaved text for the preview) with linked mentions. */

@@ -7,6 +7,7 @@ namespace App\Form\Community;
 use App\Entity\CommunityMember;
 use App\Enum\NotificationEmail;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -30,7 +31,8 @@ final class PreferencesType extends AbstractType
                 'class' => NotificationEmail::class,
                 'expanded' => true,
                 'choice_label' => static fn (NotificationEmail $mode): string => 'community.email.'.$mode->value,
-            ]);
+            ])
+            ->add('allowMessages', CheckboxType::class, ['label' => 'community.field.allow_messages', 'help' => 'community.field.allow_messages_help', 'required' => false]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
