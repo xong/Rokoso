@@ -17,7 +17,7 @@ Beim ersten Einschalten legt Rokoso die Kategorie **Allgemein** an.
 
 ## Anmelden
 
-- **Registrieren**: E-Mail-Adresse, Benutzername (für @-Erwähnungen) und auf Wunsch ein Name. Rokoso schickt einen Link, der eine Stunde lang gilt und nur einmal funktioniert.
+- **Registrieren**: E-Mail-Adresse, Benutzername (für @-Erwähnungen) und auf Wunsch ein Name. Wer sich anmeldet, bestätigt, mindestens 16 Jahre alt zu sein. Rokoso schickt einen Link, der eine Stunde lang gilt und nur einmal funktioniert.
 - **Anmelden**: Wer schon ein Profil hat, lässt sich wieder einen Link schicken oder meldet sich mit dem Rokoso-Passwort an.
 - Mitglieder eurer Organisation legen mit ihrem Rokoso-Konto nur noch ein Forumprofil an. Sie gelten von Anfang an als vertrauenswürdig.
 
@@ -69,3 +69,7 @@ Unten auf der Seite wählst du **Hell**, **Dunkel** oder **wie dein Gerät**. Da
 ## Datenschutz
 
 Wer das Forum verlässt (**Einstellungen → Forum verlassen**), behält zwar die Beiträge im Forum, aber ohne Namen: Sie erscheinen als „Gelöschtes Profil“. Lesezeichen und Benachrichtigungen werden gelöscht. Dasselbe passiert, wenn jemand das ganze Rokoso-Konto löscht. Ergänzt das Forum in eurer Datenschutzerklärung.
+
+## Geschlossene Gruppen
+
+Für Klassen, Jahrgänge oder Projekte gibt es Bereiche, die nur ihre Mitglieder lesen – als Ersatz für Messenger-Gruppen. Wie das geht: [Geschlossene Gruppen im Forum](/help/forum-gruppen).

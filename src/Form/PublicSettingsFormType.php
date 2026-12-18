@@ -47,6 +47,7 @@ final class PublicSettingsFormType extends AbstractType
             ->add('confidentialEnabled', CheckboxType::class, $flag('confidential'))
             ->add('forumEnabled', CheckboxType::class, $flag('forum'))
             ->add('forumSignup', CheckboxType::class, $flag('forum_signup'))
+            ->add('forumGroups', CheckboxType::class, $flag('forum_groups'))
             ->add('forumAbout', TextareaType::class, ['label' => 'public.settings.forum_about', 'help' => 'public.settings.forum_about_help', 'required' => false, 'attr' => ['rows' => 4]])
             ->add('design', EnumType::class, [
                 'label' => 'public.settings.design',

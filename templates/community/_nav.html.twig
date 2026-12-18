@@ -14,9 +14,11 @@
         <div data-controller="community-jump" class="shrink-0">
             <label for="community-category" class="sr-only">{{ 'community.category.choose'|trans }}</label>
             <select id="community-category" class="input w-auto py-1.5 text-sm" data-action="community-jump#go">
-                <option value="{{ path(list == 'neueste' or list == 'kategorien' ? 'community_index' : 'community_list', list == 'neueste' or list == 'kategorien' ? {slug: slug} : {slug: slug, list: list}) }}">{{ 'community.category.all'|trans }}</option>
+                {# Kategorien und Gruppen sind keine Themenliste: die Auswahl führt dort zu „Neueste“ #}
+                {% set plain = list in ['neueste', 'kategorien', 'gruppen'] %}
+                <option value="{{ path(plain ? 'community_index' : 'community_list', plain ? {slug: slug} : {slug: slug, list: list}) }}">{{ 'community.category.all'|trans }}</option>
                 {% for c in forum.categories %}
-                    <option value="{{ path('community_category', {slug: slug, category: c.slug, list: list == 'kategorien' ? 'neueste' : list}) }}" {{ category and category.id == c.id ? 'selected' }}>{{ c.name }}</option>
+                    <option value="{{ path('community_category', {slug: slug, category: c.slug, list: list in ['kategorien', 'gruppen'] ? 'neueste' : list}) }}" {{ category and category.id == c.id ? 'selected' }}>{{ c.name }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -42,6 +44,14 @@
                 <li>
                     <a href="{{ path('community_list', {slug: slug, list: 'kategorien'}) }}" class="flex items-center rounded-md px-3 py-1.5 text-sm whitespace-nowrap {{ list == 'kategorien' ? 'bg-brand-600 font-medium text-white' : 'text-slate-700 hover:bg-slate-100' }}" {% if list == 'kategorien' %}aria-current="page"{% endif %}>
                         {{ 'community.list.categories'|trans }}
+                    </a>
+                </li>
+            {% endif %}
+            {% if viewer.member and not category %}
+                <li>
+                    <a href="{{ path('community_groups', {slug: slug}) }}" class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm whitespace-nowrap {{ list == 'gruppen' ? 'bg-brand-600 font-medium text-white' : 'text-slate-700 hover:bg-slate-100' }}" {% if list == 'gruppen' %}aria-current="page"{% endif %}>
+                        {{ 'community.group.title'|trans }}
+                        {% if forum.requests > 0 %}<span class="{{ list == 'gruppen' ? 'text-white/90' : 'text-amber-700' }} font-semibold">({{ forum.requests }}<span class="sr-only"> {{ 'community.group.requests_open'|trans({'%count%': forum.requests}) }}</span>)</span>{% endif %}
                     </a>
                 </li>
             {% endif %}

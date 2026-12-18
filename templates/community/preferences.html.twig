@@ -16,6 +16,8 @@
             <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
         {{ form_end(form) }}
 
+        {{ include('_partials/install_hint.html.twig', {push_url: path('profile_notifications')}) }}
+
         <section class="mt-8 rounded-md p-6 ring-1 ring-red-200" aria-labelledby="leave-title">
             <h2 id="leave-title" class="text-lg font-semibold text-red-800">{{ 'community.leave.title'|trans }}</h2>
             <p class="mt-1 mb-4 text-sm text-slate-700">{{ 'community.leave.text'|trans }}</p>

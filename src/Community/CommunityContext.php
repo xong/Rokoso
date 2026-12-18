@@ -9,6 +9,7 @@ use App\Entity\Organization;
 use App\Entity\PublicSettings;
 use App\Entity\User;
 use App\Enum\Feature;
+use App\Repository\CommunityGroupRepository;
 use App\Repository\CommunityMemberRepository;
 use App\Repository\PublicSettingsRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -24,6 +25,7 @@ final readonly class CommunityContext
     public function __construct(
         private PublicSettingsRepository $settings,
         private CommunityMemberRepository $members,
+        private CommunityGroupRepository $groups,
         private Security $security,
         private EntityManagerInterface $em,
     ) {
@@ -35,19 +37,32 @@ final readonly class CommunityContext
         if (null === $settings || !$settings->getOrganization()->hasFeature(Feature::PublicPage)) {
             throw new NotFoundHttpException();
         }
-        $organization = $settings->getOrganization();
         $user = $this->user();
-        $admin = null !== $user && $organization->isAdmin($user);
-        if (!$settings->offers('forum') && !$admin) {
+        if (!$settings->offers('forum') && !(null !== $user && $settings->getOrganization()->isAdmin($user))) {
             throw new NotFoundHttpException();
         }
-        $member = null === $user ? null : $this->members->findForUser($organization, $user);
+        $viewer = $this->viewerFor($settings, $user);
+        $member = $viewer->member;
         if (null !== $member && (null === $member->getLastSeenAt() || $member->getLastSeenAt() < new \DateTimeImmutable('-5 minutes'))) {
             $member->touch();
             $this->em->flush();
         }
 
-        return new Viewer($settings, $member, $admin || ($member?->isModerator() ?? false), null !== $user, $admin);
+        return $viewer;
+    }
+
+    /**
+     * How an account sees the forum of a public page (also for the overview of all forums and for
+     * notifications), without the checks whether the forum is switched on.
+     */
+    public function viewerFor(PublicSettings $settings, ?User $user, ?CommunityMember $member = null): Viewer
+    {
+        $organization = $settings->getOrganization();
+        $admin = null !== $user && $organization->isAdmin($user);
+        $member ??= null === $user ? null : $this->members->findForUser($organization, $user);
+        $groups = null === $member ? [] : $this->groups->membershipsByCategory($member);
+
+        return new Viewer($settings, $member, $admin || ($member?->isModerator() ?? false), null !== $user, $admin, $groups);
     }
 
     /** The logged-in, active account (also without a forum profile). */

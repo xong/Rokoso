@@ -105,7 +105,7 @@ final class CommunityTest extends AppTestCase
         $crawler = $this->client->request('GET', '/p/sev-test/forum/registrieren');
         self::assertResponseIsSuccessful();
         $this->submitPublic($crawler, 'Registrieren', ['signup' => [
-            'email' => 'neu-forum@example.org', 'username' => 'neu.mama', 'name' => 'Nora Neu', 'notify' => '1', 'consent' => '1',
+            'email' => 'neu-forum@example.org', 'username' => 'neu.mama', 'name' => 'Nora Neu', 'notify' => '1', 'consent' => '1', 'adult' => '1',
         ]]);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main', 'Fast geschafft');
@@ -166,7 +166,7 @@ final class CommunityTest extends AppTestCase
         $this->createUser('bekannt@example.org', 'Bea Bekannt');
         $crawler = $this->client->request('GET', '/p/sev-test/forum/registrieren');
         $this->submitPublic($crawler, 'Registrieren', ['signup' => [
-            'email' => 'bekannt@example.org', 'username' => 'bea', 'name' => '', 'consent' => '1',
+            'email' => 'bekannt@example.org', 'username' => 'bea', 'name' => '', 'consent' => '1', 'adult' => '1',
         ]]);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main', 'Fast geschafft');
@@ -322,7 +322,7 @@ final class CommunityTest extends AppTestCase
         // joining again creates a fresh profile, the suspension stays
         $crawler = $this->client->request('GET', '/p/sev-test/forum/beitreten');
         self::assertResponseIsSuccessful();
-        $this->client->submit($crawler->selectButton('Profil anlegen')->form(['join[username]' => 'anna2']));
+        $this->client->submit($crawler->selectButton('Profil anlegen')->form(['join[username]' => 'anna2', 'join[adult]' => '1']));
         self::assertResponseRedirects();
         $new = self::getContainer()->get(CommunityMemberRepository::class)->findForUser($this->org, $anna);
         self::assertNotNull($new);

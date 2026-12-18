@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Community\CommunityForums;
 use App\Entity\ForumBoard;
 use App\Entity\ForumTopic;
 use App\Entity\Notification;
@@ -129,17 +130,25 @@ final class NotificationController extends AbstractController
     }
 
     #[Route('/profile/notifications', name: 'profile_notifications')]
-    public function settings(Request $request, PushSender $push, #[CurrentUser] User $user): Response
+    public function settings(Request $request, PushSender $push, CommunityForums $forums, #[CurrentUser] User $user): Response
     {
+        $forumOnly = $forums->isForumOnly($user);
         if ($request->isMethod('POST')) {
             if (!$this->isCsrfTokenValid('notification-settings', $request->getPayload()->getString('_token'))) {
                 throw $this->createAccessDeniedException();
             }
             if ('push' === $request->getPayload()->getString('section')) {
-                $user->setPushCategories(array_values(array_filter(array_map(
+                $enabled = array_values(array_filter(array_map(
                     static fn (mixed $value): ?PushCategory => \is_string($value) ? PushCategory::tryFrom($value) : null,
                     $request->getPayload()->all('push'),
-                ))));
+                )));
+                // only the forum category was shown: the others keep their setting for a later organization
+                foreach ($forumOnly ? PushCategory::cases() : [] as $category) {
+                    if (PushCategory::Community !== $category && $user->wantsPush($category)) {
+                        $enabled[] = $category;
+                    }
+                }
+                $user->setPushCategories($enabled);
                 $this->em->flush();
                 $this->addFlash('success', 'flash.saved');
             } elseif (null !== $mode = NotificationEmail::tryFrom($request->getPayload()->getString('email'))) {
@@ -156,7 +165,8 @@ final class NotificationController extends AbstractController
             'section' => 'notifications',
             'modes' => NotificationEmail::cases(),
             'push_key' => $push->isEnabled() ? $push->getPublicKey() : null,
-            'push_categories' => PushCategory::cases(),
+            'push_categories' => $forumOnly ? [PushCategory::Community] : PushCategory::cases(),
+            'forum_only' => $forumOnly,
             'push_devices' => $push->hasSubscription($user),
         ]);
     }

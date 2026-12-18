@@ -45,7 +45,8 @@ final class CommunityAccountController extends AbstractCommunityController
         if ($viewer->loggedIn) {
             return $this->redirectToRoute(null === $viewer->member ? 'community_join' : 'community_index', ['slug' => $slug]);
         }
-        if (!$viewer->settings->isForumSignup()) {
+        // with an invitation to a closed group people may sign up even when the forum takes no new sign-ups
+        if (!$viewer->settings->isForumSignup() && null === $this->pendingInvite($request, $viewer)) {
             return $this->message($viewer, 'community.signup.title', 'community.signup.closed');
         }
         $form = $this->createForm(SignupType::class);
@@ -141,7 +142,7 @@ final class CommunityAccountController extends AbstractCommunityController
 
         $target = null === $members->findForUser($organization, $user)
             ? $this->generateUrl('community_join', ['slug' => $slug])
-            : $this->generateUrl('community_index', ['slug' => $slug]);
+            : ($this->pendingInvite($request, $viewer) ?? $this->generateUrl('community_index', ['slug' => $slug]));
         $security->login($user, 'form_login', 'main');
         if ($security->getToken() instanceof TwoFactorTokenInterface) {
             // the second factor is still asked for; then on to the forum
@@ -166,7 +167,7 @@ final class CommunityAccountController extends AbstractCommunityController
             return $this->redirectToRoute('community_login', ['slug' => $slug, 'next' => $request->query->getString('next')]);
         }
         $organization = $viewer->getOrganization();
-        if (!$viewer->settings->isForumSignup() && null === $organization->getMembership($user)) {
+        if (!$viewer->settings->isForumSignup() && null === $organization->getMembership($user) && null === $this->pendingInvite($request, $viewer)) {
             return $this->message($viewer, 'community.join.title', 'community.join.closed');
         }
         /** @var array{username?: string, name?: ?string, notify?: bool} $profile */

@@ -1,0 +1,39 @@
+{% extends 'community/_base.html.twig' %}
+
+{% block page_title %}{{ (group ? 'community.group.edit' : 'community.group.new')|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    <div class="max-w-2xl">
+        <h1 class="mb-1 text-2xl font-semibold text-slate-900">{{ (group ? 'community.group.edit' : 'community.group.new')|trans }}</h1>
+        {% if not group %}<p class="mb-4 text-sm text-slate-600">{{ 'community.group.new_intro'|trans }}</p>{% endif %}
+        {{ form_start(form, {attr: {class: 'card p-6'}}) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.description) }}
+            <fieldset class="mb-4">
+                <legend class="label">{{ form.visibility.vars.label|trans }}</legend>
+                <div class="space-y-2">
+                    {% for choice in form.visibility %}
+                        {% set visibility = enum('App\\Enum\\CommunityGroupVisibility').from(choice.vars.value) %}
+                        <div class="flex items-start gap-2">
+                            {{ form_widget(choice, {attr: {class: 'mt-1 size-4 accent-brand-600', 'aria-describedby': choice.vars.id ~ '_help'}}) }}
+                            <div>
+                                <label for="{{ choice.vars.id }}" class="text-sm font-medium text-slate-800">{{ visibility.label|trans }}</label>
+                                <p id="{{ choice.vars.id }}_help" class="text-xs text-slate-500">{{ visibility.help|trans }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                {{ form_errors(form.visibility) }}
+            </fieldset>
+            {{ form_row(form.membersInvite) }}
+            {{ form_rest(form) }}
+            <p class="mb-4 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700 ring-1 ring-slate-200">{{ 'community.group.privacy_rules'|trans }}</p>
+            <div class="flex flex-wrap gap-2">
+                <button type="submit" class="btn-primary">{{ (group ? 'action.save' : 'community.group.create')|trans }}</button>
+                <a href="{{ group ? path('community_group', {slug: slug, id: group.id}) : path('community_groups', {slug: slug}) }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

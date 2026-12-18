@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\CommunityGroup;
 use App\Entity\CommunityMember;
 use App\Entity\CommunityTopic;
 use App\Entity\Organization;
@@ -43,10 +44,16 @@ class CommunityMemberRepository extends ServiceEntityRepository
     public function anonymize(CommunityMember $member): void
     {
         $em = $this->getEntityManager();
-        foreach (['CommunityBookmark', 'CommunityNotification', 'CommunityTopicUser'] as $entity) {
+        /** @var list<CommunityGroup> $groups closed groups lose the member (their posts stay) */
+        $groups = $em->createQuery('SELECT g FROM App\Entity\CommunityGroup g JOIN App\Entity\CommunityGroupMember gm ON gm.group = g WHERE gm.member = :member')
+            ->setParameter('member', $member)->getResult();
+        foreach (['CommunityBookmark', 'CommunityNotification', 'CommunityTopicUser', 'CommunityGroupMember'] as $entity) {
             $em->createQuery('DELETE FROM App\Entity\\'.$entity.' x WHERE x.member = :member')->setParameter('member', $member)->execute();
         }
         $member->anonymize();
+        foreach ($groups as $group) {
+            $em->getRepository(CommunityGroup::class)->refreshCount($group);
+        }
     }
 
     public function findByUsername(Organization $organization, string $username): ?CommunityMember

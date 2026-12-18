@@ -41,6 +41,8 @@ survey:
 community:
     username_invalid: '3–20 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Binde- und Unterstrich, am Anfang und Ende ein Buchstabe oder eine Ziffer.'
     username_taken: 'Dieser Nutzername ist schon vergeben.'
+    field:
+        adult_required: 'Das Forum richtet sich an Eltern: Bitte bestätige, dass du mindestens 16 Jahre alt bist.'
     category:
         slug_taken: 'Diese Adresse nutzt schon eine andere Kategorie.'
         slug_invalid: 'Nur Kleinbuchstaben, Ziffern und einzelne Bindestriche.'

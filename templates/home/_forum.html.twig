@@ -1,0 +1,25 @@
+{# Ein öffentliches Forum des Kontos mit Zahlen und einigen Themen. Variablen: forum (ForumSummary), heading ('h2'/'h3') #}
+{% set slug = forum.slug %}
+<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 px-4 py-2.5">
+    <span class="size-2.5 shrink-0 rounded-full" style="background: {{ forum.settings.color }}" aria-hidden="true"></span>
+    <{{ heading|default('h3') }} class="min-w-0 truncate text-sm font-semibold">
+        <a href="{{ path('community_index', {slug: slug}) }}" class="hover:underline">{{ forum.organization.name }}</a>
+    </{{ heading|default('h3') }}>
+    <span class="ml-auto flex flex-wrap gap-x-2 text-xs text-slate-500">
+        {% if forum.notifications > 0 %}<a href="{{ path('community_notifications', {slug: slug}) }}" class="font-medium text-brand-700 hover:underline">{{ 'forums.notifications'|trans({'%count%': forum.notifications}) }}</a>{% endif %}
+        {% if forum.unread > 0 %}<a href="{{ path('community_list', {slug: slug, list: 'ungelesen'}) }}" class="hover:underline">{{ 'forums.unread'|trans({'%count%': forum.unread}) }}</a>{% endif %}
+        {% if forum.new > 0 %}<a href="{{ path('community_list', {slug: slug, list: 'neu'}) }}" class="hover:underline">{{ 'forums.new'|trans({'%count%': forum.new}) }}</a>{% endif %}
+    </span>
+</div>
+{% if forum.topics is not empty %}
+    <ul role="list" class="divide-y divide-slate-100">
+        {% for t in forum.topics %}
+            <li><a href="{{ path('community_topic', {slug: slug, id: t.id}) }}" class="block px-4 py-2 hover:bg-slate-50">
+                <span class="flex items-center gap-1.5 truncate font-medium">{% if t.category.access.value == 'group' %}{{ ux_icon('lucide:lock', {class: 'size-3.5 shrink-0 text-slate-400', 'aria-label': 'community.group.only_members'|trans}) }}{% endif %}<span class="truncate">{{ t.title }}</span></span>
+                <span class="block truncate text-xs text-slate-500">{{ t.category.name }} · <time datetime="{{ t.lastPostAt|date('c') }}">{{ t.lastPostAt|short_date }}</time></span>
+            </a></li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p class="px-4 pb-3 text-sm text-slate-500">{{ 'forums.nothing_new'|trans }}</p>
+{% endif %}

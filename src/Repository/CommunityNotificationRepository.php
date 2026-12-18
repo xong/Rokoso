@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\CommunityCategory;
 use App\Entity\CommunityMember;
 use App\Entity\CommunityNotification;
+use App\Entity\User;
 use App\Enum\CommunityNotificationType;
 use App\Enum\NotificationEmail;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -47,6 +49,54 @@ class CommunityNotificationRepository extends ServiceEntityRepository
             ->andWhere('n.readAt IS NULL')
             ->setParameter('member', $member)
             ->getQuery()->getSingleScalarResult();
+    }
+
+    /** Unread notifications of all forum profiles of an account (number on the app icon). */
+    public function countUnreadForUser(User $user): int
+    {
+        return (int) $this->createQueryBuilder('n')
+            ->select('COUNT(n.id)')
+            ->join('n.member', 'm')
+            ->andWhere('m.user = :user')
+            ->andWhere('m.deletedAt IS NULL')
+            ->andWhere('n.readAt IS NULL')
+            ->setParameter('user', $user)
+            ->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * Unread notifications per forum profile id (overview of all forums).
+     *
+     * @param list<CommunityMember> $members
+     *
+     * @return array<int, int>
+     */
+    public function countUnreadByMember(array $members): array
+    {
+        if ([] === $members) {
+            return [];
+        }
+        /** @var list<array{member: int, unread: int}> $rows */
+        $rows = $this->getEntityManager()->createQuery(
+            'SELECT IDENTITY(n.member) AS member, COUNT(n.id) AS unread FROM App\Entity\CommunityNotification n WHERE n.member IN (:members) AND n.readAt IS NULL GROUP BY n.member',
+        )->setParameter('members', $members)->getArrayResult();
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(int) $row['member']] = (int) $row['unread'];
+        }
+
+        return $counts;
+    }
+
+    /** Leaving a closed group: notifications about its posts go (they name its topics). */
+    public function deleteForCategory(CommunityMember $member, CommunityCategory $category): void
+    {
+        $ids = $this->getEntityManager()->createQuery(
+            'SELECT n.id FROM App\Entity\CommunityNotification n JOIN n.post p JOIN p.topic t WHERE n.member = :member AND t.category = :category',
+        )->setParameter('member', $member)->setParameter('category', $category)->getSingleColumnResult();
+        if ([] !== $ids) {
+            $this->getEntityManager()->createQuery('DELETE FROM App\Entity\CommunityNotification n WHERE n.id IN (:ids)')->setParameter('ids', $ids)->execute();
+        }
     }
 
     public function markAllRead(CommunityMember $member): void

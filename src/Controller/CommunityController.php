@@ -9,6 +9,7 @@ use App\Entity\CommunityCategory;
 use App\Entity\CommunityNotification;
 use App\Entity\CommunityPost;
 use App\Entity\CommunityTopic;
+use App\Enum\CommunityAccess;
 use App\Enum\CommunityWatch;
 use App\Form\Community\FlagType;
 use App\Form\Community\PostEditType;
@@ -51,8 +52,9 @@ final class CommunityController extends AbstractCommunityController
     public function category(Request $request, string $slug, string $category, string $list): Response
     {
         $viewer = $this->context->viewer($slug);
+        $found = $this->findCategory($viewer, $category);
 
-        return $this->topicList($request, $viewer, $this->findCategory($viewer, $category), $list);
+        return $this->topicList($request, $viewer, $found, $list);
     }
 
     #[Route('/t/{id<\d+>}/{number<\d+>?}', name: 'community_topic', methods: ['GET'])]
@@ -301,7 +303,9 @@ final class CommunityController extends AbstractCommunityController
             return $redirect;
         }
         $this->checkToken($request, 'community');
-        $post = $this->findPost($viewer, $id);
+        // the forum moderation decides on reports from closed groups without reading the group
+        $post = \in_array($action, ['agree', 'disagree', 'hide', 'unhide'], true) ? $this->reportedGroupPost($viewer, $id) : null;
+        $post ??= $this->findPost($viewer, $id);
         $topic = $post->getTopic();
         $member = $viewer->member;
         $own = $viewer->isAuthor($post->getAuthor());
@@ -420,6 +424,8 @@ final class CommunityController extends AbstractCommunityController
             if (null === $category || $category->getOrganization() !== $viewer->getOrganization()) {
                 throw $this->createNotFoundException();
             }
+            // topics never move into or out of a closed group: its members would lose or gain them unnoticed
+            $this->allow(CommunityAccess::Group !== $category->getAccess() && CommunityAccess::Group !== $topic->getCategory()->getAccess());
             $this->posting->move($topic, $category);
             $this->addFlash('success', 'community.flash.topic_moved');
         }
@@ -555,6 +561,7 @@ final class CommunityController extends AbstractCommunityController
 
         return $this->forum($viewer, 'community/index.html.twig', [
             'category' => $category,
+            'group' => null !== $category && CommunityAccess::Group === $category->getAccess() ? $this->groups->findForCategory($category) : null,
             'list' => $list,
             'kind' => $kind,
             'period' => $period,
@@ -617,7 +624,7 @@ final class CommunityController extends AbstractCommunityController
             'form' => $form,
             'suggested' => $suggested = $this->suggested($viewer, $topic),
             'suggested_states' => $this->topics->topicUsers($member, $suggested),
-            'move_categories' => $viewer->moderator ? $this->categories->findForOrganization($viewer->getOrganization()) : [],
+            'move_categories' => $viewer->moderator && CommunityAccess::Group !== $topic->getCategory()->getAccess() ? $this->categories->findForOrganization($viewer->getOrganization(), false) : [],
         ], null !== $form ? $this->status($form) : null);
     }
 
@@ -764,5 +771,24 @@ final class CommunityController extends AbstractCommunityController
         if (!$allowed) {
             throw $this->createAccessDeniedException();
         }
+    }
+
+    /**
+     * A post of a closed group with open reports: the forum moderation sees it in the review queue and may
+     * decide on it, although it cannot read the group.
+     */
+    private function reportedGroupPost(Viewer $viewer, int $id): ?CommunityPost
+    {
+        if (!$viewer->forumModerator) {
+            return null;
+        }
+        $post = $this->posts->find($id);
+        $category = $post?->getTopic()->getCategory();
+        if (null === $post || null === $category || CommunityAccess::Group !== $category->getAccess() || $category->getOrganization() !== $viewer->getOrganization()
+            || [] === $this->posts->openFlags($post)) {
+            return null;
+        }
+
+        return $post;
     }
 }

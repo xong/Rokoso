@@ -35,6 +35,7 @@
                 {{ form_row(form.confidentialEnabled, {help_translation_parameters: {'%count%': settings.organization.confidants|length}}) }}
                 {{ form_row(form.forumEnabled) }}
                 {{ form_row(form.forumSignup) }}
+                {{ form_row(form.forumGroups) }}
                 {{ form_row(form.forumAbout) }}
                 {% if settings.forumEnabled and settings.slug %}
                     <p class="mb-4 text-sm"><a href="{{ path('community_index', {slug: settings.slug}) }}" class="link" target="_blank" rel="noopener">{{ 'public.settings.forum_open'|trans }}</a></p>

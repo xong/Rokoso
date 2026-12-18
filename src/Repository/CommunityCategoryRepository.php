@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Community\Viewer;
 use App\Entity\CommunityCategory;
 use App\Entity\Organization;
+use App\Enum\CommunityAccess;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -23,15 +24,20 @@ class CommunityCategoryRepository extends ServiceEntityRepository
     /**
      * @return list<CommunityCategory>
      */
-    public function findForOrganization(Organization $organization): array
+    public function findForOrganization(Organization $organization, bool $groups = true): array
     {
-        /* @var list<CommunityCategory> */
-        return $this->createQueryBuilder('c')
+        $qb = $this->createQueryBuilder('c')
             ->andWhere('c.organization = :organization')
             ->setParameter('organization', $organization)
             ->orderBy('c.position', \SortDirection::Ascending)
-            ->addOrderBy('c.name', \SortDirection::Ascending)
-            ->getQuery()->getResult();
+            ->addOrderBy('c.name', \SortDirection::Ascending);
+        // the categories of closed groups belong to their group (not managed in the category list)
+        if (!$groups) {
+            $qb->andWhere('c.access <> :group')->setParameter('group', CommunityAccess::Group);
+        }
+
+        /* @var list<CommunityCategory> */
+        return $qb->getQuery()->getResult();
     }
 
     /**

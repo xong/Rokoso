@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Community\CommunityGroups;
 use App\Entity\CalendarItem;
 use App\Entity\EventSignup;
 use App\Entity\Message;
@@ -11,6 +12,7 @@ use App\Entity\Organization;
 use App\Entity\Survey;
 use App\Entity\SurveyResponse;
 use App\Repository\AgentTokenRepository;
+use App\Repository\CommunityGroupRepository;
 use App\Repository\ConfidentialCaseRepository;
 use App\Repository\SecurityEventRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -19,7 +21,8 @@ use Psr\Clock\ClockInterface;
 
 /**
  * Applies the deletion periods of each organization (trash, old messages, public submissions,
- * confidential conversations), drops security log entries after one year and unusable AI agent access.
+ * confidential conversations), drops security log entries after one year, unusable AI agent access and
+ * closed forum groups twelve months after archiving.
  * Called by `app:notify`.
  */
 final readonly class RetentionCleaner
@@ -32,12 +35,14 @@ final readonly class RetentionCleaner
         private SecurityEventRepository $securityEvents,
         private ConfidentialCaseRepository $confidentialCases,
         private AgentTokenRepository $agentTokens,
+        private CommunityGroupRepository $communityGroups,
+        private CommunityGroups $groupService,
         private ClockInterface $clock,
     ) {
     }
 
     /**
-     * @return array{messages: int, submissions: int, confidential: int, security: int, agents: int}
+     * @return array{messages: int, submissions: int, confidential: int, security: int, agents: int, groups: int}
      */
     public function clean(): array
     {
@@ -68,13 +73,21 @@ final readonly class RetentionCleaner
             $confidential += $this->confidentialCases->deleteInactiveSince($organization, $now->modify(\sprintf('-%d months', $organization->getConfidentialRetentionMonths())));
         }
 
-        return [
+        $result = [
             'messages' => $messages,
             'submissions' => $submissions,
             'confidential' => $confidential,
             'security' => $this->securityEvents->deleteOlderThan($now->modify('-1 year')),
             'agents' => $this->agentTokens->deleteUnusable($now),
+            'groups' => 0,
         ];
+        // closed forum groups twelve months after archiving (last: deleting clears the entity manager)
+        foreach ($this->communityGroups->findArchivedBefore($now->modify('-12 months')) as $group) {
+            $this->groupService->delete($group);
+            ++$result['groups'];
+        }
+
+        return $result;
     }
 
     /**

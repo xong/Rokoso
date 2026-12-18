@@ -8,6 +8,7 @@ use App\Agent\AgentScope;
 use App\Entity\AgentToken;
 use App\Entity\CalendarItem;
 use App\Entity\Comment;
+use App\Entity\CommunityGroupMember;
 use App\Entity\CommunityMember;
 use App\Entity\CommunityPost;
 use App\Entity\Draft;
@@ -70,6 +71,12 @@ final readonly class AccountExport
                 'bio' => $m->getBio(),
                 'email' => $m->getEmail()->value,
                 'since' => self::date($m->getCreatedAt()),
+                'groups' => array_map(static fn (CommunityGroupMember $g): array => [
+                    'name' => $g->getGroup()->getName(),
+                    'role' => $g->getRole()->value,
+                    'pending' => $g->isPending(),
+                    'since' => self::date($g->getCreatedAt()),
+                ], $this->em->getRepository(CommunityGroupMember::class)->findBy(['member' => $m], ['id' => 'ASC'])),
                 'posts' => array_map(static fn (CommunityPost $p): array => [
                     'date' => self::date($p->getCreatedAt()),
                     'topic' => $p->getTopic()->getTitle(),

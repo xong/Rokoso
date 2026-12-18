@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Browser;
 
 use App\Community\CommunityContext;
+use App\Community\CommunityGroups;
 use App\Confidential\ConfidentialInbox;
 use App\Entity\CommunityCategory;
 use App\Entity\CommunityPost;
@@ -13,6 +14,7 @@ use App\Entity\ContactGroup;
 use App\Entity\Facility;
 use App\Entity\MailAccount;
 use App\Entity\PublicSettings;
+use App\Enum\CommunityGroupVisibility;
 use App\Enum\Feature;
 use App\Enum\PublicDesign;
 use App\Enum\Theme;
@@ -26,7 +28,7 @@ final class AccessibilityTest extends BrowserTestCase
 {
     private const string AXE_VERSION = '4.11.0';
 
-    private const array PAGES = ['/', '/mail', '/mail/spam', '/mail/new', '/calendar', '/tasks', '/meetings', '/polls', '/forum', '/files', '/contacts', '/contacts/facilities', '/projects', '/knowledge', '/notifications', '/confidential', '/profile', '/profile/security', '/profile/notifications', '/profile/changelog', '/profile/agents', '/organizations', '/search?q=Eltern', '/admin', '/admin/organizations', '/admin/log', '/help', '/help/rundschreiben', '/help/ki-agenten'];
+    private const array PAGES = ['/', '/mail', '/mail/spam', '/mail/new', '/calendar', '/tasks', '/meetings', '/polls', '/forum', '/files', '/contacts', '/contacts/facilities', '/projects', '/knowledge', '/notifications', '/confidential', '/profile', '/profile/security', '/profile/notifications', '/profile/changelog', '/profile/agents', '/foren', '/organizations', '/search?q=Eltern', '/admin', '/admin/organizations', '/admin/log', '/help', '/help/rundschreiben', '/help/ki-agenten'];
 
     public function testMainPagesHaveNoSeriousViolations(): void
     {
@@ -92,6 +94,16 @@ final class AccessibilityTest extends BrowserTestCase
             $this->client->executeScript('document.querySelector(\'[data-action~="community-composer#replyTopic"]\').click()');
             $this->client->waitForAttributeToContain('[data-community-composer-target="dock"]', 'data-state', 'open');
             $problems = [...$problems, ...$this->check('/p/…/forum/t/… Editor ('.$scheme->value.')')];
+        }
+        // closed groups: list, form and group page with invitation links
+        $group = static::getContainer()->get(CommunityGroups::class)->create(
+            static::getContainer()->get(CommunityContext::class)->viewerFor($settings, $user, $member),
+            'Klasse 5b', 'Eltern der 5b', CommunityGroupVisibility::Listed, true,
+        );
+        foreach (['forum/gruppen', 'forum/gruppen/neu', 'forum/gruppen/'.$group->getId()] as $path) {
+            $this->client->request('GET', '/p/'.$settings->getSlug().'/'.$path);
+            $this->client->waitFor('main');
+            $problems = [...$problems, ...$this->check('/p/…/'.$path)];
         }
         // search with hits and filters, the shortcut overview and the menu of the bell
         $this->client->request('GET', '/p/'.$settings->getSlug().'/forum/suche?q=Grundschule');

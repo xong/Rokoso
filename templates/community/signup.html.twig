@@ -20,6 +20,7 @@
                 {{ form_row(form.username) }}
                 {{ form_row(form.name) }}
                 {{ form_row(form.notify) }}
+                {{ form_row(form.adult) }}
                 {{ include('public/_consent.html.twig') }}
                 {{ form_rest(form) }}
                 <button type="submit" class="btn-primary w-full">{{ 'community.signup.submit'|trans }}</button>

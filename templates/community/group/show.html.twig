@@ -1,0 +1,185 @@
+{% extends 'community/_base.html.twig' %}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% block page_title %}{{ group.name }} – {{ 'community.group.title'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    {% set active = membership and membership.active %}
+    <div class="max-w-3xl">
+        <p class="text-sm"><a href="{{ path('community_groups', {slug: slug}) }}" class="link">{{ 'community.group.title'|trans }}</a></p>
+        <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+                <h1 class="flex items-center gap-2 text-2xl font-semibold text-slate-900">
+                    {{ ux_icon('lucide:lock', {class: 'size-5 text-slate-400', 'aria-hidden': 'true'}) }} {{ group.name }}
+                    {% if group.archived %}<span class="badge bg-amber-100 text-amber-900">{{ 'community.group.archived'|trans }}</span>{% endif %}
+                </h1>
+                {% if group.description %}<p class="mt-1 text-slate-700">{{ group.description }}</p>{% endif %}
+                <p class="mt-1 text-sm text-slate-500">
+                    {{ 'community.group.members_count'|trans({'%count%': group.memberCount}) }} · {{ group.visibility.label|trans }}
+                    {% if membership and membership.owner %} · {{ 'community.group.role.owner'|trans }}{% endif %}
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                {% if active %}
+                    <a href="{{ path('community_category', {slug: slug, category: group.category.slug}) }}" class="btn-primary">{{ ux_icon('lucide:message-circle', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.group.open'|trans }}</a>
+                {% elseif membership %}
+                    <p class="text-sm font-medium text-amber-800">{{ 'community.group.pending_text'|trans }}</p>
+                {% elseif group.listed and viewer.canParticipate and not group.archived %}
+                    {{ ui.post_button(path('community_group_request', {slug: slug, id: group.id}), 'community', 'community.group.request', {class: 'btn-primary', icon: 'lucide:user-plus'}) }}
+                {% endif %}
+                {% if owner %}
+                    <a href="{{ path('community_group_edit', {slug: slug, id: group.id}) }}" class="btn-secondary">{{ ux_icon('lucide:settings', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.group.edit'|trans }}</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <p class="mb-6 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700 ring-1 ring-slate-200" role="note">{{ 'community.group.privacy_rules'|trans }}</p>
+
+        {% if active %}
+            <section aria-labelledby="group-level" class="mb-8">
+                <h2 id="group-level" class="mb-2 text-lg font-semibold text-slate-900">{{ 'community.group.notifications'|trans }}</h2>
+                <form method="post" action="{{ path('community_group_level', {slug: slug, id: group.id}) }}" class="flex flex-wrap items-center gap-2" data-controller="autosubmit">
+                    <input type="hidden" name="_token" value="{{ csrf_token('community') }}">
+                    <label for="group-watch" class="sr-only">{{ 'community.watch.label'|trans }}</label>
+                    {{ ux_icon('lucide:bell', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}
+                    <select id="group-watch" name="level" class="input w-auto" data-action="autosubmit#submit" aria-describedby="group-watch-help">
+                        {% for level in levels %}
+                            <option value="{{ level.value }}" {{ membership.level == level ? 'selected' }}>{{ level.label|trans }}</option>
+                        {% endfor %}
+                    </select>
+                    <noscript><button type="submit" class="btn-secondary">{{ 'action.save'|trans }}</button></noscript>
+                    <p id="group-watch-help" class="w-full text-xs text-slate-500">{{ membership.level.help|trans }}</p>
+                </form>
+            </section>
+        {% endif %}
+
+        {% if requests is not empty %}
+            <section aria-labelledby="group-requests" class="mb-8">
+                <h2 id="group-requests" class="mb-2 text-lg font-semibold text-slate-900">{{ 'community.group.requests_open'|trans }} <span class="badge bg-amber-100 text-amber-900">{{ requests|length }}</span></h2>
+                <ul role="list" class="divide-y divide-slate-200 border-y border-slate-200">
+                    {% for m in requests %}
+                        <li class="flex flex-wrap items-center gap-3 py-2">
+                            {{ forum_ui.avatar(m.member, 'size-8 text-xs') }}
+                            <div class="min-w-0 flex-1">
+                                {{ forum_ui.user_link(m.member, slug) }}
+                                <p class="text-xs text-slate-500">{{ forum_ui.time(m.createdAt) }}{% if m.invitedBy %} · {{ 'community.group.invited_by'|trans({'%name%': m.invitedBy.username}) }}{% endif %}</p>
+                            </div>
+                            {{ ui.post_button(path('community_group_member', {slug: slug, id: group.id, member: m.id, action: 'confirm'}), 'community', 'community.group.confirm', {class: 'btn-primary', icon: 'lucide:check'}) }}
+                            {{ ui.post_button(path('community_group_member', {slug: slug, id: group.id, member: m.id, action: 'decline'}), 'community', 'community.group.decline', {icon: 'lucide:x'}) }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if members is not empty %}
+            <section aria-labelledby="group-members" class="mb-8">
+                <h2 id="group-members" class="mb-2 text-lg font-semibold text-slate-900">{{ 'community.group.members'|trans }}</h2>
+                <ul role="list" class="divide-y divide-slate-200 border-y border-slate-200">
+                    {% for m in members %}
+                        <li class="flex flex-wrap items-center gap-3 py-2">
+                            {{ forum_ui.avatar(m.member, 'size-8 text-xs') }}
+                            <div class="min-w-0 flex-1">
+                                {{ forum_ui.user_link(m.member, slug) }}
+                                {% if m.owner %}<span class="badge bg-brand-50 text-brand-800">{{ 'community.group.role.owner'|trans }}</span>{% endif %}
+                            </div>
+                            {% if owner and m.id != membership.id %}
+                                {% if m.owner %}
+                                    {{ ui.post_button(path('community_group_member', {slug: slug, id: group.id, member: m.id, action: 'unowner'}), 'community', 'community.group.unowner', {class: 'btn-ghost text-sm'}) }}
+                                {% else %}
+                                    {{ ui.post_button(path('community_group_member', {slug: slug, id: group.id, member: m.id, action: 'owner'}), 'community', 'community.group.make_owner', {class: 'btn-ghost text-sm'}) }}
+                                {% endif %}
+                                {{ ui.post_button(path('community_group_member', {slug: slug, id: group.id, member: m.id, action: 'remove'}), 'community', 'community.group.remove', {class: 'btn-ghost text-sm text-red-700', confirm: 'community.group.remove_confirm'}) }}
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if can_invite %}
+            <section id="einladen" aria-labelledby="group-invite" class="mb-8 scroll-mt-20">
+                <h2 id="group-invite" class="mb-1 text-lg font-semibold text-slate-900">{{ 'community.group.invite.heading'|trans }}</h2>
+                <p class="mb-3 max-w-prose text-sm text-slate-600">{{ 'community.group.invite.intro'|trans }}</p>
+                {% if new_link %}
+                    <div class="mb-4 space-y-2 rounded-md border border-amber-300 bg-amber-50 p-4 text-amber-950" role="status">
+                        <h3 class="font-semibold">{{ 'community.group.invite.created'|trans }}</h3>
+                        <p class="text-sm">{{ 'community.group.invite.once'|trans }}</p>
+                        <div class="flex gap-2" data-controller="copy" data-copy-text-value="{{ new_link }}" data-copy-done-value="{{ 'community.group.invite.copied'|trans }}">
+                            <label for="group-new-link" class="sr-only">{{ 'community.group.invite.link'|trans }}</label>
+                            <input id="group-new-link" type="text" class="input font-mono text-xs" value="{{ new_link }}" readonly>
+                            <button type="button" class="btn-secondary shrink-0" data-action="copy#copy">
+                                {{ ux_icon('lucide:copy', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                                <span data-copy-target="label">{{ 'community.group.invite.copy'|trans }}</span>
+                            </button>
+                            <span class="sr-only" role="status" data-copy-target="status"></span>
+                        </div>
+                    </div>
+                {% endif %}
+                {{ form_start(invite_form, {attr: {class: 'card space-y-1 p-4', 'data-backup': 'off'}}) }}
+                    <div class="grid gap-x-4 sm:grid-cols-2">
+                        {{ form_row(invite_form.days) }}
+                        {{ form_row(invite_form.maxUses) }}
+                    </div>
+                    {% if owner %}{{ form_row(invite_form.approval) }}{% else %}{% do invite_form.approval.setRendered %}<p class="mb-3 text-xs text-slate-500">{{ 'community.group.invite.approval_member'|trans }}</p>{% endif %}
+                    {{ form_rest(invite_form) }}
+                    <button type="submit" class="btn-primary">{{ ux_icon('lucide:link', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.group.invite.create'|trans }}</button>
+                {{ form_end(invite_form) }}
+
+                {% if invites is not empty %}
+                    <h3 class="mt-4 mb-2 text-sm font-semibold text-slate-800">{{ 'community.group.invite.valid'|trans }}</h3>
+                    <ul role="list" class="divide-y divide-slate-200 border-y border-slate-200 text-sm">
+                        {% for invite in invites %}
+                            <li class="flex flex-wrap items-center gap-3 py-2">
+                                <div class="min-w-0 flex-1">
+                                    <p>{{ 'community.group.invite.until'|trans({'%date%': invite.expiresAt|date('d.m.Y H:i')}) }}
+                                        · {{ invite.maxUses ? 'community.group.invite.uses'|trans({'%uses%': invite.uses, '%max%': invite.maxUses}) : 'community.group.invite.uses_unlimited'|trans({'%uses%': invite.uses}) }}
+                                        {% if invite.needsApproval %} · {{ 'community.group.invite.with_approval'|trans }}{% endif %}
+                                    </p>
+                                    {% if invite.createdBy %}<p class="text-xs text-slate-500">{{ 'community.group.invite.by'|trans({'%name%': invite.createdBy.username}) }}</p>{% endif %}
+                                </div>
+                                {% if owner or viewer.isAuthor(invite.createdBy) %}
+                                    {{ ui.post_button(path('community_group_invite_revoke', {slug: slug, id: group.id, invite: invite.id}), 'community', 'community.group.invite.revoke', {class: 'btn-ghost text-sm text-red-700'}) }}
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        {% endif %}
+
+        {% if membership %}
+            <section aria-labelledby="group-leave" class="mb-8">
+                <h2 id="group-leave" class="mb-1 text-lg font-semibold text-slate-900">{{ (membership.pending ? 'community.group.withdraw' : 'community.group.leave')|trans }}</h2>
+                <p class="mb-2 max-w-prose text-sm text-slate-600">{{ 'community.group.leave_help'|trans }}</p>
+                {{ ui.post_button(path('community_group_leave', {slug: slug, id: group.id}), 'community', membership.pending ? 'community.group.withdraw' : 'community.group.leave', {icon: 'lucide:log-out', confirm: membership.pending ? null : 'community.group.leave_confirm'}) }}
+            </section>
+        {% endif %}
+
+        {% if owner or viewer.admin %}
+            <section aria-labelledby="group-manage" class="rounded-md border border-red-200 p-4">
+                <h2 id="group-manage" class="mb-1 text-lg font-semibold text-slate-900">{{ 'community.group.manage'|trans }}</h2>
+                {% if not membership %}<p class="mb-2 max-w-prose text-sm text-slate-600">{{ 'community.group.admin_help'|trans }}</p>{% endif %}
+                <p class="mb-3 max-w-prose text-sm text-slate-600">{{ 'community.group.archive_help'|trans }}</p>
+                <div class="mb-4">
+                    {% if group.archived %}
+                        {{ ui.post_button(path('community_group_action', {slug: slug, id: group.id, action: 'unarchive'}), 'community', 'community.group.unarchive', {icon: 'lucide:archive-restore'}) }}
+                    {% else %}
+                        {{ ui.post_button(path('community_group_action', {slug: slug, id: group.id, action: 'archive'}), 'community', 'community.group.archive', {icon: 'lucide:archive', confirm: 'community.group.archive_confirm'}) }}
+                    {% endif %}
+                </div>
+                <form method="post" action="{{ path('community_group_action', {slug: slug, id: group.id, action: 'delete'}) }}" class="space-y-2" data-backup="off">
+                    <input type="hidden" name="_token" value="{{ csrf_token('community') }}">
+                    <label for="group-delete-confirm" class="label">{{ 'community.group.delete_label'|trans({'%name%': group.name}) }}</label>
+                    <div class="flex flex-wrap gap-2">
+                        <input id="group-delete-confirm" name="confirm" type="text" class="input w-auto flex-1" autocomplete="off" required>
+                        <button type="submit" class="btn-danger">{{ ux_icon('lucide:trash-2', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.group.delete'|trans }}</button>
+                    </div>
+                    <p class="text-xs text-slate-500">{{ 'community.group.delete_help'|trans }}</p>
+                </form>
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

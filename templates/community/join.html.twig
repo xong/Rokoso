@@ -14,6 +14,7 @@
             {{ form_row(form.username) }}
             {{ form_row(form.name) }}
             {{ form_row(form.notify) }}
+                {{ form_row(form.adult) }}
             <p class="mb-4 text-xs text-slate-500">{{ 'community.join.privacy'|trans }} <a href="{{ path('public_privacy', {slug: settings.slug}) }}" class="link">{{ 'public.privacy.title'|trans }}</a></p>
             <button type="submit" class="btn-primary">{{ 'community.join.submit'|trans }}</button>
         {{ form_end(form) }}

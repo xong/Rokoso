@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Twig\Components;
 
+use App\Community\CommunityForums;
+use App\Community\ForumSummary;
 use App\Entity\User;
 use App\Enum\Feature;
+use App\Repository\CommunityNotificationRepository;
 use App\Repository\ConfidentialCaseRepository;
 use App\Repository\ForumTopicRepository;
 use App\Repository\MessageRepository;
@@ -13,6 +16,7 @@ use App\Repository\NotificationRepository;
 use App\Service\Features;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 /**
@@ -51,6 +55,8 @@ final class Sidebar
                 ],
             ],
             ['label' => 'nav.forum', 'icon' => 'lucide:messages-square', 'route' => 'forum_index', 'match' => ['forum_']],
+            // public forums with a profile of the user, one sub item per forum (see getGroups())
+            ['label' => 'nav.forums', 'icon' => 'lucide:globe', 'route' => 'home_forums', 'match' => ['home_forums']],
             // only for confidants (see getGroups())
             ['label' => 'nav.confidential', 'icon' => 'lucide:lock', 'route' => 'confidential_index', 'match' => ['confidential_']],
         ]],
@@ -116,7 +122,35 @@ final class Sidebar
         private readonly NotificationRepository $notifications,
         private readonly Features $features,
         private readonly ConfidentialCaseRepository $confidentialCases,
+        private readonly CommunityForums $forums,
+        private readonly CommunityNotificationRepository $communityNotifications,
+        private readonly UrlGeneratorInterface $urls,
     ) {
+    }
+
+    /** Parents without an organization: the menu holds only their forums and the help */
+    public function isForumOnly(): bool
+    {
+        $user = $this->security->getUser();
+
+        return $user instanceof User && $this->forums->isForumOnly($user);
+    }
+
+    /**
+     * One sub item per public forum of the user (label is the organization's name, not translated).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function forumChildren(User $user): array
+    {
+        return array_map(fn (ForumSummary $forum): array => [
+            'label' => $forum->getOrganization()->getName(),
+            'raw' => true,
+            'icon' => 'lucide:messages-square',
+            'route' => 'community_index',
+            'url' => $this->urls->generate('community_index', ['slug' => $forum->getSlug()]),
+            'active' => false,
+        ], $this->forums->forUser($user));
     }
 
     /**
@@ -257,7 +291,10 @@ final class Sidebar
             }
         }
 
-        $confidential = $this->getUnreadConfidentialCount();
+        $user = $this->security->getUser();
+        $forumOnly = $this->isForumOnly();
+        $forums = $user instanceof User ? $this->forumChildren($user) : [];
+        $confidential = $forumOnly ? null : $this->getUnreadConfidentialCount();
         $groups = [];
         foreach (self::GROUPS as $group) {
             $items = [];
@@ -265,19 +302,23 @@ final class Sidebar
                 if ((isset($item['role']) && !$this->security->isGranted($item['role'])) || !$this->isAvailable(Feature::forRoute($item['route']))) {
                     continue;
                 }
-                if ('confidential_index' === $item['route'] && null === $confidential) {
+                if (('confidential_index' === $item['route'] && null === $confidential) || ('home_forums' === $item['route'] && [] === $forums)) {
+                    continue;
+                }
+                if ($forumOnly && !\in_array($item['route'], ['home_forums', 'help_index'], true)) {
                     continue;
                 }
                 $item['active'] = $item['route'] === $best;
-                $item['children'] = $this->markActiveChild($item['children'] ?? [], $route, $nav);
+                $item['children'] = 'home_forums' === $item['route'] ? $forums : $this->markActiveChild($item['children'] ?? [], $route, $nav);
                 $item['badge'] = match ($item['route']) {
                     'forum_index' => $this->getUnreadTopicCount(),
                     'notification_index' => $this->getUnreadNotificationCount(),
                     'confidential_index' => (int) $confidential,
+                    'home_forums' => $user instanceof User ? $this->communityNotifications->countUnreadForUser($user) : 0,
                     default => 0,
                 };
                 $item['badge_label'] = match ($item['route']) {
-                    'notification_index' => 'notification.unread',
+                    'notification_index', 'home_forums' => 'notification.unread',
                     'confidential_index' => 'confidential.unread',
                     default => 'forum.unread',
                 };
@@ -286,6 +327,7 @@ final class Sidebar
                     'forum_index' => 'forum',
                     'notification_index' => 'notifications',
                     'confidential_index' => 'confidential',
+                    'home_forums' => 'community',
                     default => null,
                 };
                 $items[] = $item;

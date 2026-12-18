@@ -15,6 +15,8 @@ enum PushCategory: string
     case Due = 'due';
     case Comment = 'comment';
     case Forum = 'forum';
+    /** Public forum of an organization (parents), including closed groups */
+    case Community = 'community';
     case Poll = 'poll';
     case Meeting = 'meeting';
     case Contact = 'contact';

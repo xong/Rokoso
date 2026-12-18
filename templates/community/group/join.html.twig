@@ -1,0 +1,33 @@
+{% extends 'community/_base.html.twig' %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% block page_title %}{{ 'community.group.invite.title'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    {% set join_url = path('community_group_join', {slug: slug, token: token}) %}
+    <div class="mx-auto max-w-xl py-6">
+        <p class="text-sm text-slate-500">{{ 'community.group.invite.title'|trans }}</p>
+        <h1 class="flex items-center gap-2 text-2xl font-semibold text-slate-900">{{ ux_icon('lucide:lock', {class: 'size-5 text-slate-400', 'aria-hidden': 'true'}) }} {{ group.name }}</h1>
+        {% if group.description %}<p class="mt-2 text-slate-700">{{ group.description }}</p>{% endif %}
+        <p class="mt-2 text-sm text-slate-500">{{ 'community.group.members_count'|trans({'%count%': group.memberCount}) }}</p>
+        <p class="mt-4 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700 ring-1 ring-slate-200">{{ 'community.group.privacy_short'|trans }}</p>
+        {% if invite.needsApproval %}<p class="mt-3 text-sm text-slate-600">{{ 'community.group.invite.needs_approval'|trans }}</p>{% endif %}
+
+        <div class="mt-6 flex flex-wrap gap-2">
+            {% if viewer.member %}
+                {% if pending|default(false) %}
+                    <p class="text-sm font-medium text-amber-800">{{ 'community.group.pending_text'|trans }}</p>
+                {% elseif viewer.canParticipate %}
+                    {{ ui.post_button(join_url, 'community', 'community.group.invite.accept', {class: 'btn-primary', icon: 'lucide:user-plus'}) }}
+                {% endif %}
+            {% elseif viewer.loggedIn %}
+                <a href="{{ path('community_join', {slug: slug}) }}" class="btn-primary">{{ 'community.join.button'|trans }}</a>
+            {% else %}
+                <a href="{{ path('community_signup', {slug: slug}) }}" class="btn-primary">{{ 'community.signup.button'|trans }}</a>
+                <a href="{{ path('community_login', {slug: slug}) }}" class="btn-secondary">{{ 'community.login.button'|trans }}</a>
+            {% endif %}
+        </div>
+        {% if not viewer.member %}<p class="mt-3 text-xs text-slate-500">{{ 'community.group.invite.kept'|trans }}</p>{% endif %}
+    </div>
+{% endblock %}

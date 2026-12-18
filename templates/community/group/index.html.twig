@@ -1,0 +1,92 @@
+{% extends 'community/_base.html.twig' %}
+{% import 'community/_macros.html.twig' as forum_ui %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% block page_title %}{{ 'community.group.title'|trans }}{% endblock %}
+
+{% block forum %}
+    {% set slug = settings.slug %}
+    {% set category = null %}
+    {% set period = 'jahr' %}
+    <h1 class="sr-only">{{ 'community.group.title'|trans }} – {{ 'community.title'|trans }}</h1>
+    {{ include('community/_nav.html.twig') }}
+
+    <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <p class="max-w-prose text-sm text-slate-600">{{ 'community.group.intro'|trans }}</p>
+        {% if can_create %}
+            <a href="{{ path('community_group_new', {slug: slug}) }}" class="btn-primary shrink-0">{{ ux_icon('lucide:plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.group.new'|trans }}</a>
+        {% endif %}
+    </div>
+
+    <section aria-labelledby="groups-mine" class="mb-8">
+        <h2 id="groups-mine" class="mb-2 text-lg font-semibold text-slate-900">{{ 'community.group.mine'|trans }}</h2>
+        {% if mine is empty %}
+            <p class="text-sm text-slate-500">{{ viewer.member ? 'community.group.mine_empty'|trans : 'community.group.login_hint'|trans }}</p>
+        {% else %}
+            <ul role="list" class="divide-y divide-slate-200 border-y border-slate-200">
+                {% for entry in mine %}
+                    {% set g = entry.group %}
+                    <li class="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+                        <div class="min-w-0 flex-1">
+                            <a href="{{ entry.membership.active ? path('community_category', {slug: slug, category: g.category.slug}) : path('community_group', {slug: slug, id: g.id}) }}"
+                               class="flex items-center gap-1.5 font-semibold text-slate-900 hover:underline">
+                                {{ ux_icon('lucide:lock', {class: 'size-3.5 text-slate-400', 'aria-hidden': 'true'}) }} {{ g.name }}
+                            </a>
+                            <p class="text-xs text-slate-500">
+                                {{ 'community.group.members_count'|trans({'%count%': g.memberCount}) }}
+                                {% if entry.membership.owner %} · {{ 'community.group.role.owner'|trans }}{% endif %}
+                                {% if entry.membership.pending %} · <span class="text-amber-700">{{ 'community.group.pending'|trans }}</span>{% endif %}
+                                {% if g.archived %} · {{ 'community.group.archived'|trans }}{% endif %}
+                            </p>
+                        </div>
+                        <a href="{{ path('community_group', {slug: slug, id: g.id}) }}" class="btn-ghost text-sm">{{ ux_icon('lucide:users-round', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.group.details'|trans }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    {% if listed is not empty %}
+        <section aria-labelledby="groups-listed" class="mb-8">
+            <h2 id="groups-listed" class="mb-2 text-lg font-semibold text-slate-900">{{ 'community.group.listed'|trans }}</h2>
+            <ul role="list" class="divide-y divide-slate-200 border-y border-slate-200">
+                {% for g in listed %}
+                    <li class="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+                        <div class="min-w-0 flex-1">
+                            <a href="{{ path('community_group', {slug: slug, id: g.id}) }}" class="font-semibold text-slate-900 hover:underline">{{ g.name }}</a>
+                            {% if g.description %}<p class="text-sm text-slate-600">{{ g.description }}</p>{% endif %}
+                            <p class="text-xs text-slate-500">{{ 'community.group.members_count'|trans({'%count%': g.memberCount}) }}</p>
+                        </div>
+                        {% if viewer.canParticipate and not g.archived %}
+                            {{ ui.post_button(path('community_group_request', {slug: slug, id: g.id}), 'community', 'community.group.request', {icon: 'lucide:user-plus'}) }}
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if all is not empty %}
+        <section aria-labelledby="groups-all">
+            <h2 id="groups-all" class="mb-1 text-lg font-semibold text-slate-900">{{ 'community.group.all'|trans }}</h2>
+            <p class="mb-2 max-w-prose text-sm text-slate-600">{{ 'community.group.all_help'|trans }}</p>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="text-xs text-slate-500 uppercase">
+                        <tr><th class="py-2 pr-4">{{ 'community.group.name'|trans }}</th><th class="py-2 pr-4">{{ 'community.group.visibility.label'|trans }}</th><th class="py-2 pr-4">{{ 'community.group.members'|trans }}</th><th class="py-2">{{ 'community.group.created'|trans }}</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        {% for g in all %}
+                            <tr>
+                                <td class="py-2 pr-4"><a href="{{ path('community_group', {slug: slug, id: g.id}) }}" class="link">{{ g.name }}</a>{% if g.archived %} <span class="badge bg-slate-100 text-slate-700">{{ 'community.group.archived'|trans }}</span>{% endif %}</td>
+                                <td class="py-2 pr-4">{{ g.visibility.label|trans }}</td>
+                                <td class="py-2 pr-4">{{ g.memberCount }}</td>
+                                <td class="py-2">{{ forum_ui.time(g.createdAt) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

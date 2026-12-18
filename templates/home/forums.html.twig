@@ -1,0 +1,29 @@
+{% extends 'layout/app.html.twig' %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% set show_list = false %}
+
+{% block title %}{{ 'forums.title'|trans }}{% endblock %}
+{% block detail_title %}{{ 'forums.title'|trans }}{% endblock %}
+
+{% block detail %}
+    <div class="mx-auto max-w-4xl p-4 lg:p-6">
+        <p class="mb-4 max-w-prose text-slate-600">{{ (forum_only ? 'forums.intro_parent' : 'forums.intro')|trans }}</p>
+        {% if forums is empty %}
+            {{ ui.empty('forums.empty', 'lucide:messages-square') }}
+        {% else %}
+            <div class="grid gap-4 md:grid-cols-2">
+                {% for forum in forums %}
+                    <section class="card flex flex-col" aria-label="{{ forum.organization.name }}">
+                        {{ include('home/_forum.html.twig', {forum: forum, heading: 'h2'}) }}
+                        <div class="mt-auto flex flex-wrap gap-2 border-t border-slate-200 px-4 py-2.5 text-sm">
+                            <a href="{{ path('community_index', {slug: forum.slug}) }}" class="btn-primary">{{ 'forums.open'|trans }}</a>
+                            <a href="{{ path('community_groups', {slug: forum.slug}) }}" class="btn-ghost">{{ ux_icon('lucide:users-round', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.group.title'|trans }}</a>
+                        </div>
+                    </section>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {{ include('_partials/install_hint.html.twig', {push_url: path('profile_notifications')}) }}
+    </div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{# Hinweis „Als App installieren“ mit Link zu Push (install-Controller zeigt ihn nur, wo es geht). Variablen: push_url (optional) #}
+<section data-controller="install" hidden aria-labelledby="install-hint-title" class="mt-6 flex items-start gap-3 rounded-md bg-brand-50 p-4 text-sm text-slate-800 ring-1 ring-brand-200">
+    {{ ux_icon('lucide:smartphone', {class: 'mt-0.5 size-5 shrink-0 text-brand-700', 'aria-hidden': 'true'}) }}
+    <div class="min-w-0 space-y-2">
+        <h2 id="install-hint-title" class="font-semibold">{{ 'pwa.install.title'|trans }}</h2>
+        <p>{{ 'pwa.install.text'|trans }}</p>
+        <p data-install-target="ios" hidden>{{ 'pwa.install.ios'|trans }}</p>
+        <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn-primary" data-install-target="button" data-action="install#install" hidden>
+                {{ ux_icon('lucide:download', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'pwa.install.button'|trans }}
+            </button>
+            {% if push_url|default(null) %}<a href="{{ push_url }}" class="btn-secondary">{{ ux_icon('lucide:bell', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'pwa.install.push'|trans }}</a>{% endif %}
+        </div>
+    </div>
+</section>

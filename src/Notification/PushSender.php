@@ -7,6 +7,7 @@ namespace App\Notification;
 use App\Entity\Notification;
 use App\Entity\User;
 use App\Enum\PushCategory;
+use App\Repository\CommunityNotificationRepository;
 use App\Repository\NotificationRepository;
 use App\Repository\PushSubscriptionRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -21,6 +22,7 @@ final readonly class PushSender
         private PushGateway $gateway,
         private PushSubscriptionRepository $subscriptions,
         private NotificationRepository $notifications,
+        private CommunityNotificationRepository $communityNotifications,
         private EntityManagerInterface $em,
         private NotificationText $text,
     ) {
@@ -75,7 +77,8 @@ final readonly class PushSender
             if ([] === $subscriptions) {
                 continue;
             }
-            $badge = $badges[(int) $user->getId()] ??= $this->notifications->countUnread($user);
+            // the number on the app icon: notifications of the app and of all forums
+            $badge = $badges[(int) $user->getId()] ??= $this->notifications->countUnread($user) + $this->communityNotifications->countUnreadForUser($user);
             $payload = json_encode($message->toArray() + ['badge' => $badge], \JSON_THROW_ON_ERROR);
             foreach ($subscriptions as $subscription) {
                 $queue[] = [$subscription, $payload];

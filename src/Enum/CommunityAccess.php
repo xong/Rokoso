@@ -13,6 +13,8 @@ enum CommunityAccess: string
     case Public = 'public';
     /** Only people with a forum account of the organization */
     case Members = 'members';
+    /** Only the members of the group the category belongs to (closed group, {@see \App\Entity\CommunityGroup}) */
+    case Group = 'group';
 
     public function label(): string
     {

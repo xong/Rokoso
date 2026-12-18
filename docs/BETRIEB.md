@@ -268,6 +268,7 @@ Benachrichtigungsmails haben die Header `List-Unsubscribe` und `List-Unsubscribe
 - Jede Person kann im Profil unter **Konto und Daten** ihre Daten als JSON herunterladen (Art. 15/20 DSGVO) und ihr Konto löschen (Art. 17). Beim Löschen werden persönliche Daten entfernt; Beiträge in gemeinsamen Bereichen bleiben unter „Gelöschtes Konto“ erhalten. Wer einziger Admin einer Organisation ist, muss vorher die Rolle übergeben.
 - **Zwei-Faktor-Anmeldung** (TOTP-App, Ersatzcodes) kann jede Person im Profil unter **Sicherheit** einschalten; dort gibt es auch „Überall abmelden“ und das persönliche Sicherheitsprotokoll. Für Admins einer Organisation wird sie dringend empfohlen.
 - **Vertraulicher Kontakt:** Betreff, Nachrichten und die optionale E-Mail-Adresse liegen verschlüsselt in der Datenbank; der Schlüssel hängt an `APP_SECRET`. **`APP_SECRET` nach dem Einrichten nie ändern** – sonst sind alle vertraulichen Gespräche unlesbar (und die Zugangscodes ungültig). Rokoso speichert dafür keine IP-Adressen und keine Uhrzeiten; die **Zugriffsprotokolle des Webservers** enthalten aber IP-Adressen – sie sollten kurz aufbewahrt bzw. gekürzt werden (beim Hoster einstellbar), wenn ihr Anonymität zusagt.
+- **Forum und geschlossene Gruppen:** Gruppen des öffentlichen Forums lesen nur ihre Mitglieder; Moderation und Administration der Organisation sehen nur Name, Größe und Leitung sowie gemeldete Beiträge. Push-Benachrichtigungen aus Gruppen nennen nur Gruppe und Absender, nicht den Inhalt (sie laufen über die Push-Dienste der Browser). Archivierte Gruppen löscht `app:notify` nach zwölf Monaten mit allen Beiträgen. Wer sich im Forum anmeldet, bestätigt, mindestens 16 Jahre alt zu sein. Ergänzt das Forum samt Gruppen in der Datenschutzerklärung der Organisation.
 - **KI-Agenten** (MCP unter `https://<domain>/mcp`) sind pro Organisation standardmäßig **aus**. Wer sie einschaltet, sollte das in der Datenschutzerklärung erwähnen: Was ein Agent liest, geht an den jeweiligen KI-Anbieter (z. B. Anthropic). Zugänge lassen sich im Profil widerrufen, „Überall abmelden“ beendet alle; abgelaufene Zugänge löscht `app:notify`. Ein zusätzlicher Cronjob ist nicht nötig. Damit Agenten durchkommen, muss der Webserver den `Authorization`-Header an PHP weitergeben (`public/.htaccess` erledigt das bei Apache); ein `BASIC_AUTH`-Passwortschutz gilt für `/mcp`, `/oauth/token`, `/oauth/register` und `/.well-known/` nicht.
 - **Auftragsverarbeitung (Art. 28 DSGVO):** Hoster und Versanddienst verarbeiten personenbezogene Daten im Auftrag, mit beiden ist ein Vertrag zur Auftragsverarbeitung (AVV) nötig. Der Versanddienst bekommt nur die Systemmails (Bestätigungen, Passwort-Links, Benachrichtigungen); E-Mails der Organisationen laufen über deren eigene Postfächer, den AVV mit diesem E-Mail-Anbieter schließt die jeweilige Organisation. Viele Anbieter machen ihn zum Teil ihrer AGB, bei anderen muss man ihn im Kundenbereich abschließen oder anfordern – je Anbieter prüfen und mit Datum im Verarbeitungsverzeichnis festhalten. Betreibt eine Einzelperson die Installation für eine Elternvertretung, braucht es zusätzlich einen AVV zwischen Elternvertretung (Verantwortliche) und dieser Person; Hoster und Versanddienst sind dann Unterauftragsverarbeiter.
 - Für den Betrieb sind ein Impressum und eine Datenschutzerklärung der betreibenden Stelle nötig. Beides pflegt ein Plattform-Admin unter `/admin/legal` (Markdown, dort auch der optionale Begrüßungstext der Anmeldeseite, z. B. für wen die Installation ist und wie man Zugang bekommt); veröffentlicht unter `/privacy` und `/imprint`, verlinkt auf den Anmeldeseiten, im Profil und im Fuß jeder Systemmail. Leere Texte werden nicht veröffentlicht. Muster: siehe unten. Versanddienste wie Mailjet verlangen eine öffentliche Datenschutzerklärung, auf die die Mails verlinken.
@@ -357,6 +358,7 @@ Rokoso verwendet nur Cookies und Browser-Speicher, die für den Betrieb nötig s
 | `__Host-csrf-token_…` | Schutz vor gefälschten Formularen (CSRF) | wird nach dem Absenden gelöscht |
 | `nav_collapsed` | ob die Navigation eingeklappt ist | 1 Jahr |
 | `panel_…` | von euch eingestellte Spaltenbreite je Seite | 1 Jahr |
+| `today_org` | auf „Heute“ gewählte Organisation, wenn ihr mehreren angehört | 1 Jahr |
 
 Außerdem nutzt Rokoso den Speicher eures Browsers:
 
@@ -368,7 +370,7 @@ Ihr könnt Cookies und Browser-Speicher jederzeit in den Einstellungen eures Bro
 
 ## Push-Benachrichtigungen
 
-Wer Push-Benachrichtigungen einschaltet, bekommt sie über den Push-Dienst des eigenen Browsers (z. B. Google, Mozilla, Apple). Dabei werden nur Titel und Link der Benachrichtigung übertragen, verschlüsselt.
+Wer Push-Benachrichtigungen einschaltet, bekommt sie über den Push-Dienst des eigenen Browsers (z. B. Google, Mozilla, Apple). Dabei werden nur Titel und Link der Benachrichtigung übertragen, verschlüsselt. Bei Beiträgen in geschlossenen Gruppen des Forums enthält die Benachrichtigung nur den Namen der Gruppe und wer geschrieben hat.
 
 ## Empfänger
 
@@ -376,7 +378,7 @@ Inhalte sehen nur die Mitglieder der jeweiligen Organisation, je nach Rolle; Gä
 
 ## Speicherdauer
 
-Gelöschte Inhalte bleiben [30] Tage im Papierkorb. Einsendungen über öffentliche Formulare werden nach [2] Jahren gelöscht, unbestätigte Anfragen nach 7 Tagen, das Sicherheitsprotokoll nach einem Jahr. Ein Konto kann jederzeit im Profil gelöscht werden; Beiträge in gemeinsamen Bereichen bleiben dann unter „Gelöschtes Konto“ erhalten.
+Gelöschte Inhalte bleiben [30] Tage im Papierkorb. Einsendungen über öffentliche Formulare werden nach [2] Jahren gelöscht, unbestätigte Anfragen nach 7 Tagen, das Sicherheitsprotokoll nach einem Jahr, archivierte Gruppen des Forums zwölf Monate nach dem Archivieren. Ein Konto kann jederzeit im Profil gelöscht werden; Beiträge in gemeinsamen Bereichen bleiben dann unter „Gelöschtes Konto“ erhalten.
 
 ## Eure Rechte
 

@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Community\Viewer;
 use App\Entity\CommunityCategory;
 use App\Entity\CommunityMember;
+use App\Enum\CommunityAccess;
 use App\Form\Community\CategoryType;
 use App\Form\Community\SuspendType;
 use App\Repository\CommunityMemberRepository;
@@ -97,7 +98,7 @@ final class CommunityModerationController extends AbstractCommunityController
         $viewer = $this->admin($slug);
 
         return $this->forum($viewer, 'community/moderation/categories.html.twig', [
-            'list' => $this->categories->findForOrganization($viewer->getOrganization()),
+            'list' => $this->categories->findForOrganization($viewer->getOrganization(), false),
             'section' => 'categories',
         ]);
     }
@@ -109,7 +110,8 @@ final class CommunityModerationController extends AbstractCommunityController
         $viewer = $this->admin($slug);
         $organization = $viewer->getOrganization();
         $category = null === $id ? new CommunityCategory($organization) : $this->categories->find($id);
-        if (null === $category || $category->getOrganization() !== $organization) {
+        // the category of a closed group is managed by its group
+        if (null === $category || $category->getOrganization() !== $organization || CommunityAccess::Group === $category->getAccess()) {
             throw $this->createNotFoundException();
         }
         $form = $this->createForm(CategoryType::class, $category);
@@ -145,7 +147,7 @@ final class CommunityModerationController extends AbstractCommunityController
     {
         $viewer = $this->admin($slug);
         $this->checkToken($request, 'community');
-        $list = $this->categories->findForOrganization($viewer->getOrganization());
+        $list = $this->categories->findForOrganization($viewer->getOrganization(), false);
         $index = null;
         foreach ($list as $i => $category) {
             if ($category->getId() === $id) {

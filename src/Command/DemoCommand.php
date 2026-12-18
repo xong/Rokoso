@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Community\CommunityGroups;
 use App\Community\CommunityPosting;
 use App\Community\Viewer;
 use App\Entity\AgendaItem;
@@ -51,6 +52,7 @@ use App\Entity\WikiPage;
 use App\Enum\AttendanceStatus;
 use App\Enum\CalendarItemType;
 use App\Enum\CommunityAccess;
+use App\Enum\CommunityGroupVisibility;
 use App\Enum\FacilityRole;
 use App\Enum\MailEncryption;
 use App\Enum\MailRuleField;
@@ -95,6 +97,7 @@ final readonly class DemoCommand
         private MeetingService $meetings,
         private FileStorage $files,
         private CommunityPosting $posting,
+        private CommunityGroups $groups,
         // in dev the debug collectors (queries, logs, events) keep growing – too much for the many demo topics
         #[Autowire('@services_resetter')]
         private ResetInterface $resetter,
@@ -395,7 +398,15 @@ final readonly class DemoCommand
         // new member: the first topic waits for review by the moderators
         $start($general, $lena, 'Hallo aus der Kita Sonnenschein', 'Hallo, ich bin Lena und seit Kurzem Elternvertreterin in der Kita Sonnenschein. Gibt es hier auch andere Kita-Eltern? Ich würde mich gern über Erfahrungen mit dem Kita-Beirat austauschen.', '-30 minutes');
 
-        $this->backdate($dates, [$welcome, $crossing, $election, $taxis, $council, $party]);
+        // closed group of a class (instead of a messenger group): Eva leads, Bert and Dana are members
+        $class = $this->groups->create($as($eva), 'Klasse 3a – Grundschule Nord', 'Eltern der 3a: Absprachen, Fahrgemeinschaften, Ausflüge', CommunityGroupVisibility::Hidden, true);
+        $this->groups->join($class, $bert, false, $eva);
+        $this->groups->join($class, $mDana, false, $eva);
+        $trip = $start($class->getCategory(), $eva, 'Wandertag am Freitag: Wer begleitet?', 'Frau Berger sucht noch zwei Eltern, die am Freitag mit zum Wildgehege kommen. Treffpunkt 8 Uhr am Schultor, zurück gegen 13 Uhr.', '-1 day');
+        $reply($trip, $bert, 'Ich kann mitkommen! Soll ich der Schule Bescheid geben oder machst du das?', '-20 hours', [$eva]);
+        $reply($trip, $eva, '@bert super, danke – ich sage Frau Berger Bescheid.', '-19 hours', [$bert]);
+
+        $this->backdate($dates, [$welcome, $crossing, $election, $taxis, $council, $party, $trip]);
 
         return true;
     }

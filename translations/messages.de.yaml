@@ -5,6 +5,7 @@ app:
 
 nav:
     label: Hauptnavigation
+    forums: Öffentliche Foren
     platform: Plattform
     today: Heute
     notifications: Benachrichtigungen
@@ -1495,6 +1496,12 @@ pwa:
     offline_title: Keine Verbindung
     offline_text: Rokoso braucht eine Internetverbindung. Bitte prüfe deine Verbindung und versuche es erneut.
     retry: Erneut versuchen
+    install:
+        title: Als App aufs Handy
+        text: 'Installiere das Forum wie eine App: Es öffnet sich mit einem Tipp vom Startbildschirm, und mit Push-Benachrichtigungen verpasst du keine Antwort – ganz ohne Messenger.'
+        ios: 'Auf iPhone und iPad: In Safari unten auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen. Danach Rokoso vom Startbildschirm öffnen und Push-Benachrichtigungen einschalten.'
+        button: Installieren
+        push: Push-Benachrichtigungen einschalten
 
 upload:
     drop_hint: Dateien hierher ziehen oder auswählen
@@ -1541,6 +1548,7 @@ notification:
         off_help: Benachrichtigungen erscheinen nur in Rokoso.
         mail_digest: Täglich eine Übersicht der neuen E-Mails
         mail_digest_help: Morgens eine E-Mail mit Datum, Absender, Betreff und dem Anfang jeder neuen E-Mail in den Postfächern deiner Organisationen (ohne Spam und Erledigtes). Bei „Täglich“ kommt sie zusammen mit den Benachrichtigungen.
+    forum_only: 'E-Mails zu Antworten und Erwähnungen stellst du im jeweiligen Forum unter „Einstellungen“ ein. Hier schaltest du Push-Benachrichtigungen für dieses Gerät ein.'
     push:
         title: Push-Benachrichtigungen
         help: Zeigt neue Benachrichtigungen auch dann an, wenn Rokoso nicht geöffnet ist – auf diesem Gerät und in diesem Browser.
@@ -1574,6 +1582,8 @@ notification:
             comment_help: Neue Kommentare bei Dingen, an denen du beteiligt bist oder die du beobachtest.
             forum: Forum
             forum_help: Neue Themen und Antworten in beobachteten Foren und Themen.
+            community: Öffentliches Forum
+            community_help: Antworten, Erwähnungen und neue Beiträge im öffentlichen Forum und in deinen Gruppen.
             poll: Abstimmungen
             poll_help: Du wirst um deine Stimme gebeten.
             meeting: Sitzungen
@@ -2107,6 +2117,8 @@ public:
         forum_help: 'Ein Forum, in dem sich Eltern austauschen. Lesen je nach Kategorie öffentlich oder nur angemeldet, Schreiben nur mit Profil.'
         forum_signup: Neue Anmeldungen erlauben
         forum_signup_help: 'Personen können sich mit ihrer E-Mail-Adresse selbst registrieren. Ihre ersten Beiträge prüft die Moderation.'
+        forum_groups: Geschlossene Gruppen durch Mitglieder
+        forum_groups_help: 'Forenmitglieder, deren Beiträge nicht mehr geprüft werden, dürfen selbst Gruppen anlegen (z. B. für eine Klasse). Ohne Häkchen legt nur die Moderation Gruppen an.'
         forum_about: Begrüßung und Regeln des Forums
         forum_about_help: Erscheint über der Themenliste und bei der Registrierung; Markdown ist möglich.
         forum_open: Forum öffnen
@@ -2227,6 +2239,21 @@ today:
     overdue: Überfällig
     no_due: ohne Termin
     until: 'bis %date%'
+    forums: Öffentliche Foren
+    filter:
+        label: Nach Organisation filtern
+        all: Alle
+
+forums:
+    title: Meine Foren
+    intro: 'Die öffentlichen Foren, in denen du ein Profil hast – mit neuen und ungelesenen Themen.'
+    intro_parent: 'Hier findest du alle Foren, in denen du mitmachst, und was es dort Neues gibt.'
+    empty: Du hast noch in keinem Forum ein Profil.
+    open: Zum Forum
+    nothing_new: Nichts Neues.
+    notifications: '{1} 1 Benachrichtigung|]1,Inf[ %count% Benachrichtigungen'
+    unread: '%count% ungelesen'
+    new: '%count% neu'
 
 setup:
     title: Erste Schritte
@@ -2326,6 +2353,7 @@ community:
     access:
         public: 'Öffentlich – alle können lesen'
         members: 'Nur angemeldete Forenmitglieder'
+        group: 'Geschlossene Gruppe – nur Mitglieder der Gruppe'
     back: 'Zurück zum Forum'
     badge:
         moderator: 'Moderation'
@@ -2393,6 +2421,7 @@ community:
         off: 'Keine E-Mails'
     field:
         bio: 'Über mich'
+        adult: 'Ich bin mindestens 16 Jahre alt.'
         body: 'Text'
         body_help: 'Markdown ist möglich: **fett**, *kursiv*, Listen und Links. Mit @nutzername erwähnst du jemanden.'
         category: 'Kategorie'
@@ -2450,6 +2479,118 @@ community:
         timeline: 'In der Zeitleiste: Anfang / Ende des Themas'
         title: 'Tastenkürzel'
         topic: 'Im Thema'
+    group:
+        title: 'Gruppen'
+        intro: 'Geschlossene Gruppen sind Bereiche des Forums, die nur ihre Mitglieder lesen – etwa für eine Klasse, einen Jahrgang oder ein Projekt. So braucht ihr keinen Messenger.'
+        new: 'Neue Gruppe'
+        new_intro: 'Du leitest die Gruppe und lädst Mitglieder per Link ein. Die Moderation des Forums liest nicht mit, sie sieht nur gemeldete Beiträge.'
+        create: 'Gruppe anlegen'
+        edit: 'Gruppe bearbeiten'
+        open: 'Zur Gruppe'
+        mine: 'Meine Gruppen'
+        mine_empty: 'Du bist noch in keiner Gruppe. Mit einem Einladungslink trittst du einer Gruppe bei.'
+        login_hint: 'Melde dich an, um deine Gruppen zu sehen.'
+        listed: 'Weitere Gruppen'
+        all: 'Alle Gruppen dieses Forums'
+        all_help: 'Als Administration siehst du Name, Größe und Leitung jeder Gruppe, aber keine Inhalte. Du kannst Gruppen archivieren oder löschen.'
+        name: 'Name'
+        name_help: 'Zum Beispiel „Klasse 5b“ oder „Abschlussfeier 2027“.'
+        description: 'Beschreibung'
+        members: 'Mitglieder'
+        members_count: '{1} 1 Mitglied|]1,Inf[ %count% Mitglieder'
+        created: 'Angelegt'
+        details: 'Gruppe und Mitglieder'
+        request: 'Beitritt anfragen'
+        pending: 'Anfrage offen'
+        pending_text: 'Deine Anfrage ist offen. Die Leitung der Gruppe muss sie noch bestätigen.'
+        archived: 'Archiviert'
+        archived_notice: 'Archiviert – nur noch lesbar'
+        notice: '{1} Geschlossene Gruppe: Nur 1 Mitglied liest hier mit.|]1,Inf[ Geschlossene Gruppe: Nur die %count% Mitglieder lesen hier mit.'
+        only_members: 'Nur für Gruppenmitglieder'
+        privacy_rules: 'Beiträge sehen nur die Mitglieder der Gruppe. Die Moderation des Forums liest nicht mit; gemeldete Beiträge prüft sie. Die Leitung der Gruppe kann Beiträge ausblenden und Mitglieder entfernen. Archivierte Gruppen werden nach zwölf Monaten gelöscht.'
+        privacy_short: 'Nur Mitglieder der Gruppe lesen die Beiträge. Wer beitritt, ist für die anderen mit Nutzernamen sichtbar.'
+        requests_open: 'Offene Anfragen'
+        invited_by: 'eingeladen von %name%'
+        confirm: 'Aufnehmen'
+        decline: 'Ablehnen'
+        remove: 'Entfernen'
+        remove_confirm: 'Dieses Mitglied aus der Gruppe entfernen?'
+        make_owner: 'Zur Leitung machen'
+        unowner: 'Aus der Leitung nehmen'
+        notifications: 'Benachrichtigungen für diese Gruppe'
+        leave: 'Gruppe verlassen'
+        withdraw: 'Anfrage zurückziehen'
+        leave_help: 'Deine Beiträge bleiben in der Gruppe stehen. Benachrichtigungen und Lesestand zu dieser Gruppe werden gelöscht.'
+        leave_confirm: 'Die Gruppe wirklich verlassen?'
+        manage: 'Gruppe verwalten'
+        admin_help: 'Du bist nicht Mitglied, sondern verwaltest das Forum. Die Inhalte der Gruppe siehst du nicht.'
+        archive_help: 'Eine archivierte Gruppe ist nur noch lesbar und wird nach zwölf Monaten automatisch gelöscht.'
+        archive: 'Archivieren'
+        archive_confirm: 'Die Gruppe archivieren? Danach kann niemand mehr schreiben.'
+        unarchive: 'Wieder öffnen'
+        delete: 'Endgültig löschen'
+        delete_label: 'Zum Löschen den Namen der Gruppe eingeben: %name%'
+        delete_help: 'Löscht die Gruppe mit allen Themen und Beiträgen. Das lässt sich nicht rückgängig machen.'
+        role:
+            owner: 'Leitung'
+            member: 'Mitglied'
+        visibility:
+            label: 'Sichtbarkeit'
+            listed: 'Sichtbar'
+            listed_help: 'Forenmitglieder sehen Name und Beschreibung und können den Beitritt anfragen.'
+            hidden: 'Versteckt'
+            hidden_help: 'Nur Mitglieder wissen von der Gruppe. Beitritt nur per Einladungslink.'
+        members_invite: 'Mitglieder dürfen einladen'
+        members_invite_help: 'Wer über einen Link eines Mitglieds kommt, muss von der Leitung bestätigt werden.'
+        invite:
+            title: 'Einladung in eine Gruppe'
+            heading: 'Einladen'
+            intro: 'Erstelle einen Link und schicke ihn zum Beispiel per E-Mail oder im Elternbrief. Wer ihn öffnet, meldet sich im Forum an und tritt der Gruppe bei.'
+            invalid: 'Dieser Einladungslink ist abgelaufen, wurde widerrufen oder ist schon aufgebraucht. Bitte frag nach einem neuen Link.'
+            days: 'Gültig für'
+            days_1: '1 Tag'
+            days_7: '7 Tage'
+            days_14: '14 Tage'
+            days_30: '30 Tage'
+            days_90: '90 Tage'
+            max_uses: 'Höchstens so oft nutzbar'
+            max_uses_help: 'Leer lassen für beliebig oft.'
+            approval: 'Beitritte bestätigen'
+            approval_help: 'Wer den Link nutzt, wird erst Mitglied, wenn die Leitung zustimmt.'
+            approval_member: 'Wer über deinen Link kommt, wird von der Leitung der Gruppe bestätigt.'
+            needs_approval: 'Nach dem Beitritt bestätigt die Leitung der Gruppe deine Aufnahme.'
+            accept: 'Der Gruppe beitreten'
+            kept: 'Der Link bleibt gespeichert: Nach der Anmeldung geht es hier weiter.'
+            create: 'Link erstellen'
+            created: 'Neuer Einladungslink'
+            once: 'Der Link wird nur jetzt angezeigt. Kopiere ihn, bevor du die Seite verlässt.'
+            link: 'Einladungslink'
+            copy: 'Kopieren'
+            copied: 'Link kopiert'
+            valid: 'Gültige Links'
+            until: 'gültig bis %date%'
+            uses: '%uses% von %max% genutzt'
+            uses_unlimited: '%uses%-mal genutzt'
+            with_approval: 'mit Bestätigung'
+            by: 'erstellt von %name%'
+            revoke: 'Widerrufen'
+        flash:
+            created: 'Die Gruppe ist angelegt. Lade jetzt Mitglieder per Link ein.'
+            requested: 'Deine Anfrage ist bei der Leitung der Gruppe.'
+            joined: 'Willkommen in der Gruppe!'
+            left: 'Du hast die Gruppe verlassen.'
+            last_owner: 'Eine Gruppe braucht mindestens eine Leitung. Mach erst jemand anderen zur Leitung.'
+            confirm: 'Das Mitglied ist aufgenommen.'
+            decline: 'Die Anfrage ist abgelehnt.'
+            remove: 'Das Mitglied ist entfernt.'
+            owner: 'Das Mitglied gehört jetzt zur Leitung.'
+            unowner: 'Das Mitglied gehört nicht mehr zur Leitung.'
+            invite_invalid: 'Der Link konnte nicht erstellt werden. Bitte prüfe die Angaben.'
+            revoked: 'Der Link ist widerrufen.'
+            archive: 'Die Gruppe ist archiviert.'
+            unarchive: 'Die Gruppe ist wieder offen.'
+            deleted: 'Die Gruppe ist gelöscht.'
+            confirm_name: 'Der eingegebene Name stimmt nicht. Die Gruppe wurde nicht gelöscht.'
     join:
         button: 'Mitmachen'
         closed: 'Neue Anmeldungen sind im Moment nicht möglich.'
@@ -2537,6 +2678,10 @@ community:
         untrust: 'Vertrauen entziehen'
     menu:
         label: 'Menü von %name%'
+        overview: 'Zur App (Heute)'
+        forums: 'Meine Foren'
+        other_forum: 'Forum: %name%'
+        groups: 'Gruppen'
         profile: 'Mein Profil'
     moderation:
         categories: 'Kategorien'
@@ -2606,6 +2751,16 @@ community:
         posts: 'Beiträge'
         tab_posts: 'Beiträge'
         tab_topics: 'Themen'
+    push:
+        group:
+            reply: '%actor% hat geantwortet'
+            mention: '%actor% hat dich erwähnt'
+            quote: '%actor% hat dich zitiert'
+            like: '%actor% gefällt dein Beitrag'
+            posted: 'Neuer Beitrag von %actor%'
+            solution: 'Deine Antwort wurde als Lösung markiert'
+            approved: 'Dein Beitrag wurde freigegeben'
+        group_request: '%actor% möchte der Gruppe beitreten'
     reply:
         clear: 'Bezug entfernen'
         login_hint: 'Melde dich an, um zu antworten.'

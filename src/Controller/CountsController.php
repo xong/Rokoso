@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Repository\CommunityNotificationRepository;
 use App\Repository\ConfidentialCaseRepository;
 use App\Repository\ForumTopicRepository;
 use App\Repository\MessageRepository;
@@ -26,12 +27,14 @@ final class CountsController extends AbstractController
         ForumTopicRepository $topics,
         NotificationRepository $notifications,
         ConfidentialCaseRepository $confidential,
+        CommunityNotificationRepository $community,
     ): JsonResponse {
         $response = $this->json([
             'inbox' => $messages->countUnreadInbox($user),
             'forum' => $topics->countUnread($user),
             'notifications' => $notifications->countUnread($user),
             'confidential' => $confidential->countUnread($user),
+            'community' => $community->countUnreadForUser($user),
         ]);
         $response->setPrivate();
         $response->headers->addCacheControlDirective('no-store');

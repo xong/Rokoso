@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Asset\PublicFiles;
+use App\Community\CommunityForums;
 use App\Entity\User;
 use App\Enum\Theme;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -28,7 +29,7 @@ final class PwaController extends AbstractController
      * a light one stays light in dark mode. "System" adds the dark variant for browsers that know user_preferences.
      */
     #[Route('/manifest.webmanifest', name: 'pwa_manifest')]
-    public function manifest(TranslatorInterface $translator, PublicFiles $files): JsonResponse
+    public function manifest(TranslatorInterface $translator, PublicFiles $files, CommunityForums $forums): JsonResponse
     {
         $user = $this->getUser();
         $theme = $user instanceof User ? $user->getTheme() : Theme::System;
@@ -54,11 +55,7 @@ final class PwaController extends AbstractController
                 ['src' => $files->url('/app-icons/icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png'],
                 ['src' => $files->url('/app-icons/icon-maskable-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
             ],
-            'shortcuts' => [
-                ['name' => $translator->trans('nav.mail_inbox'), 'url' => $this->generateUrl('mail_inbox')],
-                ['name' => $translator->trans('nav.calendar'), 'url' => $this->generateUrl('calendar_month')],
-                ['name' => $translator->trans('nav.mail_compose'), 'url' => $this->generateUrl('mail_compose')],
-            ],
+            'shortcuts' => $this->shortcuts($user, $translator, $forums),
             // "Share" from other apps (see ShareTargetController)
             'share_target' => [
                 'action' => $this->generateUrl('share_target_receive'),
@@ -78,6 +75,32 @@ final class PwaController extends AbstractController
         $response->setVary('Cookie');
 
         return $response;
+    }
+
+    /**
+     * Long press on the app icon: for parents without an organization their forums (at most four, the manifest
+     * is read when installing and now and then later), otherwise inbox, calendar, compose and the forums.
+     *
+     * @return list<array{name: string, url: string}>
+     */
+    private function shortcuts(?object $user, TranslatorInterface $translator, CommunityForums $forums): array
+    {
+        $own = [];
+        if ($user instanceof User) {
+            foreach ($forums->forUser($user) as $forum) {
+                $own[] = ['name' => $forum->getOrganization()->getName(), 'url' => $this->generateUrl('community_index', ['slug' => $forum->getSlug()])];
+            }
+            if ($forums->isForumOnly($user)) {
+                return \array_slice($own, 0, 4);
+            }
+        }
+
+        return \array_slice([
+            ['name' => $translator->trans('nav.mail_inbox'), 'url' => $this->generateUrl('mail_inbox')],
+            ['name' => $translator->trans('nav.calendar'), 'url' => $this->generateUrl('calendar_month')],
+            ['name' => $translator->trans('nav.mail_compose'), 'url' => $this->generateUrl('mail_compose')],
+            ...$own,
+        ], 0, 4);
     }
 
     /**

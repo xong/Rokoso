@@ -127,7 +127,7 @@
 <nav aria-label="{{ 'nav.bottom'|trans }}"
      class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
     <ul role="list" class="grid h-14 grid-cols-5">
-        {% for item in flat|filter(i => i.route in ['home', 'mail_inbox', 'forum_index', 'calendar_month']) %}
+        {% for item in flat|filter(i => i.route in (this.forumOnly ? ['home_forums', 'help_index'] : ['home', 'mail_inbox', 'forum_index', 'calendar_month'])) %}
             <li>
                 <a href="{{ path(item.route) }}" {% if item.active %}aria-current="page"{% endif %}
                    class="relative flex h-full flex-col items-center justify-center gap-0.5 text-[11px] {{ item.active ? 'font-semibold text-brand-700' : 'text-slate-600' }}">
@@ -152,10 +152,10 @@
 </nav>
 
 {% macro child_link(child, unread = 0) %}
-    <a href="{{ path(child.route) }}" {% if child.active %}aria-current="page"{% endif %}
+    <a href="{{ child.url ?? path(child.route) }}" {% if child.active %}aria-current="page"{% endif %}
        class="flex items-center gap-2 rounded-md px-3 py-1.5 {{ child.active ? 'bg-brand-50 font-medium text-brand-700' : 'text-slate-600 hover:bg-slate-100' }}">
         {{ ux_icon(child.icon, {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
-        <span class="truncate">{{ child.label|trans }}</span>
+        <span class="truncate">{{ child.raw|default(false) ? child.label : child.label|trans }}</span>
         {% if child.route == 'mail_inbox' %}
             <span data-live-count="inbox" {{ unread > 0 ? '' : 'hidden' }} class="ml-auto rounded-full bg-brand-600 px-1.5 text-[10px] leading-4 font-semibold text-white"><span data-live-number>{{ unread > 99 ? '99+' : unread }}</span><span class="sr-only"> {{ 'mail.unread'|trans }}</span></span>
         {% endif %}

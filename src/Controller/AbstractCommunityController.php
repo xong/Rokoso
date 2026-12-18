@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Community\CommunityContext;
+use App\Community\CommunityForums;
 use App\Community\CommunityPosting;
 use App\Community\Viewer;
 use App\Entity\CommunityCategory;
 use App\Entity\CommunityPost;
 use App\Entity\CommunityTopic;
 use App\Repository\CommunityCategoryRepository;
+use App\Repository\CommunityGroupRepository;
 use App\Repository\CommunityNotificationRepository;
 use App\Repository\CommunityPostRepository;
 use App\Repository\CommunityTopicRepository;
@@ -37,6 +39,8 @@ abstract class AbstractCommunityController extends AbstractController
         protected readonly CommunityNotificationRepository $notifications,
         protected readonly EntityManagerInterface $em,
         protected readonly TranslatorInterface $translator,
+        protected readonly CommunityGroupRepository $groups,
+        protected readonly CommunityForums $forums,
     ) {
     }
 
@@ -57,7 +61,16 @@ abstract class AbstractCommunityController extends AbstractController
                 'notifications' => null === $member ? 0 : $this->notifications->countUnread($member),
                 'new' => $this->topics->countNew($viewer),
                 'unread' => $this->topics->countUnread($viewer),
-                'review' => $viewer->moderator ? $this->posts->countReview($viewer->getOrganization()) : 0,
+                'review' => $viewer->forumModerator ? $this->posts->countReview($viewer->getOrganization()) : 0,
+                // requests waiting for the groups I lead
+                'requests' => null === $member ? 0 : $this->groups->countRequestsFor($member),
+                // the other forums of the account (switch in the account menu)
+                'others' => null === $member ? [] : array_values(array_filter(
+                    $this->forums->forUser($member->getUser()),
+                    static fn ($forum): bool => $forum->member->getId() !== $member->getId(),
+                )),
+                // parents without an organization have no "Heute": the menu leads to the overview of their forums
+                'forum_only' => null !== $member && $this->forums->isForumOnly($member->getUser()),
             ],
         ], $response);
         // personal pages and drafts: not cached by proxies, never indexed while the forum is a preview
@@ -87,32 +100,41 @@ abstract class AbstractCommunityController extends AbstractController
         return null;
     }
 
-    protected function findTopic(Viewer $viewer, int $id): CommunityTopic
+    /**
+     * The topic, if the viewer may see it. The viewer is then scoped to its category ({@see Viewer::in()}):
+     * inside a closed group its leadership moderates, not the forum moderation.
+     */
+    protected function findTopic(Viewer &$viewer, int $id): CommunityTopic
     {
         $topic = $this->topics->find($id);
         if (null === $topic || !$viewer->canSee($topic)) {
             throw $this->createNotFoundException();
         }
+        $viewer = $viewer->in($topic->getCategory());
 
         return $topic;
     }
 
-    protected function findPost(Viewer $viewer, int $id): CommunityPost
+    /** The post, if the viewer may see it; scopes the viewer like {@see self::findTopic()}. */
+    protected function findPost(Viewer &$viewer, int $id): CommunityPost
     {
         $post = $this->posts->find($id);
         if (null === $post || !$viewer->canSeePost($post)) {
             throw $this->createNotFoundException();
         }
+        $viewer = $viewer->in($post->getTopic()->getCategory());
 
         return $post;
     }
 
-    protected function findCategory(Viewer $viewer, string $slug): CommunityCategory
+    /** The category, if the viewer may read it; scopes the viewer like {@see self::findTopic()}. */
+    protected function findCategory(Viewer &$viewer, string $slug): CommunityCategory
     {
         $category = $this->categories->findBySlug($viewer->getOrganization(), $slug);
         if (null === $category || !$viewer->canRead($category)) {
             throw $this->createNotFoundException();
         }
+        $viewer = $viewer->in($category);
 
         return $category;
     }
@@ -158,11 +180,25 @@ abstract class AbstractCommunityController extends AbstractController
         return $this->redirect(str_starts_with($referer, $request->getSchemeAndHttpHost().'/p/') ? $referer : $fallback);
     }
 
+    /** Address of a group invitation opened before signing in (kept in the session). */
+    protected function pendingInvite(Request $request, Viewer $viewer): ?string
+    {
+        $token = $request->hasSession() ? $request->getSession()->get(CommunityGroupController::INVITE_SESSION.$viewer->getSlug()) : null;
+
+        return \is_string($token) && preg_match('/^[a-f0-9]{32}$/', $token)
+            ? $this->generateUrl('community_group_join', ['slug' => $viewer->getSlug(), 'token' => $token])
+            : null;
+    }
+
     /** Internal target after signing in / joining (only forum paths of this page). */
     protected function next(Request $request, Viewer $viewer): string
     {
         $next = $request->query->getString('next');
         $prefix = $this->generateUrl('community_index', ['slug' => $viewer->getSlug()]);
+        // an invitation link opened before signing in continues afterwards
+        if ('' === $next && null !== $invite = $this->pendingInvite($request, $viewer)) {
+            return $invite;
+        }
 
         return str_starts_with($next, $prefix) && !str_contains($next, '//') ? $next : $prefix;
     }

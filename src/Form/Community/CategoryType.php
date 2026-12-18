@@ -40,6 +40,8 @@ final class CategoryType extends AbstractType
             ->add('access', EnumType::class, [
                 'label' => 'community.category.access',
                 'class' => CommunityAccess::class,
+                // closed groups get their category when the group is created
+                'choices' => [CommunityAccess::Public, CommunityAccess::Members],
                 'expanded' => true,
                 'choice_label' => static fn (CommunityAccess $access): string => $access->label(),
             ])

@@ -4,20 +4,33 @@ declare(strict_types=1);
 
 namespace App\Community;
 
+use App\Entity\CommunityGroup;
 use App\Entity\CommunityMember;
 use App\Entity\CommunityNotification;
 use App\Entity\CommunityPost;
 use App\Entity\CommunityTopicUser;
+use App\Enum\CommunityAccess;
 use App\Enum\CommunityNotificationType;
 use App\Enum\CommunityWatch;
+use App\Enum\PushCategory;
+use App\Notification\NotificationCenter;
+use App\Notification\PushMessage;
+use App\Repository\CommunityGroupRepository;
 use App\Repository\CommunityMemberRepository;
 use App\Repository\CommunityPostRepository;
 use App\Repository\CommunityTopicRepository;
+use App\Repository\PublicSettingsRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Who in the public forum is notified about what (one notification per person and post, the most specific one wins:
- * mention, quote, answer, then "new post" for people watching the topic). Emails go out later via app:notify.
+ * mention, quote, answer, then "new post" for people watching the topic or, in a closed group, the group).
+ * Bell and push right away (push in the category "Forum"), emails later via app:notify.
+ *
+ * In closed groups only active members are notified, and pushes name the group and the person but no topic
+ * or text (they appear on lock screens).
  */
 final readonly class CommunityNotifier
 {
@@ -29,6 +42,11 @@ final readonly class CommunityNotifier
         private CommunityMemberRepository $members,
         private CommunityTopicRepository $topics,
         private CommunityPostRepository $posts,
+        private CommunityGroupRepository $groups,
+        private PublicSettingsRepository $settings,
+        private NotificationCenter $center,
+        private UrlGeneratorInterface $urls,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -39,6 +57,7 @@ final readonly class CommunityNotifier
     {
         $topic = $post->getTopic();
         $author = $post->getAuthor();
+        $category = $topic->getCategory();
         /** @var array<int, array{CommunityMember, CommunityNotificationType}> $recipients */
         $recipients = [];
         $add = static function (?CommunityMember $member, CommunityNotificationType $type) use (&$recipients): void {
@@ -56,6 +75,16 @@ final readonly class CommunityNotifier
         }
         foreach ($this->topics->watchers($topic) as $member) {
             $add($member, CommunityNotificationType::Posted);
+        }
+        // a closed group is watched as a whole, like a messenger group
+        if (CommunityAccess::Group === $category->getAccess()) {
+            foreach ($this->groups->activeMembers($category) as $membership) {
+                // a topic muted on its own stays quiet
+                if (CommunityWatch::Watching === $membership->getLevel()
+                    && CommunityWatch::Muted !== $this->topics->topicUser($topic, $membership->getMember())?->getLevel()) {
+                    $add($membership->getMember(), CommunityNotificationType::Posted);
+                }
+            }
         }
 
         foreach ($recipients as [$member, $type]) {
@@ -88,6 +117,24 @@ final readonly class CommunityNotifier
     {
         if (null !== $post->getAuthor()) {
             $this->notify($post->getAuthor(), CommunityNotificationType::Approved, $post, null);
+        }
+    }
+
+    /**
+     * Someone asks to join a group: only a push to its leadership (the requests wait on the group page).
+     */
+    public function requested(CommunityGroup $group, CommunityMember $member): void
+    {
+        $slug = $this->settings->forOrganization($group->getOrganization())->getSlug();
+        foreach ($this->groups->members($group) as $membership) {
+            if ($membership->isOwner() && !$membership->getMember()->isDeleted()) {
+                $this->center->push($membership->getMember()->getUser(), PushCategory::Community, new PushMessage(
+                    $group->getName(),
+                    $this->urls->generate('community_group', ['slug' => $slug, 'id' => $group->getId()], UrlGeneratorInterface::ABSOLUTE_URL),
+                    'community-group-'.$group->getId(),
+                    $this->translator->trans('community.push.group_request', ['%actor%' => '@'.$member->getUsername()]),
+                ));
+            }
         }
     }
 
@@ -126,7 +173,38 @@ final readonly class CommunityNotifier
         if (CommunityWatch::Muted === $state?->getLevel()) {
             return;
         }
+        $category = $post->getTopic()->getCategory();
+        $group = null;
+        if (CommunityAccess::Group === $category->getAccess()) {
+            // never to people outside the group (a mention or an old watch must not leak anything)
+            $group = $this->groups->findForCategory($category);
+            $membership = null === $group ? null : $this->groups->membership($group, $member);
+            if (null === $membership || $membership->isPending() || CommunityWatch::Muted === $membership->getLevel()) {
+                return;
+            }
+        }
         // members-only categories: the recipient is a member anyway; public ones everyone may read
-        $this->em->persist(new CommunityNotification($member, $type, $post, $actor));
+        $notification = new CommunityNotification($member, $type, $post, $actor);
+        $this->em->persist($notification);
+        $this->push($notification, $group);
+    }
+
+    private function push(CommunityNotification $notification, ?CommunityGroup $group): void
+    {
+        $post = $notification->getPost();
+        $topic = $post->getTopic();
+        $actor = $notification->getActor();
+        $slug = $this->settings->forOrganization($topic->getOrganization())->getSlug();
+        $url = $this->urls->generate('community_topic', ['slug' => $slug, 'id' => $topic->getId(), 'number' => $post->getNumber()], UrlGeneratorInterface::ABSOLUTE_URL).'#post-'.$post->getNumber();
+        $actorName = null === $actor ? $this->translator->trans('community.someone') : '@'.$actor->getUsername();
+        if (null !== $group) {
+            $title = $group->getName();
+            $body = $this->translator->trans('community.push.group.'.$notification->getType()->value, ['%actor%' => $actorName]);
+        } else {
+            $title = $topic->getOrganization()->getName();
+            $body = $this->translator->trans('community.notification.'.$notification->getType()->value, ['%actor%' => $actorName, '%topic%' => $topic->getTitle()]);
+        }
+        // one message per topic on the device: new posts replace the previous one
+        $this->center->push($notification->getMember()->getUser(), PushCategory::Community, new PushMessage($title, $url, 'community-topic-'.$topic->getId(), $body));
     }
 }

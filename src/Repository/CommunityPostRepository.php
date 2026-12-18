@@ -40,7 +40,7 @@ class CommunityPostRepository extends ServiceEntityRepository
             ->leftJoin('a.user', 'u')
             ->andWhere('p.topic = :topic')
             ->setParameter('topic', $topic);
-        if (!$viewer->moderator) {
+        if (!$viewer->moderates($topic->getCategory())) {
             $qb->andWhere('p.deletedAt IS NULL');
             if (null !== $viewer->member) {
                 $qb->andWhere('p.pending = false OR p.author = :me')->setParameter('me', $viewer->member);

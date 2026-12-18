@@ -4,6 +4,19 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.28.0 – 2026-12-18
+
+### Neu
+
+- **Geschlossene Gruppen im Forum:** Eltern einer Klasse, eines Jahrgangs oder eines Projekts schreiben in einer eigenen Gruppe, die nur ihre Mitglieder lesen – ohne WhatsApp. Eingeladen wird per Link (gültig bis zu 90 Tage, auf Wunsch begrenzt nutzbar und mit Bestätigung); wer noch kein Profil hat, registriert sich dabei. Die Leitung der Gruppe nimmt Anfragen an und moderiert. Die Moderation des Forums liest nicht mit, sie sieht nur gemeldete Beiträge. Archivierte Gruppen sind nur noch lesbar und werden nach zwölf Monaten gelöscht.
+- **Direkt ins Forum:** Wer nur im Forum mitmacht und zu keiner Organisation gehört, landet nach der Anmeldung direkt im eigenen Forum. Bei mehreren Foren zeigt „Meine Foren“ alle mit neuen und ungelesenen Themen.
+- **Überblick bei mehreren Organisationen:** Auf „Heute“ kannst du oben eine Organisation wählen; das Gerät merkt sich die Auswahl. Eure öffentlichen Foren erscheinen als Kachel auf „Heute“ und in der Seitenleiste unter „Öffentliche Foren“. Im Forum wechselst du über dein Kontomenü in ein anderes Forum.
+- **Forum als App:** In den Einstellungen des Forums zeigt Rokoso, wie es sich wie eine App aufs Handy legen lässt. Antworten, Erwähnungen und neue Beiträge im Forum kommen als Push-Benachrichtigung (unter Profil → Benachrichtigungen „Öffentliches Forum“). Bei Gruppen steht darin nur der Name der Gruppe und wer geschrieben hat.
+
+### Geändert
+
+- **Anmeldung im Forum:** Neue Mitglieder bestätigen, dass sie mindestens 16 Jahre alt sind.
+
 ## 0.27.0 – 2026-12-11
 
 ### Neu

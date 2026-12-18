@@ -50,6 +50,12 @@ final class Features implements ResetInterface
         return false;
     }
 
+    /** Whether the user belongs to an organization (also as guest); otherwise only personal entries or forums */
+    public function hasOrganization(User $user): bool
+    {
+        return [] !== $this->organizationsOf($user);
+    }
+
     /**
      * DQL condition for content that is not tied to an area (e.g. internal messages): while an AI agent works,
      * organizations that do not allow agents are left out.

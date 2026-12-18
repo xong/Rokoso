@@ -43,7 +43,7 @@
         </button>
 
         {% if me %}
-            {% if viewer.moderator %}
+            {% if viewer.forumModerator %}
                 <a href="{{ path('community_review', {slug: slug}) }}" class="btn-icon relative" title="{{ 'community.moderation.title'|trans }}"
                    aria-label="{{ 'community.moderation.title'|trans }}{% if forum.review > 0 %} ({{ 'community.moderation.open'|trans({'%count%': forum.review}) }}){% endif %}">
                     {{ ux_icon('lucide:shield-check', {class: 'size-5', 'aria-hidden': 'true'}) }}
@@ -79,16 +79,33 @@
                     {% set menu_items = [
                         {url: path('community_user', {slug: slug, username: me.username}), icon: 'lucide:user', label: 'community.menu.profile'},
                         {url: path('community_bookmarks', {slug: slug}), icon: 'lucide:bookmark', label: 'community.bookmarks.title'},
+                        {url: path('community_groups', {slug: slug}), icon: 'lucide:users-round', label: 'community.group.title', count: forum.requests},
                         {url: path('community_preferences', {slug: slug}), icon: 'lucide:settings', label: 'community.preferences.title'},
                     ] %}
-                    {% if viewer.moderator %}
+                    {% if viewer.forumModerator %}
                         {% set menu_items = menu_items|merge([{url: path('community_members', {slug: slug}), icon: 'lucide:users', label: 'community.moderation.members'}]) %}
                     {% endif %}
                     {% if viewer.admin %}
                         {% set menu_items = menu_items|merge([{url: path('community_categories', {slug: slug}), icon: 'lucide:folder', label: 'community.moderation.categories'}]) %}
                     {% endif %}
                     {% for item in menu_items %}
-                        <li><a href="{{ item.url }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">{{ ux_icon(item.icon, {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }} {{ item.label|trans }}</a></li>
+                        <li><a href="{{ item.url }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">{{ ux_icon(item.icon, {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }} {{ item.label|trans }}
+                            {% if item.count|default(0) > 0 %}<span class="ml-auto rounded-full bg-amber-500 px-1.5 text-[10px] leading-4 font-semibold text-white">{{ item.count }}<span class="sr-only"> {{ 'community.group.requests_open'|trans({'%count%': item.count}) }}</span></span>{% endif %}
+                        </a></li>
+                    {% endfor %}
+                    {# Wechsel zwischen den Foren des Kontos und zur Übersicht der App #}
+                    <li class="border-t border-slate-100">
+                        {% if forum.forum_only %}
+                            <a href="{{ path('home_forums') }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">{{ ux_icon('lucide:messages-square', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }} {{ 'community.menu.forums'|trans }}</a>
+                        {% else %}
+                            <a href="{{ path('home') }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">{{ ux_icon('lucide:sun', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }} {{ 'community.menu.overview'|trans }}</a>
+                        {% endif %}
+                    </li>
+                    {% for other in forum.others %}
+                        <li><a href="{{ path('community_index', {slug: other.slug}) }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">
+                            <span class="size-2.5 shrink-0 rounded-full" style="background: {{ other.settings.color }}" aria-hidden="true"></span>
+                            <span class="truncate">{{ 'community.menu.other_forum'|trans({'%name%': other.organization.name}) }}</span>
+                        </a></li>
                     {% endfor %}
                     <li class="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-2 text-slate-700">
                         <span aria-hidden="true">{{ 'user.theme.label'|trans }}</span>

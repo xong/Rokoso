@@ -84,6 +84,10 @@ class PublicSettings
     #[ORM\Column(options: ['default' => true])]
     private bool $forumSignup = true;
 
+    /** Trusted forum members may create closed groups themselves (otherwise only the moderation) */
+    #[ORM\Column(options: ['default' => true])]
+    private bool $forumGroups = true;
+
     /** Welcome text and rules of the forum (Markdown), shown above the topic list and on sign-up */
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Assert\Length(max: 10000)]
@@ -337,6 +341,18 @@ class PublicSettings
     public function setForumSignup(bool $forumSignup): static
     {
         $this->forumSignup = $forumSignup;
+
+        return $this;
+    }
+
+    public function isForumGroups(): bool
+    {
+        return $this->forumGroups;
+    }
+
+    public function setForumGroups(bool $forumGroups): static
+    {
+        $this->forumGroups = $forumGroups;
 
         return $this;
     }

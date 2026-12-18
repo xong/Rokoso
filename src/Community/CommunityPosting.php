@@ -12,6 +12,7 @@ use App\Entity\CommunityMember;
 use App\Entity\CommunityPost;
 use App\Entity\CommunityTopic;
 use App\Entity\CommunityTopicUser;
+use App\Enum\CommunityAccess;
 use App\Enum\CommunityFlagReason;
 use App\Enum\CommunityWatch;
 use App\Repository\CommunityNotificationRepository;
@@ -38,7 +39,7 @@ final readonly class CommunityPosting
     {
         $member = $this->member($viewer);
         $post = (new CommunityPost($topic, $member))->setBody($body);
-        $pending = !$member->isTrusted() && !$viewer->moderator;
+        $pending = $this->needsReview($viewer, $member, $topic->getCategory());
         $topic->setPending($pending);
         $post->setPending($pending)->setNumber($topic->nextNumber());
         $this->em->persist($topic);
@@ -52,7 +53,7 @@ final readonly class CommunityPosting
     public function reply(Viewer $viewer, CommunityTopic $topic, string $body, ?int $replyTo): CommunityPost
     {
         $member = $this->member($viewer);
-        $pending = !$member->isTrusted() && !$viewer->moderator;
+        $pending = $this->needsReview($viewer, $member, $topic->getCategory());
         $post = (new CommunityPost($topic, $member))->setBody($body)->setPending($pending)->setNumber($topic->nextNumber());
         if (null !== $replyTo && null !== $this->posts->findByNumber($topic, $replyTo)) {
             $post->setReplyTo($replyTo);
@@ -303,6 +304,15 @@ final readonly class CommunityPosting
             $this->notifier->posted($post);
         }
         $this->em->flush();
+    }
+
+    /**
+     * First posts of new people wait for the moderation; not in closed groups, whose members were invited
+     * or confirmed (and the forum moderation does not read there).
+     */
+    private function needsReview(Viewer $viewer, CommunityMember $member, CommunityCategory $category): bool
+    {
+        return !$member->isTrusted() && !$viewer->moderates($category) && CommunityAccess::Group !== $category->getAccess();
     }
 
     private function member(Viewer $viewer): CommunityMember

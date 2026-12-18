@@ -3,6 +3,10 @@
 {% block detail_title %}{{ 'profile.section_notifications'|trans }}{% endblock %}
 
 {% block form %}
+    {% if forum_only %}
+        {# Eltern ohne Organisation: E-Mails stellen sie im Forum ein, hier nur Push #}
+        <p class="text-sm text-slate-600">{{ 'notification.forum_only'|trans }}</p>
+    {% else %}
     <form method="post" class="space-y-4">
         <input type="hidden" name="_token" value="{{ csrf_token('notification-settings') }}">
         <fieldset class="space-y-2">
@@ -30,6 +34,7 @@
         {% endif %}
         <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
     </form>
+    {% endif %}
 
     <section aria-labelledby="push-heading" class="mt-8 border-t border-slate-200 pt-6">
         <h3 id="push-heading" class="mb-2 font-medium">{{ 'notification.push.title'|trans }}</h3>

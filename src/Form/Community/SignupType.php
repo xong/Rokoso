@@ -30,6 +30,8 @@ final class SignupType extends AbstractType
             ->add('username', TextType::class, UsernameField::options())
             ->add('name', TextType::class, ['label' => 'community.field.name', 'help' => 'community.field.name_help', 'required' => false, 'constraints' => [new Assert\Length(max: 80)], 'attr' => ['autocomplete' => 'name']])
             ->add('notify', CheckboxType::class, ['label' => 'community.field.notify', 'help' => 'community.field.notify_help', 'required' => false])
+            // the forum is for parents, not for pupils (Art. 8 GDPR)
+            ->add('adult', CheckboxType::class, ['label' => 'community.field.adult', 'mapped' => false, 'constraints' => [new Assert\IsTrue(message: 'community.field.adult_required')]])
             ->add('consent', CheckboxType::class, ['label' => 'public.field.consent', 'constraints' => [new Assert\IsTrue(message: 'public.consent_required')]]);
         $this->guard->addFields($builder);
     }

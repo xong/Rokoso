@@ -15,6 +15,9 @@
             </h1>
             {% if category.description %}<p class="mt-1 text-slate-600">{{ category.description }}</p>{% endif %}
         </div>
+        {% if group|default(null) %}
+            {{ include('community/group/_notice.html.twig', {group: group, slug: slug, viewer: viewer}, with_context = false) }}
+        {% endif %}
     {% else %}
         <h1 class="sr-only">{{ ('community.list.' ~ kind)|trans }} – {{ 'community.title'|trans }}</h1>
         {% if settings.forumAbout and page == 1 and list == 'neueste' %}

@@ -45,9 +45,17 @@ class CommunityTopicRepository extends ServiceEntityRepository
             ->andWhere('c.organization = :organization')
             ->andWhere('t.deletedAt IS NULL')
             ->setParameter('organization', $viewer->getOrganization());
-        if (null === $viewer->member && !$viewer->moderator) {
+        if (null === $viewer->member && !$viewer->forumModerator) {
             $qb->andWhere('c.access = :public')->setParameter('public', CommunityAccess::Public);
         }
+        // closed groups only for their members, also not for the forum moderation
+        $groups = $viewer->groupCategoryIds();
+        if ([] === $groups) {
+            $qb->andWhere('c.access <> :group');
+        } else {
+            $qb->andWhere('c.access <> :group OR c.id IN (:groups)')->setParameter('groups', $groups);
+        }
+        $qb->setParameter('group', CommunityAccess::Group);
         if (!$viewer->moderator) {
             if (null !== $viewer->member) {
                 $qb->andWhere('t.pending = false OR t.author = :me')->setParameter('me', $viewer->member);
