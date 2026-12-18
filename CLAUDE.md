@@ -12,7 +12,7 @@
 - Lokal: MariaDB 11.8 + Mailpit + GreenMail per `docker compose up -d` (DB-Port 3307, Mailpit http://localhost:8025, IMAP 3143/SMTP 3025); Demodaten: `php bin/console app:demo --mails`
 - JavaScript: ein Bündel per esbuild-Binary (kein Node): `php bin/console app:js:build [--watch|--minify]` → `var/js/build/app.js`, ausgeliefert als `asset('build/app.js')` mit Hash. Neue Stimulus-Controller brauchen einen Neubau (bzw. Neustart von `--watch`); `importmap.php` ist nur noch die Liste der Fremdpakete (`importmap:require`/`importmap:install`). Dateien mit festem Pfad in `public/` über `public_file('/…')` (hängt `?v=<Hash>` an)
 - Nur freie Bibliotheken, Lizenz MIT
-- Vor Abschluss eines Schritts: `composer check` (CS-Fixer, PHPStan Level 8, PHPUnit); stürzt PHPStan unter Windows ab, vorher `cache:clear` + `cache:warmup`
+- Vor Abschluss eines Schritts: `composer check` (CS-Fixer, PHPStan Level 8, PHPUnit; ohne Composer-Zeitlimit über `Composer\Config::disableProcessTimeout`, wie `test:browser`); stürzt PHPStan unter Windows ab, vorher `cache:clear` + `cache:warmup`
 
 ## Layout
 - Seiten mit 3-Spalten-Ansicht erweitern `templates/layout/app.html.twig` (Blöcke `list_title`, `list`, `detail_title`, `detail`; `has_detail` + `back_url` für Mobil).

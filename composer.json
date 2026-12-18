@@ -107,6 +107,7 @@
             "@auto-scripts"
         ],
         "check": [
+            "Composer\\Config::disableProcessTimeout",
             "vendor/bin/php-cs-fixer check",
             "vendor/bin/phpstan analyse --no-progress",
             "@php bin/phpunit"
