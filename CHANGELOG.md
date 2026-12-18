@@ -10,6 +10,12 @@ Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nut
 
 - **Gesperrte Absender:** Die Liste in der Verwaltung der Organisation ist jetzt aufklappbar und zeigt im Titel, wie viele Absender gesperrt sind. Die Adressen stehen platzsparend nebeneinander; nach dem Sperren oder Entsperren bleibt die Liste offen.
 
+## 0.30.1 – 2026-12-18
+
+### Geändert
+
+- **Vom Forum zurück in die App:** Mitglieder einer Organisation sehen im Forum oben den Knopf „Zur App“. Bei mehreren Organisationen stehen sie zusätzlich einzeln im Kontomenü des Forums und führen direkt zu ihrem „Heute“.
+
 ## 0.30.0 – 2026-12-18
 
 ### Neu

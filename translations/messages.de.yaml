@@ -2706,6 +2706,7 @@ community:
     menu:
         label: 'Menü von %name%'
         overview: 'Zur App (Heute)'
+        to_app: 'Zur App'
         forums: 'Meine Foren'
         new_organization: 'Eigene Organisation anlegen'
         signed_in_as: 'Angemeldet mit %email%'

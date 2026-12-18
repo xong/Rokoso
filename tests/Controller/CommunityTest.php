@@ -246,6 +246,9 @@ final class CommunityTest extends AppTestCase
         self::assertResponseRedirects('/profile');
         $this->client->request('GET', '/start');
         self::assertResponseRedirects('/p/sev-test/forum');
+        // from the forum back into the app, on "Heute" of the organization
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('a[href="/?org='.$this->org->getId().'"]', 'Zur App');
         $this->client->request('GET', '/');
         self::assertResponseIsSuccessful();
 
@@ -275,6 +278,7 @@ final class CommunityTest extends AppTestCase
         self::assertResponseRedirects('/p/sev-test/forum');
         $this->client->followRedirect();
         self::assertSelectorExists('a[href="/organizations/new"]');
+        self::assertSelectorNotExists('a[href^="/?org="]');
         $this->client->request('GET', '/foren');
         self::assertSelectorTextContains('main', 'Selbst in einer Elternvertretung aktiv?');
 

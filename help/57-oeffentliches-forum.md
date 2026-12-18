@@ -21,6 +21,7 @@ Beim ersten Einschalten legt Rokoso die Kategorie **Allgemein** an. Auf der Star
 - **Anmelden**: Wer schon ein Profil hat, lässt sich wieder einen Link schicken oder meldet sich mit seinem Passwort an.
 - **Passwort festlegen**: Wer sich per Link registriert hat, hat zunächst kein Passwort. Unter **Einstellungen → Passwort festlegen** im Forum lässt es sich setzen, danach geht die Anmeldung auch direkt mit E-Mail-Adresse und Passwort – im Forum und in der App. Der Link per E-Mail bleibt möglich. Es ist dasselbe Konto für alle Foren, in denen man mitmacht.
 - **Über die Rokoso-Adresse**: Wer nur im Forum ist, kann sich auch auf der Anmeldeseite von Rokoso mit Passwort anmelden und landet direkt im eigenen Forum (bei mehreren auf **Meine Foren**).
+- **Zurück in die App**: Wer Mitglied einer Organisation ist, kommt im Forum oben über **Zur App** zu „Heute“; bei mehreren Organisationen stehen sie im Kontomenü (Klick aufs eigene Bild) einzeln zur Auswahl.
 - **Eigene Organisation**: Ein reines Forenkonto findet unter **Meine Foren** und im Kontomenü des Forums **Eigene Organisation anlegen**. Mit der ersten Organisation (oder einer angenommenen Einladung) gibt es die ganze App; die Foren bleiben im Menü. Wohin es nach der Anmeldung geht, lässt sich im Profil unter **Startseite nach der Anmeldung** wählen.
 - Mitglieder eurer Organisation legen mit ihrem Rokoso-Konto nur noch ein Forumprofil an. Sie gelten von Anfang an als vertrauenswürdig.
 

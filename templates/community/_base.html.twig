@@ -37,6 +37,14 @@
         </form>
         {% endif %}
 
+        {# Rückweg in die App für Mitglieder einer Organisation (mit ?org= auf deren „Heute“) #}
+        {% if forum.organizations is not empty %}
+            {% set app_url = forum.organizations|length == 1 ? path('home', {org: forum.organizations[0].id}) : path('home') %}
+            <a href="{{ app_url }}" class="btn-ghost" title="{{ 'community.menu.overview'|trans }}">
+                {{ ux_icon('lucide:sun', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'community.menu.to_app'|trans }}</span>
+            </a>
+        {% endif %}
+
         <button type="button" class="btn-icon max-sm:hidden" hidden data-community-keys-target="button" data-action="community-keys#open" aria-haspopup="dialog" aria-keyshortcuts="?"
                 aria-label="{{ 'community.keys.title'|trans }}" title="{{ 'community.keys.title'|trans }} (?)">
             {{ ux_icon('lucide:keyboard', {class: 'size-5', 'aria-hidden': 'true'}) }}
@@ -102,7 +110,16 @@
                             {# ohne Organisation: Weg zur vollen App; mit der ersten Organisation ist das Konto kein reines Forenkonto mehr #}
                             <a href="{{ path('organization_new') }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">{{ ux_icon('lucide:building-2', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }} {{ 'community.menu.new_organization'|trans }}</a>
                         {% else %}
-                            <a href="{{ path('home') }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">{{ ux_icon('lucide:sun', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }} {{ 'community.menu.overview'|trans }}</a>
+                            <a href="{{ path('home', forum.organizations|length > 1 ? {org: 'all'} : {}) }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">{{ ux_icon('lucide:sun', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }} {{ 'community.menu.overview'|trans }}</a>
+                            {# bei mehreren Organisationen direkt auf deren „Heute“ #}
+                            {% if forum.organizations|length > 1 %}
+                                {% for organization in forum.organizations %}
+                                    <a href="{{ path('home', {org: organization.id}) }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">
+                                        <span class="size-2.5 shrink-0 rounded-full" style="background: {{ organization.color }}" aria-hidden="true"></span>
+                                        <span class="truncate">{{ organization.name }}</span>
+                                    </a>
+                                {% endfor %}
+                            {% endif %}
                         {% endif %}
                     </li>
                     {% for other in forum.others %}

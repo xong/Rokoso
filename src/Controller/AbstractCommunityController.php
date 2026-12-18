@@ -16,6 +16,7 @@ use App\Repository\CommunityGroupRepository;
 use App\Repository\CommunityNotificationRepository;
 use App\Repository\CommunityPostRepository;
 use App\Repository\CommunityTopicRepository;
+use App\Repository\OrganizationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
@@ -41,6 +42,7 @@ abstract class AbstractCommunityController extends AbstractController
         protected readonly TranslatorInterface $translator,
         protected readonly CommunityGroupRepository $groups,
         protected readonly CommunityForums $forums,
+        protected readonly OrganizationRepository $organizations,
     ) {
     }
 
@@ -52,6 +54,7 @@ abstract class AbstractCommunityController extends AbstractController
     protected function forum(Viewer $viewer, string $template, array $parameters = [], ?Response $response = null): Response
     {
         $member = $viewer->member;
+        $account = $this->context->account();
         $response = $this->render($template, $parameters + [
             'settings' => $viewer->settings,
             'viewer' => $viewer,
@@ -71,6 +74,8 @@ abstract class AbstractCommunityController extends AbstractController
                 )),
                 // parents without an organization have no "Heute": the menu leads to the overview of their forums
                 'forum_only' => null !== $member && $this->forums->isForumOnly($member->getUser()),
+                // the way back into the app: "Zur App" in the header and one entry per organization in the account menu
+                'organizations' => null === $account ? [] : $this->organizations->findForUser($account),
             ],
         ], $response);
         // personal pages and drafts: not cached by proxies, never indexed while the forum is a preview
