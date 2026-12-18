@@ -353,6 +353,7 @@ profile:
     section_calendar: Kalender-Abo
     section_security: Sicherheit
     section_account: Konto und Daten
+    signed_in_as: 'Angemeldet mit %email%.'
     start:
         label: Startseite nach der Anmeldung
         help: Gilt auch beim Öffnen der installierten App.
@@ -2707,6 +2708,7 @@ community:
         overview: 'Zur App (Heute)'
         forums: 'Meine Foren'
         new_organization: 'Eigene Organisation anlegen'
+        signed_in_as: 'Angemeldet mit %email%'
         other_forum: 'Forum: %name%'
         groups: 'Gruppen'
         profile: 'Mein Profil'
@@ -2775,6 +2777,8 @@ community:
     preferences:
         title: 'Einstellungen'
         username: 'Dein Nutzername: @%username%'
+        email: 'Angemeldet mit: %email% (nur für dich sichtbar).'
+        email_change: 'Adresse ändern'
     preview_notice: 'Vorschau: Das Forum ist noch nicht freigeschaltet. Nur Admins der Organisation sehen es.'
     previous: 'Zurück'
     profile:

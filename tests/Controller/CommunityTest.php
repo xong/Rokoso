@@ -206,6 +206,7 @@ final class CommunityTest extends AppTestCase
         // without a password so far: only a new one, no current one
         $crawler = $this->client->request('GET', '/p/sev-test/forum/einstellungen');
         self::assertSelectorTextContains('main', 'Passwort festlegen');
+        self::assertSelectorTextContains('main', 'Angemeldet mit: link@example.org');
         $crawler = $this->client->request('GET', '/p/sev-test/forum/einstellungen/passwort');
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('input[name="forum_password[currentPassword]"]');

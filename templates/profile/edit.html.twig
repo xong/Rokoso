@@ -3,6 +3,7 @@
 {% block detail_title %}{{ 'profile.section_profile'|trans }}{% endblock %}
 
 {% block form %}
+    <p class="mb-4 text-sm text-slate-600">{{ 'profile.signed_in_as'|trans({'%email%': app.user.email}) }} <a href="{{ path('profile_email') }}" class="link">{{ 'profile.change_email'|trans }}</a></p>
     {{ form_start(form) }}
         {{ form_errors(form) }}
         {{ form_row(form.name) }}
