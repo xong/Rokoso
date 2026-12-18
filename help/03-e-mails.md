@@ -44,6 +44,6 @@ Ein **Rundschreiben** geht einzeln an jede Adresse unter „An“. Niemand sieht
 
 **Regeln** (in der Verwaltung) ordnen neue E-Mails automatisch einem Projekt oder einer verantwortlichen Person zu oder markieren sie gleich als erledigt, z. B. Newsletter.
 
-E-Mails, die der Mailserver als Spam kennzeichnet, und E-Mails **gesperrter Absender** landen im Ordner **Spam**. Mit „Kein Spam“ holst du eine Nachricht zurück.
+E-Mails, die der Mailserver als Spam kennzeichnet, und E-Mails **gesperrter Absender** landen im Ordner **Spam**. Mit „Kein Spam“ holst du eine Nachricht zurück. Die Liste der gesperrten Absender steht in der Verwaltung der Organisation unter „Gesperrte Absender“ – zum Aufklappen, damit sie nicht die ganze Seite füllt.
 
 Ein neues Konto verbinden: [Gemeinsames E-Mail-Konto verbinden](/help/email-konto-verbinden).

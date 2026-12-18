@@ -137,10 +137,15 @@ final class MailSpamTest extends AppTestCase
     {
         $this->login($this->user);
         $crawler = $this->client->request('GET', '/organizations/'.$this->org->getId());
+        // Collapsed by default, so a long list does not fill the page
+        self::assertSelectorNotExists('#blocked-senders details[open]');
         $this->client->submit($crawler->selectButton('Sperren')->form(['address' => '@Spam.example']));
         self::assertResponseRedirects();
         $crawler = $this->client->followRedirect();
-        self::assertSelectorTextContains('#blocked-heading + p + ul', '@spam.example');
+        // Stays open after blocking, with the count in the summary
+        self::assertSelectorExists('#blocked-senders details[open]');
+        self::assertSelectorTextContains('#blocked-senders summary .badge', '1');
+        self::assertSelectorTextContains('#blocked-list', '@spam.example');
 
         $this->sync($this->raw('d1@example.org', 'Angebot', 'any@spam.example'), $this->raw('d2@example.org', 'Sonstiges', 'any@nospam.example'));
         self::assertTrue($this->find('d1@example.org')->isSpam());
