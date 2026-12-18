@@ -227,6 +227,65 @@ final class CommunityTest extends AppTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
+    public function testStartPageAfterSignInIsChosenInTheProfile(): void
+    {
+        $this->member($this->admin, 'eva');
+        $this->login($this->admin);
+
+        // by default "Heute"; "/" stays "Heute" whatever is chosen, only /start (after signing in, app start) follows the choice
+        $this->client->request('GET', '/start');
+        self::assertResponseRedirects('/');
+        $crawler = $this->client->request('GET', '/profile');
+        self::assertSelectorTextContains('main', 'Startseite nach der Anmeldung');
+        $this->client->submit($crawler->selectButton('Speichern')->form([
+            'profile_form[startPage]' => 'forum:'.$this->org->getId(),
+        ]));
+        self::assertResponseRedirects('/profile');
+        $this->client->request('GET', '/start');
+        self::assertResponseRedirects('/p/sev-test/forum');
+        $this->client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+
+        $crawler = $this->client->request('GET', '/profile');
+        $this->client->submit($crawler->selectButton('Speichern')->form(['profile_form[startPage]' => 'forums']));
+        $this->client->request('GET', '/start');
+        self::assertResponseRedirects('/foren');
+
+        // a forum that is no longer the account's falls back to automatic
+        $this->em()->getRepository(User::class)->createQueryBuilder('u')->update()
+            ->set('u.startPage', ':page')->where('u.id = :id')
+            ->setParameter('page', 'forum:999999')->setParameter('id', $this->admin->getId())
+            ->getQuery()->execute();
+        $this->client->request('GET', '/start');
+        self::assertResponseRedirects('/');
+    }
+
+    public function testForumOnlyAccountsFindTheWayToAnOrganization(): void
+    {
+        $parent = $this->createUser('kita-mama@example.org', 'Kim Kita');
+        $this->member($parent, 'kim');
+        $this->login($parent);
+
+        $this->client->request('GET', '/start');
+        self::assertResponseRedirects('/');
+        $this->client->followRedirect();
+        self::assertResponseRedirects('/p/sev-test/forum');
+        $this->client->followRedirect();
+        self::assertSelectorExists('a[href="/organizations/new"]');
+        $this->client->request('GET', '/foren');
+        self::assertSelectorTextContains('main', 'Selbst in einer Elternvertretung aktiv?');
+
+        // with an own organization the account is no longer forum-only
+        $crawler = $this->client->request('GET', '/organizations/new');
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->filter('main form')->form(['organization_form[name]' => 'Kita-Elternrat Sonnenschein']));
+        self::assertResponseRedirects();
+        $this->client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+        $this->client->request('GET', '/foren');
+        self::assertSelectorTextNotContains('main', 'Selbst in einer Elternvertretung aktiv?');
+    }
+
     public function testForumIsOnlyVisibleWhenEnabled(): void
     {
         $this->settings->setForumEnabled(false);

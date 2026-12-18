@@ -46,6 +46,7 @@ final readonly class AccountExport
                 'notification_email' => $user->getNotificationEmail()->value,
                 'mail_digest' => $user->wantsMailDigest(),
                 'theme' => $user->getTheme()->value,
+                'start_page' => $user->getStartPage(),
             ],
             'memberships' => array_map(static fn (Membership $m): array => [
                 'organization' => $m->getOrganization()->getName(),

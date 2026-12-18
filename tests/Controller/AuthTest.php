@@ -49,6 +49,9 @@ final class AuthTest extends AppTestCase
         $this->client->request('GET', '/login');
         $this->client->submitForm('Anmelden', ['_username' => 'anna@example.org', '_password' => 'geheim-geheim']);
 
+        // the start page of the profile decides where to go, by default "Heute"
+        self::assertResponseRedirects('/start');
+        $this->client->followRedirect();
         self::assertResponseRedirects('/');
         $this->client->request('GET', '/logout');
         $this->client->request('GET', '/mail');
@@ -77,7 +80,7 @@ final class AuthTest extends AppTestCase
 
         $this->client->followRedirect();
         $this->client->submitForm('Anmelden', ['_username' => 'anna@example.org', '_password' => 'neues-passwort-123']);
-        self::assertResponseRedirects('/');
+        self::assertResponseRedirects('/start');
     }
 
     public function testProfileNameAndPasswordChange(): void

@@ -14,6 +14,7 @@
             </div>
         </div>
         {{ form_row(form.theme) }}
+        {% if form.startPage is defined %}{{ form_row(form.startPage) }}{% endif %}
         {{ form_rest(form) }}
         <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
     {{ form_end(form) }}

@@ -97,6 +97,8 @@
                     <li class="border-t border-slate-100">
                         {% if forum.forum_only %}
                             <a href="{{ path('home_forums') }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">{{ ux_icon('lucide:messages-square', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }} {{ 'community.menu.forums'|trans }}</a>
+                            {# ohne Organisation: Weg zur vollen App; mit der ersten Organisation ist das Konto kein reines Forenkonto mehr #}
+                            <a href="{{ path('organization_new') }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">{{ ux_icon('lucide:building-2', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }} {{ 'community.menu.new_organization'|trans }}</a>
                         {% else %}
                             <a href="{{ path('home') }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">{{ ux_icon('lucide:sun', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }} {{ 'community.menu.overview'|trans }}</a>
                         {% endif %}

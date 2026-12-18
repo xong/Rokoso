@@ -8,6 +8,7 @@ use App\Calendar\CalendarService;
 use App\Calendar\Occurrence;
 use App\Community\CommunityForums;
 use App\Community\ForumSummary;
+use App\Community\StartPage;
 use App\Entity\CalendarItem;
 use App\Entity\Notification;
 use App\Entity\Organization;
@@ -42,6 +43,15 @@ final class HomeController extends AbstractController
 
     /** Cookie: organization chosen on "Heute" (per device; empty = all) */
     public const string ORG_COOKIE = 'today_org';
+
+    /** After signing in and as start of the installed app: the page chosen in the profile, otherwise "Heute" */
+    #[Route('/start', name: 'start', methods: ['GET'])]
+    public function start(#[CurrentUser] User $user, StartPage $startPage): Response
+    {
+        [$route, $parameters] = $startPage->route($user) ?? ['home', []];
+
+        return $this->redirectToRoute($route, $parameters);
+    }
 
     #[Route('/', name: 'home')]
     public function home(

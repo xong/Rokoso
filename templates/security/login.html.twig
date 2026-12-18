@@ -67,6 +67,11 @@
                     <button type="submit" class="btn-primary w-full">{{ 'security.login'|trans }}</button>
                 </form>
                 <p class="mt-5 border-t border-slate-200 pt-4 text-sm text-slate-600">{{ 'security.no_account'|trans }} <a class="link" href="{{ path('app_register') }}">{{ 'registration.title'|trans }}</a></p>
+                {# Eltern, die nur ein öffentliches Forum nutzen, kommen oft über die Domain hierher #}
+                <div class="mt-4 flex gap-2 rounded-md bg-slate-50 p-3 text-sm text-slate-600 ring-1 ring-slate-200">
+                    {{ ux_icon('lucide:messages-square', {class: 'mt-0.5 size-4 shrink-0 text-slate-400', 'aria-hidden': 'true'}) }}
+                    <p><span class="font-medium text-slate-700">{{ 'landing.forum_hint.title'|trans }}</span> {{ 'landing.forum_hint.text'|trans }}</p>
+                </div>
             </section>
         </div>
 

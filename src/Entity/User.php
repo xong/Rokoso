@@ -90,6 +90,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\Column(length: 40, nullable: true)]
     private ?string $seenVersion = null;
 
+    /**
+     * Page after signing in and when opening the app: null = automatic ("Heute", without organization the forum),
+     * "forums" = all forums, "forum:<organization id>" = the forum of that organization (see StartController).
+     */
+    #[ORM\Column(length: 40, nullable: true)]
+    private ?string $startPage = null;
+
     /** TOTP secret (Base32); set = two-factor login active. */
     #[ORM\Column(length: 64, nullable: true)]
     private ?string $totpSecret = null;
@@ -461,6 +468,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     public function setSeenVersion(?string $seenVersion): static
     {
         $this->seenVersion = $seenVersion;
+
+        return $this;
+    }
+
+    public function getStartPage(): ?string
+    {
+        return $this->startPage;
+    }
+
+    public function setStartPage(?string $startPage): static
+    {
+        $this->startPage = $startPage;
 
         return $this;
     }

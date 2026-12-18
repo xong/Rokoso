@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Community\StartPage;
 use App\Entity\User;
 use App\Form\ChangePasswordFormType;
 use App\Form\EmailOnlyType;
@@ -33,9 +34,9 @@ final class ProfileController extends AbstractController
     }
 
     #[Route('', name: 'profile_edit')]
-    public function edit(Request $request, #[CurrentUser] User $user, ImageUploader $uploader): Response
+    public function edit(Request $request, #[CurrentUser] User $user, ImageUploader $uploader, StartPage $startPage): Response
     {
-        $form = $this->createForm(ProfileFormType::class, $user);
+        $form = $this->createForm(ProfileFormType::class, $user, ['start_pages' => $startPage->choices($user)]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {

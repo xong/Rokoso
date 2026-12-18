@@ -352,6 +352,11 @@ profile:
     section_calendar: Kalender-Abo
     section_security: Sicherheit
     section_account: Konto und Daten
+    start:
+        label: Startseite nach der Anmeldung
+        help: Gilt auch beim Öffnen der installierten App.
+        auto: 'Automatisch („Heute“, ohne Organisation dein Forum)'
+        forums: Meine Foren
     calendar:
         intro: Mit einem persönlichen Link kannst du deine Rokoso-Termine in Outlook, Thunderbird, Google- oder Apple-Kalender abonnieren. Der Kalender aktualisiert sich dort automatisch, Änderungen sind nur in Rokoso möglich.
         url: Abo-Adresse
@@ -2158,6 +2163,9 @@ landing:
     title: Gemeinsam arbeiten in der Elternvertretung
     lead: 'Rokoso bündelt, was ehrenamtliche Elternvertretungen für ihre Arbeit brauchen – Postfach, Sitzungen, Abstimmungen, Termine, Aufgaben und Dateien an einem Ort statt verstreut über private E-Mail-Adressen und Messenger-Gruppen.'
     more: Mehr über Rokoso
+    forum_hint:
+        title: Nur im Forum deiner Schule oder Kita?
+        text: 'Melde dich hier mit E-Mail-Adresse und Passwort an, dann landest du direkt in deinem Forum. Noch kein Passwort? Fordere auf der Seite deines Forums einen Anmeldelink an oder nutze „Passwort vergessen?“.'
     footer_source: Rokoso ist Open Source – Quellcode auf GitHub
     features:
         title: Was Rokoso kann
@@ -2249,6 +2257,9 @@ forums:
     title: Meine Foren
     intro: 'Die öffentlichen Foren, in denen du ein Profil hast – mit neuen und ungelesenen Themen.'
     intro_parent: 'Hier findest du alle Foren, in denen du mitmachst, und was es dort Neues gibt.'
+    organization_title: Selbst in einer Elternvertretung aktiv?
+    organization_text: 'Mit einer eigenen Organisation nutzt ihr Rokoso für E-Mails, Termine, Sitzungen und Dateien eures Gremiums. Deine Foren bleiben dabei im Menü. Hast du eine Einladung in eine Organisation bekommen, öffne einfach den Link aus der E-Mail.'
+    organization_new: Organisation anlegen
     empty: Du hast noch in keinem Forum ein Profil.
     open: Zum Forum
     nothing_new: Nichts Neues.
@@ -2683,6 +2694,7 @@ community:
         label: 'Menü von %name%'
         overview: 'Zur App (Heute)'
         forums: 'Meine Foren'
+        new_organization: 'Eigene Organisation anlegen'
         other_forum: 'Forum: %name%'
         groups: 'Gruppen'
         profile: 'Mein Profil'

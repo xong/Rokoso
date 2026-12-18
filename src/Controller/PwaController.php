@@ -45,7 +45,9 @@ final class PwaController extends AbstractController
             'short_name' => $translator->trans('app.name'),
             'description' => $translator->trans('pwa.description'),
             'lang' => 'de',
-            'start_url' => $this->generateUrl('home'),
+            // id keeps installed apps the same app since start_url changed from "/" to "/start" (start page of the profile)
+            'id' => '/',
+            'start_url' => $this->generateUrl('start'),
             'scope' => '/',
             'display' => 'standalone',
             ...$colors,

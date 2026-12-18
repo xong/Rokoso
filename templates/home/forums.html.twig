@@ -25,5 +25,15 @@
             </div>
         {% endif %}
         {{ include('_partials/install_hint.html.twig', {push_url: path('profile_notifications')}) }}
+        {% if forum_only %}
+            <section class="mt-6 flex flex-wrap items-start gap-4 rounded-md p-4 ring-1 ring-slate-200" aria-labelledby="new-organization-title">
+                {{ ux_icon('lucide:building-2', {class: 'mt-0.5 size-5 shrink-0 text-slate-400', 'aria-hidden': 'true'}) }}
+                <div class="min-w-0 flex-1">
+                    <h2 id="new-organization-title" class="font-semibold text-slate-900">{{ 'forums.organization_title'|trans }}</h2>
+                    <p class="mt-1 max-w-prose text-sm text-slate-600">{{ 'forums.organization_text'|trans }}</p>
+                </div>
+                <a href="{{ path('organization_new') }}" class="btn-secondary">{{ ux_icon('lucide:plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'forums.organization_new'|trans }}</a>
+            </section>
+        {% endif %}
     </div>
 {% endblock %}

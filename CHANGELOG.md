@@ -4,6 +4,14 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.29.0 – 2026-12-18
+
+### Neu
+
+- **Startseite nach der Anmeldung:** Wer in einem öffentlichen Forum mitmacht, wählt im Profil, wo es nach der Anmeldung und beim Öffnen der App losgeht – „Heute“, „Meine Foren“ oder ein bestimmtes Forum.
+- **Vom Forum zur eigenen Organisation:** Wer nur im Forum ist, findet unter „Meine Foren“ und im Kontomenü des Forums „Eigene Organisation anlegen“. Danach gibt es die ganze App, die Foren bleiben im Menü.
+- **Hinweis für Eltern auf der Anmeldeseite:** Wer nur ins Forum der Schule oder Kita will, sieht dort, wie die Anmeldung klappt.
+
 ## 0.28.1 – 2026-12-18
 
 ### Neu
