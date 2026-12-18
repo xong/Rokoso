@@ -1,0 +1,26 @@
+{# Hinweis neben dem Speichern-Knopf langer Formulare: Nach dem Absenden bleibt die Ansicht unten stehen (Turbo-Morphing),
+   Fehler weiter oben würden sonst übersehen. Listet die Fehler mit Sprungmarken zu den Feldern. Variable: form #}
+{% set entries = [] %}
+{% for error in form.vars.errors %}
+    {% set entries = entries|merge([{label: null, id: null, message: error.message}]) %}
+{% endfor %}
+{% for child in form %}
+    {% for error in child.vars.errors %}
+        {% set entries = entries|merge([{label: child.vars.label, id: child.vars.id, message: error.message}]) %}
+    {% endfor %}
+    {% for grandchild in child %}
+        {% for error in grandchild.vars.errors %}
+            {% set entries = entries|merge([{label: child.vars.label, id: grandchild.vars.id, message: error.message}]) %}
+        {% endfor %}
+    {% endfor %}
+{% endfor %}
+{% if form.vars.submitted and entries is not empty %}
+    <div role="alert" data-error-summary class="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">
+        <p class="font-medium">{{ 'form.not_saved'|trans }}</p>
+        <ul role="list" class="mt-1 list-disc space-y-0.5 pl-5">
+            {% for entry in entries %}
+                <li>{% if entry.id %}<a href="#{{ entry.id }}" class="underline">{{ entry.label ? entry.label|trans : '' }}</a>: {% endif %}{{ entry.message }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}

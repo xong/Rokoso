@@ -83,6 +83,7 @@
             </fieldset>
             {{ form_row(form.privacyNotice) }}
             {{ form_rest(form) }}
+            {{ include('_partials/form_error_summary.html.twig', {form: form}) }}
             <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
         {{ form_end(form) }}
 

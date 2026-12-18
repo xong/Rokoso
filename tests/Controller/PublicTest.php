@@ -278,6 +278,9 @@ final class PublicTest extends AppTestCase
         $this->client->submit($crawler->selectButton('Speichern')->form());
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('main', 'mindestens ein Verteiler öffentlich abonnierbar');
+        // also next to the save button: the view stays there after submitting, the field may be far above
+        self::assertSelectorTextContains('[data-error-summary]', 'Nicht gespeichert');
+        self::assertSelectorExists('[data-error-summary] a[href="#public_settings_form_subscribeEnabled"]');
 
         $this->em()->getConnection()->executeStatement('UPDATE contact_group SET public_subscribe = 1');
         $crawler = $this->client->request('GET', '/organizations/'.$this->org->getId().'/public');

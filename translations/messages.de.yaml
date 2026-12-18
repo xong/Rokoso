@@ -278,6 +278,7 @@ flash:
 
 form:
     image_help: JPG, PNG, GIF oder WebP, höchstens 2 MB.
+    not_saved: 'Nicht gespeichert – bitte diese Angaben prüfen:'
     none: '– keine –'
     optional: optional
     autosave:

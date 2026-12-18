@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.29.1 – 2026-12-18
+
+### Behoben
+
+- **Einstellungen der öffentlichen Seite:** Ließ sich eine Angabe weiter oben nicht speichern (z. B. Kontaktformular ohne Postfach oder Verteiler ohne öffentlichen Verteiler), blieb die Ansicht unten beim „Speichern“ stehen und es sah aus, als hätte sich nichts getan – auch beim Design. Jetzt steht direkt über dem Knopf, was fehlt, mit Link zum Feld.
+
 ## 0.29.0 – 2026-12-18
 
 ### Neu
