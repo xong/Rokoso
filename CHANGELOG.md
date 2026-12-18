@@ -14,6 +14,7 @@ Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nut
 
 ### Neu
 
+- **Mit welcher Adresse bin ich angemeldet?** Die E-Mail-Adresse steht jetzt im Profil unter „Name und Bild“, in den Einstellungen des Forums und im Kontomenü des Forums – nur für dich sichtbar, mit Link zum Ändern.
 - **Profilbild im Forum:** In den Einstellungen des Forums kannst du ein eigenes Bild hochladen oder dein Bild von Gravatar übernehmen. Gravatar wird nur gefragt, wenn du auf den Knopf drückst; das Bild wird danach in Rokoso gespeichert.
 
 ## 0.29.1 – 2026-12-18

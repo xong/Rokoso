@@ -7,7 +7,11 @@
     {% set slug = settings.slug %}
     <div class="max-w-2xl">
         <h1 class="mb-4 text-2xl font-semibold text-slate-900">{{ 'community.preferences.title'|trans }}</h1>
-        <p class="mb-4 text-sm text-slate-600">{{ 'community.preferences.username'|trans({'%username%': viewer.member.username}) }}</p>
+        <p class="mb-4 text-sm text-slate-600">
+            {{ 'community.preferences.username'|trans({'%username%': viewer.member.username}) }}<br>
+            {{ 'community.preferences.email'|trans({'%email%': app.user.userIdentifier}) }}
+            <a href="{{ path('profile_email') }}" class="link">{{ 'community.preferences.email_change'|trans }}</a>
+        </p>
         <section class="card mb-6 p-6" aria-labelledby="avatar-title">
             <h2 id="avatar-title" class="mb-4 text-lg font-semibold text-slate-900">{{ 'community.avatar.title'|trans }}</h2>
             <div class="flex flex-wrap items-start gap-5">
