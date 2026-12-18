@@ -194,9 +194,12 @@ final class CommunityGroupTest extends AppTestCase
         ]]);
         $data['signup'][PublicGuard::STAMP] = self::getContainer()->get(PublicGuard::class)->stamp(time() - 30);
         $this->client->request('POST', $form->getUri(), $data);
+        self::assertResponseRedirects('/p/sev-test/forum/link-verschickt/registrieren');
+        $link = $this->linkFromLastMail('/p/sev-test/forum/link/');
+        $this->client->followRedirect();
         self::assertSelectorTextContains('main', 'Fast geschafft');
 
-        $crawler = $this->client->request('GET', $this->linkFromLastMail('/p/sev-test/forum/link/'));
+        $crawler = $this->client->request('GET', $link);
         $this->client->submit($crawler->selectButton('Anmeldung abschließen')->form());
         self::assertResponseRedirects($path);
         $crawler = $this->client->followRedirect();

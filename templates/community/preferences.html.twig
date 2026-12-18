@@ -16,6 +16,13 @@
             <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
         {{ form_end(form) }}
 
+        <section class="card mt-8 p-6" aria-labelledby="password-title">
+            {% set has_password = app.user.password is not empty %}
+            <h2 id="password-title" class="text-lg font-semibold text-slate-900">{{ 'community.password.title'|trans }}</h2>
+            <p class="mt-1 mb-4 text-sm text-slate-600">{{ (has_password ? 'community.password.intro_change' : 'community.password.none')|trans }}</p>
+            <a href="{{ path('community_password', {slug: slug}) }}" class="btn-secondary">{{ ux_icon('lucide:key-round', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ (has_password ? 'community.password.change' : 'community.password.set')|trans }}</a>
+        </section>
+
         {{ include('_partials/install_hint.html.twig', {push_url: path('profile_notifications')}) }}
 
         <section class="mt-8 rounded-md p-6 ring-1 ring-red-200" aria-labelledby="leave-title">

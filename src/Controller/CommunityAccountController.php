@@ -11,11 +11,13 @@ use App\Entity\User;
 use App\Enum\NotificationEmail;
 use App\Form\Community\JoinType;
 use App\Form\Community\LinkRequestType;
+use App\Form\Community\PasswordType;
 use App\Form\Community\PreferencesType;
 use App\Form\Community\SignupType;
 use App\Participation\PublicGuard;
 use App\Repository\CommunityMemberRepository;
 use App\Repository\UserRepository;
+use App\Security\SecurityLog;
 use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormError;
@@ -23,6 +25,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
@@ -64,7 +67,8 @@ final class CommunityAccountController extends AbstractCommunityController
                     'notify' => (bool) $form->get('notify')->getData(),
                 ]);
 
-                return $this->message($viewer, 'community.signup.title', 'community.signup.check_mail');
+                // redirect after POST: Turbo only follows redirects, a 200 answer would leave the form on screen
+                return $this->redirectToRoute('community_check_mail', ['slug' => $slug, 'kind' => 'registrieren']);
             }
         }
 
@@ -88,7 +92,7 @@ final class CommunityAccountController extends AbstractCommunityController
                 $links->send($viewer->settings, $user);
             }
 
-            return $this->message($viewer, 'community.login.title', 'community.login.check_mail');
+            return $this->redirectToRoute('community_check_mail', ['slug' => $slug, 'kind' => 'anmelden']);
         }
 
         return $this->forum($viewer, 'community/login.html.twig', [
@@ -97,6 +101,17 @@ final class CommunityAccountController extends AbstractCommunityController
             'last_username' => $authentication->getLastUsername(),
             'target' => $this->next($request, $viewer),
         ], $this->status($form));
+    }
+
+    /** Answer after asking for a sign-up or sign-in link (the same for known and unknown addresses). */
+    #[Route('/link-verschickt/{kind<registrieren|anmelden>}', name: 'community_check_mail', methods: ['GET'])]
+    public function checkMail(string $slug, string $kind): Response
+    {
+        $viewer = $this->context->viewer($slug);
+
+        return 'registrieren' === $kind
+            ? $this->message($viewer, 'community.signup.title', 'community.signup.check_mail')
+            : $this->message($viewer, 'community.login.title', 'community.login.check_mail');
     }
 
     /**
@@ -221,6 +236,34 @@ final class CommunityAccountController extends AbstractCommunityController
         }
 
         return $this->forum($viewer, 'community/preferences.html.twig', ['form' => $form], $this->status($form));
+    }
+
+    /**
+     * Sets or changes the password of the account, so that it can also sign in without a mail link (in the forum and in the app).
+     * Accounts from a sign-up link have none yet: they only choose a new one, being signed in by the link already.
+     */
+    #[Route('/einstellungen/passwort', name: 'community_password', methods: ['GET', 'POST'])]
+    public function password(Request $request, string $slug, UserPasswordHasherInterface $hasher, SecurityLog $log): Response
+    {
+        $viewer = $this->context->viewer($slug);
+        if (null !== $redirect = $this->needsProfile($viewer, $request)) {
+            return $redirect;
+        }
+        $user = $this->context->account();
+        \assert(null !== $user);
+        $hasPassword = '' !== $user->getPassword();
+        $form = $this->createForm(PasswordType::class, null, ['has_password' => $hasPassword]);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $user->setPassword($hasher->hashPassword($user, (string) $form->get('plainPassword')->getData()));
+            $this->em->flush();
+            $log->record($hasPassword ? 'password_changed' : 'password_set', $user);
+            $this->addFlash('success', $hasPassword ? 'community.password.changed' : 'community.password.saved');
+
+            return $this->redirectToRoute('community_preferences', ['slug' => $slug]);
+        }
+
+        return $this->forum($viewer, 'community/password.html.twig', ['form' => $form, 'has_password' => $hasPassword], $this->status($form));
     }
 
     /** Removes the forum profile: posts stay, without name (like deleting an account in Discourse). */

@@ -4,6 +4,17 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.28.1 – 2026-12-18
+
+### Neu
+
+- **Forum auf der Startseite:** Ist das Forum eingeschaltet, steht es auf der Startseite der öffentlichen Seite ganz oben – mit den neuesten Themen, die alle lesen dürfen, und Knöpfen zum Forum und zur Registrierung.
+- **Passwort fürs Forum:** Wer sich per E-Mail-Link registriert hat, kann im Forum unter „Einstellungen“ ein Passwort festlegen und sich damit auch ohne Link anmelden – im Forum und in der App.
+
+### Behoben
+
+- **Registrierung und Anmeldelink im Forum:** Nach dem Absenden erschien keine Bestätigung, obwohl die E-Mail verschickt wurde. Jetzt öffnet sich eine Seite mit dem Hinweis, im Postfach nachzusehen.
+
 ## 0.28.0 – 2026-12-18
 
 ### Neu

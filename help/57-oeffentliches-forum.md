@@ -13,12 +13,13 @@ Im Forum tauschen sich Eltern untereinander und mit euch aus. Lesen kann man je 
 3. Unter **Begrüßung und Regeln des Forums** steht, was oben im Forum erscheint, z. B. Umgangsregeln.
 4. Solange das Forum aus ist, seht nur ihr als Administratoren eine **Vorschau**. So könnt ihr Kategorien vorbereiten.
 
-Beim ersten Einschalten legt Rokoso die Kategorie **Allgemein** an.
+Beim ersten Einschalten legt Rokoso die Kategorie **Allgemein** an. Auf der Startseite der öffentlichen Seite steht das Forum dann ganz oben mit den fünf neuesten Themen, die alle lesen dürfen (keine Themen aus Kategorien nur für Angemeldete oder aus Gruppen), und Knöpfen zum Forum und zur Registrierung.
 
 ## Anmelden
 
 - **Registrieren**: E-Mail-Adresse, Benutzername (für @-Erwähnungen) und auf Wunsch ein Name. Wer sich anmeldet, bestätigt, mindestens 16 Jahre alt zu sein. Rokoso schickt einen Link, der eine Stunde lang gilt und nur einmal funktioniert.
-- **Anmelden**: Wer schon ein Profil hat, lässt sich wieder einen Link schicken oder meldet sich mit dem Rokoso-Passwort an.
+- **Anmelden**: Wer schon ein Profil hat, lässt sich wieder einen Link schicken oder meldet sich mit seinem Passwort an.
+- **Passwort festlegen**: Wer sich per Link registriert hat, hat zunächst kein Passwort. Unter **Einstellungen → Passwort festlegen** im Forum lässt es sich setzen, danach geht die Anmeldung auch direkt mit E-Mail-Adresse und Passwort – im Forum und in der App. Der Link per E-Mail bleibt möglich. Es ist dasselbe Konto für alle Foren, in denen man mitmacht.
 - Mitglieder eurer Organisation legen mit ihrem Rokoso-Konto nur noch ein Forumprofil an. Sie gelten von Anfang an als vertrauenswürdig.
 
 ## Freigabe der ersten Beiträge

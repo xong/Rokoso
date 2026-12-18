@@ -107,13 +107,15 @@ final class CommunityTest extends AppTestCase
         $this->submitPublic($crawler, 'Registrieren', ['signup' => [
             'email' => 'neu-forum@example.org', 'username' => 'neu.mama', 'name' => 'Nora Neu', 'notify' => '1', 'consent' => '1', 'adult' => '1',
         ]]);
-        self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('main', 'Fast geschafft');
+        // Turbo only follows redirects after a form, so the answer is a page of its own
+        self::assertResponseRedirects('/p/sev-test/forum/link-verschickt/registrieren');
         self::assertEmailCount(1);
+        $link = $this->linkFromLastMail('/p/sev-test/forum/link/');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('main', 'Fast geschafft');
         self::assertNull($this->em()->getRepository(User::class)->findOneBy(['email' => 'neu-forum@example.org']));
 
         // mail scanners only see a button; the POST signs in and creates account and profile
-        $link = $this->linkFromLastMail('/p/sev-test/forum/link/');
         $crawler = $this->client->request('GET', $link);
         self::assertResponseIsSuccessful();
         $this->client->submit($crawler->selectButton('Anmeldung abschließen')->form());
@@ -168,14 +170,61 @@ final class CommunityTest extends AppTestCase
         $this->submitPublic($crawler, 'Registrieren', ['signup' => [
             'email' => 'bekannt@example.org', 'username' => 'bea', 'name' => '', 'consent' => '1', 'adult' => '1',
         ]]);
-        self::assertResponseIsSuccessful();
+        self::assertResponseRedirects('/p/sev-test/forum/link-verschickt/registrieren');
+        $link = $this->linkFromLastMail('/p/sev-test/forum/link/');
+        $this->client->followRedirect();
         self::assertSelectorTextContains('main', 'Fast geschafft');
 
-        $crawler = $this->client->request('GET', $this->linkFromLastMail('/p/sev-test/forum/link/'));
+        $crawler = $this->client->request('GET', $link);
         $this->client->submit($crawler->selectButton('Anmeldung abschließen')->form());
         self::assertResponseRedirects('/p/sev-test/forum');
         self::assertCount(1, $this->em()->getRepository(User::class)->findBy(['email' => 'bekannt@example.org']));
         self::assertSame(1, $this->em()->getRepository(CommunityMember::class)->count(['username' => 'bea']));
+    }
+
+    public function testSignInByLinkAndSetAPassword(): void
+    {
+        $user = $this->createUser('link@example.org', 'Lena Link');
+        $user->setPassword('');
+        $this->member($user, 'lena');
+
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/anmelden');
+        self::assertResponseIsSuccessful();
+        $this->submitPublic($crawler, 'Link schicken', ['link_request' => ['email' => 'link@example.org']]);
+        self::assertResponseRedirects('/p/sev-test/forum/link-verschickt/anmelden');
+        self::assertEmailCount(1);
+        $link = $this->linkFromLastMail('/p/sev-test/forum/link/');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('main', 'Anmeldelink');
+
+        $crawler = $this->client->request('GET', $link);
+        $this->client->submit($crawler->selectButton('Jetzt anmelden')->form());
+        self::assertResponseRedirects('/p/sev-test/forum');
+
+        // without a password so far: only a new one, no current one
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/einstellungen');
+        self::assertSelectorTextContains('main', 'Passwort festlegen');
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/einstellungen/passwort');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('input[name="forum_password[currentPassword]"]');
+        $this->client->submit($crawler->selectButton('Passwort festlegen')->form([
+            'forum_password[plainPassword][first]' => 'lena-neues-passwort',
+            'forum_password[plainPassword][second]' => 'lena-neues-passwort',
+        ]));
+        self::assertResponseRedirects('/p/sev-test/forum/einstellungen');
+        $this->em()->clear();
+        $user = $this->em()->getRepository(User::class)->findOneBy(['email' => 'link@example.org']);
+        self::assertNotNull($user);
+        self::assertTrue(self::getContainer()->get('security.user_password_hasher')->isPasswordValid($user, 'lena-neues-passwort'));
+
+        // changing it later needs the current one
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/einstellungen/passwort');
+        $this->client->submit($crawler->selectButton('Passwort ändern')->form([
+            'forum_password[currentPassword]' => 'falsch-falsch',
+            'forum_password[plainPassword][first]' => 'noch-ein-passwort',
+            'forum_password[plainPassword][second]' => 'noch-ein-passwort',
+        ]));
+        self::assertResponseStatusCodeSame(422);
     }
 
     public function testForumIsOnlyVisibleWhenEnabled(): void
@@ -213,8 +262,19 @@ final class CommunityTest extends AppTestCase
         self::assertNotNull($topic);
         $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
         self::assertResponseIsSuccessful();
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/thema/neu');
+        $this->client->submit($crawler->selectButton('Thema eröffnen')->form([
+            'topic[category]' => (string) $this->category->getId(),
+            'topic[title]' => 'Für alle sichtbar',
+            'topic[body]' => 'Das dürfen alle lesen.',
+        ]));
+        self::assertResponseRedirects();
 
         $this->client->restart();
+        // the start page of the public page shows the latest public topics
+        $this->client->request('GET', '/p/sev-test');
+        self::assertSelectorTextContains('#forum', 'Für alle sichtbar');
+        self::assertSelectorTextNotContains('#forum', 'Nur für Angemeldete');
         $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
         self::assertResponseStatusCodeSame(404);
         $this->client->request('GET', '/p/sev-test/forum');

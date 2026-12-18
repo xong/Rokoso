@@ -12,6 +12,37 @@
     {% endif %}
 
     <div class="space-y-10">
+        {# Forum zuerst: neueste Themen, wie sie Besucher:innen ohne Konto sehen (keine geschlossenen Bereiche) #}
+        {% if sections.forum is defined %}
+            {% set target = embed ? 'target="_top"' : '' %}
+            <section id="forum" aria-labelledby="forum-heading" class="scroll-mt-6">
+                <h2 id="forum-heading" class="mb-1 text-lg font-semibold">{{ 'community.title'|trans }}</h2>
+                <p class="mb-3 text-slate-600">{{ 'community.home_intro'|trans({'%name%': settings.organization.name}) }}</p>
+                {% if topics is not empty %}
+                    <ul role="list" class="card mb-4 divide-y divide-slate-100">
+                        {% for t in topics %}
+                            <li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+                                <a href="{{ path('community_topic', {slug: settings.slug, id: t.id}) }}" class="link min-w-0 flex-1 font-medium" {{ target|raw }}>{{ t.title }}</a>
+                                <span class="flex items-center gap-3 text-xs text-slate-500">
+                                    <span class="inline-flex items-center gap-1.5"><span class="size-2.5 shrink-0 rounded-sm" style="background-color: {{ t.category.color }}" aria-hidden="true"></span>{{ t.category.name }}</span>
+                                    <span class="inline-flex items-center gap-1" title="{{ 'community.home_replies'|trans({'%count%': t.replyCount}) }}">{{ ux_icon('lucide:message-circle', {class: 'size-3.5', 'aria-hidden': 'true'}) }}<span class="sr-only">{{ 'community.home_replies'|trans({'%count%': t.replyCount}) }}</span><span aria-hidden="true">{{ t.replyCount }}</span></span>
+                                    <time datetime="{{ t.lastPostAt|date('c') }}" title="{{ t.lastPostAt|date('d.m.Y H:i', 'Europe/Berlin') }}">{{ t.lastPostAt|short_date }}</time>
+                                </span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="mb-4 text-sm text-slate-500">{{ 'community.home_empty'|trans }}</p>
+                {% endif %}
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ path('community_index', {slug: settings.slug}) }}" class="btn-primary" {{ target|raw }}>{{ ux_icon('lucide:messages-square', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.home_open'|trans }}</a>
+                    {% if settings.forumSignup and not app.user %}
+                        <a href="{{ path('community_signup', {slug: settings.slug}) }}" class="btn-secondary" {{ target|raw }}>{{ 'community.signup.button'|trans }}</a>
+                    {% endif %}
+                </div>
+            </section>
+        {% endif %}
+
         {% if sections.events is defined %}
             <section id="events" aria-labelledby="events-heading" class="scroll-mt-6">
                 <h2 id="events-heading" class="mb-3 text-lg font-semibold">{{ 'public.home.events'|trans }}</h2>
@@ -78,12 +109,5 @@
             </section>
         {% endif %}
 
-        {% if settings.offers('forum') %}
-            <section aria-labelledby="forum-heading">
-                <h2 id="forum-heading" class="mb-1 text-lg font-semibold">{{ 'community.title'|trans }}</h2>
-                <p class="mb-4 text-slate-600">{{ 'community.home_intro'|trans({'%name%': settings.organization.name}) }}</p>
-                <a href="{{ path('community_index', {slug: settings.slug}) }}" class="btn-secondary" {% if embed %}target="_top"{% endif %}>{{ ux_icon('lucide:messages-square', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.home_open'|trans }}</a>
-            </section>
-        {% endif %}
     </div>
 {% endblock %}

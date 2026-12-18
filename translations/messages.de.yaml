@@ -111,6 +111,7 @@ security_log:
         logout_everywhere: Überall abgemeldet
         password_changed: Passwort geändert
         password_reset: Passwort zurückgesetzt
+        password_set: Passwort festgelegt
         email_changed: E-Mail-Adresse geändert
         data_exported: Daten exportiert
         account_deleted: Konto gelöscht
@@ -2460,8 +2461,10 @@ community:
         topic_deleted: 'Thema gelöscht.'
         topic_moved: 'Thema verschoben.'
         topic_restored: 'Thema wiederhergestellt.'
+    home_empty: 'Noch keine Themen – starte das erste Gespräch.'
     home_intro: 'Im Forum von %name% kannst du Fragen stellen und dich mit anderen austauschen.'
     home_open: 'Zum Forum'
+    home_replies: '{0}Keine Antworten|{1}Eine Antwort|]1,Inf[%count% Antworten'
     keys:
         bookmark: 'Lesezeichen setzen'
         escape: 'Auswahl oder Dialog schließen'
@@ -2736,6 +2739,15 @@ community:
         reply: 'Antworten'
         restore: 'Wiederherstellen'
         unhide: 'Wieder einblenden'
+    password:
+        change: 'Passwort ändern'
+        changed: 'Dein Passwort wurde geändert.'
+        intro_change: 'Mit deinem Passwort meldest du dich im Forum und in der App an. Den Anmeldelink per E-Mail kannst du weiter nutzen.'
+        intro_set: 'Bisher meldest du dich per Link aus einer E-Mail an. Mit einem Passwort geht das auch direkt – im Forum und in der App, auf jedem Gerät. Der Anmeldelink bleibt trotzdem möglich.'
+        none: 'Du hast noch kein Passwort und meldest dich per Link aus einer E-Mail an.'
+        set: 'Passwort festlegen'
+        saved: 'Dein Passwort ist gespeichert. Du kannst dich jetzt auch damit anmelden.'
+        title: 'Passwort'
     preferences:
         title: 'Einstellungen'
         username: 'Dein Nutzername: @%username%'
