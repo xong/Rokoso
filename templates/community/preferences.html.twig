@@ -1,4 +1,5 @@
 {% extends 'community/_base.html.twig' %}
+{% import 'community/_macros.html.twig' as forum_ui %}
 
 {% block page_title %}{{ 'community.preferences.title'|trans }}{% endblock %}
 
@@ -7,6 +8,28 @@
     <div class="max-w-2xl">
         <h1 class="mb-4 text-2xl font-semibold text-slate-900">{{ 'community.preferences.title'|trans }}</h1>
         <p class="mb-4 text-sm text-slate-600">{{ 'community.preferences.username'|trans({'%username%': viewer.member.username}) }}</p>
+        <section class="card mb-6 p-6" aria-labelledby="avatar-title">
+            <h2 id="avatar-title" class="mb-4 text-lg font-semibold text-slate-900">{{ 'community.avatar.title'|trans }}</h2>
+            <div class="flex flex-wrap items-start gap-5">
+                {{ forum_ui.avatar(viewer.member, 'size-20 text-xl') }}
+                <div class="min-w-0 flex-1 space-y-4">
+                    {{ form_start(avatar_form) }}
+                        {{ form_row(avatar_form.file, {row_attr: {class: 'mb-2'}}) }}
+                        {{ form_rest(avatar_form) }}
+                        <button type="submit" class="btn-secondary">{{ ux_icon('lucide:upload', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.avatar.upload'|trans }}</button>
+                    {{ form_end(avatar_form) }}
+                    <form method="post" action="{{ path('community_avatar', {slug: slug}) }}" class="-ml-3 flex flex-wrap gap-2">
+                        <input type="hidden" name="_token" value="{{ csrf_token('community-avatar') }}">
+                        <button type="submit" name="action" value="gravatar" class="btn-ghost">{{ ux_icon('lucide:user-round', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.avatar.gravatar'|trans }}</button>
+                        {% if viewer.member.avatar %}
+                            <button type="submit" name="action" value="remove" class="btn-ghost">{{ ux_icon('lucide:trash-2', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.avatar.remove'|trans }}</button>
+                        {% endif %}
+                    </form>
+                    <p class="text-xs text-slate-500">{{ 'community.avatar.gravatar_help'|trans }}</p>
+                </div>
+            </div>
+        </section>
+
         {{ form_start(form, {attr: {class: 'card p-6'}}) }}
             {{ form_errors(form) }}
             {{ form_row(form.name) }}

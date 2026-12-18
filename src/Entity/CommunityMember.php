@@ -44,6 +44,10 @@ class CommunityMember
     #[Assert\Length(max: 1000)]
     private ?string $bio = null;
 
+    /** Picture of this forum profile (path below public/, see ImageUploader); null = initials */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $avatar = null;
+
     /** 0 = new (posts are reviewed), 1 = trusted */
     #[ORM\Column(type: 'smallint')]
     private int $trustLevel = 0;
@@ -157,6 +161,18 @@ class CommunityMember
     public function setBio(?string $bio): static
     {
         $this->bio = null === $bio || '' === trim($bio) ? null : trim($bio);
+
+        return $this;
+    }
+
+    public function getAvatar(): ?string
+    {
+        return $this->avatar;
+    }
+
+    public function setAvatar(?string $avatar): static
+    {
+        $this->avatar = $avatar;
 
         return $this;
     }
@@ -308,6 +324,7 @@ class CommunityMember
         $this->username = 'geloescht'.$this->id;
         $this->name = null;
         $this->bio = null;
+        $this->avatar = null;
         $this->moderator = false;
         $this->email = NotificationEmail::Off;
 

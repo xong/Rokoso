@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Community\CommunityLoginLinks;
+use App\Community\Gravatar;
 use App\Community\Viewer;
 use App\Entity\CommunityMember;
 use App\Entity\User;
 use App\Enum\NotificationEmail;
+use App\Form\Community\AvatarType;
 use App\Form\Community\JoinType;
 use App\Form\Community\LinkRequestType;
 use App\Form\Community\PasswordType;
@@ -18,10 +20,12 @@ use App\Participation\PublicGuard;
 use App\Repository\CommunityMemberRepository;
 use App\Repository\UserRepository;
 use App\Security\SecurityLog;
+use App\Service\ImageUploader;
 use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
@@ -235,7 +239,65 @@ final class CommunityAccountController extends AbstractCommunityController
             $this->em->refresh($member);
         }
 
-        return $this->forum($viewer, 'community/preferences.html.twig', ['form' => $form], $this->status($form));
+        return $this->forum($viewer, 'community/preferences.html.twig', [
+            'form' => $form,
+            'avatar_form' => $this->createForm(AvatarType::class, null, ['action' => $this->generateUrl('community_avatar', ['slug' => $slug])]),
+        ], $this->status($form));
+    }
+
+    /**
+     * Picture of the forum profile: upload, remove (action=remove) or take over from Gravatar (action=gravatar,
+     * only on request – Gravatar learns the hash of the address, visitors never load anything from there).
+     */
+    #[Route('/einstellungen/bild', name: 'community_avatar', methods: ['POST'])]
+    public function avatar(Request $request, string $slug, ImageUploader $images, Gravatar $gravatar): Response
+    {
+        $viewer = $this->context->viewer($slug);
+        if (null !== $redirect = $this->needsProfile($viewer, $request)) {
+            return $redirect;
+        }
+        $member = $viewer->member;
+        \assert(null !== $member);
+        $back = $this->redirectToRoute('community_preferences', ['slug' => $slug]);
+        $action = $request->request->getString('action');
+
+        if ('remove' === $action || 'gravatar' === $action) {
+            $this->checkToken($request, 'community-avatar');
+            if ('remove' === $action) {
+                $images->remove($member->getAvatar());
+                $member->setAvatar(null);
+                $this->addFlash('success', 'community.avatar.removed');
+            } else {
+                $path = $gravatar->import($member->getUser()->getEmail(), 'avatars', $member->getAvatar());
+                if (null === $path) {
+                    $this->addFlash('error', 'community.avatar.gravatar_none');
+
+                    return $back;
+                }
+                $member->setAvatar($path);
+                $this->addFlash('success', 'community.avatar.saved');
+            }
+            $this->em->flush();
+
+            return $back;
+        }
+
+        $form = $this->createForm(AvatarType::class);
+        $form->handleRequest($request);
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            $errors = $form->getErrors(true);
+            $error = \count($errors) > 0 ? $errors[0] : null;
+            $this->addFlash('error', $error instanceof FormError ? $error->getMessage() : 'community.avatar.missing');
+
+            return $back;
+        }
+        $file = $form->get('file')->getData();
+        \assert($file instanceof UploadedFile);
+        $member->setAvatar($images->store($file, 'avatars', $member->getAvatar()));
+        $this->em->flush();
+        $this->addFlash('success', 'community.avatar.saved');
+
+        return $back;
     }
 
     /**

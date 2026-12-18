@@ -34,6 +34,20 @@ final readonly class ImageUploader
         return 'uploads/'.$folder.'/'.$name;
     }
 
+    /**
+     * Stores image data fetched by the server (e.g. from Gravatar).
+     *
+     * @return string public path relative to the web root
+     */
+    public function storeContent(string $content, string $extension, string $folder, ?string $replaces = null): string
+    {
+        $name = bin2hex(random_bytes(16)).'.'.$extension;
+        $this->filesystem->dumpFile($this->uploadDir.'/'.$folder.'/'.$name, $content);
+        $this->remove($replaces);
+
+        return 'uploads/'.$folder.'/'.$name;
+    }
+
     public function remove(?string $path): void
     {
         if (null === $path || !str_starts_with($path, 'uploads/')) {

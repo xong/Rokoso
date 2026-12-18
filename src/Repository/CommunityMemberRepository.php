@@ -9,6 +9,7 @@ use App\Entity\CommunityMember;
 use App\Entity\CommunityTopic;
 use App\Entity\Organization;
 use App\Entity\User;
+use App\Service\ImageUploader;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -17,7 +18,7 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class CommunityMemberRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(ManagerRegistry $registry, private readonly ImageUploader $images)
     {
         parent::__construct($registry, CommunityMember::class);
     }
@@ -50,6 +51,7 @@ class CommunityMemberRepository extends ServiceEntityRepository
         foreach (['CommunityBookmark', 'CommunityNotification', 'CommunityTopicUser', 'CommunityGroupMember'] as $entity) {
             $em->createQuery('DELETE FROM App\Entity\\'.$entity.' x WHERE x.member = :member')->setParameter('member', $member)->execute();
         }
+        $this->images->remove($member->getAvatar());
         $member->anonymize();
         foreach ($groups as $group) {
             $em->getRepository(CommunityGroup::class)->refreshCount($group);

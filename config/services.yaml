@@ -33,6 +33,11 @@ when@test:
         App\Tests\Fake\FakePushGateway:
             public: true
         App\Notification\PushGateway: '@App\Tests\Fake\FakePushGateway'
+        App\Tests\Fake\FakeGravatarClient: ~
+        App\Community\Gravatar:
+            autowire: true
+            arguments:
+                $client: '@App\Tests\Fake\FakeGravatarClient'
         App\Service\FileStorage:
             arguments:
                 $baseDir: '%kernel.project_dir%/var/storage/test/files'

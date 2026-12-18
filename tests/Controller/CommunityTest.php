@@ -22,8 +22,10 @@ use App\Participation\PublicGuard;
 use App\Repository\CommunityMemberRepository;
 use App\Security\AccountDeleter;
 use App\Tests\AppTestCase;
+use App\Tests\Fake\FakeGravatarClient;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\DomCrawler\Field\FileFormField;
 
 /**
  * Public forum: sign-up by mail link, review of first posts, visibility per category,
@@ -284,6 +286,68 @@ final class CommunityTest extends AppTestCase
         self::assertResponseIsSuccessful();
         $this->client->request('GET', '/foren');
         self::assertSelectorTextNotContains('main', 'Selbst in einer Elternvertretung aktiv?');
+    }
+
+    public function testProfilePictureUploadGravatarAndRemove(): void
+    {
+        $user = $this->createUser('bild@example.org', 'Bea Bild');
+        $this->member($user, 'bea');
+        $this->login($user);
+        FakeGravatarClient::clear();
+        $image = imagecreatetruecolor(4, 4);
+        \assert(false !== $image);
+        ob_start();
+        imagepng($image);
+        $png = (string) ob_get_clean();
+        $file = tempnam(sys_get_temp_dir(), 'avatar').'.png';
+        file_put_contents($file, $png);
+        $public = self::getContainer()->getParameter('kernel.project_dir').'/public/';
+        $avatar = function (): ?string {
+            $this->em()->clear();
+
+            return $this->em()->getRepository(CommunityMember::class)->findOneBy(['username' => 'bea'])?->getAvatar();
+        };
+
+        // upload: the picture appears instead of the initials
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/einstellungen');
+        $form = $crawler->selectButton('Hochladen')->form();
+        $field = $form['forum_avatar[file]'];
+        \assert($field instanceof FileFormField);
+        $field->upload($file);
+        $this->client->submit($form);
+        self::assertResponseRedirects('/p/sev-test/forum/einstellungen');
+        $uploaded = $avatar();
+        self::assertNotNull($uploaded);
+        self::assertFileExists($public.$uploaded);
+        $this->client->request('GET', '/p/sev-test/forum/u/bea');
+        self::assertSelectorExists('main img[src*="/'.$uploaded.'"]');
+
+        // Gravatar only on request, with the hash of the address; nothing there = nothing changes
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/einstellungen');
+        self::assertNull(FakeGravatarClient::lastUrl());
+        $this->client->submit($crawler->selectButton('Bild von Gravatar übernehmen')->form());
+        self::assertResponseRedirects('/p/sev-test/forum/einstellungen');
+        $url = FakeGravatarClient::lastUrl();
+        self::assertNotNull($url);
+        self::assertStringContainsString(hash('sha256', 'bild@example.org'), $url);
+        self::assertStringNotContainsString('bild@example.org', $url);
+        self::assertSame($uploaded, $avatar());
+
+        FakeGravatarClient::$picture = $png;
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/einstellungen');
+        $this->client->submit($crawler->selectButton('Bild von Gravatar übernehmen')->form());
+        $imported = $avatar();
+        self::assertNotNull($imported);
+        self::assertNotSame($uploaded, $imported);
+        self::assertFileDoesNotExist($public.$uploaded);
+        self::assertFileExists($public.$imported);
+
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/einstellungen');
+        $this->client->submit($crawler->selectButton('Bild entfernen')->form());
+        self::assertNull($avatar());
+        self::assertFileDoesNotExist($public.$imported);
+        unlink($file);
+        FakeGravatarClient::clear();
     }
 
     public function testForumIsOnlyVisibleWhenEnabled(): void

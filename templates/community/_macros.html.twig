@@ -1,9 +1,9 @@
 {# Bausteine des öffentlichen Forums. Einbinden mit {% import 'community/_macros.html.twig' as forum_ui %} #}
 
-{# Rundes Bild mit Initialen in fester Farbe je Benutzername; gelöschte Profile grau #}
+{# Rundes Bild des Forumprofils, sonst Initialen in fester Farbe je Benutzername; gelöschte Profile grau #}
 {% macro avatar(member, size = 'size-9 text-xs') %}
     {% if member and not member.deleted %}
-        <twig:Avatar :name="member.displayName" :color="community_color(member.username)" :size="size" />
+        <twig:Avatar :name="member.displayName" :image="member.avatar" :color="community_color(member.username)" :size="size" />
     {% else %}
         <span class="avatar {{ size }}" aria-hidden="true">?</span>
     {% endif %}

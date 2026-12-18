@@ -39,6 +39,8 @@ survey:
     options_required: Auswahlfragen brauchen mindestens zwei Antwortmöglichkeiten.
     answer_required: Bitte beantworte diese Frage.
 community:
+    avatar:
+        missing: 'Bitte wähle ein Bild aus.'
     username_invalid: '3–20 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Binde- und Unterstrich, am Anfang und Ende ein Buchstabe oder eine Ziffer.'
     username_taken: 'Dieser Nutzername ist schon vergeben.'
     field:

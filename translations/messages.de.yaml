@@ -2367,6 +2367,17 @@ community:
         public: 'Öffentlich – alle können lesen'
         members: 'Nur angemeldete Forenmitglieder'
         group: 'Geschlossene Gruppe – nur Mitglieder der Gruppe'
+    avatar:
+        file: 'Bild hochladen'
+        gravatar: 'Bild von Gravatar übernehmen'
+        gravatar_help: 'Gravatar ist ein Dienst, der Bilder zu E-Mail-Adressen bereitstellt. Rokoso fragt dort nur, wenn du auf den Knopf drückst, und schickt dafür eine Prüfsumme (Hash) deiner Adresse, nicht die Adresse selbst. Das Bild wird hier gespeichert, Besucher:innen laden nichts von Gravatar.'
+        missing: 'Bitte wähle ein Bild aus.'
+        gravatar_none: 'Bei Gravatar gibt es zu deiner E-Mail-Adresse kein Bild – oder Gravatar war gerade nicht erreichbar.'
+        removed: 'Bild entfernt.'
+        remove: 'Bild entfernen'
+        saved: 'Bild gespeichert.'
+        title: 'Profilbild'
+        upload: 'Hochladen'
     back: 'Zurück zum Forum'
     badge:
         moderator: 'Moderation'

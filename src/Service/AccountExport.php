@@ -70,6 +70,7 @@ final readonly class AccountExport
                 'username' => $m->getUsername(),
                 'name' => $m->getName(),
                 'bio' => $m->getBio(),
+                'avatar' => $m->getAvatar(),
                 'email' => $m->getEmail()->value,
                 'since' => self::date($m->getCreatedAt()),
                 'groups' => array_map(static fn (CommunityGroupMember $g): array => [

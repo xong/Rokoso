@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.30.0 – 2026-12-18
+
+### Neu
+
+- **Profilbild im Forum:** In den Einstellungen des Forums kannst du ein eigenes Bild hochladen oder dein Bild von Gravatar übernehmen. Gravatar wird nur gefragt, wenn du auf den Knopf drückst; das Bild wird danach in Rokoso gespeichert.
+
 ## 0.29.1 – 2026-12-18
 
 ### Behoben
