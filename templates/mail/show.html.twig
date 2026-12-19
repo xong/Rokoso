@@ -2,6 +2,7 @@
 {% import '_partials/ui.html.twig' as ui %}
 
 {% set has_detail = true %}
+{% set detail_title_wrap = true %}
 {# Filter und Seite der Liste reisen mit, damit Aktionen dorthin zurückführen #}
 {% set action_fields = {folder: folder} %}
 {% for key, value in filter.params %}{% set action_fields = action_fields|merge({('params[' ~ key ~ ']'): value}) %}{% endfor %}
@@ -12,7 +13,7 @@
 {% block detail_actions %}
     {% block message_actions %}
         {% if not message.trashed and not message.spam %}
-            <a href="{{ path(message.internal ? 'mail_message_new' : 'mail_compose', {reply: message.id}) }}" class="btn-icon" aria-label="{{ 'mail.reply'|trans }}" title="{{ 'mail.reply'|trans }}">{{ ux_icon('lucide:reply', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
+            <a href="{{ path(message.internal ? 'mail_message_new' : 'mail_compose', {reply: message.id}) }}" class="btn-icon xl:flex xl:w-auto xl:gap-1.5 xl:px-2.5 xl:text-sm" aria-label="{{ 'mail.reply'|trans }}" title="{{ 'mail.reply'|trans }}">{{ ux_icon('lucide:reply', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="hidden xl:inline" aria-hidden="true">{{ 'mail.reply'|trans }}</span></a>
             {% if not message.internal %}
                 <a href="{{ path('mail_compose', {reply: message.id, all: 1}) }}" class="btn-icon" aria-label="{{ 'mail.reply_all'|trans }}" title="{{ 'mail.reply_all'|trans }}">{{ ux_icon('lucide:reply-all', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
                 <a href="{{ path('mail_compose', {forward: message.id}) }}" class="btn-icon" aria-label="{{ 'mail.forward'|trans }}" title="{{ 'mail.forward'|trans }}">{{ ux_icon('lucide:forward', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
@@ -21,7 +22,7 @@
         {% if not message.trashed and not message.spam %}
             {% set done_for_me = message.done or (state and state.done) %}
             {{ ui.post_button(path('mail_action'), 'mail-action', done_for_me ? 'mail.reopen' : 'mail.done',
-                {class: 'btn-icon hover:text-emerald-600', icon: done_for_me ? 'lucide:rotate-ccw' : 'lucide:check', icon_only: true,
+                {class: 'btn-icon hover:text-emerald-600 xl:flex xl:w-auto xl:gap-1.5 xl:px-2.5 xl:text-sm', icon: done_for_me ? 'lucide:rotate-ccw' : 'lucide:check', icon_only: true, label_class: 'hidden xl:inline',
                  fields: action_fields|merge({action: done_for_me ? 'reopen' : 'done', 'ids[]': message.id, return: done_for_me ? 'message' : 'list'})}) }}
             {% if not message.done %}
                 {{ ui.post_button(path('mail_action'), 'mail-action', 'mail.done_all',
@@ -164,7 +165,10 @@
                         <span class="badge bg-sky-50 text-sky-700">{{ ux_icon('lucide:circle-dot', {class: 'size-3', 'aria-hidden': 'true'}) }}{{ 'mail.open'|trans }}</span>
                     {% endif %}
                 </div>
-                {{ include('mail/_pickers.html.twig') }}
+                {# Direktnachrichten an Personen: keine Projekte/Verantwortlichen (gehören keiner Organisation) #}
+                {% if message.organization %}
+                    {{ include('mail/_pickers.html.twig') }}
+                {% endif %}
             </div>
 
             {# Inhalt: HTML oder Text #}

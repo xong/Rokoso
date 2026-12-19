@@ -124,11 +124,11 @@
                                 <h4 class="min-w-0 flex-1 font-semibold">{{ 'meeting.agenda.number'|trans({'%n%': loop.index}) }}: {{ item.title }}</h4>
                                 {% if can_manage %}
                                     <div class="flex shrink-0">
-                                        {% if not loop.first %}{{ ui.post_button(path('meeting_agenda_move', {id: item.id}), 'meeting-agenda', 'meeting.agenda.move_up'|trans({'%title%': item.title}), {class: 'btn-icon', icon: 'lucide:arrow-up', icon_only: true, fields: {direction: 'up'}}) }}{% endif %}
-                                        {% if not loop.last %}{{ ui.post_button(path('meeting_agenda_move', {id: item.id}), 'meeting-agenda', 'meeting.agenda.move_down'|trans({'%title%': item.title}), {class: 'btn-icon', icon: 'lucide:arrow-down', icon_only: true, fields: {direction: 'down'}}) }}{% endif %}
+                                        {% if not loop.first %}{{ ui.post_button(path('meeting_agenda_move', {id: item.id}), 'meeting-agenda', 'meeting.agenda.move_up', {label_params: {'%title%': item.title}, class: 'btn-icon', icon: 'lucide:arrow-up', icon_only: true, fields: {direction: 'up'}}) }}{% endif %}
+                                        {% if not loop.last %}{{ ui.post_button(path('meeting_agenda_move', {id: item.id}), 'meeting-agenda', 'meeting.agenda.move_down', {label_params: {'%title%': item.title}, class: 'btn-icon', icon: 'lucide:arrow-down', icon_only: true, fields: {direction: 'down'}}) }}{% endif %}
                                         <a href="{{ path('meeting_agenda_edit', {id: item.id}) }}" class="btn-icon" aria-label="{{ 'meeting.agenda.edit_named'|trans({'%title%': item.title}) }}" title="{{ 'action.edit'|trans }}">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
-                                        {{ ui.post_button(path('meeting_agenda_delete', {id: item.id}), 'meeting-agenda', 'meeting.agenda.delete_named'|trans({'%title%': item.title}),
-                                            {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'meeting.agenda.delete_confirm'}) }}
+                                        {{ ui.post_button(path('meeting_agenda_delete', {id: item.id}), 'meeting-agenda', 'meeting.agenda.delete_named',
+                                            {label_params: {'%title%': item.title}, class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'meeting.agenda.delete_confirm'}) }}
                                     </div>
                                 {% endif %}
                             </div>

@@ -3,6 +3,23 @@
 {% block detail_title %}{{ 'nav.meetings'|trans }}{% endblock %}
 
 {% block detail %}
+    {# next upcoming meeting right away instead of an empty column #}
+    {% set next = not past ? meetings|first : null %}
+    {% if next %}
+        <section aria-labelledby="next-meeting" class="mx-auto max-w-xl p-6 pb-0">
+            <div class="card p-4">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ 'meeting.next'|trans }}</p>
+                <h2 id="next-meeting" class="mt-1 text-lg font-semibold">{{ next.title }}</h2>
+                <p class="mt-1 text-sm text-slate-600">
+                    <time datetime="{{ next.startsAt|date('c') }}">{{ next.startsAt|date('d.m.Y H:i') }}</time>
+                    {% if next.location %} · {{ next.location }}{% endif %}
+                    · {{ next.organization.name }} · {{ next.status.label|trans }}
+                </p>
+                <p class="mt-1 text-sm text-slate-600">{{ 'meeting.agenda_count'|trans({'%count%': next.agendaItems|length}) }}</p>
+                <a href="{{ path('meeting_show', {id: next.id}) }}" class="btn-primary mt-3">{{ 'meeting.open'|trans }}</a>
+            </div>
+        </section>
+    {% endif %}
     <div class="mx-auto max-w-xl p-6 text-center text-slate-600">
         {{ ux_icon('lucide:presentation', {class: 'mx-auto mb-3 size-10 text-slate-300', 'aria-hidden': 'true'}) }}
         <p class="mb-4">{{ 'meeting.intro'|trans }}</p>

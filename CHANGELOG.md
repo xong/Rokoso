@@ -4,6 +4,26 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.33.0 – 2026-12-19
+
+### Neu
+
+- **Wöchentliche Übersicht:** Unter Profil → Benachrichtigungen gibt es „Wöchentlich“: montags früh eine E-Mail mit allem Ungelesenen und dem, was in der Woche ansteht – Termine, Sitzungen, eigene Aufgaben mit Frist und Abstimmungen, bei denen die eigene Stimme fehlt.
+- **Nächste Sitzung auf einen Blick:** Über der Sitzungsliste steht die nächste Sitzung mit Datum, Ort und Zahl der Tagesordnungspunkte.
+- **Posteingang mit Überblick:** Oben im Eingang steht, wie viele E-Mails offen, ungelesen und noch ohne Verantwortliche sind – ein Klick filtert danach.
+
+### Verbessert
+
+- **Datum bei kommenden Terminen:** Listen zeigen bei Terminen und Fristen in der Zukunft jetzt immer den Tag („Morgen 19:30“, „Do 18:00“, „29.12. 19:00“) statt nur der Uhrzeit.
+- **E-Mail auf dem Smartphone:** Der Betreff hat eine eigene Zeile und wird nicht mehr abgeschnitten; auf großen Bildschirmen sind „Antworten“ und „Erledigt“ beschriftet.
+- **Heute:** Leere Kacheln rutschen nach hinten, damit oben steht, was zu tun ist.
+- **Aufgaben filtern** wirkt sofort, ohne Knopf.
+- **Wochenansicht:** Kurze Termine zeigen Uhrzeit und Titel in einer Zeile.
+- **Öffentliches Forum auf dem Smartphone:** Die Seitennavigation ist in einem Menü „Seiten“ zusammengefasst, die Reiter des Forums zeigen, dass sie seitlich weitergehen.
+- **Direktnachrichten** zeigen keine Projekt- und Verantwortlichen-Auswahl mehr, die dort nicht passt.
+- **Internes Forum** heißt im Menü so, damit es nicht mit den öffentlichen Foren verwechselt wird.
+- Einzelne Knöpfe zeigten ihren Text doppelt übersetzt bzw. als Schlüssel – behoben.
+
 ## 0.32.0 – 2026-12-19
 
 ### Neu

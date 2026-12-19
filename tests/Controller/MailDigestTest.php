@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use App\Entity\CalendarItem;
 use App\Entity\MailAccount;
+use App\Entity\Meeting;
 use App\Entity\Message;
 use App\Entity\Organization;
 use App\Entity\User;
+use App\Enum\CalendarItemType;
 use App\Enum\NotificationEmail;
 use App\Enum\NotificationType;
 use App\Enum\OrganizationRole;
@@ -139,6 +142,44 @@ final class MailDigestTest extends AppTestCase
         $text = (string) $mails[0]->getTextBody();
         self::assertStringContainsString('Protokoll', $text);
         self::assertStringContainsString('Frage zur Anmeldung', $text);
+    }
+
+    public function testWeeklyModeSendsTheWeekAheadOnMondays(): void
+    {
+        $monday = new \DateTimeImmutable('monday next week');
+        $this->member->setNotificationEmail(NotificationEmail::Weekly);
+        $event = (new CalendarItem($this->admin))->setTitle('Elternabend Kita Sonnenschein')->setOrganization($this->org)
+            ->setStartsAt($monday->modify('+2 days 19:30'))->addParticipant($this->member);
+        $later = (new CalendarItem($this->admin))->setTitle('Termin in zwei Wochen')->setOrganization($this->org)
+            ->setStartsAt($monday->modify('+14 days 19:30'));
+        $task = (new CalendarItem($this->admin))->setType(CalendarItemType::Task)->setTitle('Protokoll verschicken')
+            ->setOrganization($this->org)->setStartsAt($monday->modify('+3 days 12:00'))->addAssignee($this->member);
+        $meeting = (new Meeting($this->org, $this->admin))->setTitle('Vorstandssitzung')->setStartsAt($monday->modify('+1 day 18:00'));
+        foreach ([$event, $later, $task, $meeting] as $entity) {
+            $this->em()->persist($entity);
+        }
+        $this->em()->flush();
+
+        // not on Sunday and not before 7 o'clock
+        $this->notify($monday->modify('-1 day 9:00')->format('Y-m-d H:i'));
+        $this->notify($monday->setTime(6, 30)->format('Y-m-d H:i'));
+        self::assertSame([], $this->mailsTo($this->member->getEmail()));
+
+        $this->notify($monday->setTime(7, 15)->format('Y-m-d H:i'));
+        $mails = $this->mailsTo($this->member->getEmail());
+        self::assertCount(1, $mails);
+        self::assertSame('Rokoso: deine Woche', $mails[0]->getSubject());
+        $text = (string) $mails[0]->getTextBody();
+        self::assertStringContainsString('Elternabend Kita Sonnenschein (Mittwoch, '.$monday->modify('+2 days')->format('d.m.').' 19:30)', $text);
+        self::assertStringContainsString('Protokoll verschicken (bis Donnerstag', $text);
+        self::assertStringContainsString('Vorstandssitzung', $text);
+        self::assertStringNotContainsString('Termin in zwei Wochen', $text);
+
+        // once a week
+        $this->notify($monday->modify('+1 day 8:00')->format('Y-m-d H:i'));
+        self::assertCount(1, $this->mailsTo($this->member->getEmail()));
+        // forum profiles keep instant/daily/off only
+        self::assertNotContains(NotificationEmail::Weekly, NotificationEmail::forumCases());
     }
 
     public function testSettingAndUnsubscribe(): void

@@ -39,10 +39,11 @@ final readonly class NotificationMailer
     /**
      * Daily email: unread notifications and/or the new mails of the shared mailboxes (only sender, subject and the start of the text).
      *
-     * @param list<Notification>                         $notifications
-     * @param array{messages: list<Message>, total: int} $mails
+     * @param list<Notification>                                                                     $notifications
+     * @param array{messages: list<Message>, total: int}                                             $mails
+     * @param array<string, list<array{title: string, date: ?\DateTimeImmutable, url: string}>>|null $week          weekly mode: what lies ahead (WeekAhead)
      */
-    public function sendDigest(User $recipient, array $notifications, array $mails = ['messages' => [], 'total' => 0]): void
+    public function sendDigest(User $recipient, array $notifications, array $mails = ['messages' => [], 'total' => 0], ?array $week = null): void
     {
         $items = array_map(fn (Notification $n): array => [
             'text' => $this->text->text($n),
@@ -59,6 +60,7 @@ final readonly class NotificationMailer
             'url' => $this->urls->generate('mail_show', ['folder' => 'inbox', 'id' => $m->getId()], UrlGeneratorInterface::ABSOLUTE_URL),
         ], $mails['messages']);
         [$subject, $params] = match (true) {
+            null !== $week => ['email.digest.subject_week', []],
             [] === $messages => ['email.digest.subject', ['%count%' => \count($items)]],
             [] === $items => ['email.digest.subject_mails', ['%count%' => $mails['total']]],
             default => ['email.digest.subject_both', []],
@@ -68,6 +70,7 @@ final readonly class NotificationMailer
             'items' => $items,
             'messages' => $messages,
             'mail_total' => $mails['total'],
+            'week' => array_filter($week ?? []),
             'url' => $this->urls->generate('notification_index', [], UrlGeneratorInterface::ABSOLUTE_URL),
             'mail_url' => $this->urls->generate('mail_inbox', [], UrlGeneratorInterface::ABSOLUTE_URL),
             'settings_url' => $this->settingsUrl(),

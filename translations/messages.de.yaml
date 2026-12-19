@@ -36,7 +36,7 @@ nav:
     mail_message: Neue Nachricht
     files: Dateien
     shelf: Gemerkt
-    forum: Forum
+    forum: Internes Forum
     confidential: Vertraulich
     knowledge: Handbuch
     calendar: Kalender
@@ -396,6 +396,15 @@ email:
         button: Alle Benachrichtigungen
         subject_mails: '{1} Rokoso: 1 neue E-Mail|]1,Inf[ Rokoso: %count% neue E-Mails'
         subject_both: 'Rokoso: neue E-Mails und Benachrichtigungen'
+        subject_week: 'Rokoso: deine Woche'
+        week_intro: 'Das steht in den nächsten sieben Tagen an:'
+        week:
+            events: Termine
+            meetings: Sitzungen
+            tasks: Deine offenen Aufgaben
+            polls: Abstimmungen, bei denen deine Stimme fehlt
+            at: '%date%'
+            until: 'bis %date%'
         mails_title: Neue E-Mails
         mails_intro: '{1} Seit gestern ist eine E-Mail in euren Postfächern angekommen:|]1,Inf[ Seit gestern sind %count% E-Mails in euren Postfächern angekommen:'
         mails_more: '{1} … und eine weitere.|]1,Inf[ … und %count% weitere.'
@@ -426,6 +435,7 @@ email:
 
 organization:
     new: Organisation anlegen
+    new_another: Weitere Organisation anlegen
     edit: Organisation bearbeiten
     delete: Organisation löschen
     delete_confirm: Organisation mit allen Daten (Mitglieder, Projekte, E-Mail-Konten, Nachrichten) endgültig löschen?
@@ -723,6 +733,12 @@ mail_rule:
 
 mail:
     choose: Wähle eine Nachricht aus der Liste.
+    summary:
+        open: '{1} 1 offene Nachricht im Eingang|]1,Inf[ %count% offene Nachrichten im Eingang'
+        open_more: 'Mehr als %count% offene Nachrichten im Eingang'
+        unread: '{1} 1 ungelesen|]1,Inf[ %count% ungelesen'
+        unassigned: '{1} 1 ohne Verantwortliche|]1,Inf[ %count% ohne Verantwortliche'
+        how: So funktioniert das Postfach
     intro: Hier kommen die E-Mails an die gemeinsamen Konten eurer Organisation und eure Direktnachrichten an. Alle Mitglieder sehen dieselben Nachrichten – ordnet Verantwortliche zu und besprecht euch in Kommentaren. „Erledigt“ räumt eine Nachricht aus deinem Eingang, „Für alle erledigt“ aus dem Eingang aller.
     empty: Keine Nachrichten.
     inbox_zero: Alles erledigt – der Eingang ist leer.
@@ -1116,6 +1132,9 @@ facility:
     release_help: '%name% hat das Amt abgegeben und es gibt noch keine Nachfolge? Dann bleibt der Platz leer.'
     release_confirm: '%name% wirklich austragen?'
     seats: Vertritt
+
+date:
+    tomorrow: Morgen
 
 calendar:
     new_intro: Termine einer Organisation sehen alle ihre Mitglieder im Kalender, persönliche Termine nur du. Du kannst eine Wiederholung, Teilnehmende und eine Erinnerung festlegen und Gäste ohne Konto über das Postfach der Organisation mit Kalenderdatei einladen.
@@ -1557,6 +1576,8 @@ notification:
         instant_help: Eine E-Mail je Benachrichtigung, sobald sie entsteht.
         daily: Täglich
         daily_help: Eine Zusammenfassung am Morgen mit allem, was du noch nicht gelesen hast.
+        weekly: Wöchentlich
+        weekly_help: Montags früh eine E-Mail mit allem Ungelesenen und dem, was in der Woche ansteht (Termine, Sitzungen, Aufgaben, Abstimmungen).
         'off': Nie
         off_help: Benachrichtigungen erscheinen nur in Rokoso.
         mail_digest: Täglich eine Übersicht der neuen E-Mails
@@ -1660,6 +1681,8 @@ meeting:
     new_intro: Lege zuerst Termin und Ort fest. Danach baust du die Tagesordnung auf – Mitglieder können Themen vorschlagen – und verschickst die Einladung per E-Mail mit Kalenderdatei. In der Sitzung erfasst ihr Anwesenheit, Protokoll und Beschlüsse an derselben Stelle.
     single: Sitzung
     open: Sitzung öffnen
+    next: Nächste Sitzung
+    agenda_count: '{0} Noch keine Tagesordnungspunkte|{1} 1 Tagesordnungspunkt|]1,Inf[ %count% Tagesordnungspunkte'
     new: Sitzung anlegen
     edit: Sitzung bearbeiten
     delete: Sitzung löschen
@@ -1943,6 +1966,7 @@ survey:
 
 public:
     nav: Öffentliche Seiten
+    pages: Seiten
     thanks: Vielen Dank!
     back_home: Zur Startseite
     sent_confirm: Wir haben dir eine E-Mail geschickt. Bitte bestätige darin deine Angaben – erst dann geht es weiter.

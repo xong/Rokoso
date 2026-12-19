@@ -50,8 +50,8 @@
                                             (account.blockedAt ? 'platform.unblock' : 'platform.block')|trans({'%name%': account.name}),
                                             {class: 'btn-secondary', icon: account.blockedAt ? 'lucide:lock-open' : 'lucide:lock'}) }}
                                         {{ ui.post_button(path('platform_user_delete', {id: account.id}), 'platform-user',
-                                            'platform.delete'|trans({'%name%': account.name}),
-                                            {class: 'btn-danger', icon: 'lucide:user-x', confirm: 'platform.delete_confirm'}) }}
+                                            'platform.delete',
+                                            {label_params: {'%name%': account.name}, class: 'btn-danger', icon: 'lucide:user-x', confirm: 'platform.delete_confirm'}) }}
                                     </div>
                                 {% endif %}
                             </td>

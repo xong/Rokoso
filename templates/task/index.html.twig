@@ -21,8 +21,8 @@
 
 {% macro move(task, status, label, icon, return_url) %}
     {% import '_partials/ui.html.twig' as ui %}
-    {{ ui.post_button(path('task_status', {id: task.id}), 'task-status', label|trans({'%title%': task.title}),
-        {class: 'btn-icon', icon: icon, icon_only: true, fields: {status: status, return: return_url}}) }}
+    {{ ui.post_button(path('task_status', {id: task.id}), 'task-status', label,
+        {class: 'btn-icon', icon: icon, icon_only: true, label_params: {'%title%': task.title}, fields: {status: status, return: return_url}}) }}
 {% endmacro %}
 
 {% block detail %}
@@ -36,20 +36,21 @@
                 {{ _self.segment(path('task_index', params|merge({view: 'list'})), not board, 'task.view_list') }}
                 {{ _self.segment(path('task_index', params|merge({view: 'board'})), board, 'task.view_board') }}
             </nav>
-            <form method="get" action="{{ path('task_index') }}" class="flex flex-wrap items-center gap-2 text-sm">
+            <form method="get" action="{{ path('task_index') }}" class="flex flex-wrap items-center gap-2 text-sm" data-controller="autosubmit" data-turbo-action="replace" data-backup="off">
                 <input type="hidden" name="scope" value="{{ params.scope }}">
                 <input type="hidden" name="view" value="{{ params.view }}">
                 <label for="task-project" class="sr-only">{{ 'nav.projects'|trans }}</label>
-                <select id="task-project" name="project" class="input w-auto py-1.5">
+                <select id="task-project" name="project" class="input w-auto py-1.5" data-action="autosubmit#submit">
                     <option value="">{{ 'task.all_projects'|trans }}</option>
                     {% for p in projects %}
                         <option value="{{ p.id }}" {% if p.id == project_filter %}selected{% endif %}>{{ p.name }}</option>
                     {% endfor %}
                 </select>
                 {% if not board %}
-                    <label class="flex items-center gap-2"><input type="checkbox" name="done" value="1" {% if with_done %}checked{% endif %}> {{ 'task.show_done'|trans }}</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" name="done" value="1" {% if with_done %}checked{% endif %} data-action="autosubmit#submit"> {{ 'task.show_done'|trans }}</label>
                 {% endif %}
-                <button type="submit" class="btn-secondary py-1.5">{{ 'task.filter'|trans }}</button>
+                {# filters apply on change; the button is only needed without JavaScript #}
+                <noscript><button type="submit" class="btn-secondary py-1.5">{{ 'task.filter'|trans }}</button></noscript>
             </form>
         </div>
 

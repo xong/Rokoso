@@ -2,15 +2,16 @@
 
 {# POST-Button mit CSRF-Schutz und Rückfrage #}
 {% macro post_button(url, token_id, label, options = {}) %}
+    {% set text = label|trans(options.label_params|default({})) %}
     <form method="post" action="{{ url }}" class="{{ options.form_class|default('inline') }}"
           {% if options.confirm|default(false) %}data-turbo-confirm="{{ options.confirm|trans }}"{% endif %}
           {% for name, value in options.form_attr|default({}) %} {{ name }}="{{ value }}"{% endfor %}>
         <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
         {% for name, value in options.fields|default({}) %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
         <button type="submit" class="{{ options.class|default('btn-secondary') }}"
-                {% if options.icon_only|default(false) %}aria-label="{{ label|trans }}" title="{{ label|trans }}"{% endif %}>
+                {% if options.icon_only|default(false) %}aria-label="{{ text }}" title="{{ text }}"{% endif %}>
             {% if options.icon|default(false) %}{{ ux_icon(options.icon, {class: 'size-4', 'aria-hidden': 'true'}) }}{% endif %}
-            {% if not options.icon_only|default(false) %}{{ label|trans }}{% endif %}
+            {% if not options.icon_only|default(false) %}{{ text }}{% elseif options.label_class|default(false) %}<span class="{{ options.label_class }}" aria-hidden="true">{{ text }}</span>{% endif %}
         </button>
     </form>
 {% endmacro %}

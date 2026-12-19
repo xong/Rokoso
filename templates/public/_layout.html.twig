@@ -26,8 +26,20 @@
                 {% set forum_url = settings.offers('forum') or app.request.attributes.get('_route') starts with 'community_' ? path('community_index', {slug: settings.slug}) : null %}
                 {% if sections is not empty or forum_url %}
                     {% set nav_link = design == 'banner' ? 'text-white hover:bg-white/15' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' %}
+                    {# in the forum the page links fold away on phones, so the forum's own head and list stay in view #}
+                    {% set fold_nav = app.request.attributes.get('_route') starts with 'community_' and sections|filter((label, anchor) => anchor != 'forum') is not empty %}
                     <nav aria-label="{{ 'public.nav'|trans }}">
-                        <ul role="list" class="flex flex-wrap gap-1 text-sm {{ design == 'plain' ? 'justify-center' }}">
+                    {% if fold_nav %}
+                        <details class="relative sm:hidden">
+                            <summary class="cursor-pointer list-none rounded-md px-3 py-1.5 text-sm {{ nav_link }}">{{ ux_icon('lucide:menu', {class: 'inline size-4 align-[-3px]', 'aria-hidden': 'true'}) }} {{ 'public.pages'|trans }}</summary>
+                            <ul role="list" class="absolute right-0 z-30 mt-1 w-56 rounded-lg bg-surface p-1 text-sm text-slate-700 shadow-lg ring-1 ring-slate-200">
+                                {% for anchor, label in sections|filter((label, anchor) => anchor != 'forum') %}
+                                    <li><a href="{{ home_url }}#{{ anchor }}" class="block rounded-md px-3 py-1.5 hover:bg-slate-100">{{ label|trans }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </details>
+                    {% endif %}
+                        <ul role="list" class="flex flex-wrap gap-1 text-sm {{ design == 'plain' ? 'justify-center' }} {{ fold_nav ? 'max-sm:hidden' }}">
                             {% for anchor, label in sections|filter((label, anchor) => anchor != 'forum') %}
                                 <li><a href="{{ home_url }}#{{ anchor }}" class="block rounded-md px-3 py-1.5 {{ nav_link }}">{{ label|trans }}</a></li>
                             {% endfor %}

@@ -5,11 +5,19 @@ declare(strict_types=1);
 namespace App\Twig;
 
 use App\Util\Initials;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
 
 final class AppExtension
 {
+    private const array WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {
+    }
+
     #[AsTwigFunction('initials')]
     public function initials(?string $name): string
     {
@@ -38,15 +46,28 @@ final class AppExtension
 
     /**
      * Compact list date: "14:05" today, "Mo 14:05" this week, "03.10." this year, else "03.10.2025".
+     * Future dates always carry the day: "Morgen 19:30", "Di 19:30" within six days, then "29.12. 19:00".
      */
     #[AsTwigFilter('short_date')]
     public function shortDate(\DateTimeInterface $date): string
     {
-        $local = \DateTimeImmutable::createFromInterface($date)->setTimezone(new \DateTimeZone('Europe/Berlin'));
+        $tz = new \DateTimeZone('Europe/Berlin');
+        $local = \DateTimeImmutable::createFromInterface($date)->setTimezone($tz);
+        $days = (int) (new \DateTimeImmutable('today', $tz))->diff($local->setTime(0, 0))->format('%r%a');
+        if ($days > 0) {
+            $day = match (true) {
+                1 === $days => $this->translator->trans('date.tomorrow'),
+                $days < 7 => self::WEEKDAYS[(int) $local->format('w')],
+                $local->format('Y') === date('Y') => $local->format('d.m.'),
+                default => $local->format('d.m.Y'),
+            };
+
+            return $day.' '.$local->format('H:i');
+        }
 
         return match ($this->dateGroup($date)) {
             'today' => $local->format('H:i'),
-            'yesterday', 'week' => ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][(int) $local->format('w')].' '.$local->format('H:i'),
+            'yesterday', 'week' => self::WEEKDAYS[(int) $local->format('w')].' '.$local->format('H:i'),
             default => $local->format('Y') === date('Y') ? $local->format('d.m.') : $local->format('d.m.Y'),
         };
     }

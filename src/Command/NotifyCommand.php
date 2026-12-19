@@ -13,6 +13,7 @@ use App\Enum\NotificationEmail;
 use App\Enum\NotificationType;
 use App\Notification\NotificationCenter;
 use App\Notification\NotificationMailer;
+use App\Notification\WeekAhead;
 use App\Participation\PublicSubmissionHandler;
 use App\Repository\MessageRepository;
 use App\Repository\NotificationRepository;
@@ -49,6 +50,7 @@ final readonly class NotifyCommand
         private RetentionCleaner $retention,
         private LoggerInterface $logger,
         private CommunityMailer $community,
+        private WeekAhead $weekAhead,
     ) {
     }
 
@@ -69,6 +71,10 @@ final readonly class NotifyCommand
         }
         // the summary of new mails also goes out without any notification
         foreach ($this->users->findBy(['mailDigest' => true, 'verified' => true]) as $user) {
+            $recipients[(int) $user->getId()] = $user;
+        }
+        // the weekly summary also brings the week ahead
+        foreach ($this->users->findBy(['notificationEmail' => NotificationEmail::Weekly, 'verified' => true]) as $user) {
             $recipients[(int) $user->getId()] = $user;
         }
         foreach ($recipients as $user) {
@@ -136,12 +142,20 @@ final readonly class NotifyCommand
                 $pending = $this->notifications->findUnmailed($user);
             }
 
+            // weekly mode: Mondays from 7 o'clock, with the week ahead
+            $week = null;
+            if (NotificationEmail::Weekly === $user->getNotificationEmail() && $this->weeklyDue($user->getLastDigestAt(), $now)) {
+                $pending = $this->notifications->findUnmailed($user);
+                $week = $this->weekAhead->for($user, $now);
+                $user->setLastDigestAt($now);
+            }
+
             $mails = null;
             if ($user->wantsMailDigest() && $this->digestDue($user->getLastMailDigestAt(), $now)) {
                 $mails = $this->messages->findForDigest($user, $user->getLastMailDigestAt() ?? $now->modify('-1 day'));
             }
-            if ([] !== $pending || 0 < ($mails['total'] ?? 0)) {
-                $this->mailer->sendDigest($user, $pending, $mails ?? ['messages' => [], 'total' => 0]);
+            if ([] !== $pending || 0 < ($mails['total'] ?? 0) || (null !== $week && !WeekAhead::isEmpty($week))) {
+                $this->mailer->sendDigest($user, $pending, $mails ?? ['messages' => [], 'total' => 0], $week);
                 ++$sent;
             }
             foreach ($pending as $notification) {
@@ -167,5 +181,11 @@ final readonly class NotifyCommand
     private function digestDue(?\DateTimeImmutable $last, \DateTimeImmutable $now): bool
     {
         return (int) $now->format('G') >= self::DIGEST_HOUR && ($last ?? new \DateTimeImmutable('@0')) < $now->setTime(0, 0);
+    }
+
+    /** Mondays from 7 o'clock, once a week. */
+    private function weeklyDue(?\DateTimeImmutable $last, \DateTimeImmutable $now): bool
+    {
+        return '1' === $now->format('N') && $this->digestDue($last, $now);
     }
 }
