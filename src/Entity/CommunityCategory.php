@@ -61,6 +61,10 @@ class CommunityCategory
     #[ORM\Column]
     private int $topicCount = 0;
 
+    /** Area of the former internal forum this category was taken over from (old links redirect here) */
+    #[ORM\Column(nullable: true, unique: true)]
+    private ?int $legacyBoardId = null;
+
     public function __construct(
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
@@ -71,6 +75,18 @@ class CommunityCategory
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getLegacyBoardId(): ?int
+    {
+        return $this->legacyBoardId;
+    }
+
+    public function setLegacyBoardId(?int $legacyBoardId): static
+    {
+        $this->legacyBoardId = $legacyBoardId;
+
+        return $this;
     }
 
     public function getOrganization(): Organization

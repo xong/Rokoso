@@ -11,7 +11,7 @@
             <h1 class="flex items-center gap-2 text-2xl font-semibold text-slate-900">
                 <span class="size-4 rounded-sm" style="background-color: {{ category.color }}" aria-hidden="true"></span>
                 {{ category.name }}
-                {% if not category.public %}{{ ux_icon('lucide:lock', {class: 'size-4 text-slate-400', role: 'img', 'aria-label': 'community.access.members'|trans}) }}{% endif %}
+                {% if not category.public %}{{ ux_icon('lucide:lock', {class: 'size-4 text-slate-400', role: 'img', 'aria-label': category.access.label|trans}) }}{% endif %}
             </h1>
             {% if category.description %}<p class="mt-1 text-slate-600">{{ category.description }}</p>{% endif %}
         </div>

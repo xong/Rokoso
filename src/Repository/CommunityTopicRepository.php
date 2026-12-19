@@ -56,6 +56,10 @@ class CommunityTopicRepository extends ServiceEntityRepository
             $qb->andWhere('c.access <> :group OR c.id IN (:groups)')->setParameter('groups', $groups);
         }
         $qb->setParameter('group', CommunityAccess::Group);
+        // internal categories only for members of the organization
+        if (!$viewer->orgMember) {
+            $qb->andWhere('c.access <> :internal')->setParameter('internal', CommunityAccess::Organization);
+        }
         if (!$viewer->moderator) {
             if (null !== $viewer->member) {
                 $qb->andWhere('t.pending = false OR t.author = :me')->setParameter('me', $viewer->member);

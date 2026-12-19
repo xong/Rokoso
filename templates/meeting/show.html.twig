@@ -237,6 +237,7 @@
                                 {% endif %}
                                 {% if meeting.organization.hasFeature('polls') %}
                                     <a href="{{ path('poll_new', {agenda: item.id}) }}" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:vote', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'poll.start_here'|trans }}<span class="sr-only"> – {{ item.title }}</span></a>
+                                    <a href="{{ path('poll_new', {agenda: item.id, kind: 'election'}) }}" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:user-check', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'poll.election.start'|trans }}<span class="sr-only"> – {{ item.title }}</span></a>
                                 {% endif %}
                                 {% if meeting.organization.hasFeature('tasks') %}
                                     <a href="{{ path('calendar_item_new', {agenda: item.id}) }}" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:list-plus', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'task.create_from'|trans }}<span class="sr-only"> – {{ item.title }}</span></a>

@@ -50,7 +50,8 @@ class ForumTopicRepository extends ServiceEntityRepository
     public function search(User $user, string $query, int $limit = 10): array
     {
         /* @var list<ForumTopic> */
-        return $this->visibleQuery($user)
+        // taken over into the forum: still found, the link redirects
+        return $this->visibleQuery($user, true)
             ->andWhere('t.title LIKE :q OR EXISTS (SELECT 1 FROM '.ForumPost::class.' sp WHERE sp.topic = t AND sp.body LIKE :q)')
             ->setParameter('q', '%'.addcslashes($query, '%_\\').'%')
             ->orderBy('t.lastPostAt', \SortDirection::Descending)
@@ -117,9 +118,12 @@ class ForumTopicRepository extends ServiceEntityRepository
             ->getQuery()->getSingleScalarResult();
     }
 
-    private function visibleQuery(User $user): QueryBuilder
+    /**
+     * @param bool $includeMerged also topics of organizations whose internal forum was taken over into the forum
+     */
+    private function visibleQuery(User $user, bool $includeMerged = false): QueryBuilder
     {
-        return $this->createQueryBuilder('t')
+        $qb = $this->createQueryBuilder('t')
             ->addSelect('b', 'lb')
             ->join('t.board', 'b')
             ->leftJoin('t.lastPostBy', 'lb')
@@ -129,5 +133,10 @@ class ForumTopicRepository extends ServiceEntityRepository
                 .' OR '.Membership::guestDql('pb.project', 'user', 'gpb'))
             ->andWhere($this->features->dql('IDENTITY(b.organization)', Feature::Forum))
             ->setParameter('user', $user);
+        if (!$includeMerged) {
+            $qb->join('b.organization', 'bo')->andWhere('bo.forumMergedAt IS NULL');
+        }
+
+        return $qb;
     }
 }

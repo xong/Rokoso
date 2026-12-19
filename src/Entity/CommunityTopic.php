@@ -70,6 +70,10 @@ class CommunityTopic
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $deletedAt = null;
 
+    /** Topic of the former internal forum this one was taken over from (old links redirect here) */
+    #[ORM\Column(nullable: true, unique: true)]
+    private ?int $legacyTopicId = null;
+
     public function __construct(
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
@@ -91,6 +95,20 @@ class CommunityTopic
     public function getCategory(): CommunityCategory
     {
         return $this->category;
+    }
+
+    public function getLegacyTopicId(): ?int
+    {
+        return $this->legacyTopicId;
+    }
+
+    /** Taken over from the internal forum: keeps the old id and creation time. */
+    public function importFrom(int $legacyTopicId, \DateTimeImmutable $createdAt): static
+    {
+        $this->legacyTopicId = $legacyTopicId;
+        $this->createdAt = $createdAt;
+
+        return $this;
     }
 
     public function setCategory(CommunityCategory $category): static

@@ -46,6 +46,10 @@ class Organization
     #[ORM\Column(length: 32, unique: true, nullable: true)]
     private ?string $joinToken = null;
 
+    /** The internal forum was taken over into the forum of the public page (Entscheidung 113) */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $forumMergedAt = null;
+
     /** Minimum notice in days between invitation and meeting */
     #[ORM\Column(options: ['default' => 7])]
     #[Assert\Range(min: 0, max: 90)]
@@ -143,6 +147,18 @@ class Organization
     public function setLogo(?string $logo): static
     {
         $this->logo = $logo;
+
+        return $this;
+    }
+
+    public function getForumMergedAt(): ?\DateTimeImmutable
+    {
+        return $this->forumMergedAt;
+    }
+
+    public function setForumMergedAt(?\DateTimeImmutable $forumMergedAt): static
+    {
+        $this->forumMergedAt = $forumMergedAt;
 
         return $this;
     }

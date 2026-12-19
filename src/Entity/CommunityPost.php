@@ -84,6 +84,15 @@ class CommunityPost
         return $this->number;
     }
 
+    /** Taken over from the internal forum: keeps the times. */
+    public function importFrom(\DateTimeImmutable $createdAt, ?\DateTimeImmutable $editedAt): static
+    {
+        $this->createdAt = $createdAt;
+        $this->editedAt = $editedAt;
+
+        return $this;
+    }
+
     public function setNumber(int $number): static
     {
         $this->number = $number;

@@ -1551,6 +1551,27 @@ share:
     discarded: Geteiltes verworfen.
 
 forum:
+    merge:
+        title: Ins Forum übernehmen
+        offer: 'Das interne Forum von „%name%“ kann ins Forum der öffentlichen Seite wandern – mit internen Kategorien nur für Mitglieder. Dann gibt es nur noch ein Forum, mit allen Funktionen des öffentlichen Forums.'
+        intro: 'Alle Bereiche des internen Forums werden zu Kategorien im Forum der öffentlichen Seite, die nur Mitglieder der Organisation lesen. Themen und Beiträge behalten Verfasser:in, Datum und Reihenfolge.'
+        point_access: Außenstehende, Forenmitglieder ohne Mitgliedschaft und die Forenmoderation von außen sehen die internen Kategorien nicht.
+        point_profiles: Alle Mitglieder bekommen ein Forenprofil (Benutzername aus dem Namen) und können sofort schreiben.
+        point_links: Alte Links auf Bereiche und Themen leiten weiter, Anhänge und Bilder bleiben erreichbar.
+        point_final: Das interne Forum ist danach für diese Organisation geschlossen; der Schritt lässt sich nicht automatisch rückgängig machen.
+        preview: Was übernommen wird
+        count_categories: Kategorien
+        count_topics: Themen
+        count_posts: Beiträge
+        count_profiles: Neue Forenprofile
+        guests: '{1}Ein Gast mit freigegebenen Projekten verliert den Zugang zu den Forenbeiträgen dieser Projekte.|]1,Inf[%count% Gäste mit freigegebenen Projekten verlieren den Zugang zu den Forenbeiträgen dieser Projekte.'
+        blocked_done: Das interne Forum wurde bereits übernommen.
+        blocked_slug: Dafür braucht die Organisation eine öffentliche Seite mit Kurznamen. Richte sie zuerst ein – das Forum muss dort nicht öffentlich eingeschaltet sein.
+        confirm: Internes Forum jetzt ins Forum der öffentlichen Seite übernehmen?
+        submit: Jetzt übernehmen
+        done: Das interne Forum ist jetzt Teil des Forums – in den internen Kategorien.
+        moved: 'Das interne Forum von „%name%“ ist ins Forum umgezogen.'
+        open: Zum Forum
     topic_intro: Ein Thema ist eine Diskussion, die alle Mitglieder der Organisation lesen und beantworten können – Gäste nur in den Bereichen ihrer Projekte. Mit @Name holst du jemanden dazu. Aus einem Thema lassen sich später eine Abstimmung oder Aufgaben machen.
     intro: Im Forum tauscht ihr euch in Bereichen und Themen aus. Bereiche gehören zu einer Organisation, alle Mitglieder können lesen und schreiben.
     tree: Forumsbereiche
@@ -1983,7 +2004,7 @@ poll:
         label: Begründung (optional)
         help: Für alle sichtbar, die das Ergebnis sehen. Hilft, die Entscheidung nachzuvollziehen.
         title: Begründungen
-    new_intro: Mit einer Abstimmung entscheiden die Mitglieder eurer Organisation – als Entscheidung (Ja, Nein, Enthaltung), als Auswahl aus eigenen Antworten oder als Terminfindung, offen oder geheim. Als Umlaufbeschluss wird das Ergebnis beim Beenden in die Beschlusssammlung eingetragen. Fragen an Außenstehende stellt ihr mit einer Umfrage.
+    new_intro: Mit einer Abstimmung entscheiden die Mitglieder eurer Organisation – als Entscheidung (Ja, Nein, Enthaltung), als Auswahl aus eigenen Antworten, als Wahl von Personen, als Rangfolge oder als Terminfindung, offen oder geheim. Als Umlaufbeschluss wird das Ergebnis beim Beenden in die Beschlusssammlung eingetragen. Fragen an Außenstehende stellt ihr mit einer Umfrage.
     single: Abstimmung
     new: Neue Abstimmung
     start: Abstimmung starten
@@ -2009,11 +2030,33 @@ poll:
         decision: Entscheidung (Ja/Nein/Enthaltung)
         choice: Auswahl
         schedule: Terminfindung
+        election: Wahl
+        ranking: Rangfolge
+    election:
+        start: Wahl durchführen
+        abstain: Enthaltung
+        candidates_min: Bitte gib mindestens eine Kandidatin oder einen Kandidaten an.
+        invalid: '{1}Bitte wähle eine Person oder Enthaltung.|]1,Inf[Bitte wähle bis zu %count% Personen oder Enthaltung.'
+        seats: Zu besetzende Plätze
+        seats_help: Jede Stimme kann so viele Personen ankreuzen, wie Plätze zu besetzen sind. Gewählt sind die mit den meisten Stimmen.
+        your_vote: '{1}Deine Stimme (eine Person)|]1,Inf[Deine Stimme (bis zu %count% Personen)'
+        multiple_help: 'Kreuze bis zu %count% Personen an – oder nur „Enthaltung“.'
+        elected: '{1}Gewählt: %names%|]1,Inf[Gewählt (%count%): %names%'
+        tie: Für den letzten Platz gibt es Stimmengleichheit – eine Stichwahl oder das Los entscheidet.
+        nobody: Niemand hat eine Stimme erhalten.
+    ranking:
+        your_order: Deine Reihenfolge
+        help: Gib jeder Möglichkeit einen Platz – Platz 1 ist dir am wichtigsten. Jeder Platz nur einmal.
+        place: 'Platz %n%'
+        invalid: Bitte vergib jeden Platz genau einmal.
+        points: '{0}0 Punkte|{1}1 Punkt|]1,Inf[%count% Punkte'
+        average: 'durchschnittlich Platz %rank%'
     title: Frage bzw. Titel
     description: Erläuterung
     organization: Organisation
     options: Antwortmöglichkeiten
-    options_help: Eine Möglichkeit pro Zeile, mindestens zwei.
+    options_help: Eine Möglichkeit (bei Wahlen eine Person) pro Zeile – bei Auswahl und Rangfolge mindestens zwei.
+    options_legend: Möglichkeiten bzw. Kandidierende
     options_min: Bitte gib mindestens zwei Antwortmöglichkeiten an.
     multiple: Mehrfachwahl erlauben
     slots: Terminvorschläge
@@ -2593,6 +2636,7 @@ community:
     access:
         public: 'Öffentlich – alle können lesen'
         members: 'Nur angemeldete Forenmitglieder'
+        organization: 'Intern – nur Mitglieder der Organisation'
         group: 'Geschlossene Gruppe – nur Mitglieder der Gruppe'
     avatar:
         file: 'Bild hochladen'

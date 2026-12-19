@@ -123,6 +123,75 @@ final class PollTest extends AppTestCase
         self::assertSame(PollAnswer::YES, $picnic->getAnswerOf($this->member));
     }
 
+    public function testElectionForTwoSeatsWithAbstention(): void
+    {
+        $third = $this->createUser('carla@example.org', 'Carla Dritte');
+        $this->org->addMember($third, OrganizationRole::Member);
+        $this->em()->flush();
+
+        $this->login($this->admin);
+        $this->client->request('GET', '/polls/new?kind=election');
+        self::assertSelectorExists('input[name="poll_form[secret]"][checked]');
+        $this->client->submitForm('Abstimmung starten', [
+            'poll_form[title]' => 'Delegierte Landeselternrat',
+            'poll_form[organization]' => (string) $this->org->getId(),
+            'poll_form[options]' => "Nora Neu\nPaul Stell\nRita Rot",
+            'poll_form[seats]' => '2',
+        ]);
+        self::assertResponseRedirects();
+        $poll = $this->em()->getRepository(Poll::class)->findOneBy(['title' => 'Delegierte Landeselternrat']);
+        self::assertNotNull($poll);
+        self::assertSame(PollKind::Election, $poll->getKind());
+        self::assertTrue($poll->isSecret());
+        self::assertTrue($poll->isMultiple());
+        [$nora, $paul, $rita, $abstain] = $poll->getOptions();
+        self::assertTrue($abstain->isAbstention());
+
+        // too many names, or abstention together with a name, is refused
+        $this->login($this->member);
+        $this->vote($poll, ['choice' => [(string) $nora->getId(), (string) $paul->getId(), (string) $rita->getId()]]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('body', 'bis zu 2 Personen');
+        $this->vote($poll, ['choice' => [(string) $nora->getId(), (string) $abstain->getId()]]);
+        self::assertFalse($this->reload($poll)->hasVoted($this->member));
+        $this->vote($poll, ['choice' => [(string) $nora->getId(), (string) $paul->getId()]]);
+
+        $this->login($third);
+        $this->vote($poll, ['choice' => [(string) $abstain->getId()]]);
+        $this->login($this->admin);
+        $this->vote($poll, ['choice' => [(string) $nora->getId(), (string) $rita->getId()]]);
+        $this->close($poll);
+
+        $poll = $this->reload($poll);
+        self::assertSame(['Nora Neu'], array_map(static fn ($o) => $o->getLabel(), $poll->getElected()));
+        self::assertTrue($poll->hasTieForLastSeat());
+        $this->client->request('GET', '/polls/'.$poll->getId());
+        self::assertSelectorTextContains('#election-result', 'Gewählt: Nora Neu');
+        self::assertSelectorTextContains('#election-result', 'Stimmengleichheit');
+    }
+
+    public function testRankingCountsPoints(): void
+    {
+        $poll = $this->poll(new Poll($this->org, $this->admin)->setTitle('Schwerpunkte')->setKind(PollKind::Ranking), ['Schulweg', 'Ganztag', 'Digitales']);
+        [$way, $day, $digital] = $poll->getOptions();
+
+        $this->login($this->member);
+        $this->vote($poll, ['rank' => [(int) $way->getId() => '1', (int) $day->getId() => '1', (int) $digital->getId() => '3']]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('body', 'jeden Platz genau einmal');
+        $this->vote($poll, ['rank' => [(int) $way->getId() => '2', (int) $day->getId() => '1', (int) $digital->getId() => '3']]);
+        $this->login($this->admin);
+        $this->vote($poll, ['rank' => [(int) $way->getId() => '1', (int) $day->getId() => '2', (int) $digital->getId() => '3']]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('main', '5 Punkte');
+
+        $poll = $this->reload($poll);
+        self::assertSame([5, 5, 2], array_map(static fn ($o) => $o->getScore(), $poll->getOptions()));
+        self::assertSame(['Schulweg', 'Ganztag', 'Digitales'], array_map(static fn ($o) => $o->getLabel(), $poll->getRanked()));
+        self::assertSame(1.5, $poll->getOptions()[0]->getAverageRank());
+        self::assertSame(2, $poll->getOptions()[1]->getAnswerOf($this->admin));
+    }
+
     public function testSecretVoteKeepsNoLinkAndCannotBeChanged(): void
     {
         $poll = $this->poll(new Poll($this->org, $this->admin)->setTitle('Vorsitz')->setSecret(true));

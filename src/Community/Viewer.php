@@ -39,6 +39,8 @@ final readonly class Viewer
         public bool $admin = false,
         public array $groups = [],
         ?bool $forumModerator = null,
+        /** Full member of the organization: reads its internal categories ({@see CommunityAccess::Organization}) */
+        public bool $orgMember = false,
     ) {
         $this->forumModerator = $forumModerator ?? $moderator;
     }
@@ -51,7 +53,7 @@ final readonly class Viewer
     {
         $moderator = CommunityAccess::Group === $category->getAccess() ? $this->isGroupOwner($category) : $this->forumModerator;
 
-        return new self($this->settings, $this->member, $moderator, $this->loggedIn, $this->admin, $this->groups, $this->forumModerator);
+        return new self($this->settings, $this->member, $moderator, $this->loggedIn, $this->admin, $this->groups, $this->forumModerator, $this->orgMember);
     }
 
     public function getOrganization(): Organization
@@ -71,6 +73,10 @@ final readonly class Viewer
         }
         if (CommunityAccess::Group === $category->getAccess()) {
             return $this->isGroupMember($category);
+        }
+        // internal categories: members of the organization only, also not for forum moderators from outside
+        if (CommunityAccess::Organization === $category->getAccess()) {
+            return $this->orgMember;
         }
 
         return $category->isPublic() || null !== $this->member || $this->forumModerator;

@@ -183,6 +183,10 @@ final readonly class CommunityNotifier
                 return;
             }
         }
+        // internal categories: never to forum members outside the organization (e.g. after their term ended)
+        if (CommunityAccess::Organization === $category->getAccess() && null === $category->getOrganization()->getMembership($member->getUser())) {
+            return;
+        }
         // members-only categories: the recipient is a member anyway; public ones everyone may read
         $notification = new CommunityNotification($member, $type, $post, $actor);
         $this->em->persist($notification);

@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Community\InternalForumMerger;
+use App\Entity\CommunityCategory;
+use App\Entity\CommunityTopic;
 use App\Entity\ForumBoard;
 use App\Entity\ForumPost;
 use App\Entity\ForumTopic;
 use App\Entity\ForumTopicRead;
 use App\Entity\ForumUpload;
+use App\Entity\Membership;
 use App\Entity\Organization;
 use App\Entity\Project;
+use App\Entity\PublicSettings;
 use App\Entity\User;
 use App\Enum\Feature;
 use App\Form\ForumBoardFormType;
@@ -22,7 +27,9 @@ use App\Repository\ForumTopicRepository;
 use App\Repository\OrganizationRepository;
 use App\Repository\PollRepository;
 use App\Repository\ProjectRepository;
+use App\Repository\PublicSettingsRepository;
 use App\Security\Voter\ForumVoter;
+use App\Security\Voter\OrganizationVoter;
 use App\Service\FileStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -57,12 +64,22 @@ final class ForumController extends AbstractController
     }
 
     #[Route('', name: 'forum_index')]
-    public function index(#[CurrentUser] User $user, OrganizationRepository $organizations): Response
+    public function index(#[CurrentUser] User $user, OrganizationRepository $organizations, PublicSettingsRepository $publicSettings): Response
     {
+        $all = $organizations->findForUser($user, Feature::Forum);
+        $merged = array_values(array_filter($all, static fn (Organization $o): bool => null !== $o->getForumMergedAt()));
+        $remaining = array_values(array_filter($all, static fn (Organization $o): bool => null === $o->getForumMergedAt()));
+        // everything moved into the forum of the public page: go there
+        if ([] === $remaining && [] !== $merged) {
+            return 1 === \count($merged)
+                ? $this->redirectToRoute('community_index', ['slug' => $publicSettings->forOrganization($merged[0])->getSlug()])
+                : $this->redirectToRoute('home_forums');
+        }
         $recent = $this->topics->recentFor($user);
 
         return $this->render('forum/index.html.twig', $this->treeContext($user, null) + [
-            'organizations' => $organizations->findForUser($user, Feature::Forum),
+            'organizations' => $remaining,
+            'merged' => array_map(static fn (Organization $o): array => ['organization' => $o, 'slug' => $publicSettings->forOrganization($o)->getSlug()], $merged),
             'recent' => $recent,
             'unread_ids' => $this->topics->unreadIds($user, $recent),
         ]);
@@ -143,6 +160,9 @@ final class ForumController extends AbstractController
     #[IsGranted(ForumVoter::VIEW, 'board')]
     public function showBoard(ForumBoard $board, #[CurrentUser] User $user): Response
     {
+        if (null !== $redirect = $this->mergedRedirect($board->getOrganization(), $board)) {
+            return $redirect;
+        }
         $topics = $this->topics->inBoard($board);
 
         return $this->render('forum/board.html.twig', $this->treeContext($user, $board) + [
@@ -200,6 +220,9 @@ final class ForumController extends AbstractController
     #[IsGranted(ForumVoter::VIEW, 'board')]
     public function newTopic(Request $request, ForumBoard $board, ActivityNotifier $notifier, #[CurrentUser] User $user): Response
     {
+        if (null !== $redirect = $this->mergedRedirect($board->getOrganization(), $board)) {
+            return $redirect;
+        }
         $topic = new ForumTopic($board, $user);
         $post = new ForumPost($topic, $user);
         $form = $this->createForm(ForumTopicFormType::class, $topic, [
@@ -230,6 +253,9 @@ final class ForumController extends AbstractController
     #[IsGranted(ForumVoter::VIEW, 'topic')]
     public function showTopic(Request $request, ForumTopic $topic, ActivityNotifier $notifier, PollRepository $polls, #[CurrentUser] User $user): Response
     {
+        if (null !== $redirect = $this->mergedRedirect($topic->getOrganization(), $topic->getBoard(), $topic)) {
+            return $redirect;
+        }
         $post = new ForumPost($topic, $user);
         $form = $this->createForm(ForumPostFormType::class, $post, [
             'action' => $this->generateUrl('forum_topic_show', ['id' => $topic->getId()]).'#reply',
@@ -438,6 +464,54 @@ final class ForumController extends AbstractController
         } else {
             $read->touch();
         }
+    }
+
+    /**
+     * Takes the internal forum of an organization over into the forum of its public page (Entscheidung 113):
+     * GET shows what would happen (a trial run), POST does it.
+     */
+    #[Route('/merge/{id<\d+>}', name: 'forum_merge', methods: ['GET', 'POST'])]
+    #[IsGranted(OrganizationVoter::MANAGE, 'organization')]
+    public function merge(Request $request, Organization $organization, InternalForumMerger $merger, PublicSettingsRepository $publicSettings, #[CurrentUser] User $user): Response
+    {
+        $blocker = $merger->blocker($organization);
+        if (null === $blocker && $request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid('forum-merge', $request->getPayload()->getString('_token'))) {
+                throw $this->createAccessDeniedException();
+            }
+            $merger->merge($organization);
+            $this->addFlash('success', 'forum.merge.done');
+
+            return $this->redirectToRoute('community_index', ['slug' => $publicSettings->forOrganization($organization)->getSlug()]);
+        }
+
+        return $this->render('forum/merge.html.twig', $this->treeContext($user, null) + [
+            'organization' => $organization,
+            'blocker' => $blocker,
+            'preview' => $merger->preview($organization),
+            'guests' => $organization->getMemberships()->filter(static fn (Membership $m): bool => $m->isGuest() && $m->isActive())->count(),
+        ]);
+    }
+
+    /** Areas and topics of an organization whose internal forum was taken over lead to their new place. */
+    private function mergedRedirect(Organization $organization, ForumBoard $board, ?ForumTopic $topic = null): ?Response
+    {
+        if (null === $organization->getForumMergedAt()) {
+            return null;
+        }
+        $slug = $this->em->getRepository(PublicSettings::class)->findOneBy(['organization' => $organization])?->getSlug();
+        if (null === $slug) {
+            throw $this->createNotFoundException();
+        }
+        $new = null === $topic ? null : $this->em->getRepository(CommunityTopic::class)->findOneBy(['legacyTopicId' => $topic->getId()]);
+        if (null !== $new) {
+            return $this->redirectToRoute('community_topic', ['slug' => $slug, 'id' => $new->getId()], Response::HTTP_MOVED_PERMANENTLY);
+        }
+        $category = $this->em->getRepository(CommunityCategory::class)->findOneBy(['legacyBoardId' => $board->getId()]);
+
+        return null !== $category
+            ? $this->redirectToRoute('community_category', ['slug' => $slug, 'category' => $category->getSlug()], Response::HTTP_MOVED_PERMANENTLY)
+            : $this->redirectToRoute('community_index', ['slug' => $slug]);
     }
 
     /**

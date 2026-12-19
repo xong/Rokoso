@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\PollKind;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -30,6 +31,10 @@ class PollOption
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $endsAt = null;
+
+    /** Elections: "abstention" instead of a candidate (only on its own, not counted as a vote for anybody) */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $abstention = false;
 
     /** @var Collection<int, PollAnswer> */
     #[ORM\OneToMany(targetEntity: PollAnswer::class, mappedBy: 'option', cascade: ['persist', 'remove'], orphanRemoval: true)]
@@ -117,10 +122,41 @@ class PollOption
         return $this;
     }
 
-    /** Number of "yes" (or selected) answers. */
+    public function isAbstention(): bool
+    {
+        return $this->abstention;
+    }
+
+    public function setAbstention(bool $abstention): static
+    {
+        $this->abstention = $abstention;
+
+        return $this;
+    }
+
+    /**
+     * Number of "yes" (or selected) answers; for rankings the points: first place of n options gives n points,
+     * the last one 1 (Borda count).
+     */
     public function getScore(): int
     {
+        if (PollKind::Ranking === $this->poll->getKind()) {
+            $count = \count($this->poll->getOptions());
+
+            return array_sum($this->answers->map(static fn (PollAnswer $a): int => max(0, $count + 1 - $a->getValue()))->toArray());
+        }
+
         return $this->answers->filter(static fn (PollAnswer $a): bool => PollAnswer::YES === $a->getValue())->count();
+    }
+
+    /** Rankings: average place (null without answers). */
+    public function getAverageRank(): ?float
+    {
+        if (PollKind::Ranking !== $this->poll->getKind() || $this->answers->isEmpty()) {
+            return null;
+        }
+
+        return array_sum($this->answers->map(static fn (PollAnswer $a): int => $a->getValue())->toArray()) / $this->answers->count();
     }
 
     /** Number of "maybe" answers (date finding only). */

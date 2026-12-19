@@ -68,7 +68,9 @@ final class CommunityForums implements ResetInterface
         foreach ($members as $member) {
             $organization = $member->getOrganization();
             $settings = $this->settings->findOneBy(['organization' => $organization]);
-            if (null === $settings || null === $settings->getSlug() || !$settings->offers('forum') || !$organization->hasFeature(Feature::PublicPage)) {
+            // a taken-over internal forum counts for the members of the organization, also when nothing is public
+            $internal = null !== $organization->getForumMergedAt() && null !== $organization->getMembership($user);
+            if (null === $settings || null === $settings->getSlug() || (!$internal && (!$settings->offers('forum') || !$organization->hasFeature(Feature::PublicPage)))) {
                 continue;
             }
             if (!$counts) {

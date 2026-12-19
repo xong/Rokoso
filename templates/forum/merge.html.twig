@@ -1,0 +1,40 @@
+{% extends 'forum/_layout.html.twig' %}
+
+{% set has_detail = true %}
+
+{% block title %}{{ 'forum.merge.title'|trans }}{% endblock %}
+{% block detail_title %}{{ 'forum.merge.title'|trans }} · {{ organization.name }}{% endblock %}
+
+{% block detail %}
+    <div class="max-w-2xl space-y-4 p-4 lg:p-6">
+        <p class="text-slate-700">{{ 'forum.merge.intro'|trans }}</p>
+        <ul class="list-disc space-y-1 pl-5 text-sm text-slate-700">
+            <li>{{ 'forum.merge.point_access'|trans }}</li>
+            <li>{{ 'forum.merge.point_profiles'|trans }}</li>
+            <li>{{ 'forum.merge.point_links'|trans }}</li>
+            <li>{{ 'forum.merge.point_final'|trans }}</li>
+        </ul>
+        <div class="card p-4">
+            <h2 class="mb-2 font-semibold">{{ 'forum.merge.preview'|trans }}</h2>
+            <dl class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {% for key, value in preview %}
+                    <div><dt class="text-xs text-slate-500">{{ ('forum.merge.count_' ~ key)|trans }}</dt><dd class="text-lg font-semibold">{{ value }}</dd></div>
+                {% endfor %}
+            </dl>
+        </div>
+        {% if guests > 0 %}
+            <p class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800" role="note">{{ 'forum.merge.guests'|trans({'%count%': guests}) }}</p>
+        {% endif %}
+        {% if blocker %}
+            <p class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800" role="alert">{{ blocker|trans }}</p>
+            {% if blocker == 'forum.merge.blocked_slug' %}
+                <a class="btn-secondary" href="{{ path('public_settings', {id: organization.id}) }}">{{ 'public.settings.configure'|trans }}</a>
+            {% endif %}
+        {% else %}
+            <form method="post" action="{{ path('forum_merge', {id: organization.id}) }}" data-turbo-confirm="{{ 'forum.merge.confirm'|trans }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('forum-merge') }}">
+                <button type="submit" class="btn-primary">{{ ux_icon('lucide:merge', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'forum.merge.submit'|trans }}</button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -39,7 +39,8 @@ class ForumBoardRepository extends ServiceEntityRepository
             ->addOrderBy('b.name')
             ->getQuery()->getResult();
 
-        return array_values(array_filter($all, fn (ForumBoard $x): bool => $x->getOrganization()->hasFeature(Feature::Forum) && $x->isVisibleTo($user)
+        return array_values(array_filter($all, fn (ForumBoard $x): bool => $x->getOrganization()->hasFeature(Feature::Forum)
+            && null === $x->getOrganization()->getForumMergedAt() && $x->isVisibleTo($user)
             && $this->agent->allows($x->getOrganization())));
     }
 

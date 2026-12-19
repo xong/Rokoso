@@ -13,6 +13,8 @@ enum CommunityAccess: string
     case Public = 'public';
     /** Only people with a forum account of the organization */
     case Members = 'members';
+    /** Only full members of the organization – the former internal forum (Entscheidung 113) */
+    case Organization = 'organization';
     /** Only the members of the group the category belongs to (closed group, {@see \App\Entity\CommunityGroup}) */
     case Group = 'group';
 
