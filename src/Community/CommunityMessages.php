@@ -10,6 +10,7 @@ use App\Entity\CommunityMember;
 use App\Entity\CommunityMessage;
 use App\Enum\NotificationEmail;
 use App\Enum\PushCategory;
+use App\Locale\Locales;
 use App\Notification\NotificationCenter;
 use App\Notification\PushMessage;
 use App\Repository\CommunityGroupRepository;
@@ -17,6 +18,7 @@ use App\Repository\PublicSettingsRepository;
 use App\Service\SystemMailer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -40,6 +42,7 @@ final readonly class CommunityMessages
         private CommunityMailer $communityMailer,
         private UrlGeneratorInterface $urls,
         private TranslatorInterface $translator,
+        private LocaleSwitcher $locales,
     ) {
     }
 
@@ -100,7 +103,13 @@ final readonly class CommunityMessages
         return $message;
     }
 
+    /** Push and mail in the app's language: the recipient's language is not known. */
     private function notify(CommunityConversationMember $participant, CommunityMember $author, bool $alreadyUnread): void
+    {
+        $this->locales->runWithLocale(Locales::APP, fn () => $this->sendNotice($participant, $author, $alreadyUnread));
+    }
+
+    private function sendNotice(CommunityConversationMember $participant, CommunityMember $author, bool $alreadyUnread): void
     {
         $member = $participant->getMember();
         $conversation = $participant->getConversation();

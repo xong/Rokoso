@@ -1289,6 +1289,8 @@ facility:
 
 date:
     tomorrow: Morgen
+    # Kurzform, 0 = Sonntag
+    weekday: {0: So, 1: Mo, 2: Di, 3: Mi, 4: Do, 5: Fr, 6: Sa}
 
 calendar:
     new_intro: Termine einer Organisation sehen alle ihre Mitglieder im Kalender, persönliche Termine nur du. Du kannst eine Wiederholung, Teilnehmende und eine Erinnerung festlegen und Gäste ohne Konto über das Postfach der Organisation mit Kalenderdatei einladen.
@@ -3292,3 +3294,6 @@ community:
         normal_help: 'Benachrichtigt wirst du nur, wenn dir jemand antwortet oder dich erwähnt.'
         muted: 'Stumm'
         muted_help: 'Zu diesem Thema bekommst du keine Benachrichtigungen.'
+
+locale:
+    label: Sprache

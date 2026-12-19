@@ -11,8 +11,6 @@ use Twig\Attribute\AsTwigFunction;
 
 final class AppExtension
 {
-    private const array WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-
     public function __construct(
         private readonly TranslatorInterface $translator,
     ) {
@@ -57,7 +55,7 @@ final class AppExtension
         if ($days > 0) {
             $day = match (true) {
                 1 === $days => $this->translator->trans('date.tomorrow'),
-                $days < 7 => self::WEEKDAYS[(int) $local->format('w')],
+                $days < 7 => $this->translator->trans('date.weekday.'.$local->format('w')),
                 $local->format('Y') === date('Y') => $local->format('d.m.'),
                 default => $local->format('d.m.Y'),
             };
@@ -67,7 +65,7 @@ final class AppExtension
 
         return match ($this->dateGroup($date)) {
             'today' => $local->format('H:i'),
-            'yesterday', 'week' => self::WEEKDAYS[(int) $local->format('w')].' '.$local->format('H:i'),
+            'yesterday', 'week' => $this->translator->trans('date.weekday.'.$local->format('w')).' '.$local->format('H:i'),
             default => $local->format('Y') === date('Y') ? $local->format('d.m.') : $local->format('d.m.Y'),
         };
     }

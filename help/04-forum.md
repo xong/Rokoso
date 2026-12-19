@@ -23,3 +23,7 @@ Eigene Beiträge kannst du bearbeiten. Löschen dürfen die Verfasser:innen und 
 An einem Thema kannst du eine **Abstimmung starten**, um eine Diskussion zu entscheiden, oder eine **Aufgabe daraus erstellen**. Der Verweis auf das Thema bleibt gespeichert. Mit **Beobachten** wirst du über neue Beiträge benachrichtigt, mit dem Lesezeichen legst du das Thema unter „Gemerkt“ ab.
 
 Die Zahl neben „Forum“ zählt ungelesene Themen. „Alle als gelesen markieren“ setzt sie zurück.
+
+## In das Forum der öffentlichen Seite übernehmen
+
+Administratoren können das interne Forum in das Forum der öffentlichen Seite überführen. Die Bereiche werden dort zu Kategorien, die nur Mitglieder der Organisation lesen – mit allen Themen, Beiträgen und Anhängen. Danach gibt es nur noch ein Forum. Mehr dazu: [Forum auf der öffentlichen Seite](/help/oeffentliches-forum).

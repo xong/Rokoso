@@ -104,7 +104,10 @@
         {% if not embed and org %}
             <footer class="mx-auto flex {{ width }} flex-wrap items-center gap-3 border-t border-slate-200 px-4 py-6 text-xs text-slate-500 {{ design == 'plain' ? 'justify-center' : 'justify-between' }}">
                 <a href="{{ path('public_privacy', {slug: settings.slug}) }}" class="link">{{ 'public.privacy.title'|trans }}</a>
-                {{ include('_partials/theme_switch.html.twig', {scope: 'public', slug: settings.slug, current: page_theme}) }}
+                <div class="flex flex-wrap items-center gap-2">
+                    {{ include('_partials/locale_switch.html.twig') }}
+                    {{ include('_partials/theme_switch.html.twig', {scope: 'public', slug: settings.slug, current: page_theme}) }}
+                </div>
             </footer>
         {% endif %}
     </div>

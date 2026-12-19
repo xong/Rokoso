@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Twig;
 
 use App\Enum\LegalDocument;
+use App\Locale\Locales;
 use App\Repository\LegalTextRepository;
 use Twig\Attribute\AsTwigFunction;
 
@@ -30,5 +31,23 @@ final readonly class LegalExtension
     public function welcome(): string
     {
         return $this->texts->get(LegalDocument::Welcome)->getContent();
+    }
+
+    /**
+     * Languages of the switcher on the pages for parents (code => name in that language).
+     *
+     * @return array<string, string>
+     */
+    #[AsTwigFunction('locale_names')]
+    public function localeNames(): array
+    {
+        return Locales::SUPPORTED;
+    }
+
+    /** True on the pages for parents, which offer the language switcher. */
+    #[AsTwigFunction('locale_switchable')]
+    public function localeSwitchable(?string $route): bool
+    {
+        return null !== $route && Locales::appliesTo($route);
     }
 }

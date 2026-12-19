@@ -1,0 +1,11 @@
+{# Sprachwahl der Seiten für Eltern (LocaleController): Sprachnamen stehen in ihrer eigenen Sprache. Parameter: class #}
+<form method="post" action="{{ path('locale_switch') }}" data-turbo="false" role="group" aria-label="{{ 'locale.label'|trans }}"
+      class="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-slate-100 p-0.5 text-xs ring-1 ring-slate-200 {{ class|default('') }}">
+    <input type="hidden" name="back" value="{{ app.request.requestUri }}">
+    {{ ux_icon('lucide:languages', {class: 'mx-1 size-4 text-slate-500', 'aria-hidden': 'true'}) }}
+    {% for code, name in locale_names() %}
+        <button type="submit" name="locale" value="{{ code }}" lang="{{ code }}"
+                aria-pressed="{{ app.request.locale == code ? 'true' : 'false' }}"
+                class="rounded-full px-2.5 py-1 text-slate-600 transition-colors hover:text-slate-900 aria-pressed:bg-surface aria-pressed:font-medium aria-pressed:text-brand-700 aria-pressed:shadow-sm aria-pressed:ring-1 aria-pressed:ring-slate-200">{{ name }}</button>
+    {% endfor %}
+</form>

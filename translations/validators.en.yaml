@@ -1,0 +1,18 @@
+# Englische Fehlermeldungen für die Formulare der Elternseiten (siehe messages.en.yaml).
+user:
+    email_taken: This email address is already registered.
+    password_mismatch: The passwords do not match.
+    wrong_password: The current password is wrong.
+forum:
+    body_required: Please enter a text.
+public:
+    consent_required: Please confirm the privacy notice.
+survey:
+    answer_required: Please answer this question.
+community:
+    avatar:
+        missing: 'Please choose a picture.'
+    username_invalid: '3–20 characters: lowercase letters, digits, dot, hyphen and underscore, starting and ending with a letter or digit.'
+    username_taken: 'This username is already taken.'
+    field:
+        adult_required: 'The forum is for parents: please confirm that you are at least 16 years old.'

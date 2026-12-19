@@ -1,0 +1,1021 @@
+# Englische Texte für die Seiten, die Eltern sehen (öffentliche Seite, Forum, Formulare, Anmeldung).
+# Alles andere fällt auf Deutsch zurück (translation.yaml: fallbacks). Neue Texte dieser Bereiche hier ergänzen.
+action:
+    cancel: Cancel
+    close: Close
+    delete: Delete
+    edit: Edit
+    save: Save
+    search: Search
+    undo: Undo
+app:
+    name: Rokoso
+community:
+    access:
+        group: Closed group – group members only
+        members: Signed-in forum members only
+        organization: Internal – organization members only
+        public: Public – everyone can read
+    avatar:
+        file: Upload picture
+        gravatar: Use picture from Gravatar
+        gravatar_help: Gravatar is a service that provides pictures for email addresses. Rokoso only asks there when you press the button, and sends a checksum (hash) of your address, not the address itself. The picture is stored here; visitors load nothing from Gravatar.
+        gravatar_none: Gravatar has no picture for your email address – or Gravatar could not be reached just now.
+        missing: Please choose a picture.
+        remove: Remove picture
+        removed: Picture removed.
+        saved: Picture saved.
+        title: Profile picture
+        upload: Upload
+    back: Back to the forum
+    badge:
+        moderator: Moderation
+        team: Team
+    bookmark:
+        do: Add bookmark
+        label: Bookmark
+        undo: Remove bookmark
+    bookmarks:
+        empty: You have no bookmarks yet. Use the bookmark icon below a post to keep it here.
+        title: Bookmarks
+    category:
+        access: Who may read?
+        all: All categories
+        choose: Choose category
+        color: Color
+        default_name: General
+        delete_confirm: Really delete the category?
+        deleted: Category deleted.
+        description: Description
+        down: Move down
+        edit: Edit category
+        empty: No topics yet.
+        latest: 'Latest topics in %name%'
+        moderators_only: Only moderators may start topics
+        moderators_only_help: 'Good for announcements: everyone may reply, only moderators may start new topics.'
+        moderators_only_short: Moderators only
+        name: Name
+        new: New category
+        none: There are no categories yet.
+        not_empty: The category still contains topics. Move them to another category first.
+        slug: Address
+        slug_help: Part of the address, e.g. “events”. Lowercase letters, digits and hyphens only.
+        slug_taken: Another category already uses this address.
+        solutions: Allow solutions
+        solutions_help: Whoever started a topic can mark a reply as the solution – good for questions.
+        solutions_short: Solutions
+        topics: '{0} No topics|{1} 1 topic|]1,Inf[ %count% topics'
+        up: Move up
+    composer:
+        cancel_edit: Cancel editing
+        close: Close – the draft is kept
+        discard: Discard draft
+        discard_confirm: Really discard the draft?
+        draft: Draft saved
+        edit_discard_confirm: Discard the changes to the post?
+        edit_title: 'Edit post #%number%'
+        edited: The post has been updated.
+        error: The reply could not be sent. Please try again.
+        maximize: Enlarge editor
+        minimize: Shrink editor
+        posted: Your reply has been published.
+        preview: Preview
+        preview_empty: Nothing to see yet – write something first.
+        reply_topic: 'Reply to “%title%”'
+        restore: Reopen editor
+        save_edit: Save changes
+        sending: Sending …
+        shortcut: Ctrl + Enter to send
+        write: Edit
+    deleted_user: Deleted profile
+    email:
+        daily: Collected once a day
+        instant: Immediately
+        'off': No emails
+    field:
+        adult: I am at least 16 years old.
+        allow_messages: Receive private messages from other members
+        allow_messages_help: When switched off, nobody can start a new conversation with you. Ongoing conversations remain, and you can still write to the moderators.
+        bio: About me
+        body: Text
+        body_help: 'Format with the toolbar or with Markdown (**bold**, *italic*, lists). Mention someone with @username.'
+        category: Category
+        category_choose: Choose category …
+        email: Email notifications
+        name: Name (optional)
+        name_help: Shown next to your username. Leave empty if you only want to appear with your username.
+        notify: Notify me by email about replies and mentions
+        notify_help: You can turn this off at any time in your settings or via the link in every email.
+        title: Title
+        username: Username
+        username_help: '3–20 characters: lowercase letters, digits, dot, hyphen and underscore. It is visible to everyone and cannot be changed later.'
+    flag:
+        intro: Why are you reporting this post? The moderators will look at it. The author will not find out who reported it.
+        message: Note to the moderators (optional)
+        reason:
+            inappropriate: Inappropriate
+            inappropriate_help: Offensive, hurtful or against the rules of the forum.
+            off_topic: Off topic
+            off_topic_help: The post does not fit the topic or the category.
+            other: Something else
+            other_help: Please describe briefly what it is about.
+            spam: Spam
+            spam_help: Advertising or content unrelated to the forum.
+        reason_label: Reason
+        submit: Report post
+        title: Report post
+    flash:
+        already_flagged: You have already reported this post.
+        flagged: Thank you! The moderators will look at the post.
+        joined: Welcome to the forum!
+        left: You have left the forum. Your posts remain without your name.
+        pending: Thank you! Your post will be checked briefly and then appear for everyone.
+        post_deleted: Post deleted.
+        suspended: The profile is suspended.
+        topic_deleted: Topic deleted.
+        topic_moved: Topic moved.
+        topic_restored: Topic restored.
+    group:
+        admin_help: 'You are not a member but manage the forum. You cannot see the group''s content.'
+        all: All groups of this forum
+        all_help: As administrator you see the name, size and leaders of every group, but no content. You can archive or delete groups.
+        archive: Archive
+        archive_confirm: Archive the group? After that nobody can write anymore.
+        archive_help: An archived group is read-only and is deleted automatically after twelve months.
+        archived: Archived
+        archived_notice: Archived – read-only
+        confirm: Admit
+        create: Create group
+        created: Created
+        decline: Decline
+        delete: Delete permanently
+        delete_help: Deletes the group with all topics and posts. This cannot be undone.
+        delete_label: 'To delete, enter the group''s name: %name%'
+        description: Description
+        details: Group and members
+        edit: Edit group
+        flash:
+            archive: The group is archived.
+            confirm: The member has been admitted.
+            confirm_name: The name entered does not match. The group was not deleted.
+            created: The group has been created. Now invite members with a link.
+            decline: The request has been declined.
+            deleted: The group has been deleted.
+            invite_invalid: The link could not be created. Please check the details.
+            joined: Welcome to the group!
+            last_owner: A group needs at least one leader. Make someone else a leader first.
+            left: You have left the group.
+            owner: The member is now a leader.
+            remove: The member has been removed.
+            requested: 'Your request has been sent to the group''s leaders.'
+            revoked: The link has been revoked.
+            unarchive: The group is open again.
+            unowner: The member is no longer a leader.
+        intro: 'Closed groups are areas of the forum that only their members can read – for a class, a year group or a project, for example. That way you don''t need a messenger.'
+        invite:
+            accept: Join the group
+            approval: Confirm new members
+            approval_help: People using the link only become members once a leader approves.
+            approval_member: 'People coming via your link are confirmed by the group''s leaders.'
+            by: 'created by %name%'
+            copied: Link copied
+            copy: Copy
+            create: Create link
+            created: New invitation link
+            days: Valid for
+            days_1: 1 day
+            days_14: 14 days
+            days_30: 30 days
+            days_7: 7 days
+            days_90: 90 days
+            heading: Invite
+            intro: Create a link and send it, for example by email or in a letter to parents. Whoever opens it signs in to the forum and joins the group.
+            invalid: This invitation link has expired, been revoked or used up. Please ask for a new link.
+            kept: 'The link is kept: after signing in you will continue here.'
+            link: Invitation link
+            max_uses: Maximum number of uses
+            max_uses_help: Leave empty for unlimited.
+            needs_approval: 'After joining, the group''s leaders confirm your admission.'
+            once: The link is shown only now. Copy it before you leave the page.
+            revoke: Revoke
+            title: Invitation to a group
+            until: 'valid until %date%'
+            uses: '%uses% of %max% used'
+            uses_unlimited: 'used %uses% times'
+            valid: Valid links
+            with_approval: with confirmation
+        invited_by: 'invited by %name%'
+        leave: Leave group
+        leave_confirm: Really leave the group?
+        leave_help: Your posts remain in the group. Notifications and read status for this group are deleted.
+        listed: More groups
+        login_hint: Sign in to see your groups.
+        make_owner: Make leader
+        manage: Manage group
+        members: Members
+        members_count: '{1} 1 member|]1,Inf[ %count% members'
+        members_invite: Members may invite
+        members_invite_help: 'People coming via a member''s link must be confirmed by the leaders.'
+        mine: My groups
+        mine_empty: You are not in any group yet. You join a group with an invitation link.
+        name: Name
+        name_help: For example “Class 5b” or “Graduation party 2027”.
+        new: New group
+        new_intro: 'You lead the group and invite members with a link. The forum''s moderators do not read along; they only see reported posts.'
+        notice: '{1} Closed group: only 1 member reads along here.|]1,Inf[ Closed group: only the %count% members read along here.'
+        notifications: Notifications for this group
+        only_members: For group members only
+        open: Go to group
+        pending: Request pending
+        pending_text: 'Your request is pending. The group''s leaders still have to confirm it.'
+        privacy_rules: 'Only the group''s members see the posts. The forum''s moderators do not read along; they check reported posts. The group''s leaders can hide posts and remove members. Archived groups are deleted after twelve months.'
+        privacy_short: 'Only the group''s members read the posts. When you join, the others can see your username.'
+        remove: Remove
+        remove_confirm: Remove this member from the group?
+        request: Ask to join
+        requests_open: Open requests
+        role:
+            member: Member
+            owner: Leader
+        title: Groups
+        unarchive: Reopen
+        unowner: Remove as leader
+        visibility:
+            hidden: Hidden
+            hidden_help: Only members know about the group. Joining only with an invitation link.
+            label: Visibility
+            listed: Visible
+            listed_help: Forum members see the name and description and can ask to join.
+        withdraw: Withdraw request
+    home_empty: No topics yet – start the first conversation.
+    home_intro: 'In the forum of %name% you can ask questions and talk with others.'
+    home_open: Go to the forum
+    home_replies: '{0}No replies|{1}One reply|]1,Inf[%count% replies'
+    join:
+        button: Join in
+        closed: New sign-ups are not possible at the moment.
+        intro: 'You are signed in as %email%. Create a profile in the forum of %name% to start topics and reply.'
+        privacy: 'Username, name (if given) and posts are visible in the forum. Only the organization''s admins see your email address.'
+        submit: Create profile
+        title: Join the forum
+    keys:
+        bookmark: Add bookmark
+        escape: Close selection or dialog
+        general: General
+        goto: Go to
+        help: This overview
+        like: Like
+        login_hint: When signed in you can also reply, quote, like and bookmark.
+        quote: Quote the selected post
+        reply_post: Reply to the selected post
+        reply_topic: Reply to the topic
+        search: Search
+        select: Next / previous post
+        send: Send reply
+        timeline: 'In the timeline: start / end of the topic'
+        title: Keyboard shortcuts
+        topic: In a topic
+    leave:
+        confirm: Really leave the forum? Your profile will be deleted; your posts remain without a name.
+        submit: Leave forum
+        text: Your profile, bookmarks and notifications will be deleted. Your posts remain as “Deleted profile” so that conversations stay understandable. Your Rokoso account remains.
+        title: Leave forum
+    like:
+        count: '{0} Nobody likes this yet|{1} Liked by one person|]1,Inf[ Liked by %count% people'
+        do: Like
+        label: '{0} Like|]0,Inf[ Like (%count%)'
+        others: '{1} and one other person|]1,Inf[ and %count% others'
+        undo: Unlike
+        who: '{1} Who likes this? (1 person)|]1,Inf[ Who likes this? (%count% people)'
+    link:
+        invalid: This link has expired or has already been used. Simply request a new one.
+        signup_submit: Complete sign-up
+        signup_text: 'Click the button to create your profile in the forum of %name%.'
+        signup_title: Confirm sign-up
+        submit: Sign in now
+        text: 'Click the button to sign in to the forum of %name%.'
+        title: Sign in
+    list:
+        categories: Categories
+        empty_latest: There are no topics here yet.
+        empty_new: No new topics.
+        empty_top: There were no topics in this period.
+        empty_unread: You have read everything.
+        label: Topic lists
+        latest: Latest
+        login_hint: Sign in to see this list.
+        new: New
+        top: Top
+        topics: Topics
+        unread: Unread
+    live:
+        new_many: '%count% new replies'
+        new_one: 1 new reply
+    login:
+        button: Sign in
+        check_mail: If there is an account for this address, we have sent you a sign-in link. It is valid for one hour.
+        link_intro: We send you a link to sign in without a password.
+        link_submit: Send link
+        link_title: With an email link
+        new_here: New here?
+        password_intro: With your Rokoso account and password.
+        password_title: With password
+        title: Sign in to the forum
+    mail:
+        digest_intro: '{1} There is one update for you in the forum of %org%:|]1,Inf[ There are %count% updates for you in the forum of %org%:'
+        digest_subject: '{1} %org%: 1 update in the forum|]1,Inf[ %org%: %count% updates in the forum'
+        link_button: Sign in
+        link_expires: The link is valid for one hour and only once. If you did not request it, simply ignore this email.
+        link_subject: 'Your sign-in link for the forum of %org%'
+        link_text: 'Use this link to sign in to the forum of %org%:'
+        notification_subject: '%org%: %text%'
+        open_button: View post
+        open_link: View
+        settings: 'You receive this email because you turned on email notifications in the forum of %org%.'
+        settings_link: Change settings
+        signup_button: Confirm sign-up
+        signup_subject: 'Confirm your sign-up in the forum of %org%'
+        signup_text: 'Please confirm your sign-up in the forum of %org%:'
+    members:
+        empty: No members found.
+        moderator: Make moderator
+        new: New
+        search: Username, name or email
+        stats: '%posts% posts · member since %date%'
+        suspended: Suspended
+        trust: Trust
+        trusted: Trusted
+        unmoderator: Remove moderator
+        untrust: Remove trust
+    menu:
+        forums: My forums
+        groups: Groups
+        label: 'Menu of %name%'
+        messages: Messages
+        new_organization: Create your own organization
+        other_forum: 'Forum: %name%'
+        overview: To the app (Today)
+        profile: My profile
+        signed_in_as: 'Signed in as %email%'
+        to_app: To the app
+    messages:
+        alone: Everyone else has left the conversation – replying is no longer possible.
+        body: Message
+        body_help: Format with the toolbar or with Markdown (**bold**, *italic*, lists).
+        cannot_reply: You cannot reply here at the moment.
+        deleted: Removed by the moderators.
+        empty: 'No messages yet. Start a conversation with “Write message” in a member''s profile or with “New message”.'
+        intro: Conversations between you and other members of this forum. Only participants can read them – not even the moderators, unless someone reports a message.
+        leave: Leave conversation
+        leave_confirm: Leave the conversation? It disappears from your list and you will receive no more messages from it.
+        left: You have left the conversation.
+        left_badge: has left the conversation
+        new: New message
+        new_line: New
+        no_subject: 'Conversation with %names%'
+        notification: '%actor% sent you a private message'
+        open_button: Read message
+        participants: Participants
+        recipients: To
+        recipients_help: 'Usernames, several separated by commas, e.g. @anna, @bert (at most 10).'
+        refused:
+            new: 'You can start new conversations once your first posts have been approved. Until then you can write to the moderators and to members of your closed groups – %name% is not one of them.'
+            'off': '%name% does not want to receive private messages.'
+            self: You cannot send a message to yourself.
+            suspended: Your profile is suspended – you cannot write messages at the moment.
+            too_many: 'At most %max% recipients at once.'
+            unknown: 'There is no member %name% in the forum.'
+        report: Report
+        report_intro: The moderators then see only this one message, not the rest of the conversation. The author will not find out who reported it.
+        report_reason: Reason (optional)
+        report_title: Report message to the moderators
+        reported: Thank you! The moderators will look at the message.
+        reported_badge: Reported
+        send: Send
+        subject: Subject (optional)
+        title: Private messages
+        unread: '{1} 1 conversation with new messages|]1,Inf[ %count% conversations with new messages'
+        with: 'With %names%'
+        write: Write message
+        you: You
+    moderation:
+        categories: Categories
+        members: Members
+        open: '{1} 1 open|]1,Inf[ %count% open'
+        review: Review
+        short: Moderation
+        title: Moderation
+    new_topic: New topic
+    next: Next
+    no_category: There is no category yet in which you can start a topic.
+    notification:
+        approved: 'Your post in “%topic%” has been approved'
+        like: '%actor% likes your post in “%topic%”'
+        mention: '%actor% mentioned you in “%topic%”'
+        posted: 'New post by %actor% in “%topic%”'
+        quote: '%actor% quoted you in “%topic%”'
+        reply: '%actor% replied to “%topic%”'
+        solution: 'Your reply in “%topic%” was marked as the solution'
+    notifications:
+        all: All notifications
+        empty: No notifications.
+        mark_read: Mark all as read
+        new: New
+        title: Notifications
+        unread: '{1} 1 unread|]1,Inf[ %count% unread'
+    pagination: Pages
+    password:
+        change: Change password
+        changed: Your password has been changed.
+        intro_change: You use your password to sign in to the forum and the app. You can still use the sign-in link by email.
+        intro_set: So far you sign in with a link from an email. With a password you can sign in directly – in the forum and the app, on any device. The sign-in link remains possible.
+        none: You have no password yet and sign in with a link from an email.
+        saved: Your password has been saved. You can now also sign in with it.
+        set: Set password
+        title: Password
+    period:
+        alle: All
+        jahr: Year
+        label: Period
+        monat: Month
+        woche: Week
+    post:
+        copied: Link copied
+        copy_link: Copy link to this post
+        delete: Delete
+        delete_confirm: Really delete the post?
+        deleted: Deleted – visible to moderators only.
+        edit: Edit post
+        edited: 'edited on %date%'
+        hidden: Hidden after reports – expand to show
+        hide: Hide
+        in_reply_to: 'Reply to %name%'
+        label: 'Post %number% by %name%'
+        more: More actions
+        parent_jump: Jump to post
+        pending: Awaiting approval
+        pending_own: Awaiting approval – only you and the moderators see this post.
+        permalink: Link to this post
+        quote: Quote
+        reply: Reply
+        restore: Restore
+        unhide: Show again
+    preferences:
+        email: 'Signed in with: %email% (visible only to you).'
+        email_change: Change address
+        title: Settings
+        username: 'Your username: @%username%'
+    preview_notice: 'Preview: the forum is not open yet. Only the organization''s admins can see it.'
+    previous: Back
+    profile:
+        activity: Activity
+        joined: Member since
+        last_seen: Last seen
+        likes: Likes received
+        no_posts: No posts yet.
+        no_topics: No topics yet.
+        posts: Posts
+        tab_posts: Posts
+        tab_topics: Topics
+    push:
+        group:
+            approved: Your post has been approved
+            like: '%actor% likes your post'
+            mention: '%actor% mentioned you'
+            posted: 'New post by %actor%'
+            quote: '%actor% quoted you'
+            reply: '%actor% replied'
+            solution: Your reply was marked as the solution
+        group_request: '%actor% would like to join the group'
+    replies:
+        hidden: This reply is hidden.
+        jump: 'Go to #%number%'
+        label: 'Replies to post #%number%'
+        none: No visible replies.
+        toggle: '{1} 1 reply|]1,Inf[ %count% replies'
+    reply:
+        clear: Remove reference
+        login_hint: Sign in to reply.
+        review_hint: The moderators check your first posts before everyone sees them.
+        submit: Reply
+        title: Your reply
+        to: 'Reply to %name%'
+        to_number: 'Reply to post %number%'
+    review:
+        agree: Confirm report
+        approve: Approve
+        disagree: Reject report
+        flagged: Reported posts
+        flagged_empty: No open reports.
+        flags: '{1} 1 report|]1,Inf[ %count% reports'
+        message_delete: Remove message
+        message_delete_confirm: Remove the message? The conversation will then only say that the moderators removed it.
+        message_deleted: The message has been removed.
+        message_keep: Keep
+        message_kept: The message stays.
+        message_reported_by: 'Reported by %name% on %date%'
+        message_suspend: Suspend profile
+        messages: Reported private messages
+        messages_intro: You see only the reported message, not the rest of the conversation.
+        new_topic: New topic
+        pending: Awaiting approval
+        pending_empty: Nothing to review.
+        reject: Reject
+        reject_confirm: Reject and delete the post?
+        trust: Approve and trust
+    search:
+        all_categories: All categories
+        category: Category
+        count: '{0} No results|{1} 1 result|]1,Inf[ %count% results'
+        filter: Narrow search
+        hint: Searches titles and posts.
+        label: Search the forum
+        none: Nothing found.
+        period_alle: Any time
+        period_jahr: In the last year
+        period_monat: In the last month
+        period_woche: In the last week
+        placeholder: Search the forum …
+        results: 'Results for “%query%”'
+        submit: Search
+        title: Search
+        topics_only: Only topic titles and first posts
+    signup:
+        button: Register
+        check_mail: Almost done! We have sent you an email with a confirmation link. It is valid for one hour.
+        closed: New sign-ups are not possible at the moment.
+        has_account: Already a member?
+        intro: 'Register with your email address to join the conversation in the forum of %name%.'
+        mail_hint: 'We will send you a link to confirm. You don''t need a password.'
+        submit: Register
+        title: Register
+    solution:
+        badge: Solution
+        by: 'Solution by %name%'
+        jump: Go to solution
+        mark: Mark as solution
+        solved: Solved
+        unmark: Undo solution
+    someone: Someone
+    suggested:
+        title: More topics
+    suspend:
+        days: Duration
+        days_1: 1 day
+        days_30: 30 days
+        days_365: 1 year
+        days_7: 1 week
+        forever: Suspended
+        heading: 'Suspend %name%'
+        intro: Suspended profiles can read but cannot write, like or report anything. The person sees the reason.
+        lift: Lift suspension
+        reason: Reason
+        submit: Suspend
+        title: Suspend
+        until: 'Suspended until %date%'
+    suspended: Your profile is suspended. You can read but not write.
+    suspended_until: 'Your profile is suspended until %date%. Until then you can read but not write.'
+    timeline:
+        earlier: Load earlier posts
+        end: End
+        jump: Jump to post
+        label: Position in the topic
+        later: Load more posts
+        loading: Loading posts …
+        position: '%current% / %total%'
+        progress: Position in the topic – open to jump
+        start: Start
+        valuetext: 'Post %current% of %total%'
+    title: Forum
+    topic:
+        close: Close
+        closed: Closed
+        closed_moderator: The topic is closed. As a moderator you can still reply.
+        closed_notice: This topic is closed. New replies are not possible.
+        column: Topic
+        column_activity: Activity
+        column_posters: Participants
+        column_replies: Replies
+        column_views: Views
+        create: Start topic
+        created: Created
+        delete: Delete topic
+        delete_confirm: Delete the topic with all replies?
+        deleted: Deleted
+        last_post: 'Last post by %name%'
+        likes: Likes
+        move: Move
+        move_to: Move to category
+        new: New
+        open: Reopen
+        pending: Awaiting approval
+        pin: Pin
+        pinned: Pinned
+        posters: 'Participants: %names%'
+        replies: '{0} No replies|{1} 1 reply|]1,Inf[ %count% replies'
+        restore: Restore
+        unpin: Unpin
+        unread: '{1} 1 unread post|]1,Inf[ %count% unread posts'
+        views: '{0} No views|{1} 1 view|]1,Inf[ %count% views'
+    unsubscribe:
+        done: Done – you will receive no more emails from the forum.
+        submit: Unsubscribe from emails
+        text: 'Do you want to stop receiving emails from the forum for the profile @%username%?'
+        title: Unsubscribe from emails
+    username_invalid: '3–20 characters: lowercase letters, digits, dot, hyphen and underscore, starting and ending with a letter or digit.'
+    username_taken: This username is already taken.
+    watch:
+        label: Notifications
+        muted: Muted
+        muted_help: You receive no notifications about this topic.
+        normal: Normal
+        normal_help: You are only notified when someone replies to you or mentions you.
+        tracking: Tracking
+        tracking_help: New replies appear under “Unread”; you are notified when someone replies to you or mentions you.
+        watching: Watching
+        watching_help: You are notified about every new reply.
+compose:
+    format:
+        bold: Bold (Ctrl+B)
+        italic: Italic (Ctrl+I)
+        link: Link
+        link_prompt: Link address (leave empty to remove the link)
+        list: Bullet list
+        ordered: Numbered list
+        quote: Quote
+        to_plain: Markdown
+        to_plain_title: Edit as Markdown text
+        to_rich: Formatted
+        to_rich_title: Edit formatted (as it will look)
+    queued: '{1} Email will be sent in one second.|]1,Inf[ Email will be sent in %count% seconds.'
+    toolbar: Formatting
+contact:
+    email: Email
+    first_name: First name
+    last_name: Last name
+    phone: Phone
+date:
+    tomorrow: Tomorrow
+    weekday:
+        '0': Sun
+        '1': Mon
+        '2': Tue
+        '3': Wed
+        '4': Thu
+        '5': Fri
+        '6': Sat
+email:
+    email_change:
+        subject: Please confirm your new email address
+    reset:
+        subject: New password for Rokoso
+    verify:
+        subject: Please confirm your email address
+facility:
+    role:
+        deputy: Deputy
+        representative: Representative
+flash:
+    link_invalid: The link is invalid or has expired. Please request a new one.
+    saved: Saved.
+form:
+    autosave:
+        failed: Automatic saving failed – please choose “Save”.
+        invalid: Not saved yet – please check the marked fields and choose “Save”.
+        saved: 'Saved automatically at %time%'
+    backup:
+        discard: Discard
+        restored: Unsent input has been restored.
+    image_help: JPG, PNG, GIF or WebP, at most 2 MB.
+forum:
+    merge:
+        blocked_done: The internal forum has already been taken over.
+        blocked_slug: The organization needs a public page with a short name for this. Set it up first – the forum does not have to be public there.
+invitation:
+    accept: Accept invitation
+    already_member: You are already a member.
+    joined: Welcome! You are now a member.
+    login: I already have an account
+    open: Open organization
+    register: Create a new account
+    registered: Your account has been created and you have joined the organization. Please sign in.
+join:
+    accept: Admit
+    accepted: The person is now a member.
+    ask: Ask to join
+    ask_help: 'The organization''s administrators see your name and %email% and decide on the request.'
+    decline: Decline
+    declined: The request has been declined.
+    invalid: This join link is no longer valid. Please ask the organization for a new link.
+    invited: 'There is an invitation for %email% – you can join right away.'
+    link:
+        help: One link for everyone, e.g. in a circular email. People coming with an invited address join right away; everyone else asks and you approve.
+        'off': Turn off
+        'on': Turn on join link
+        renew: Create a new link
+        renew_confirm: The current link will stop working. Continue?
+        title: Join link
+    note: Who are you? (optional)
+    note_help: For example “Parent representative, Sunshine daycare”. Helps the administrators approve.
+    pending: Your request is waiting for the administrators.
+    requested: Your request has been sent. You will get a notification as soon as it is approved.
+    requests: Join requests
+    text: 'You would like to join the organization “%organization%” in Rokoso.'
+    title: Join
+landing:
+    features:
+        app:
+            text: Runs in the browser and can be installed on phones and computers, with push notifications and a calendar subscription.
+            title: Also as an app
+        calendar:
+            text: Events with repetitions, tasks with owners and deadlines, projects that bundle everything about one undertaking.
+            title: Calendar and tasks
+        contacts:
+            text: Contact persons, mailing lists and the representatives of schools and daycare centers – up to date and for the whole team.
+            title: Contacts and facilities
+        files:
+            text: File storage with versions and share links; the handbook describes how your work is done.
+            title: Files and handbook
+        forum:
+            text: 'Discussions by topic instead of endless chat histories, with @mentions and notifications.'
+            title: Forum and direct messages
+        mail:
+            text: 'The parent council''s email address for the whole team: assign, comment, complete and answer messages together. Circulars to mailing lists are sent from your own mailbox.'
+            title: Shared mailbox
+        meetings:
+            text: Agenda with proposals, invitation with calendar entry, attendance, minutes with approval and a list of resolutions.
+            title: Meetings
+        polls:
+            text: Open or secret, circular resolutions and scheduling – surveys also for parents outside the council.
+            title: Votes and surveys
+        public:
+            text: Contact form, events, resolutions, mailing list sign-up and a confidential contact – without a website of your own.
+            title: Public page
+        title: What Rokoso can do
+    footer_source: Rokoso is open source – source code on GitHub
+    forum_hint:
+        text: 'Sign in here with your email address and password, and you will go straight to your forum. No password yet? Request a sign-in link on your forum''s page or use “Forgot your password?”.'
+        title: Only in the forum of your school or daycare?
+    handover:
+        text: 'Parent councils change every year. In Rokoso, the mailbox, documents, resolutions and contacts belong to the organization, not to individual people: new members find everything in place, and those who leave lose access when their term ends.'
+        title: Knowledge stays when the office changes hands
+    lead: Rokoso brings together what volunteer parent councils need for their work – mailbox, meetings, votes, events, tasks and files in one place instead of scattered across private email addresses and messenger groups.
+    more: More about Rokoso
+    start:
+        account:
+            text: with your email address – or you get an invitation from your parent council.
+            title: Create an account
+        mailbox:
+            text: 'connect the parent council''s existing mailbox; Rokoso fetches the emails and sends through it.'
+            title: Connect an email account
+        organization:
+            text: for your parent council, invite members by email and assign roles.
+            title: Create an organization
+        title: How to get started
+    title: Working together in the parent council
+    trust:
+        access: Content is visible only to the members of the respective organization, depending on their role; guests see only shared projects.
+        account: Two-factor sign-in, data export and account deletion at any time in your profile.
+        open_source: 'Open source under the MIT license:'
+        source: Source code on GitHub
+        title: Privacy and openness
+        tracking: No ads, no tracking and no embedded third-party content.
+legal:
+    imprint:
+        title: Legal notice
+    nav: Legal
+    privacy:
+        title: Privacy policy
+    updated: 'As of: %date%'
+    welcome:
+        title: Welcome text on the sign-in page
+locale:
+    label: Language
+nav:
+    logout: Sign out
+    skip_to_content: Skip to content
+notification:
+    mention:
+        count: '%count% suggestions, use the arrow keys to choose'
+        list: Mention people
+password:
+    show: Show password
+profile:
+    start:
+        auto: Automatic (“Today”, your forum without an organization)
+        forums: My forums
+public:
+    back_home: Back to the start page
+    confidential:
+        back: Back to the confidential contact
+        case_hint: 'Close this window when you are done. The conversation is deleted automatically %months% month(s) after the last message.'
+        closed: marked as done by us
+        code: Access code
+        code_help: The code you received after sending, e.g. ABCD-EFGH-JKMN-PQRS.
+        code_next: With the code you can open the conversation on this page under “Continue conversation”.
+        code_unknown: There is no conversation for this access code. Maybe a typo – or the conversation has been deleted in the meantime.
+        code_warning: Write the code down now or keep it in a safe place. We do not know it and cannot restore it – without it you cannot get back to the conversation.
+        email: Email address for notices (optional)
+        email_help: We only send you a notice when we have replied – without any content. The address is stored encrypted and shown to no one, not even the confidants.
+        from_confidant: Confidant
+        from_you: You
+        how_anonymous: You do not have to give your name or email address. We store no IP address and no time, only the date.
+        how_code: After sending you get an access code. Only with it can you reopen the conversation, read our replies and write more.
+        how_device: If you want to be completely sure, use a private device and not the network of your school or employer.
+        how_readers: Only our confidants can read it. The content is stored encrypted.
+        how_retention: 'The conversation is deleted automatically %months% month(s) after the last message.'
+        how_title: How it works
+        intro: 'Here you can tell %name% something anonymously that should not become public – and read our reply later.'
+        messages: History
+        nav: Confidential
+        new_answer: There is a new reply.
+        new_title: New confidential message
+        open_submit: Open conversation
+        open_title: Continue conversation
+        opened_on: 'Started on %date%'
+        reply: Your message
+        reply_sent: Your message has been sent.
+        reply_submit: Send
+        sent_text: Our confidants will reply here. Check back in a few days.
+        sent_title: Your message has arrived
+        subject_help: A short keyword, e.g. “Incident in class 4b”. Please no names if you want to stay anonymous.
+        submit: Send confidentially
+        title: Confidential contact
+        your_code: Your access code
+    confirm:
+        done_contact: Your message has arrived. We will get back to you.
+        done_signup: You are signed up.
+        done_subscribe: You are subscribed.
+        failed: Unfortunately that did not work – for example because the event is fully booked by now.
+        invalid: The confirmation link is invalid or has expired.
+        question_contact: 'Send the message from %email% now?'
+        question_signup: 'Confirm the registration of %email% now?'
+        question_subscribe: 'Add %email% to the mailing lists now?'
+        submit: Confirm
+        title: Confirmation
+    contact:
+        institution: Institution
+        intro: 'Write a message to %name%. We will reply by email.'
+        sent: Your message has arrived. We will get back to you.
+        submit: Send message
+        title: Contact
+        topic: Topic
+    email:
+        confirm_button: Confirm now
+        confirm_hint: The link is valid for seven days. If this was not you, simply ignore this email.
+        confirm_subject: 'Please confirm – %organization%'
+        confirm_text_contact: 'You wrote a message to %organization% using the contact form. Please confirm that it is from you.'
+        confirm_text_signup: 'You registered for an event of %organization%. Please confirm the registration.'
+        confirm_text_subscribe: 'You would like to subscribe to mailing lists of %organization%. Please confirm.'
+        copy_subject: 'Copy of your message to %organization%'
+        copy_text: 'This is what you wrote to %organization%:'
+        subscribed_hint: You can unsubscribe at any time using the links.
+        subscribed_subject: 'Subscribed – %organization%'
+        subscribed_text: 'You are now subscribed to the following mailing lists of %organization%:'
+        unsubscribe: unsubscribe
+    error:
+        expired: The form has expired. Please reload the page and try again.
+        rejected: The input could not be processed.
+        throttled: Too many requests in a short time. Please try again later.
+        too_fast: That was very fast. Please check your details and send the form again.
+    event:
+        free: '%free% of %limit% available'
+        full: Unfortunately there are not enough places left.
+        location: Location
+        places: Places
+        signed_up: You are signed up.
+        signup: Registration
+        signup_closed: Registration is not (or no longer) possible.
+        signup_open: Registration open
+        submit: Sign up
+        url: Link
+        when: When
+    field:
+        attachments: Attachments
+        attachments_help: Up to 3 files (PDF, images, Office), at most 5 MB each.
+        consent: 'I have read the <a href="%url%" class="link" target="_blank">privacy notice</a> and agree to the processing of my details.'
+        copy: Send me a copy
+        email: Email address
+        groups: Mailing lists
+        institution: School/daycare/institution
+        institution_help: Optional
+        message: Message
+        name: Name
+        persons: Number of people
+        subject: Subject
+        topic: Topic
+        topic_none: – please choose –
+    home:
+        confidential_start: Write confidentially
+        events: Events
+        resolutions: Resolutions
+        surveys: Surveys
+        title: Start
+    honeypot: Please leave empty
+    nav: Public pages
+    pages: Pages
+    privacy:
+        default: '%name% processes your details only to handle your request. Confirmation requests are deleted after seven days.'
+        title: Privacy
+    report:
+        consent: The people reported agree to their contact details being passed on. They are used only for the work of the council.
+        done: Thank you! The report has arrived and will be checked.
+        elected_on: Elected on
+        facility: Facility
+        facility_choose: – choose facility –
+        intro: 'Your facility has elected a parent representative? Report them to %name% here – so the elected receive invitations and information.'
+        nav: Report election result
+        note: Note
+        optional: optional
+        reporter: Who is reporting?
+        reporter_help: e.g. facility management or elected representative
+        reporter_name: Your name
+        start: Go to the report form
+        submit: Send election result
+        title: Report election result
+    sent_confirm: We have sent you an email. Please confirm your details there – only then will it go ahead.
+    subscribe:
+        intro: Subscribe to our mailing lists to receive information by email. You will first get a confirmation email.
+        nav: Mailing lists
+        submit: Subscribe
+        title: Subscribe to mailing lists
+    survey:
+        anonymous_hint: This survey is anonymous.
+        closed: This survey has ended.
+        named_hint: This survey stores your name and email address.
+        submit: Send answers
+        thanks: Thank you for taking part!
+    thanks: Thank you very much!
+    unsubscribe:
+        done: You have been unsubscribed.
+        question: 'Remove %email% from the mailing list “%group%”?'
+        submit: Unsubscribe
+        title: Unsubscribe from mailing list
+pwa:
+    description: Shared mailbox, projects, calendar and contacts for parent councils.
+    install:
+        button: Install
+        ios: 'On iPhone and iPad: in Safari, tap “Share” at the bottom and choose “Add to Home Screen”. Then open Rokoso from the home screen and turn on push notifications.'
+        push: Turn on push notifications
+        text: 'Install the forum like an app: it opens with one tap from your home screen, and with push notifications you won''t miss a reply – no messenger needed.'
+        title: Get it as an app on your phone
+registration:
+    check_hint: No email received?
+    check_text: 'We have sent a confirmation link to %email%. Open it to activate your account.'
+    check_title: Please confirm your email
+    have_account: Already registered?
+    resend_link: Send the confirmation link again
+    resend_submit: Send link
+    resend_title: Request a confirmation link
+    submit: Create account
+    title: Register
+    verified: Your email address is confirmed. You can sign in now.
+reset:
+    check_text: If an account with this address exists, we have sent you a link. It is valid for one hour.
+    check_title: Email on its way
+    done: Your password has been changed. You can sign in now.
+    intro: Enter your email address. We will send you a link to set a new password.
+    new_title: Set a new password
+    save: Save password
+    submit: Request link
+    title: Forgot password
+resolution:
+    progress:
+        title: Implementation
+security:
+    back_to_login: Back to sign-in
+    forgot: Forgot your password?
+    login: Sign in
+    no_account: No account yet?
+    remember_me: Stay signed in
+    two_factor_cancel: Cancel and sign out
+    two_factor_code: Code
+    two_factor_intro: Enter the six-digit code from your authenticator app – or one of your backup codes.
+    two_factor_submit: Confirm
+    two_factor_title: Confirmation code
+share:
+    as_mail: Send as email
+    discard: Discard
+    discarded: Shared items discarded.
+    empty: Nothing was shared. Share files or links from another app to Rokoso via the share menu (Rokoso must be installed as an app for this).
+    files: '{1} One shared file|]1,Inf[ %count% shared files'
+    folder: Save in folder
+    folder_choose: Choose folder …
+    folder_required: Please choose a folder you are allowed to upload files to.
+    no_folder: You have no folder you are allowed to upload files to.
+    save: Save
+    text: Shared text
+    title: Shared
+user:
+    current_password: Current password
+    email: Email address
+    name: Name
+    new_password: New password
+    password: Password
+    password_help: At least 10 characters.
+    repeat_password: Repeat password
+    theme:
+        dark: Dark
+        label: Color scheme
+        light: Light
+        system: Like the system

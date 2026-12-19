@@ -4,6 +4,16 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.36.0 – 2026-12-19
+
+### Neu
+
+- **Wahlen:** Neue Abstimmungsart mit Kandidierenden, Zahl der zu besetzenden Plätze und Enthaltung, standardmäßig geheim. Das Ergebnis zeigt, wer gewählt ist, und weist auf einen Gleichstand um den letzten Platz hin. In Sitzungen startet ihr eine Wahl direkt am Tagesordnungspunkt.
+- **Rangfolge:** Alle bringen die Möglichkeiten in eine Reihenfolge, gezählt wird nach Punkten – gut für Prioritätenlisten.
+- **Gemeinsame Stellungnahmen:** Im Handbuch gibt es Stellungnahmen. Alle kommentieren einzelne Absätze, danach geht der Text als Umlaufbeschluss in die Abstimmung. Während der Abstimmung ist er gesperrt, der Beschluss enthält genau den abgestimmten Text.
+- **Ein Forum statt zwei:** Administratoren können das interne Forum ins Forum der öffentlichen Seite übernehmen. Die Bereiche werden Kategorien, die nur Mitglieder der Organisation lesen; Themen, Beiträge, Anhänge und alte Links bleiben erhalten.
+- **Elternseiten auf Englisch:** Öffentliche Seite, Forum, Formulare und Anmeldung gibt es jetzt auch auf Englisch – unten auf der Seite umschaltbar, sonst nach Sprache des Browsers. Eure eigenen Texte werden nicht übersetzt.
+
 ## 0.35.0 – 2026-12-19
 
 ### Neu

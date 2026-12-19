@@ -61,9 +61,17 @@ Die ersten Beiträge neuer Mitglieder prüft die Moderation, bevor andere sie se
 
 Das Suchfeld oben durchsucht Titel und Beiträge. In den Treffern sind die Suchwörter markiert. Auf der Ergebnisseite grenzt du nach **Kategorie** und **Zeitraum** ein oder suchst **nur in Thementiteln und ersten Beiträgen**.
 
-## Hell oder dunkel
+## Hell oder dunkel, Deutsch oder Englisch
 
-Unten auf der Seite wählst du **Hell**, **Dunkel** oder **wie dein Gerät**. Das gilt für die ganze öffentliche Seite und wird im Browser gemerkt – auch ohne Anmeldung.
+Unten auf der Seite wählst du **Hell**, **Dunkel** oder **wie dein Gerät** und die Sprache (**Deutsch** oder **English**). Das gilt für die ganze öffentliche Seite und wird im Browser gemerkt – auch ohne Anmeldung. Beiträge werden nicht übersetzt; Benachrichtigungen per E-Mail und Push kommen vorerst auf Deutsch.
+
+## Internes Forum übernehmen
+
+Organisationen, die bisher das **interne Forum** (Menü „Internes Forum“) nutzen, können es in dieses Forum überführen – dann gibt es nur noch ein Forum mit einer Bedienung. Administratoren finden dazu im internen Forum den Hinweis **Ins Forum übernehmen**; vorher zeigt Rokoso, wie viele Bereiche, Themen und Beiträge übernommen werden.
+
+- Jeder Bereich wird eine Kategorie **„Intern – nur Mitglieder der Organisation“**: Nur Mitglieder lesen und schreiben dort, Eltern im Forum sehen sie nicht. Das Forum muss dafür nicht öffentlich eingeschaltet sein, die öffentliche Seite braucht nur einen Kurznamen.
+- Themen, Beiträge (mit Datum), Anhänge und der Lesestand werden übernommen; alle Mitglieder bekommen ein Forumprofil. Alte Links leiten auf das neue Thema weiter.
+- Das interne Forum ist danach für die Organisation geschlossen, die alten Daten bleiben gespeichert. Der Schritt lässt sich nicht automatisch rückgängig machen. Gäste mit freigegebenen Projekten verlieren den Zugang zu den Forenbeiträgen dieser Projekte.
 
 ## Moderation
 

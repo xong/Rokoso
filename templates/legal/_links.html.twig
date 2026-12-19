@@ -9,3 +9,6 @@
         </ul>
     </nav>
 {% endif %}
+{% if locale_switchable(app.request.attributes.get('_route')) and not (app.request.attributes.get('_route') starts with 'public_' or app.request.attributes.get('_route') starts with 'community_') %}
+    <div class="{{ class|default('') }} flex justify-center">{{ include('_partials/locale_switch.html.twig') }}</div>
+{% endif %}

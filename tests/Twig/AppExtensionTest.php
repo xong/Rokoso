@@ -30,7 +30,7 @@ final class AppExtensionTest extends TestCase
         self::assertSame('19:30', $ext->shortDate(new \DateTimeImmutable('today 19:30', $tz)));
         self::assertSame('date.tomorrow 19:30', $ext->shortDate(new \DateTimeImmutable('tomorrow 19:30', $tz)));
         $inThree = new \DateTimeImmutable('+3 days 18:00', $tz);
-        self::assertSame(['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][(int) $inThree->format('w')].' 18:00', $ext->shortDate($inThree));
+        self::assertSame('date.weekday.'.$inThree->format('w').' 18:00', $ext->shortDate($inThree));
         $later = new \DateTimeImmutable('+40 days 19:00', $tz);
         self::assertSame($later->format($later->format('Y') === date('Y') ? 'd.m.' : 'd.m.Y').' 19:00', $ext->shortDate($later));
     }
