@@ -4,6 +4,17 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.34.0 – 2026-12-19
+
+### Neu
+
+- **Zu- und Absagen für Sitzungen:** Auf der Sitzungsseite sagt ihr unter „Teilnahme“ zu oder ab, antwortet mit „Vielleicht“ oder meldet eure Stellvertretung mit Namen. Alle sehen, ob die Sitzung voraussichtlich beschlussfähig ist; die Sitzungsleitung sieht, wer noch nicht geantwortet hat. Die Anwesenheitsliste ist am Sitzungstag aus den Antworten vorbefüllt.
+- **Sitzungsmappe:** Einladung, Tagesordnung und alle Unterlagen in einer ZIP-Datei, nach Tagesordnungspunkten geordnet.
+- **Sitzungsmodus:** Große Ansicht für Beamer oder geteilten Bildschirm – ein Tagesordnungspunkt nach dem anderen, laufende Abstimmungen mit Ergebnis.
+- **Erinnerung an Abstimmungen:** 24 Stunden vor der Frist bekommen alle, die noch nicht abgestimmt haben, eine Erinnerung. Wer die Abstimmung verwaltet, kann zusätzlich selbst erinnern.
+- **Begründung zur Stimme:** Bei offenen Abstimmungen lässt sich die eigene Stimme kurz begründen; die Begründungen stehen beim Ergebnis.
+- **Umsetzung von Beschlüssen:** Angenommene Beschlüsse bekommen einen Stand (offen, in Umsetzung, umgesetzt, verworfen), eine Notiz, eine Wiedervorlage und verknüpfte Aufgaben. Fällige Wiedervorlagen stehen in der wöchentlichen Übersicht, öffentliche Beschlüsse zeigen den Stand auch auf der öffentlichen Seite.
+
 ## 0.33.0 – 2026-12-19
 
 ### Neu

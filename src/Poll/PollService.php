@@ -65,13 +65,24 @@ final readonly class PollService
     }
 
     /**
+     * Reminds everybody who may vote and has not yet: 24 hours before the deadline (once, via refKey) or on request of a manager.
+     *
+     * @return int number of people reminded
+     */
+    public function remind(Poll $poll, ?User $actor = null, ?string $refKey = null): int
+    {
+        return \count($this->notifications->notify($poll->getMissingVoters(), NotificationType::PollReminder, $poll->getTitle(),
+            $this->urls->generate('poll_show', ['id' => $poll->getId()]), $actor, [PollVoter::VIEW, $poll], $refKey));
+    }
+
+    /**
      * Stores the answers of a person, replacing earlier ones in open polls.
      *
      * @param array<int, int> $answers option id => PollAnswer::YES|MAYBE (missing = no / not selected)
      *
      * @return bool false if the input is invalid (nothing selected where required, several where only one is allowed)
      */
-    public function vote(Poll $poll, User $user, array $answers): bool
+    public function vote(Poll $poll, User $user, array $answers, ?string $reason = null): bool
     {
         $answers = array_filter($answers, static fn (int $value, int $id): bool => null !== $poll->getOption($id)
             && (PollAnswer::YES === $value || (PollAnswer::MAYBE === $value && PollKind::Schedule === $poll->getKind())), \ARRAY_FILTER_USE_BOTH);
@@ -96,6 +107,8 @@ final readonly class PollService
                 }
             }
         }
+        // secret polls: no reason, it would reveal the vote
+        $ballot->setReason($poll->isSecret() ? null : $reason);
         foreach ($answers as $id => $value) {
             $option = $poll->getOption($id);
             if (null !== $option) {

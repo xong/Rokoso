@@ -9,6 +9,7 @@ use App\Calendar\CalendarService;
 use App\Calendar\Occurrence;
 use App\Entity\AgendaItem;
 use App\Entity\CalendarItem;
+use App\Entity\Resolution;
 use App\Entity\User;
 use App\Enum\CalendarItemType;
 use App\Enum\Feature;
@@ -115,6 +116,14 @@ final class CalendarController extends AbstractController
             $item->setType(CalendarItemType::Task)->setStartsAt($date?->setTime(9, 0))->setTitle($agendaItem->getTitle())
                 ->setAgendaItem($agendaItem)->setOrganization($agendaItem->getOrganization());
             $project ??= $agendaItem->getMeeting()->getProject();
+        }
+        // Task for implementing a resolution
+        $resolution = $this->em->find(Resolution::class, $request->query->getInt('resolution'));
+        if (null !== $resolution && $this->isGranted(MeetingVoter::VIEW, $resolution)) {
+            $source = $resolution->getNumber().' – '.$resolution->getTitle();
+            $item->setType(CalendarItemType::Task)->setStartsAt($date?->setTime(9, 0))->setTitle(mb_substr($resolution->getTitle(), 0, 200))
+                ->setResolution($resolution)->setOrganization($resolution->getOrganization());
+            $project ??= $resolution->getProject();
         }
         if (null !== $project && $this->isGranted('PROJECT_VIEW', $project)) {
             $item->setProject($project)->setOrganization($project->getOrganization());

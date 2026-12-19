@@ -403,6 +403,7 @@ email:
             meetings: Sitzungen
             tasks: Deine offenen Aufgaben
             polls: Abstimmungen, bei denen deine Stimme fehlt
+            followups: Beschlüsse zur Wiedervorlage
             at: '%date%'
             until: 'bis %date%'
         mails_title: Neue E-Mails
@@ -1565,6 +1566,7 @@ notification:
         post: '%actor% hat in „%subject%“ geantwortet'
         due: '„%subject%“ steht in den nächsten 24 Stunden an'
         poll: '%actor% bittet um deine Stimme: „%subject%“'
+        poll_reminder: 'Deine Stimme fehlt noch: „%subject%“'
         contact: 'Neue Anfrage über das Kontaktformular: „%subject%“'
         confidential: 'Neue vertrauliche Nachricht an %subject%'
         invitation: '%actor% lädt dich in „%subject%“ ein'
@@ -1738,6 +1740,40 @@ meeting:
         label: Beschlussfähigkeit
         reached: 'Beschlussfähig: %present% von %voting% Stimmberechtigten anwesend (mindestens %required%).'
         missed: 'Nicht beschlussfähig: %present% von %voting% Stimmberechtigten anwesend (mindestens %required%).'
+    pack:
+        download: Sitzungsmappe herunterladen (ZIP)
+    present:
+        open: Sitzungsmodus (für Beamer)
+        title: Sitzungsmodus
+        close: Sitzungsmodus beenden
+        overview: Übersicht
+        previous: Zurück
+        next: Weiter
+    rsvp:
+        title: Teilnahme
+        question: Kommst du?
+        answer:
+            'yes': Ich komme
+            deputy: Meine Stellvertretung kommt
+            maybe: Vielleicht
+            'no': Ich komme nicht
+        answered:
+            'yes': kommt
+            deputy: schickt Stellvertretung
+            maybe: vielleicht
+            'no': kommt nicht
+        your_answer: 'Deine Antwort: %answer%'
+        deputy_name: Name der Stellvertretung (optional)
+        deputy_send: Stellvertretung melden
+        deputy_is: 'Vertretung: %name%'
+        withdraw: Antwort zurückziehen
+        saved: Deine Antwort ist gespeichert.
+        withdrawn: Deine Antwort ist zurückgezogen.
+        closed: Für diese Sitzung sind keine Antworten mehr möglich.
+        expected_reached: 'Voraussichtlich beschlussfähig: %expected% von %voting% Stimmberechtigten kommen oder schicken ihre Stellvertretung (nötig: %required%).'
+        expected_missed: 'Noch nicht beschlussfähig: %expected% von %voting% Stimmberechtigten haben zugesagt (nötig: %required%, %open% ohne Antwort, %maybe% vielleicht).'
+        open: Noch ohne Antwort
+        prefilled: Vorbefüllt aus den Antworten vor der Sitzung – bitte am Sitzungstag prüfen.
     agenda:
         title: Titel
         title_plural: Tagesordnung
@@ -1775,6 +1811,22 @@ meeting:
         approved_by: 'Genehmigt von %name% am %date%'
 
 resolution:
+    progress:
+        title: Umsetzung
+        all: Alle Umsetzungsstände
+        open: offen
+        in_progress: in Umsetzung
+        done: umgesetzt
+        dropped: verworfen
+        updated: 'zuletzt geändert am %date%'
+        follow_up_on: 'Wiedervorlage am %date%'
+        add_task: Aufgabe zur Umsetzung anlegen
+        change: Umsetzung aktualisieren
+        status: Stand
+        note: Notiz zum Stand
+        note_help: Zum Beispiel, wer angefragt wurde und was geantwortet hat.
+        note_help_public: Erscheint mit dem Beschluss auf der öffentlichen Seite.
+        follow_up: Wiedervorlage am
     single: Beschluss
     public: Öffentlich
     public_help: Der Beschluss erscheint auf der öffentlichen Seite der Organisation.
@@ -1804,6 +1856,14 @@ resolution:
     count: '{0}Keine Beschlüsse|{1}1 Beschluss|]1,Inf[%count% Beschlüsse'
 
 poll:
+    remind:
+        button: Noch nicht Abgestimmte erinnern
+        done: '{0} Alle Erinnerten waren schon benachrichtigt.|{1} Eine Person wurde erinnert.|]1,Inf[ %count% Personen wurden erinnert.'
+        last: 'Zuletzt erinnert: %date%'
+    reason:
+        label: Begründung (optional)
+        help: Für alle sichtbar, die das Ergebnis sehen. Hilft, die Entscheidung nachzuvollziehen.
+        title: Begründungen
     new_intro: Mit einer Abstimmung entscheiden die Mitglieder eurer Organisation – als Entscheidung (Ja, Nein, Enthaltung), als Auswahl aus eigenen Antworten oder als Terminfindung, offen oder geheim. Als Umlaufbeschluss wird das Ergebnis beim Beenden in die Beschlusssammlung eingetragen. Fragen an Außenstehende stellt ihr mit einer Umfrage.
     single: Abstimmung
     new: Neue Abstimmung

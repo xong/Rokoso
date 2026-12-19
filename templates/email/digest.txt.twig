@@ -4,7 +4,7 @@
 
 {{ ('email.digest.week.' ~ key)|trans }}
 {% for entry in entries %}
-- {{ entry.title }}{% if entry.date %} ({{ (key in ['tasks', 'polls'] ? 'email.digest.week.until' : 'email.digest.week.at')|trans({'%date%': ('calendar.weekdays.' ~ entry.date|date('w'))|trans ~ ', ' ~ entry.date|date('d.m. H:i')}) }}){% endif %}
+- {{ entry.title }}{% if entry.date %} ({{ (key in ['tasks', 'polls'] ? 'email.digest.week.until' : 'email.digest.week.at')|trans({'%date%': ('calendar.weekdays.' ~ entry.date|date('w'))|trans ~ ', ' ~ entry.date|date(key == 'followups' ? 'd.m.' : 'd.m. H:i')}) }}){% endif %}
 
   {{ entry.url }}
 {% endfor %}

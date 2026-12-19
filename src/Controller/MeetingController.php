@@ -7,9 +7,11 @@ namespace App\Controller;
 use App\Entity\AgendaItem;
 use App\Entity\Attendance;
 use App\Entity\Meeting;
+use App\Entity\Poll;
 use App\Entity\User;
 use App\Enum\AttendanceStatus;
 use App\Enum\Feature;
+use App\Enum\MeetingAnswer;
 use App\Form\AgendaItemFormType;
 use App\Form\MeetingFormType;
 use App\Meeting\MeetingService;
@@ -19,16 +21,21 @@ use App\Repository\OrganizationRepository;
 use App\Repository\PollRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\StoredFileRepository;
+use App\Security\Voter\FolderVoter;
 use App\Security\Voter\MeetingVoter;
+use App\Service\FileStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -151,7 +158,79 @@ final class MeetingController extends AbstractController
     }
 
     /**
-     * Attendance list: one status per member.
+     * Meeting pack ("Sitzungsmappe"): invitation with agenda as HTML plus all attachments the person may open, as ZIP.
+     */
+    #[Route('/{id<\d+>}/pack', name: 'meeting_pack')]
+    #[IsGranted(MeetingVoter::VIEW, 'meeting')]
+    public function pack(Meeting $meeting, FileStorage $storage): Response
+    {
+        $zipPath = (string) tempnam(sys_get_temp_dir(), 'pack');
+        $zip = new \ZipArchive();
+        $zip->open($zipPath, \ZipArchive::OVERWRITE);
+        $slugger = new AsciiSlugger('de');
+        $zip->addFromString('00-'.$slugger->slug($meeting->getTitle())->lower().'.html', $this->renderView('meeting/print.html.twig', ['meeting' => $meeting, 'pack' => true]));
+        foreach ($meeting->getAgenda() as $index => $item) {
+            foreach ($item->getAttachments() as $file) {
+                $path = $storage->absolutePath($file->getStoragePath());
+                if ($this->isGranted(FolderVoter::VIEW, $file) && is_file($path)) {
+                    $zip->addFile($path, \sprintf('TOP%02d-%s/%s', $index + 1, $slugger->slug($item->getTitle())->lower(), $file->getFilename()));
+                }
+            }
+        }
+        $zip->close();
+
+        $response = new BinaryFileResponse($zipPath);
+        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT,
+            $slugger->slug($meeting->getStartsAt()->format('Y-m-d').'-'.$meeting->getTitle())->lower().'.zip');
+        $response->headers->set('Content-Type', 'application/zip');
+
+        return $response->deleteFileAfterSend();
+    }
+
+    /**
+     * Meeting mode for a projector or shared screen: one agenda item at a time, running polls of the meeting with their result.
+     */
+    #[Route('/{id<\d+>}/present', name: 'meeting_present')]
+    #[IsGranted(MeetingVoter::VIEW, 'meeting')]
+    public function present(Request $request, Meeting $meeting, PollRepository $polls): Response
+    {
+        $agenda = $meeting->getAgenda();
+        $position = max(0, min(\count($agenda), $request->query->getInt('top')));
+
+        return $this->render('meeting/present.html.twig', [
+            'meeting' => $meeting,
+            'agenda' => $agenda,
+            'position' => $position,
+            'item' => $agenda[$position - 1] ?? null,
+            'polls' => array_values(array_filter($polls->forMeeting($meeting),
+                static fn (Poll $p): bool => 0 === $position || $p->getAgendaItem() === $agenda[$position - 1])),
+        ]);
+    }
+
+    /**
+     * Own answer before the meeting: coming, sending the deputy, unsure, not coming (empty = withdraw).
+     */
+    #[Route('/{id<\d+>}/respond', name: 'meeting_respond', methods: ['POST'])]
+    #[IsGranted(MeetingVoter::VIEW, 'meeting')]
+    public function respond(Request $request, Meeting $meeting, #[CurrentUser] User $user): Response
+    {
+        $this->assertToken($request, 'meeting-respond');
+        if (!$meeting->isOpenForResponses()) {
+            $this->addFlash('error', 'meeting.rsvp.closed');
+
+            return $this->redirectToRoute('meeting_show', ['id' => $meeting->getId()]);
+        }
+        $payload = $request->getPayload();
+        $answer = MeetingAnswer::tryFrom($payload->getString('answer'));
+        $meeting->respond($user, $answer, $payload->getString('deputy'));
+        $this->em->flush();
+        $this->addFlash('success', null === $answer ? 'meeting.rsvp.withdrawn' : 'meeting.rsvp.saved');
+
+        return $this->redirectToRoute('meeting_show', ['id' => $meeting->getId(), '_fragment' => 'rsvp']);
+    }
+
+    /**
+     * Attendance list: one status per member, prefilled from the answers given before.
      */
     #[Route('/{id<\d+>}/attendance', name: 'meeting_attendance')]
     #[IsGranted(MeetingVoter::MANAGE, 'meeting')]

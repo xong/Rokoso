@@ -12,10 +12,11 @@ use App\Enum\CalendarItemType;
 use App\Repository\CalendarItemRepository;
 use App\Repository\MeetingRepository;
 use App\Repository\PollRepository;
+use App\Repository\ResolutionRepository;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
- * What lies ahead in the next seven days, for the weekly email: dates, meetings, own open tasks and votes still missing.
+ * What lies ahead in the next seven days, for the weekly email: dates, meetings, own open tasks, votes still missing and resolutions to follow up.
  */
 final readonly class WeekAhead
 {
@@ -26,12 +27,13 @@ final readonly class WeekAhead
         private CalendarItemRepository $items,
         private MeetingRepository $meetings,
         private PollRepository $polls,
+        private ResolutionRepository $resolutions,
         private UrlGeneratorInterface $urls,
     ) {
     }
 
     /**
-     * @return array{events: list<array{title: string, date: \DateTimeImmutable, url: string}>, meetings: list<array{title: string, date: \DateTimeImmutable, url: string}>, tasks: list<array{title: string, date: ?\DateTimeImmutable, url: string}>, polls: list<array{title: string, date: ?\DateTimeImmutable, url: string}>}
+     * @return array{events: list<array{title: string, date: \DateTimeImmutable, url: string}>, meetings: list<array{title: string, date: \DateTimeImmutable, url: string}>, tasks: list<array{title: string, date: ?\DateTimeImmutable, url: string}>, polls: list<array{title: string, date: ?\DateTimeImmutable, url: string}>, followups: list<array{title: string, date: ?\DateTimeImmutable, url: string}>}
      */
     public function for(User $user, \DateTimeImmutable $now): array
     {
@@ -73,6 +75,12 @@ final readonly class WeekAhead
                 'date' => $p->getDeadline(),
                 'url' => $url('poll_show', ['id' => $p->getId()]),
             ], $this->polls->findAwaitingVote($user)), 0, self::LIMIT),
+            // resolutions whose implementation should be checked (overdue included)
+            'followups' => \array_slice(array_map(static fn ($r): array => [
+                'title' => $r->getNumber().' '.$r->getTitle(),
+                'date' => $r->getFollowUpOn(),
+                'url' => $url('resolution_show', ['id' => $r->getId()]),
+            ], $this->resolutions->findFollowUps($user, $until)), 0, self::LIMIT),
         ];
     }
 

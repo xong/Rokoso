@@ -76,8 +76,11 @@
                     {% for r in resolutions %}
                         <li class="card p-4">
                             <details>
-                                <summary class="cursor-pointer font-medium">{{ r.number ? r.number ~ ' · ' }}{{ r.title }} <span class="font-normal text-slate-500">({{ r.decidedOn|date('d.m.Y') }})</span></summary>
+                                <summary class="cursor-pointer font-medium">{{ r.number ? r.number ~ ' · ' }}{{ r.title }} <span class="font-normal text-slate-500">({{ r.decidedOn|date('d.m.Y') }}{% if r.tracksProgress and r.progress.value != 'open' %} · {{ r.progress.label|trans }}{% endif %})</span></summary>
                                 <div class="markdown mt-3">{{ r.text|markdown }}</div>
+                                {% if r.tracksProgress and (r.progress.value != 'open' or r.progressNote) %}
+                                    <p class="mt-3 text-sm"><span class="font-medium">{{ 'resolution.progress.title'|trans }}: {{ r.progress.label|trans }}</span>{% if r.progressNote %} – <span class="whitespace-pre-line">{{ r.progressNote }}</span>{% endif %}</p>
+                                {% endif %}
                             </details>
                         </li>
                     {% endfor %}

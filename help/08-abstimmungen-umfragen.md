@@ -27,7 +27,9 @@ Einstellungen:
 - **Frist** – danach endet die Abstimmung.
 - **Umlaufbeschluss** – das Ergebnis wird beim Beenden als Beschluss eingetragen: [Umlaufbeschluss fassen](/help/umlaufbeschluss).
 
-Alle Mitglieder werden um ihre Stimme gebeten. Wer noch fehlt, steht bei der Abstimmung. Abstimmungen lassen sich auch an einem Forenthema oder einem Tagesordnungspunkt starten.
+Alle Mitglieder werden um ihre Stimme gebeten. Wer noch fehlt, steht bei der Abstimmung. **24 Stunden vor der Frist** erinnert Rokoso alle, die noch nicht abgestimmt haben; wer die Abstimmung verwaltet, kann außerdem jederzeit **„Noch nicht Abgestimmte erinnern“** (höchstens alle sechs Stunden).
+
+Bei offenen Abstimmungen kannst du deine Stimme kurz **begründen**. Die Begründungen stehen beim Ergebnis; bei geheimen Abstimmungen gibt es keine. Abstimmungen lassen sich auch an einem Forenthema oder einem Tagesordnungspunkt starten.
 
 ## Umfragen
 

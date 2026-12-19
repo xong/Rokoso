@@ -57,6 +57,10 @@ class Poll
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $closedAt = null;
 
+    /** Last reminder of the managers to those who have not voted (at most every few hours) */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $remindedAt = null;
+
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?Project $project = null;
@@ -233,6 +237,34 @@ class Poll
     public function getClosedAt(): ?\DateTimeImmutable
     {
         return $this->closedAt;
+    }
+
+    public function getRemindedAt(): ?\DateTimeImmutable
+    {
+        return $this->remindedAt;
+    }
+
+    public function setRemindedAt(?\DateTimeImmutable $remindedAt): static
+    {
+        $this->remindedAt = $remindedAt;
+
+        return $this;
+    }
+
+    /** Managers may remind again after six hours. */
+    public function canRemind(\DateTimeImmutable $now = new \DateTimeImmutable()): bool
+    {
+        return !$this->isEnded() && (null === $this->remindedAt || $this->remindedAt <= $now->modify('-6 hours'));
+    }
+
+    /**
+     * People who may vote and have not yet.
+     *
+     * @return list<User>
+     */
+    public function getMissingVoters(): array
+    {
+        return array_values(array_filter($this->getEligible(), fn (User $user): bool => !$this->hasVoted($user)));
     }
 
     public function close(): static

@@ -15,9 +15,11 @@ use App\Entity\CommunityMessage;
 use App\Entity\CommunityPost;
 use App\Entity\Draft;
 use App\Entity\ForumPost;
+use App\Entity\MeetingResponse;
 use App\Entity\Membership;
 use App\Entity\Message;
 use App\Entity\Notification;
+use App\Entity\PollBallot;
 use App\Entity\SecurityEvent;
 use App\Entity\User;
 use App\Enum\MessageType;
@@ -109,6 +111,16 @@ final readonly class AccountExport
                 'date' => self::date($i->getDate()),
                 'description' => $i->getDescription(),
             ], $this->find(CalendarItem::class, 'createdBy', $user)),
+            'meeting_answers' => array_map(static fn (MeetingResponse $r): array => [
+                'meeting' => $r->getMeeting()->getTitle(),
+                'date' => self::date($r->getMeeting()->getStartsAt()),
+                'answer' => $r->getAnswer()->value,
+                'deputy' => $r->getDeputy(),
+            ], $this->find(MeetingResponse::class, 'user', $user)),
+            'poll_reasons' => array_map(static fn (PollBallot $b): array => [
+                'poll' => $b->getPoll()->getTitle(),
+                'reason' => $b->getReason(),
+            ], array_values(array_filter($this->find(PollBallot::class, 'user', $user), static fn (PollBallot $b): bool => null !== $b->getReason()))),
             'drafts' => array_map(static fn (Draft $d): array => [
                 'updated_at' => self::date($d->getUpdatedAt()),
                 'to' => $d->getTo(),

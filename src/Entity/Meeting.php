@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Enum\AttendanceStatus;
+use App\Enum\MeetingAnswer;
 use App\Enum\MeetingStatus;
 use App\Repository\MeetingRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -91,6 +92,10 @@ class Meeting
     #[ORM\OneToMany(targetEntity: Attendance::class, mappedBy: 'meeting', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $attendances;
 
+    /** @var Collection<int, MeetingResponse> */
+    #[ORM\OneToMany(targetEntity: MeetingResponse::class, mappedBy: 'meeting', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $responses;
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
@@ -106,6 +111,7 @@ class Meeting
         $this->createdAt = new \DateTimeImmutable();
         $this->agendaItems = new ArrayCollection();
         $this->attendances = new ArrayCollection();
+        $this->responses = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -473,6 +479,77 @@ class Meeting
         $required = (int) ceil(\count($voting) * $this->organization->getQuorumPercent() / 100);
 
         return ['voting' => \count($voting), 'present' => $present, 'required' => $required, 'reached' => $present >= $required && $present > 0];
+    }
+
+    /**
+     * @return Collection<int, MeetingResponse>
+     */
+    public function getResponses(): Collection
+    {
+        return $this->responses;
+    }
+
+    public function getResponse(User $user): ?MeetingResponse
+    {
+        foreach ($this->responses as $response) {
+            $other = $response->getUser();
+            if ($other === $user || (null !== $user->getId() && $other->getId() === $user->getId())) {
+                return $response;
+            }
+        }
+
+        return null;
+    }
+
+    /** Answers are possible until the meeting is held (attendance recorded) or over. */
+    public function isOpenForResponses(): bool
+    {
+        return \in_array($this->status, [MeetingStatus::Planned, MeetingStatus::Invited], true)
+            && ($this->endsAt ?? $this->startsAt->modify('+3 hours')) > new \DateTimeImmutable();
+    }
+
+    /** Sets or changes the answer of a member; null removes it. */
+    public function respond(User $user, ?MeetingAnswer $answer, ?string $deputy = null): ?MeetingResponse
+    {
+        $response = $this->getResponse($user);
+        if (null === $answer) {
+            if (null !== $response) {
+                $this->responses->removeElement($response);
+            }
+
+            return null;
+        }
+        if (null === $response) {
+            $response = new MeetingResponse($this, $user, $answer);
+            $this->responses->add($response);
+        }
+        $response->setAnswer($answer)->setDeputy(MeetingAnswer::Deputy === $answer ? $deputy : null);
+
+        return $response;
+    }
+
+    /**
+     * Expected quorum from the answers: members with voting right who come themselves or send their deputy,
+     * plus who has not answered yet.
+     *
+     * @return array{voting: int, expected: int, maybe: int, open: int, required: int, reached: bool}
+     */
+    public function getExpectedQuorum(): array
+    {
+        $voting = $this->organization->getVotingMembers();
+        $counts = ['expected' => 0, 'maybe' => 0, 'open' => 0];
+        foreach ($voting as $member) {
+            $answer = $this->getResponse($member)?->getAnswer();
+            match ($answer) {
+                MeetingAnswer::Yes, MeetingAnswer::Deputy => ++$counts['expected'],
+                MeetingAnswer::Maybe => ++$counts['maybe'],
+                MeetingAnswer::No => null,
+                null => ++$counts['open'],
+            };
+        }
+        $required = (int) ceil(\count($voting) * $this->organization->getQuorumPercent() / 100);
+
+        return ['voting' => \count($voting), 'required' => $required, 'reached' => $counts['expected'] >= $required && $counts['expected'] > 0] + $counts;
     }
 
     /** Days between the invitation (now, if not yet sent) and the meeting. */

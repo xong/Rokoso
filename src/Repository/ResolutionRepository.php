@@ -9,6 +9,7 @@ use App\Entity\Organization;
 use App\Entity\Resolution;
 use App\Entity\User;
 use App\Enum\Feature;
+use App\Enum\ResolutionProgress;
 use App\Service\Features;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -42,11 +43,31 @@ class ResolutionRepository extends ServiceEntityRepository
     }
 
     /**
+     * Adopted resolutions of the user's organizations with a follow-up date up to the given day, not yet done or dropped.
+     *
+     * @return list<Resolution>
+     */
+    public function findFollowUps(User $user, \DateTimeImmutable $until): array
+    {
+        /* @var list<Resolution> */
+        return $this->createQueryBuilder('r')
+            ->join(Membership::class, 'vm', 'ON', 'vm.organization = r.organization AND vm.user = :viewer AND '.Membership::fullDql('vm'))
+            ->andWhere($this->features->dql('IDENTITY(r.organization)', Feature::Resolutions))
+            ->andWhere('r.adopted = true AND r.followUpOn IS NOT NULL AND r.followUpOn < :until AND r.progress IN (:active)')
+            ->setParameter('viewer', $user)
+            ->setParameter('until', $until)
+            ->setParameter('active', [ResolutionProgress::Open->value, ResolutionProgress::InProgress->value])
+            ->orderBy('r.followUpOn')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Resolutions of the user's organizations, newest first.
      *
      * @return list<Resolution>
      */
-    public function search(User $user, ?string $query = null, ?int $year = null, ?int $projectId = null, ?int $organizationId = null, ?int $limit = 200): array
+    public function search(User $user, ?string $query = null, ?int $year = null, ?int $projectId = null, ?int $organizationId = null, ?int $limit = 200, ?ResolutionProgress $progress = null): array
     {
         $qb = $this->createQueryBuilder('r')
             ->join(Membership::class, 'vm', 'ON', 'vm.organization = r.organization AND vm.user = :viewer AND '.Membership::fullDql('vm'))
@@ -70,6 +91,10 @@ class ResolutionRepository extends ServiceEntityRepository
         }
         if (null !== $organizationId) {
             $qb->andWhere('r.organization = :org')->setParameter('org', $organizationId);
+        }
+        // implementation status only applies to adopted resolutions
+        if (null !== $progress) {
+            $qb->andWhere('r.adopted = true AND r.progress = :progress')->setParameter('progress', $progress->value);
         }
 
         /* @var list<Resolution> */

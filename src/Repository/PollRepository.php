@@ -78,6 +78,22 @@ class PollRepository extends ServiceEntityRepository
         return array_values(array_filter($polls, static fn (Poll $p): bool => $p->getOrganization()->hasFeature(Feature::Polls)));
     }
 
+    /**
+     * Open polls whose deadline falls into [from, to), for the reminder before the end.
+     *
+     * @return list<Poll>
+     */
+    public function findClosingBetween(\DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        /** @var list<Poll> $polls */
+        $polls = $this->createQueryBuilder('p')
+            ->andWhere('p.closedAt IS NULL AND p.deadline >= :from AND p.deadline < :to')
+            ->setParameter('from', $from)->setParameter('to', $to)
+            ->getQuery()->getResult();
+
+        return $this->enabled($polls);
+    }
+
     public function visibleQuery(User $user, string $alias = 'p'): QueryBuilder
     {
         return $this->createQueryBuilder($alias)

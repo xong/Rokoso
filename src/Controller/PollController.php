@@ -153,7 +153,7 @@ final class PollController extends AbstractController
                 }
             }
         }
-        if ($this->service->vote($poll, $user, $answers)) {
+        if ($this->service->vote($poll, $user, $answers, $payload->getString('reason'))) {
             $this->em->flush();
             $this->addFlash('success', 'poll.voted_flash');
         } else {
@@ -178,6 +178,22 @@ final class PollController extends AbstractController
         $this->addFlash('success', null !== $poll->getResolution()
             ? $this->translator->trans('poll.closed_resolution_flash', ['%number%' => $poll->getResolution()->getNumber()])
             : (null !== $poll->getCalendarItem() ? 'poll.closed_date_flash' : 'poll.closed_flash'));
+
+        return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
+    }
+
+    /** Notifies everybody who has not voted yet; at most every six hours. */
+    #[Route('/{id<\d+>}/remind', name: 'poll_remind', methods: ['POST'])]
+    #[IsGranted(PollVoter::MANAGE, 'poll')]
+    #[IsCsrfTokenValid('poll-remind')]
+    public function remind(Poll $poll, #[CurrentUser] User $user): Response
+    {
+        if ($poll->canRemind()) {
+            $count = $this->service->remind($poll, $user);
+            $poll->setRemindedAt(new \DateTimeImmutable());
+            $this->em->flush();
+            $this->addFlash('success', $this->translator->trans('poll.remind.done', ['%count%' => $count]));
+        }
 
         return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
     }

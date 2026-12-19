@@ -16,6 +16,8 @@ enum NotificationType: string
     case Post = 'post';
     case Due = 'due';
     case Poll = 'poll';
+    /** Poll ends soon (24 h, or reminder of its managers) and the recipient has not voted yet */
+    case PollReminder = 'poll_reminder';
     case Contact = 'contact';
     case Confidential = 'confidential';
     case Invitation = 'invitation';
@@ -35,7 +37,7 @@ enum NotificationType: string
             self::Comment => PushCategory::Comment,
             self::Topic, self::Post => PushCategory::Forum,
             self::Due => PushCategory::Due,
-            self::Poll => PushCategory::Poll,
+            self::Poll, self::PollReminder => PushCategory::Poll,
             self::Contact => PushCategory::Contact,
             self::Confidential => PushCategory::Confidential,
             self::Invitation => PushCategory::Invitation,
@@ -52,7 +54,7 @@ enum NotificationType: string
             self::Comment => 'lucide:message-circle',
             self::Topic, self::Post => 'lucide:messages-square',
             self::Due => 'lucide:alarm-clock',
-            self::Poll => 'lucide:vote',
+            self::Poll, self::PollReminder => 'lucide:vote',
             self::Contact => 'lucide:inbox',
             self::Confidential => 'lucide:lock',
             self::Invitation => 'lucide:user-plus',

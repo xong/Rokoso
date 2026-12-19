@@ -19,7 +19,9 @@
     </style>
 </head>
 <body>
-    <p class="no-print"><a href="{{ path('meeting_show', {id: meeting.id}) }}">{{ 'nav.back'|trans }}</a></p>
+    {% if not (pack ?? false) %}
+        <p class="no-print"><a href="{{ path('meeting_show', {id: meeting.id}) }}">{{ 'nav.back'|trans }}</a> · <a href="{{ path('meeting_pack', {id: meeting.id}) }}">{{ 'meeting.pack.download'|trans }}</a></p>
+    {% endif %}
     <main>
         <h1>{{ meeting.title }}</h1>
         <p class="muted">{{ meeting.organization.name }} · {{ meeting.status.label|trans }}</p>
@@ -48,6 +50,9 @@
                     <p class="muted">{% if item.responsible %}{{ item.responsible.name }}{% endif %}{% if item.responsible and item.durationMinutes %} · {% endif %}{% if item.durationMinutes %}{{ 'meeting.minutes_count'|trans({'%count%': item.durationMinutes}) }}{% endif %}</p>
                 {% endif %}
                 {% if item.description %}{{ item.description|markdown }}{% endif %}
+                {% if item.attachments is not empty %}
+                    <p class="muted">{{ 'meeting.agenda.attachments'|trans }}: {% for file in item.attachments %}{% if pack ?? false %}TOP{{ '%02d'|format(loop.parent.loop.index) }}/{{ file.filename }}{% else %}<a href="{{ url('file_show', {id: file.id}) }}">{{ file.filename }}</a>{% endif %}{{ not loop.last ? ', ' }}{% endfor %}</p>
+                {% endif %}
                 {% if item.minutes %}<div class="box">{{ item.minutes|markdown }}</div>{% endif %}
                 {% for r in item.resolutions %}
                     <div class="box">

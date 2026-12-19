@@ -80,6 +80,11 @@ class CalendarItem implements AgentAware
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?AgendaItem $agendaItem = null;
 
+    /** Task for implementing a resolution */
+    #[ORM\ManyToOne(inversedBy: 'tasks')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?Resolution $resolution = null;
+
     /** Calendar entry of a meeting (kept in sync by the meeting) */
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(onDelete: 'CASCADE')]
@@ -356,6 +361,18 @@ class CalendarItem implements AgentAware
     public function setSourceMessage(?Message $sourceMessage): static
     {
         $this->sourceMessage = $sourceMessage;
+
+        return $this;
+    }
+
+    public function getResolution(): ?Resolution
+    {
+        return $this->resolution;
+    }
+
+    public function setResolution(?Resolution $resolution): static
+    {
+        $this->resolution = $resolution;
 
         return $this;
     }

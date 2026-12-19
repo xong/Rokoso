@@ -15,8 +15,10 @@ use App\Notification\NotificationCenter;
 use App\Notification\NotificationMailer;
 use App\Notification\WeekAhead;
 use App\Participation\PublicSubmissionHandler;
+use App\Poll\PollService;
 use App\Repository\MessageRepository;
 use App\Repository\NotificationRepository;
+use App\Repository\PollRepository;
 use App\Repository\UserRepository;
 use App\Service\FileStorage;
 use App\Service\RetentionCleaner;
@@ -51,6 +53,8 @@ final readonly class NotifyCommand
         private LoggerInterface $logger,
         private CommunityMailer $community,
         private WeekAhead $weekAhead,
+        private PollRepository $polls,
+        private PollService $pollService,
     ) {
     }
 
@@ -60,6 +64,10 @@ final readonly class NotifyCommand
         $reminders = 0;
         foreach ($this->users->findBy(['verified' => true]) as $user) {
             $reminders += $this->remindDue($user, $now);
+        }
+        // polls ending within 24 hours: once to everybody who has not voted
+        foreach ($this->polls->findClosingBetween($now, $now->modify('+24 hours')) as $poll) {
+            $reminders += $this->pollService->remind($poll, refKey: 'poll-reminder:'.$poll->getId());
         }
         $this->em->flush();
         $this->center->deliverPending();

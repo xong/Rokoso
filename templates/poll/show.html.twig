@@ -85,7 +85,16 @@
                         {% endfor %}
                     </fieldset>
                 {% endif %}
-                {% if poll.secret %}<p class="text-sm text-slate-600">{{ 'poll.secret_hint'|trans }}</p>{% endif %}
+                {% if poll.secret %}
+                    <p class="text-sm text-slate-600">{{ 'poll.secret_hint'|trans }}</p>
+                {% else %}
+                    {% set ballot = poll.ballot(app.user) %}
+                    <div>
+                        <label for="poll-reason" class="block text-sm font-medium">{{ 'poll.reason.label'|trans }}</label>
+                        <textarea id="poll-reason" name="reason" rows="2" maxlength="500" class="input mt-1" aria-describedby="poll-reason-help">{{ ballot ? ballot.reason }}</textarea>
+                        <p id="poll-reason-help" class="mt-1 text-xs text-slate-500">{{ 'poll.reason.help'|trans }}</p>
+                    </div>
+                {% endif %}
                 <button type="submit" class="btn-primary">{{ (poll.hasVoted(app.user) ? 'poll.change_vote' : 'poll.submit_vote')|trans }}</button>
             </form>
         {% elseif not ended_poll %}
@@ -133,10 +142,30 @@
             {% else %}
                 <p class="card p-4 text-sm text-slate-600">{{ (poll.secret ? 'poll.results_after_end' : 'poll.results_after_vote')|trans }}</p>
             {% endif %}
+            {% if show_results and not poll.secret %}
+                {% set reasons = poll.ballots|filter(b => b.reason) %}
+                {% if reasons is not empty %}
+                    <div class="card p-4">
+                        <h4 class="mb-2 text-sm font-semibold">{{ 'poll.reason.title'|trans }}</h4>
+                        <ul role="list" class="space-y-2 text-sm">
+                            {% for b in reasons %}
+                                <li><span class="font-medium">{{ b.user.name }}:</span> <span class="whitespace-pre-line">{{ b.reason }}</span></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            {% endif %}
             {% if can_manage and not ended_poll %}
                 {% set missing = eligible|filter(u => not poll.hasVoted(u)) %}
                 {% if missing is not empty %}
-                    <p class="text-sm text-slate-600">{{ 'poll.missing'|trans({'%names%': missing|map(u => u.name)|join(', ')}) }}</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <p class="text-sm text-slate-600">{{ 'poll.missing'|trans({'%names%': missing|map(u => u.name)|join(', ')}) }}</p>
+                        {% if poll.canRemind %}
+                            {{ ui.post_button(path('poll_remind', {id: poll.id}), 'poll-remind', 'poll.remind.button',
+                                {class: 'btn-secondary py-1 text-xs', icon: 'lucide:bell-ring'}) }}
+                        {% endif %}
+                        {% if poll.remindedAt %}<span class="text-xs text-slate-500">{{ 'poll.remind.last'|trans({'%date%': poll.remindedAt|date('d.m. H:i')}) }}</span>{% endif %}
+                    </div>
                 {% endif %}
             {% endif %}
         </section>
