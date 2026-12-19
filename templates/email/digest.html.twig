@@ -1,5 +1,16 @@
 {% extends 'email/_layout.html.twig' %}
 {% block content %}
+    {% if week is not empty %}
+        <p>{{ 'email.digest.week_intro'|trans }}</p>
+        {% for key, entries in week %}
+            <h2 style="font-size:16px;margin:16px 0 8px;">{{ ('email.digest.week.' ~ key)|trans }}</h2>
+            <ul style="padding-left:18px;">
+                {% for entry in entries %}
+                    <li style="margin-bottom:6px;"><a href="{{ entry.url }}" style="color:#0f172a;">{{ entry.title }}</a>{% if entry.date %} <span style="font-size:12px;color:#64748b;">{{ (key in ['tasks', 'polls'] ? 'email.digest.week.until' : 'email.digest.week.at')|trans({'%date%': ('calendar.weekdays.' ~ entry.date|date('w'))|trans ~ ', ' ~ entry.date|date(key == 'followups' ? 'd.m.' : 'd.m. H:i')}) }}</span>{% endif %}</li>
+                {% endfor %}
+            </ul>
+        {% endfor %}
+    {% endif %}
     {% if items is not empty %}
         <p>{{ 'email.digest.intro'|trans({'%count%': items|length}) }}</p>
         <ul style="padding-left:18px;">

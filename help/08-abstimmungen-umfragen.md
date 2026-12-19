@@ -14,10 +14,12 @@ Beide sammeln Meinungen, aber von verschiedenen Leuten:
 
 ## Abstimmungen
 
-**Verfassen → Abstimmung**. Es gibt drei Arten:
+**Verfassen → Abstimmung**. Es gibt fünf Arten:
 
 - **Entscheidung** – Ja, Nein oder Enthaltung.
 - **Auswahl** – eigene Antwortmöglichkeiten, auf Wunsch mit Mehrfachwahl.
+- **Wahl** – Kandidierende (eine Person pro Zeile) und die Zahl der **zu besetzenden Plätze**. Jede Stimme kreuzt höchstens so viele Personen an, wie Plätze frei sind, oder stimmt mit **Enthaltung**. Gewählt sind die mit den meisten Stimmen; bei Gleichstand um den letzten Platz weist Rokoso darauf hin (z. B. für eine Stichwahl). Wahlen sind standardmäßig **geheim**. In einer Sitzung startet ihr sie direkt am Tagesordnungspunkt über **Wahl durchführen**.
+- **Rangfolge** – alle bringen die Möglichkeiten in eine Reihenfolge (Platz 1, 2, …). Gezählt wird nach Punkten (Borda): Platz 1 bekommt so viele Punkte, wie es Möglichkeiten gibt, der letzte Platz einen. Gut für Prioritätenlisten.
 - **Terminfindung** – Terminvorschläge, auf die alle mit Ja, Vielleicht oder Nein antworten.
 
 Einstellungen:
@@ -27,7 +29,9 @@ Einstellungen:
 - **Frist** – danach endet die Abstimmung.
 - **Umlaufbeschluss** – das Ergebnis wird beim Beenden als Beschluss eingetragen: [Umlaufbeschluss fassen](/help/umlaufbeschluss).
 
-Alle Mitglieder werden um ihre Stimme gebeten. Wer noch fehlt, steht bei der Abstimmung. Abstimmungen lassen sich auch an einem Forenthema oder einem Tagesordnungspunkt starten.
+Alle Mitglieder werden um ihre Stimme gebeten. Wer noch fehlt, steht bei der Abstimmung. **24 Stunden vor der Frist** erinnert Rokoso alle, die noch nicht abgestimmt haben; wer die Abstimmung verwaltet, kann außerdem jederzeit **„Noch nicht Abgestimmte erinnern“** (höchstens alle sechs Stunden).
+
+Bei offenen Abstimmungen kannst du deine Stimme kurz **begründen**. Die Begründungen stehen beim Ergebnis; bei geheimen Abstimmungen gibt es keine. Abstimmungen lassen sich auch an einem Forenthema oder einem Tagesordnungspunkt starten.
 
 ## Umfragen
 

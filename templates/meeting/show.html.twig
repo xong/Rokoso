@@ -9,6 +9,8 @@
 {% block detail_title %}{{ meeting.title }}{% endblock %}
 
 {% block detail_actions %}
+    <a href="{{ path('meeting_present', {id: meeting.id}) }}" class="btn-icon" aria-label="{{ 'meeting.present.open'|trans }}" title="{{ 'meeting.present.open'|trans }}" data-turbo="false" target="_blank">{{ ux_icon('lucide:monitor-play', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
+    <a href="{{ path('meeting_pack', {id: meeting.id}) }}" class="btn-icon" aria-label="{{ 'meeting.pack.download'|trans }}" title="{{ 'meeting.pack.download'|trans }}" data-turbo="false">{{ ux_icon('lucide:folder-down', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
     <a href="{{ path('meeting_print', {id: meeting.id}) }}" class="btn-icon" aria-label="{{ 'meeting.print'|trans }}" title="{{ 'meeting.print'|trans }}" data-turbo="false">{{ ux_icon('lucide:printer', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
     <a href="{{ path('meeting_ics', {id: meeting.id}) }}" class="btn-icon" aria-label="{{ 'meeting.ics'|trans }}" title="{{ 'meeting.ics'|trans }}" data-turbo="false">{{ ux_icon('lucide:calendar-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
     {% if can_manage %}
@@ -90,6 +92,64 @@
             </section>
         {% endif %}
 
+        {# Zu- und Absagen vor der Sitzung #}
+        {% if meeting.openForResponses %}
+            {% set mine = meeting.response(app.user) %}
+            {% set expected = meeting.expectedQuorum %}
+            <section id="rsvp" aria-labelledby="rsvp-heading" class="card scroll-mt-4 space-y-3 p-4">
+                <h3 id="rsvp-heading" class="font-semibold">{{ 'meeting.rsvp.title'|trans }}</h3>
+                {% if meeting.organization.membership(app.user) %}
+                    <form method="post" action="{{ path('meeting_respond', {id: meeting.id}) }}" class="space-y-2" data-backup="off">
+                        <input type="hidden" name="_token" value="{{ csrf_token('meeting-respond') }}">
+                        <p class="text-sm text-slate-600">
+                            {% if mine %}{{ 'meeting.rsvp.your_answer'|trans({'%answer%': mine.answer.label|trans}) }}{% if mine.deputy %} · {{ 'meeting.rsvp.deputy_is'|trans({'%name%': mine.deputy}) }}{% endif %}{% else %}{{ 'meeting.rsvp.question'|trans }}{% endif %}
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            {% for answer in ['yes', 'maybe', 'no'] %}
+                                {% set active = mine and mine.answer.value == answer %}
+                                <button type="submit" name="answer" value="{{ answer }}" aria-pressed="{{ active ? 'true' : 'false' }}"
+                                        class="{{ active ? 'btn-primary' : 'btn-secondary' }}">{{ ('meeting.rsvp.answer.' ~ answer)|trans }}</button>
+                            {% endfor %}
+                        </div>
+                        <details class="text-sm" {{ mine and mine.answer.value == 'deputy' ? 'open' }}>
+                            <summary class="cursor-pointer text-brand-700">{{ 'meeting.rsvp.answer.deputy'|trans }}</summary>
+                            <div class="mt-2 flex flex-wrap items-end gap-2">
+                                <label class="min-w-56 flex-1">
+                                    <span class="mb-1 block text-xs text-slate-500">{{ 'meeting.rsvp.deputy_name'|trans }}</span>
+                                    <input type="text" name="deputy" maxlength="120" class="input" value="{{ mine ? mine.deputy }}" autocomplete="off">
+                                </label>
+                                <button type="submit" name="answer" value="deputy" class="btn-secondary">{{ 'meeting.rsvp.deputy_send'|trans }}</button>
+                            </div>
+                        </details>
+                        {% if mine %}
+                            <button type="submit" name="answer" value="" class="text-xs text-slate-500 underline hover:text-slate-700">{{ 'meeting.rsvp.withdraw'|trans }}</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+                {% if expected.voting > 0 %}
+                    <p class="flex items-start gap-2 text-sm {{ expected.reached ? 'text-emerald-700' : 'text-amber-700' }}">
+                        {{ ux_icon(expected.reached ? 'lucide:circle-check' : 'lucide:circle-help', {class: 'mt-0.5 size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                        <span>{{ (expected.reached ? 'meeting.rsvp.expected_reached' : 'meeting.rsvp.expected_missed')|trans({'%expected%': expected.expected, '%voting%': expected.voting, '%required%': expected.required, '%open%': expected.open, '%maybe%': expected.maybe}) }}</span>
+                    </p>
+                {% endif %}
+                {% if meeting.responses is not empty %}
+                    <ul role="list" class="flex flex-wrap gap-2 text-sm">
+                        {% for response in meeting.responses %}
+                            <li class="badge {{ response.answer.value in ['yes', 'deputy'] ? 'bg-emerald-50 text-emerald-700' : (response.answer.value == 'maybe' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600') }}">
+                                {{ response.user.name }} · {{ ('meeting.rsvp.answered.' ~ response.answer.value)|trans }}{% if response.deputy %} ({{ response.deputy }}){% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                {% if can_manage %}
+                    {% set missing = meeting.organization.members|filter(m => not meeting.response(m)) %}
+                    {% if missing is not empty %}
+                        <p class="text-sm text-slate-600"><span class="font-medium">{{ 'meeting.rsvp.open'|trans }}:</span> {{ missing|map(m => m.name)|join(', ') }}</p>
+                    {% endif %}
+                {% endif %}
+            </section>
+        {% endif %}
+
         {% if meeting.attendances is not empty %}
             <section aria-labelledby="attendance-heading">
                 <h3 id="attendance-heading" class="mb-2 font-semibold">{{ 'meeting.attendance.title'|trans }}</h3>
@@ -124,11 +184,11 @@
                                 <h4 class="min-w-0 flex-1 font-semibold">{{ 'meeting.agenda.number'|trans({'%n%': loop.index}) }}: {{ item.title }}</h4>
                                 {% if can_manage %}
                                     <div class="flex shrink-0">
-                                        {% if not loop.first %}{{ ui.post_button(path('meeting_agenda_move', {id: item.id}), 'meeting-agenda', 'meeting.agenda.move_up'|trans({'%title%': item.title}), {class: 'btn-icon', icon: 'lucide:arrow-up', icon_only: true, fields: {direction: 'up'}}) }}{% endif %}
-                                        {% if not loop.last %}{{ ui.post_button(path('meeting_agenda_move', {id: item.id}), 'meeting-agenda', 'meeting.agenda.move_down'|trans({'%title%': item.title}), {class: 'btn-icon', icon: 'lucide:arrow-down', icon_only: true, fields: {direction: 'down'}}) }}{% endif %}
+                                        {% if not loop.first %}{{ ui.post_button(path('meeting_agenda_move', {id: item.id}), 'meeting-agenda', 'meeting.agenda.move_up', {label_params: {'%title%': item.title}, class: 'btn-icon', icon: 'lucide:arrow-up', icon_only: true, fields: {direction: 'up'}}) }}{% endif %}
+                                        {% if not loop.last %}{{ ui.post_button(path('meeting_agenda_move', {id: item.id}), 'meeting-agenda', 'meeting.agenda.move_down', {label_params: {'%title%': item.title}, class: 'btn-icon', icon: 'lucide:arrow-down', icon_only: true, fields: {direction: 'down'}}) }}{% endif %}
                                         <a href="{{ path('meeting_agenda_edit', {id: item.id}) }}" class="btn-icon" aria-label="{{ 'meeting.agenda.edit_named'|trans({'%title%': item.title}) }}" title="{{ 'action.edit'|trans }}">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
-                                        {{ ui.post_button(path('meeting_agenda_delete', {id: item.id}), 'meeting-agenda', 'meeting.agenda.delete_named'|trans({'%title%': item.title}),
-                                            {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'meeting.agenda.delete_confirm'}) }}
+                                        {{ ui.post_button(path('meeting_agenda_delete', {id: item.id}), 'meeting-agenda', 'meeting.agenda.delete_named',
+                                            {label_params: {'%title%': item.title}, class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'meeting.agenda.delete_confirm'}) }}
                                     </div>
                                 {% endif %}
                             </div>
@@ -177,6 +237,7 @@
                                 {% endif %}
                                 {% if meeting.organization.hasFeature('polls') %}
                                     <a href="{{ path('poll_new', {agenda: item.id}) }}" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:vote', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'poll.start_here'|trans }}<span class="sr-only"> – {{ item.title }}</span></a>
+                                    <a href="{{ path('poll_new', {agenda: item.id, kind: 'election'}) }}" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:user-check', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'poll.election.start'|trans }}<span class="sr-only"> – {{ item.title }}</span></a>
                                 {% endif %}
                                 {% if meeting.organization.hasFeature('tasks') %}
                                     <a href="{{ path('calendar_item_new', {agenda: item.id}) }}" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:list-plus', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'task.create_from'|trans }}<span class="sr-only"> – {{ item.title }}</span></a>

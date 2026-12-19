@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\ResolutionProgress;
 use App\Repository\ResolutionRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -70,6 +73,26 @@ class Resolution
     #[ORM\Column]
     private bool $public = false;
 
+    /** Implementation of an adopted resolution */
+    #[ORM\Column(length: 20, enumType: ResolutionProgress::class, options: ['default' => 'open'])]
+    private ResolutionProgress $progress = ResolutionProgress::Open;
+
+    /** Short note on the implementation (e.g. „Stadt hat am 3.2. geantwortet“), public with the resolution */
+    #[ORM\Column(length: 1000, nullable: true)]
+    #[Assert\Length(max: 1000)]
+    private ?string $progressNote = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $progressUpdatedAt = null;
+
+    /** Follow-up date: shown on "Today" and in the weekly summary until the implementation is done */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $followUpOn = null;
+
+    /** @var Collection<int, CalendarItem> tasks for the implementation */
+    #[ORM\OneToMany(targetEntity: CalendarItem::class, mappedBy: 'resolution')]
+    private Collection $tasks;
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
@@ -83,6 +106,7 @@ class Resolution
     ) {
         $this->decidedOn = new \DateTimeImmutable('today');
         $this->createdAt = new \DateTimeImmutable();
+        $this->tasks = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -257,5 +281,70 @@ class Resolution
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getProgress(): ResolutionProgress
+    {
+        return $this->progress;
+    }
+
+    public function setProgress(ResolutionProgress $progress): static
+    {
+        if ($progress !== $this->progress) {
+            $this->progressUpdatedAt = new \DateTimeImmutable();
+        }
+        $this->progress = $progress;
+        if (\in_array($progress, [ResolutionProgress::Done, ResolutionProgress::Dropped], true)) {
+            $this->followUpOn = null;
+        }
+
+        return $this;
+    }
+
+    /** Only adopted resolutions are implemented. */
+    public function tracksProgress(): bool
+    {
+        return $this->adopted;
+    }
+
+    public function getProgressNote(): ?string
+    {
+        return $this->progressNote;
+    }
+
+    public function setProgressNote(?string $progressNote): static
+    {
+        $progressNote = null === $progressNote ? '' : trim($progressNote);
+        if (($progressNote ?: null) !== $this->progressNote) {
+            $this->progressUpdatedAt = new \DateTimeImmutable();
+        }
+        $this->progressNote = '' === $progressNote ? null : $progressNote;
+
+        return $this;
+    }
+
+    public function getProgressUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->progressUpdatedAt;
+    }
+
+    public function getFollowUpOn(): ?\DateTimeImmutable
+    {
+        return $this->followUpOn;
+    }
+
+    public function setFollowUpOn(?\DateTimeImmutable $followUpOn): static
+    {
+        $this->followUpOn = $followUpOn;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, CalendarItem>
+     */
+    public function getTasks(): Collection
+    {
+        return $this->tasks;
     }
 }

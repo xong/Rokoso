@@ -78,6 +78,7 @@ final class PublicPage implements ResetInterface
             'contact' => $settings->offers('contact') && null !== $settings->getContactAccount() ? 'public.contact.title' : null,
             'subscribe' => [] !== $contents['groups'] ? 'public.subscribe.nav' : null,
             'confidential' => $settings->offers('confidential') ? 'public.confidential.nav' : null,
+            'report' => $settings->offers('report') ? 'public.report.nav' : null,
         ]);
     }
 

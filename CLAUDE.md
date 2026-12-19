@@ -55,6 +55,6 @@
 - Keine `sed`/`php -r`-Ersetzungen in PHP-Dateien – Edit-Werkzeug nutzen (Escaping-Fallen).
 
 ## Konventionen
-- UI-Texte ausschließlich über Übersetzungen (`translations/messages.de.*`), Sprache Deutsch.
+- UI-Texte ausschließlich über Übersetzungen (`translations/messages.de.*`), Sprache Deutsch. Seiten für Eltern (Routen in `Locale\Locales::ROUTE_PREFIXES`: öffentliche Seite, Forum, Anmeldung) zusätzlich auf Englisch in `translations/*.en.yaml` – neue Texte dort mit übersetzen; Texte an andere Personen (Benachrichtigungen, Mails an die Organisation) mit `locale: Locales::APP` bzw. `LocaleSwitcher`.
 - Code, Bezeichner und Commit-Messages auf Englisch, Doku auf Deutsch.
 - Berechtigungen über Symfony Voter.

@@ -3,7 +3,23 @@
 {% block detail %}
     <div class="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
         {{ ux_icon('lucide:mail-open', {class: 'size-10 text-slate-300', 'aria-hidden': 'true'}) }}
+        {# short situation of the inbox instead of only the general explanation #}
+        {% if folder == 'inbox' and messages is not empty %}
+            {% set unread = messages|filter(m => read_ids[m.id] is not defined)|length %}
+            {% set unassigned = messages|filter(m => not m.internal and m.assignees is empty)|length %}
+            <p class="text-lg font-semibold text-slate-800">{{ (has_more ? 'mail.summary.open_more' : 'mail.summary.open')|trans({'%count%': messages|length}) }}</p>
+            <ul role="list" class="flex flex-wrap justify-center gap-2 text-sm">
+                {% if unread %}<li class="rounded-full bg-slate-100 px-3 py-1 text-slate-700">{{ 'mail.summary.unread'|trans({'%count%': unread}) }}</li>{% endif %}
+                {% if unassigned %}<li><a href="{{ path('mail_inbox', {show: 'unassigned'}) }}" class="block rounded-full bg-amber-50 px-3 py-1 text-amber-800 hover:underline">{{ 'mail.summary.unassigned'|trans({'%count%': unassigned}) }}</a></li>{% endif %}
+            </ul>
+            <p class="text-sm text-slate-500">{{ 'mail.choose'|trans }}</p>
+            <details class="max-w-md text-sm text-slate-500">
+                <summary class="cursor-pointer">{{ 'mail.summary.how'|trans }}</summary>
+                <p class="mt-2">{{ 'mail.intro'|trans }}</p>
+            </details>
+        {% else %}
         <p class="max-w-md text-slate-600">{{ 'mail.intro'|trans }}</p>
         <p class="text-sm text-slate-500">{{ 'mail.choose'|trans }}</p>
+        {% endif %}
     </div>
 {% endblock %}

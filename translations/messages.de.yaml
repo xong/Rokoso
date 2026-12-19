@@ -36,7 +36,7 @@ nav:
     mail_message: Neue Nachricht
     files: Dateien
     shelf: Gemerkt
-    forum: Forum
+    forum: Internes Forum
     confidential: Vertraulich
     knowledge: Handbuch
     calendar: Kalender
@@ -396,6 +396,16 @@ email:
         button: Alle Benachrichtigungen
         subject_mails: '{1} Rokoso: 1 neue E-Mail|]1,Inf[ Rokoso: %count% neue E-Mails'
         subject_both: 'Rokoso: neue E-Mails und Benachrichtigungen'
+        subject_week: 'Rokoso: deine Woche'
+        week_intro: 'Das steht in den nächsten sieben Tagen an:'
+        week:
+            events: Termine
+            meetings: Sitzungen
+            tasks: Deine offenen Aufgaben
+            polls: Abstimmungen, bei denen deine Stimme fehlt
+            followups: Beschlüsse zur Wiedervorlage
+            at: '%date%'
+            until: 'bis %date%'
         mails_title: Neue E-Mails
         mails_intro: '{1} Seit gestern ist eine E-Mail in euren Postfächern angekommen:|]1,Inf[ Seit gestern sind %count% E-Mails in euren Postfächern angekommen:'
         mails_more: '{1} … und eine weitere.|]1,Inf[ … und %count% weitere.'
@@ -426,12 +436,28 @@ email:
 
 organization:
     new: Organisation anlegen
+    new_another: Weitere Organisation anlegen
     edit: Organisation bearbeiten
     delete: Organisation löschen
     delete_confirm: Organisation mit allen Daten (Mitglieder, Projekte, E-Mail-Konten, Nachrichten) endgültig löschen?
     none: Du bist noch in keiner Organisation.
     intro: Lege eine Organisation an, z. B. deine Stadtelternvertretung, und lade die anderen Mitglieder per E-Mail ein.
     created: Organisation angelegt. Du bist ihr Administrator.
+    kind:
+        title: Vorlage
+        intro: Wähle, was am besten passt – Bereiche und erste Ordner werden vorbereitet. Du kannst alles später ändern.
+        city: Stadtelternvertretung
+        city_help: Gremium für eine ganze Stadt, mit Einrichtungen, Wahlmeldungen und öffentlicher Seite.
+        facility: Elternvertretung einer Kita oder Schule
+        facility_help: Elternrat oder Kuratorium einer Einrichtung, mit Sitzungen, Abstimmungen und Forum für die Eltern.
+        group: Arbeitsgruppe
+        group_help: Kleine Runde mit Terminen, Aufgaben, Abstimmungen und Dateien.
+        folder:
+            minutes: Protokolle
+            rules: Satzung und Geschäftsordnung
+            facilities: Einrichtungen
+            templates: Vorlagen
+            shared: Gemeinsame Dateien
     name: Name
     description: Beschreibung
     color: Farbe
@@ -505,6 +531,38 @@ membership:
     confidant: Vertrauensperson
     confidant_help: Liest und beantwortet die anonymen vertraulichen Nachrichten über die öffentliche Seite. Admins sehen sie nur, wenn sie selbst Vertrauensperson sind.
 
+term_change:
+    title: Amtswechsel
+    link: Amtswechsel vorbereiten
+    intro: 'Nach den Wahlen in den Einrichtungen und zum neuen Gremium: die Schritte in der üblichen Reihenfolge. Erledigte Schritte sind abgehakt, du kannst aber jederzeit zurückspringen.'
+    done: erledigt
+    form:
+        title: Meldeformular für Wahlergebnisse
+        on: Das Formular „Wahlergebnis melden“ ist auf der öffentlichen Seite eingeschaltet.
+        off: Schalte auf der öffentlichen Seite das Formular „Wahlergebnis melden“ ein, damit die Einrichtungen ihre Vertretung selbst melden.
+        action: Öffentliche Seite einrichten
+    remind:
+        title: Einrichtungen erinnern
+        text: '{0}Alle %total% Einrichtungen haben seit dem %date% gemeldet.|]0,Inf[%count% von %total% Einrichtungen haben seit dem %date% noch nicht gemeldet. Schicke ihnen ein Rundschreiben mit dem Link zum Formular.'
+        action: Zum Rundschreiben
+        list: Einrichtungen anzeigen
+    reports:
+        title: Meldungen übernehmen
+        text: '{0}Keine offenen Meldungen.|{1}1 Meldung wartet darauf, übernommen zu werden.|]1,Inf[%count% Meldungen warten darauf, übernommen zu werden.'
+        action: Meldungen ansehen
+    invite:
+        title: Neue Mitglieder einladen
+        text: '{0}Lade die neu Gewählten mit einem Rundschreiben ein – auch alle Vertretungen der Einrichtungen auf einmal.|]0,Inf[Lade die neu Gewählten mit einem Rundschreiben ein. Offene Einladungen: %count%.'
+    terms:
+        title: Amtszeiten prüfen
+        none: '{0}Bei allen Mitgliedern ist eine Amtszeit eingetragen, keine endet in den nächsten zwei Monaten.|]0,Inf[Keine Amtszeit endet in den nächsten zwei Monaten. Bei %count% Mitgliedern ist kein Ende der Amtszeit eingetragen.'
+        ending: 'Amtszeit endet bald oder ist vorbei: %names%. Nach dem Ende verlieren sie den Zugriff und stimmen nicht mehr mit ab.'
+        action: Mitglieder bearbeiten
+    handover: Übertrage Aufgaben, Zuständigkeiten, Regeln und Projekte ausscheidender Mitglieder an ihre Nachfolge.
+    meeting:
+        title: Konstituierende Sitzung
+        text: Lege die erste Sitzung des neuen Gremiums an, z. B. mit Wahl des Vorstands.
+
 handover:
     title: Übergabe
     intro: Bei einem Amtswechsel werden offene Zuweisungen einer Person an eine andere übertragen. Erledigtes bleibt unverändert.
@@ -554,6 +612,42 @@ wiki:
     restore: Diese Version wiederherstellen
     restore_confirm: Diese Version als aktuellen Stand übernehmen? Der bisherige Stand bleibt als Version erhalten.
     restored: Version wiederhergestellt.
+    statement:
+        new: Neue Stellungnahme
+        field: Gemeinsame Stellungnahme
+        field_help: Alle Mitglieder kommentieren einzelne Absätze; am Ende stellt ihr den Text zur Abstimmung (Umlaufbeschluss).
+        open: 'Stellungnahme „%title%“'
+        paragraphs: Absätze der Stellungnahme
+        paragraph: 'Absatz %n%'
+        paragraph_comments: 'Kommentare zu Absatz %n%'
+        comment_paragraph: 'Absatz %n% kommentieren'
+        general_comments: Kommentare
+        comment_on: Kommentar zu
+        whole_text: Ganzer Text
+        comment_placeholder: Vorschlag, Frage oder Einwand – @Name erwähnt jemanden.
+        quote_changed: 'Zu einem inzwischen geänderten Absatz: „%quote%“'
+        to_poll: Zur Abstimmung
+        vote_title: Zur Abstimmung stellen
+        vote_help: Der aktuelle Text wird als Umlaufbeschluss abgestimmt (Ja/Nein/Enthaltung). Während der Abstimmung lässt er sich nicht ändern; der Beschluss enthält genau diesen Text.
+        deadline: Abstimmen bis
+        vote_submit: Abstimmung starten
+        vote_confirm: Text jetzt zur Abstimmung stellen? Bis zum Ende der Abstimmung lässt er sich nicht mehr ändern.
+        vote_started: Die Abstimmung läuft – alle Mitglieder wurden benachrichtigt.
+        deadline_invalid: Bitte ein Datum zwischen heute und in 90 Tagen wählen.
+        locked: Die Stellungnahme wird gerade abgestimmt und lässt sich bis zum Ende nicht ändern.
+        poll_title: 'Stellungnahme: %title%'
+        status:
+            draft: Entwurf – alle schreiben mit
+            voting: Abstimmung läuft
+            counting: Abstimmung beendet
+            adopted: Beschlossen
+            rejected: Abgelehnt
+        status_help:
+            draft: Kommentiert einzelne Absätze über „Absatz kommentieren“. Wer die Seite bearbeitet, arbeitet die Vorschläge ein. Ist der Text fertig, stellt ihn zur Abstimmung.
+            voting: 'Abgestimmt wird bis %date%. Bis dahin ist der Text gesperrt.'
+            counting: Die Frist ist abgelaufen. Wer die Abstimmung verwaltet, schließt sie ab – dann steht das Ergebnis im Beschlussregister.
+            adopted: Der Text ist als Umlaufbeschluss angenommen und steht im Beschlussregister.
+            rejected: Der Text wurde abgelehnt. Ihr könnt ihn überarbeiten und erneut zur Abstimmung stellen.
 
 org_mail:
     via: 'Gäste ohne Konto bekommen die Einladung als E-Mail von %account% – sie liegt danach unter „Gesendet“.'
@@ -563,7 +657,56 @@ org_mail:
     no_mailbox: '{1}Ein Gast wurde nicht eingeladen: Für die Organisation ist kein E-Mail-Postfach eingerichtet.|]1,Inf[%count% Gäste wurden nicht eingeladen: Für die Organisation ist kein E-Mail-Postfach eingerichtet.'
     failed: '{1}Die Einladung an eine Adresse konnte nicht verschickt werden (%error%). Sie liegt unter „Entwürfe“.|]1,Inf[Die Einladung an %count% Adressen konnte nicht verschickt werden (%error%). Sie liegt unter „Entwürfe“.'
 
+join:
+    title: Beitreten
+    invalid: Dieser Beitrittslink gilt nicht mehr. Bitte frage die Organisation nach einem neuen Link.
+    text: 'Du möchtest der Organisation „%organization%“ in Rokoso beitreten.'
+    invited: 'Für %email% liegt eine Einladung vor – du kannst direkt beitreten.'
+    note: Wer bist du? (optional)
+    note_help: Zum Beispiel „Elternvertretung Kita Sonnenschein“. Hilft der Verwaltung beim Freigeben.
+    ask: Beitritt anfragen
+    ask_help: 'Die Verwaltung der Organisation sieht deinen Namen und %email% und entscheidet über die Anfrage.'
+    requested: Deine Anfrage ist gestellt. Du bekommst eine Benachrichtigung, sobald sie freigegeben ist.
+    pending: Deine Anfrage liegt der Verwaltung vor.
+    requests: Beitrittsanfragen
+    accept: 'Aufnehmen'
+    decline: 'Ablehnen'
+    accepted: Die Person ist jetzt Mitglied.
+    declined: Die Anfrage ist abgelehnt.
+    link:
+        title: Beitrittslink
+        help: Ein Link für alle, z. B. in einer Rundmail. Wer mit einer eingeladenen Adresse kommt, tritt direkt bei; alle anderen fragen an und ihr gebt frei.
+        'on': Beitrittslink einschalten
+        'off': Ausschalten
+        renew: Neuen Link erzeugen
+        renew_confirm: Der bisherige Link funktioniert danach nicht mehr. Fortfahren?
 invitation:
+    bulk:
+        title: Viele auf einmal einladen
+        link: Viele auf einmal einladen (Adressliste, Einrichtungen, Verteiler)
+        intro: Rokoso legt für jede Adresse eine Einladung an und bereitet eine Rundmail aus dem Postfach der Organisation mit dem Beitrittslink vor. Wer mit einer eingeladenen Adresse beitritt, ist sofort Mitglied.
+        addresses: E-Mail-Adressen
+        addresses_help: Eine pro Zeile oder durch Komma getrennt; auch „Name <adresse@beispiel.de>“ geht.
+        facilities: Vertretungen und Stellvertretungen aller Einrichtungen
+        group: Verteiler
+        no_group: kein Verteiler
+        role: Rolle
+        submit: Einladungen anlegen
+        result: '{0} Keine neuen Einladungen.|{1} Eine Einladung angelegt.|]1,Inf[ %count% Einladungen angelegt.'
+        skipped_members: 'Schon Mitglied: %list%'
+        skipped_pending: 'Schon eingeladen: %list%'
+        next: Jetzt die Rundmail mit dem Beitrittslink verschicken – jede Adresse bekommt eine eigene E-Mail.
+        compose: Rundmail vorbereiten
+        text: |-
+            Hallo,
+
+            die Organisation „%organization%“ arbeitet mit Rokoso: E-Mails, Termine, Sitzungen und Abstimmungen an einem Ort. Wir laden dich herzlich ein, dabei zu sein.
+
+            Über diesen Link trittst du bei (mit dieser E-Mail-Adresse ein Konto anlegen oder anmelden):
+            %url%
+
+            Viele Grüße
+            %inviter%
     title: Einladung
     invalid: Diese Einladung ist ungültig oder abgelaufen. Bitte frage nach einer neuen Einladung.
     text: '%inviter% lädt dich in die Organisation „%organization%“ ein.'
@@ -723,6 +866,12 @@ mail_rule:
 
 mail:
     choose: Wähle eine Nachricht aus der Liste.
+    summary:
+        open: '{1} 1 offene Nachricht im Eingang|]1,Inf[ %count% offene Nachrichten im Eingang'
+        open_more: 'Mehr als %count% offene Nachrichten im Eingang'
+        unread: '{1} 1 ungelesen|]1,Inf[ %count% ungelesen'
+        unassigned: '{1} 1 ohne Verantwortliche|]1,Inf[ %count% ohne Verantwortliche'
+        how: So funktioniert das Postfach
     intro: Hier kommen die E-Mails an die gemeinsamen Konten eurer Organisation und eure Direktnachrichten an. Alle Mitglieder sehen dieselben Nachrichten – ordnet Verantwortliche zu und besprecht euch in Kommentaren. „Erledigt“ räumt eine Nachricht aus deinem Eingang, „Für alle erledigt“ aus dem Eingang aller.
     empty: Keine Nachrichten.
     inbox_zero: Alles erledigt – der Eingang ist leer.
@@ -1079,6 +1228,27 @@ facility:
     circular_representatives: '{0}An die Vertretungen (keine Adresse)|{1}An die Vertretung (1)|]1,Inf[An die Vertretungen (%count%)'
     circular_all: '{0}An Vertretungen und Stellvertretungen (keine Adresse)|]0,Inf[An Vertretungen und Stellvertretungen (%count%)'
     circular_missing: '{0}An Einrichtungen ohne Vertretung (keine Adresse)|]0,Inf[An Einrichtungen ohne Vertretung (%count%)'
+    circular_not_reported: '{0}An Einrichtungen ohne Wahlmeldung (keine Adresse)|]0,Inf[An Einrichtungen ohne Wahlmeldung (%count%)'
+    filter_not_reported: Ohne Wahlmeldung im Schuljahr
+    stat_not_reported: Ohne Wahlmeldung
+    report:
+        title: Gemeldete Wahlergebnisse
+        intro: 'Einrichtungen melden ihre Vertretung über das Formular auf der öffentlichen Seite. Beim Übernehmen werden die Personen als Kontakte eingetragen (bekannte E-Mail-Adressen nutzen den vorhandenen Kontakt) und das Wahldatum als Meldedatum gesetzt.'
+        pending: '{1}1 neue Wahlmeldung übernehmen|]1,Inf[%count% neue Wahlmeldungen übernehmen'
+        elected_on: 'gewählt am %date%'
+        by: 'gemeldet von %name%'
+        none: Nicht gemeldet
+        replaces: 'ersetzt %name%'
+        remove_previous: Bisherige Personen aus den Kontakten löschen (wenn sie sonst nirgends eingetragen sind)
+        accept: Übernehmen
+        discard: Verwerfen
+        accepted: Die Wahlmeldung wurde übernommen.
+        discarded: Die Wahlmeldung wurde verworfen.
+        empty: Keine offenen Wahlmeldungen.
+        enable_hint: 'Tipp: Mit dem Meldeformular auf der öffentlichen Seite tragen die Einrichtungen ihre Wahlergebnisse selbst ein.'
+        enable_link: Meldeformular einschalten
+        circular_subject: Bitte meldet eure gewählte Elternvertretung
+        circular_body: "Liebe Eltern, liebe Einrichtungsleitung,\n\nbitte meldet uns eure in diesem Jahr gewählte Elternvertretung und Stellvertretung. Das geht in zwei Minuten über unser Formular:\n%url%\n\nVielen Dank!\n%name%"
     name: Name
     number: Kennnummer
     number_help: Nummer der Einrichtung in der Liste der Stadt, falls vorhanden.
@@ -1116,6 +1286,11 @@ facility:
     release_help: '%name% hat das Amt abgegeben und es gibt noch keine Nachfolge? Dann bleibt der Platz leer.'
     release_confirm: '%name% wirklich austragen?'
     seats: Vertritt
+
+date:
+    tomorrow: Morgen
+    # Kurzform, 0 = Sonntag
+    weekday: {0: So, 1: Mo, 2: Di, 3: Mi, 4: Do, 5: Fr, 6: Sa}
 
 calendar:
     new_intro: Termine einer Organisation sehen alle ihre Mitglieder im Kalender, persönliche Termine nur du. Du kannst eine Wiederholung, Teilnehmende und eine Erinnerung festlegen und Gäste ohne Konto über das Postfach der Organisation mit Kalenderdatei einladen.
@@ -1414,6 +1589,27 @@ share:
     discarded: Geteiltes verworfen.
 
 forum:
+    merge:
+        title: Ins Forum übernehmen
+        offer: 'Das interne Forum von „%name%“ kann ins Forum der öffentlichen Seite wandern – mit internen Kategorien nur für Mitglieder. Dann gibt es nur noch ein Forum, mit allen Funktionen des öffentlichen Forums.'
+        intro: 'Alle Bereiche des internen Forums werden zu Kategorien im Forum der öffentlichen Seite, die nur Mitglieder der Organisation lesen. Themen und Beiträge behalten Verfasser:in, Datum und Reihenfolge.'
+        point_access: Außenstehende, Forenmitglieder ohne Mitgliedschaft und die Forenmoderation von außen sehen die internen Kategorien nicht.
+        point_profiles: Alle Mitglieder bekommen ein Forenprofil (Benutzername aus dem Namen) und können sofort schreiben.
+        point_links: Alte Links auf Bereiche und Themen leiten weiter, Anhänge und Bilder bleiben erreichbar.
+        point_final: Das interne Forum ist danach für diese Organisation geschlossen; der Schritt lässt sich nicht automatisch rückgängig machen.
+        preview: Was übernommen wird
+        count_categories: Kategorien
+        count_topics: Themen
+        count_posts: Beiträge
+        count_profiles: Neue Forenprofile
+        guests: '{1}Ein Gast mit freigegebenen Projekten verliert den Zugang zu den Forenbeiträgen dieser Projekte.|]1,Inf[%count% Gäste mit freigegebenen Projekten verlieren den Zugang zu den Forenbeiträgen dieser Projekte.'
+        blocked_done: Das interne Forum wurde bereits übernommen.
+        blocked_slug: Dafür braucht die Organisation eine öffentliche Seite mit Kurznamen. Richte sie zuerst ein – das Forum muss dort nicht öffentlich eingeschaltet sein.
+        confirm: Internes Forum jetzt ins Forum der öffentlichen Seite übernehmen?
+        submit: Jetzt übernehmen
+        done: Das interne Forum ist jetzt Teil des Forums – in den internen Kategorien.
+        moved: 'Das interne Forum von „%name%“ ist ins Forum umgezogen.'
+        open: Zum Forum
     topic_intro: Ein Thema ist eine Diskussion, die alle Mitglieder der Organisation lesen und beantworten können – Gäste nur in den Bereichen ihrer Projekte. Mit @Name holst du jemanden dazu. Aus einem Thema lassen sich später eine Abstimmung oder Aufgaben machen.
     intro: Im Forum tauscht ihr euch in Bereichen und Themen aus. Bereiche gehören zu einer Organisation, alle Mitglieder können lesen und schreiben.
     tree: Forumsbereiche
@@ -1546,9 +1742,12 @@ notification:
         post: '%actor% hat in „%subject%“ geantwortet'
         due: '„%subject%“ steht in den nächsten 24 Stunden an'
         poll: '%actor% bittet um deine Stimme: „%subject%“'
+        poll_reminder: 'Deine Stimme fehlt noch: „%subject%“'
         contact: 'Neue Anfrage über das Kontaktformular: „%subject%“'
         confidential: 'Neue vertrauliche Nachricht an %subject%'
         invitation: '%actor% lädt dich in „%subject%“ ein'
+        join_request: '%actor% möchte „%subject%“ beitreten'
+        facility_report: 'Wahlergebnis gemeldet: „%subject%“'
         message: '%actor% hat dir eine Nachricht geschickt: „%subject%“'
         meeting: '%actor% lädt zur Sitzung „%subject%“ ein'
     email:
@@ -1557,6 +1756,8 @@ notification:
         instant_help: Eine E-Mail je Benachrichtigung, sobald sie entsteht.
         daily: Täglich
         daily_help: Eine Zusammenfassung am Morgen mit allem, was du noch nicht gelesen hast.
+        weekly: Wöchentlich
+        weekly_help: Montags früh eine E-Mail mit allem Ungelesenen und dem, was in der Woche ansteht (Termine, Sitzungen, Aufgaben, Abstimmungen).
         'off': Nie
         off_help: Benachrichtigungen erscheinen nur in Rokoso.
         mail_digest: Täglich eine Übersicht der neuen E-Mails
@@ -1660,6 +1861,8 @@ meeting:
     new_intro: Lege zuerst Termin und Ort fest. Danach baust du die Tagesordnung auf – Mitglieder können Themen vorschlagen – und verschickst die Einladung per E-Mail mit Kalenderdatei. In der Sitzung erfasst ihr Anwesenheit, Protokoll und Beschlüsse an derselben Stelle.
     single: Sitzung
     open: Sitzung öffnen
+    next: Nächste Sitzung
+    agenda_count: '{0} Noch keine Tagesordnungspunkte|{1} 1 Tagesordnungspunkt|]1,Inf[ %count% Tagesordnungspunkte'
     new: Sitzung anlegen
     edit: Sitzung bearbeiten
     delete: Sitzung löschen
@@ -1715,6 +1918,40 @@ meeting:
         label: Beschlussfähigkeit
         reached: 'Beschlussfähig: %present% von %voting% Stimmberechtigten anwesend (mindestens %required%).'
         missed: 'Nicht beschlussfähig: %present% von %voting% Stimmberechtigten anwesend (mindestens %required%).'
+    pack:
+        download: Sitzungsmappe herunterladen (ZIP)
+    present:
+        open: Sitzungsmodus (für Beamer)
+        title: Sitzungsmodus
+        close: Sitzungsmodus beenden
+        overview: Übersicht
+        previous: Zurück
+        next: Weiter
+    rsvp:
+        title: Teilnahme
+        question: Kommst du?
+        answer:
+            'yes': Ich komme
+            deputy: Meine Stellvertretung kommt
+            maybe: Vielleicht
+            'no': Ich komme nicht
+        answered:
+            'yes': kommt
+            deputy: schickt Stellvertretung
+            maybe: vielleicht
+            'no': kommt nicht
+        your_answer: 'Deine Antwort: %answer%'
+        deputy_name: Name der Stellvertretung (optional)
+        deputy_send: Stellvertretung melden
+        deputy_is: 'Vertretung: %name%'
+        withdraw: Antwort zurückziehen
+        saved: Deine Antwort ist gespeichert.
+        withdrawn: Deine Antwort ist zurückgezogen.
+        closed: Für diese Sitzung sind keine Antworten mehr möglich.
+        expected_reached: 'Voraussichtlich beschlussfähig: %expected% von %voting% Stimmberechtigten kommen oder schicken ihre Stellvertretung (nötig: %required%).'
+        expected_missed: 'Noch nicht beschlussfähig: %expected% von %voting% Stimmberechtigten haben zugesagt (nötig: %required%, %open% ohne Antwort, %maybe% vielleicht).'
+        open: Noch ohne Antwort
+        prefilled: Vorbefüllt aus den Antworten vor der Sitzung – bitte am Sitzungstag prüfen.
     agenda:
         title: Titel
         title_plural: Tagesordnung
@@ -1752,6 +1989,22 @@ meeting:
         approved_by: 'Genehmigt von %name% am %date%'
 
 resolution:
+    progress:
+        title: Umsetzung
+        all: Alle Umsetzungsstände
+        open: offen
+        in_progress: in Umsetzung
+        done: umgesetzt
+        dropped: verworfen
+        updated: 'zuletzt geändert am %date%'
+        follow_up_on: 'Wiedervorlage am %date%'
+        add_task: Aufgabe zur Umsetzung anlegen
+        change: Umsetzung aktualisieren
+        status: Stand
+        note: Notiz zum Stand
+        note_help: Zum Beispiel, wer angefragt wurde und was geantwortet hat.
+        note_help_public: Erscheint mit dem Beschluss auf der öffentlichen Seite.
+        follow_up: Wiedervorlage am
     single: Beschluss
     public: Öffentlich
     public_help: Der Beschluss erscheint auf der öffentlichen Seite der Organisation.
@@ -1781,7 +2034,15 @@ resolution:
     count: '{0}Keine Beschlüsse|{1}1 Beschluss|]1,Inf[%count% Beschlüsse'
 
 poll:
-    new_intro: Mit einer Abstimmung entscheiden die Mitglieder eurer Organisation – als Entscheidung (Ja, Nein, Enthaltung), als Auswahl aus eigenen Antworten oder als Terminfindung, offen oder geheim. Als Umlaufbeschluss wird das Ergebnis beim Beenden in die Beschlusssammlung eingetragen. Fragen an Außenstehende stellt ihr mit einer Umfrage.
+    remind:
+        button: Noch nicht Abgestimmte erinnern
+        done: '{0} Alle Erinnerten waren schon benachrichtigt.|{1} Eine Person wurde erinnert.|]1,Inf[ %count% Personen wurden erinnert.'
+        last: 'Zuletzt erinnert: %date%'
+    reason:
+        label: Begründung (optional)
+        help: Für alle sichtbar, die das Ergebnis sehen. Hilft, die Entscheidung nachzuvollziehen.
+        title: Begründungen
+    new_intro: Mit einer Abstimmung entscheiden die Mitglieder eurer Organisation – als Entscheidung (Ja, Nein, Enthaltung), als Auswahl aus eigenen Antworten, als Wahl von Personen, als Rangfolge oder als Terminfindung, offen oder geheim. Als Umlaufbeschluss wird das Ergebnis beim Beenden in die Beschlusssammlung eingetragen. Fragen an Außenstehende stellt ihr mit einer Umfrage.
     single: Abstimmung
     new: Neue Abstimmung
     start: Abstimmung starten
@@ -1807,11 +2068,33 @@ poll:
         decision: Entscheidung (Ja/Nein/Enthaltung)
         choice: Auswahl
         schedule: Terminfindung
+        election: Wahl
+        ranking: Rangfolge
+    election:
+        start: Wahl durchführen
+        abstain: Enthaltung
+        candidates_min: Bitte gib mindestens eine Kandidatin oder einen Kandidaten an.
+        invalid: '{1}Bitte wähle eine Person oder Enthaltung.|]1,Inf[Bitte wähle bis zu %count% Personen oder Enthaltung.'
+        seats: Zu besetzende Plätze
+        seats_help: Jede Stimme kann so viele Personen ankreuzen, wie Plätze zu besetzen sind. Gewählt sind die mit den meisten Stimmen.
+        your_vote: '{1}Deine Stimme (eine Person)|]1,Inf[Deine Stimme (bis zu %count% Personen)'
+        multiple_help: 'Kreuze bis zu %count% Personen an – oder nur „Enthaltung“.'
+        elected: '{1}Gewählt: %names%|]1,Inf[Gewählt (%count%): %names%'
+        tie: Für den letzten Platz gibt es Stimmengleichheit – eine Stichwahl oder das Los entscheidet.
+        nobody: Niemand hat eine Stimme erhalten.
+    ranking:
+        your_order: Deine Reihenfolge
+        help: Gib jeder Möglichkeit einen Platz – Platz 1 ist dir am wichtigsten. Jeder Platz nur einmal.
+        place: 'Platz %n%'
+        invalid: Bitte vergib jeden Platz genau einmal.
+        points: '{0}0 Punkte|{1}1 Punkt|]1,Inf[%count% Punkte'
+        average: 'durchschnittlich Platz %rank%'
     title: Frage bzw. Titel
     description: Erläuterung
     organization: Organisation
     options: Antwortmöglichkeiten
-    options_help: Eine Möglichkeit pro Zeile, mindestens zwei.
+    options_help: Eine Möglichkeit (bei Wahlen eine Person) pro Zeile – bei Auswahl und Rangfolge mindestens zwei.
+    options_legend: Möglichkeiten bzw. Kandidierende
     options_min: Bitte gib mindestens zwei Antwortmöglichkeiten an.
     multiple: Mehrfachwahl erlauben
     slots: Terminvorschläge
@@ -1943,6 +2226,7 @@ survey:
 
 public:
     nav: Öffentliche Seiten
+    pages: Seiten
     thanks: Vielen Dank!
     back_home: Zur Startseite
     sent_confirm: Wir haben dir eine E-Mail geschickt. Bitte bestätige darin deine Angaben – erst dann geht es weiter.
@@ -2092,6 +2376,22 @@ public:
         subscribed_text: 'Du bist jetzt in folgenden Verteilern von %organization% eingetragen:'
         subscribed_hint: Über die Links kannst du dich jederzeit wieder austragen.
         unsubscribe: austragen
+    report:
+        nav: Wahlergebnis melden
+        title: Wahlergebnis melden
+        intro: 'Eure Einrichtung hat eine Elternvertretung gewählt? Meldet sie hier an %name% – so erhalten die Gewählten Einladungen und Informationen.'
+        start: Zum Meldeformular
+        facility: Einrichtung
+        facility_choose: – Einrichtung wählen –
+        elected_on: Gewählt am
+        optional: freiwillig
+        reporter: Wer meldet?
+        reporter_name: Dein Name
+        reporter_help: z. B. Einrichtungsleitung oder gewählte Vertretung
+        note: Anmerkung
+        consent: Die gemeldeten Personen sind mit der Weitergabe ihrer Kontaktdaten einverstanden. Sie werden nur für die Arbeit des Gremiums verwendet.
+        submit: Wahlergebnis senden
+        done: Danke! Die Meldung ist angekommen und wird geprüft.
     settings:
         title: Öffentliche Seite
         appearance: Aussehen
@@ -2135,6 +2435,8 @@ public:
         forum_about: Begrüßung und Regeln des Forums
         forum_about_help: Erscheint über der Themenliste und bei der Registrierung; Markdown ist möglich.
         forum_open: Forum öffnen
+        report: Wahlergebnis melden
+        report_help: 'Einrichtungen melden ihre gewählte Vertretung und Stellvertretung über ein Formular. Die Meldungen übernimmst du unter Kontakte → Einrichtungen.'
         privacy: Datenschutzhinweis
         privacy_help: Wird auf der Datenschutzseite angezeigt; Markdown ist möglich. Leer = kurzer Standardtext.
         spam_invisible: Unsichtbarer Spamschutz
@@ -2372,6 +2674,7 @@ community:
     access:
         public: 'Öffentlich – alle können lesen'
         members: 'Nur angemeldete Forenmitglieder'
+        organization: 'Intern – nur Mitglieder der Organisation'
         group: 'Geschlossene Gruppe – nur Mitglieder der Gruppe'
     avatar:
         file: 'Bild hochladen'
@@ -2991,3 +3294,6 @@ community:
         normal_help: 'Benachrichtigt wirst du nur, wenn dir jemand antwortet oder dich erwähnt.'
         muted: 'Stumm'
         muted_help: 'Zu diesem Thema bekommst du keine Benachrichtigungen.'
+
+locale:
+    label: Sprache

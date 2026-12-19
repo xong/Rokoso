@@ -14,6 +14,7 @@ feature: public_page
 - **Termine** – öffentliche Termine, auf Wunsch mit Anmeldung.
 - **Verteiler-Abo** – Eintragen in öffentlich abonnierbare Verteiler.
 - **Vertraulicher Kontakt** – siehe unten.
+- **Wahlergebnis melden** – Einrichtungen melden ihre gewählte Vertretung und Stellvertretung; ihr übernehmt die Meldung unter [Kontakte → Einrichtungen](/help/kontakte).
 
 Alle Bausteine stehen untereinander auf der Startseite der öffentlichen Seite – auch das Kontaktformular und die Anmeldung zum Verteiler. Die Navigation oben springt zum jeweiligen Abschnitt.
 
@@ -26,6 +27,10 @@ Unter **Aussehen** legt ihr fest, wie die Seite wirkt:
 - **Design** – *Klassisch* (schmale Kopfzeile, Inhalte in Karten), *Banner* (großer farbiger Kopf mit eurem Namen) oder *Schlicht* (zentrierter Kopf, Überschriften mit Serifen, ohne Kästen).
 - **Farbschema** – *Hell*, *Dunkel* oder *Automatisch* (folgt der Einstellung im Gerät der Besucher). Neu eingerichtete Seiten sind hell. Besucher:innen können unten auf der Seite selbst umstellen; ihre Wahl gilt dann nur für sie.
 - **Akzentfarbe** – für Knöpfe, Links und den Banner. Ohne Auswahl gilt die Farbe eurer Organisation.
+
+## Sprache
+
+Eltern können die öffentliche Seite, das Forum, die Formulare und die Anmeldung auf **Englisch** lesen: unten auf der Seite (und auf der Anmeldeseite) wählen sie **Deutsch** oder **English**. Ohne Wahl richtet sich die Sprache nach dem Browser. Übersetzt werden nur die Texte von Rokoso – eure eigenen Texte, Themen und Beiträge bleiben, wie ihr sie geschrieben habt. Was an euch geht (Nachrichten aus dem Kontaktformular, Benachrichtigungen), kommt immer auf Deutsch an; die Bestätigungsmails an Eltern sind in ihrer Sprache.
 
 ## Vertraulicher Kontakt
 

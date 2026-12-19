@@ -3,7 +3,7 @@ group: guide
 ---
 # Jemanden einladen
 
-So holst du neue Mitglieder oder Gäste in eure Organisation. Das geht nur mit der Rolle Administrator.
+So holst du neue Mitglieder oder Gäste in eure Organisation. Das geht nur mit der Rolle Administrator. Für viele Personen auf einmal (z. B. nach den Wahlen) nimm **Viele auf einmal einladen** – mehr dazu unter [Organisation und Mitglieder](/help/organisation).
 
 1. Öffne **Verwaltung** und wähle die Organisation.
 2. Klicke auf **Mitglied einladen**.

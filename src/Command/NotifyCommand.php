@@ -13,9 +13,12 @@ use App\Enum\NotificationEmail;
 use App\Enum\NotificationType;
 use App\Notification\NotificationCenter;
 use App\Notification\NotificationMailer;
+use App\Notification\WeekAhead;
 use App\Participation\PublicSubmissionHandler;
+use App\Poll\PollService;
 use App\Repository\MessageRepository;
 use App\Repository\NotificationRepository;
+use App\Repository\PollRepository;
 use App\Repository\UserRepository;
 use App\Service\FileStorage;
 use App\Service\RetentionCleaner;
@@ -49,6 +52,9 @@ final readonly class NotifyCommand
         private RetentionCleaner $retention,
         private LoggerInterface $logger,
         private CommunityMailer $community,
+        private WeekAhead $weekAhead,
+        private PollRepository $polls,
+        private PollService $pollService,
     ) {
     }
 
@@ -58,6 +64,10 @@ final readonly class NotifyCommand
         $reminders = 0;
         foreach ($this->users->findBy(['verified' => true]) as $user) {
             $reminders += $this->remindDue($user, $now);
+        }
+        // polls ending within 24 hours: once to everybody who has not voted
+        foreach ($this->polls->findClosingBetween($now, $now->modify('+24 hours')) as $poll) {
+            $reminders += $this->pollService->remind($poll, refKey: 'poll-reminder:'.$poll->getId());
         }
         $this->em->flush();
         $this->center->deliverPending();
@@ -69,6 +79,10 @@ final readonly class NotifyCommand
         }
         // the summary of new mails also goes out without any notification
         foreach ($this->users->findBy(['mailDigest' => true, 'verified' => true]) as $user) {
+            $recipients[(int) $user->getId()] = $user;
+        }
+        // the weekly summary also brings the week ahead
+        foreach ($this->users->findBy(['notificationEmail' => NotificationEmail::Weekly, 'verified' => true]) as $user) {
             $recipients[(int) $user->getId()] = $user;
         }
         foreach ($recipients as $user) {
@@ -88,7 +102,7 @@ final readonly class NotifyCommand
         $cleaned = $this->retention->clean();
 
         $io->writeln(\sprintf('%d Erinnerung(en), %d E-Mail(s), %d abgelaufene Anfrage(n), %d geteilte Datei(en) entfernt', $reminders, $mails, $purged, $incoming));
-        $io->writeln(\sprintf('Löschfristen: %d Nachricht(en), %d Einsendung(en), %d vertrauliche(s) Gespräch(e), %d Protokolleinträge, %d Agenten-Zugänge, %d archivierte Forengruppe(n)', $cleaned['messages'], $cleaned['submissions'], $cleaned['confidential'], $cleaned['security'], $cleaned['agents'], $cleaned['groups']));
+        $io->writeln(\sprintf('Löschfristen: %d Nachricht(en), %d Einsendung(en), %d vertrauliche(s) Gespräch(e), %d Protokolleinträge, %d Agenten-Zugänge, %d Wahlmeldung(en), %d archivierte Forengruppe(n)', $cleaned['messages'], $cleaned['submissions'], $cleaned['confidential'], $cleaned['security'], $cleaned['agents'], $cleaned['reports'], $cleaned['groups']));
 
         return 0;
     }
@@ -136,12 +150,20 @@ final readonly class NotifyCommand
                 $pending = $this->notifications->findUnmailed($user);
             }
 
+            // weekly mode: Mondays from 7 o'clock, with the week ahead
+            $week = null;
+            if (NotificationEmail::Weekly === $user->getNotificationEmail() && $this->weeklyDue($user->getLastDigestAt(), $now)) {
+                $pending = $this->notifications->findUnmailed($user);
+                $week = $this->weekAhead->for($user, $now);
+                $user->setLastDigestAt($now);
+            }
+
             $mails = null;
             if ($user->wantsMailDigest() && $this->digestDue($user->getLastMailDigestAt(), $now)) {
                 $mails = $this->messages->findForDigest($user, $user->getLastMailDigestAt() ?? $now->modify('-1 day'));
             }
-            if ([] !== $pending || 0 < ($mails['total'] ?? 0)) {
-                $this->mailer->sendDigest($user, $pending, $mails ?? ['messages' => [], 'total' => 0]);
+            if ([] !== $pending || 0 < ($mails['total'] ?? 0) || (null !== $week && !WeekAhead::isEmpty($week))) {
+                $this->mailer->sendDigest($user, $pending, $mails ?? ['messages' => [], 'total' => 0], $week);
                 ++$sent;
             }
             foreach ($pending as $notification) {
@@ -167,5 +189,11 @@ final readonly class NotifyCommand
     private function digestDue(?\DateTimeImmutable $last, \DateTimeImmutable $now): bool
     {
         return (int) $now->format('G') >= self::DIGEST_HOUR && ($last ?? new \DateTimeImmutable('@0')) < $now->setTime(0, 0);
+    }
+
+    /** Mondays from 7 o'clock, once a week. */
+    private function weeklyDue(?\DateTimeImmutable $last, \DateTimeImmutable $now): bool
+    {
+        return '1' === $now->format('N') && $this->digestDue($last, $now);
     }
 }

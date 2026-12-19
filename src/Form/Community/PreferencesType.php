@@ -29,6 +29,7 @@ final class PreferencesType extends AbstractType
             ->add('email', EnumType::class, [
                 'label' => 'community.field.email',
                 'class' => NotificationEmail::class,
+                'choices' => NotificationEmail::forumCases(),
                 'expanded' => true,
                 'choice_label' => static fn (NotificationEmail $mode): string => 'community.email.'.$mode->value,
             ])

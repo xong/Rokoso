@@ -4,24 +4,34 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\Facility;
+use App\Entity\FacilityReport;
+use App\Entity\Folder;
 use App\Entity\Invitation;
+use App\Entity\JoinRequest;
 use App\Entity\Membership;
 use App\Entity\Organization;
 use App\Entity\Project;
 use App\Entity\TextSnippet;
 use App\Entity\User;
+use App\Enum\Feature;
 use App\Enum\OrganizationRole;
 use App\Form\InvitationFormType;
 use App\Form\MembershipFormType;
 use App\Form\OrganizationFormType;
 use App\Mail\OrganizationMailer;
 use App\Organization\HandoverService;
+use App\Organization\OrganizationKind;
 use App\Repository\BlockedSenderRepository;
+use App\Repository\ContactGroupRepository;
+use App\Repository\FacilityReportRepository;
+use App\Repository\FacilityRepository;
 use App\Repository\InvitationRepository;
 use App\Repository\MailAccountRepository;
 use App\Repository\MailRuleRepository;
 use App\Repository\OrganizationRepository;
 use App\Repository\ProjectRepository;
+use App\Repository\PublicSettingsRepository;
 use App\Security\SecurityLog;
 use App\Security\Voter\OrganizationVoter;
 use App\Service\ImageUploader;
@@ -59,9 +69,14 @@ final class OrganizationController extends AbstractController
     }
 
     #[Route('/new', name: 'organization_new')]
-    public function new(Request $request, #[CurrentUser] User $user): Response
+    public function new(Request $request, #[CurrentUser] User $user, TranslatorInterface $translator): Response
     {
         $organization = new Organization();
+        // a template presets the areas (and later adds starting folders); the form can still change everything
+        $kind = OrganizationKind::tryFrom($request->query->getString('kind'));
+        if (null !== $kind) {
+            $organization->setEnabledFeatures($kind->features());
+        }
         $form = $this->createForm(OrganizationFormType::class, $organization);
         $form->handleRequest($request);
 
@@ -69,6 +84,11 @@ final class OrganizationController extends AbstractController
             $this->storeLogo($form, $organization);
             $organization->addMember($user, OrganizationRole::Admin);
             $this->em->persist($organization);
+            if (null !== $kind && $organization->hasFeature(Feature::Files)) {
+                foreach ($kind->folders() as $name) {
+                    $this->em->persist((new Folder($organization, $user))->setName($translator->trans($name)));
+                }
+            }
             $this->em->flush();
             $this->addFlash('success', 'organization.created');
 
@@ -79,6 +99,8 @@ final class OrganizationController extends AbstractController
             'organizations' => $this->organizations->findForUser($user),
             'organization' => null,
             'form' => $form,
+            'kinds' => OrganizationKind::cases(),
+            'kind' => $kind,
         ]);
     }
 
@@ -100,6 +122,7 @@ final class OrganizationController extends AbstractController
             'blocked_senders' => $blockedSenders->findForOrganization($organization),
             'org_projects' => $projects->findBy(['organization' => $organization], ['name' => 'ASC']),
             'snippets' => $this->em->getRepository(TextSnippet::class)->findBy(['organization' => $organization], ['title' => 'ASC']),
+            'join_requests' => $this->em->getRepository(JoinRequest::class)->findBy(['organization' => $organization], ['createdAt' => 'ASC']),
         ]);
     }
 
@@ -182,6 +205,35 @@ final class OrganizationController extends AbstractController
             'organization' => $organization,
             'membership' => $membership,
             'form' => $form,
+        ]);
+    }
+
+    /**
+     * Change of term (e.g. after the elections in the facilities): one checklist with the steps and how far each is.
+     */
+    #[Route('/{id<\d+>}/term-change', name: 'organization_term_change')]
+    #[IsGranted(OrganizationVoter::MANAGE, 'organization')]
+    public function termChange(Organization $organization, #[CurrentUser] User $user, InvitationRepository $invitations, FacilityRepository $facilities,
+        FacilityReportRepository $reports, PublicSettingsRepository $publicSettings): Response
+    {
+        $hasFacilities = $organization->hasFeature(Feature::Facilities) && $organization->hasFeature(Feature::Contacts);
+        $all = $hasFacilities ? $facilities->findBy(['organization' => $organization]) : [];
+        $settings = $publicSettings->forOrganization($organization);
+        $soon = new \DateTimeImmutable('+2 months');
+
+        return $this->render('organization/term_change.html.twig', [
+            'organizations' => $this->organizations->findForUser($user),
+            'organization' => $organization,
+            'has_facilities' => $hasFacilities,
+            'facility_count' => \count($all),
+            'not_reported' => \count(array_filter($all, static fn (Facility $f): bool => !$f->isReportedThisTerm())),
+            'reports' => \count(array_filter($reports->findPending($user), static fn (FacilityReport $r): bool => $r->getFacility()->getOrganization() === $organization)),
+            'report_form' => $settings->offers('report') && null !== $settings->getSlug(),
+            'term_start' => Facility::termStart(),
+            'invitations' => \count($invitations->findPending($organization)),
+            'ending' => $organization->getMemberships()->filter(static fn (Membership $m): bool => !$m->isGuest()
+                && null !== $m->getTermEndsOn() && $m->getTermEndsOn() <= $soon)->getValues(),
+            'without_term' => $organization->getMemberships()->filter(static fn (Membership $m): bool => $m->isFull() && null === $m->getTermEndsOn())->count(),
         ]);
     }
 
@@ -283,6 +335,57 @@ final class OrganizationController extends AbstractController
         }
 
         return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+    }
+
+    /**
+     * Inviting many at once: pasted addresses, the representatives of the facilities or a distribution list.
+     * Creates personal invitations and prepares one circular with the join link (invited addresses join without asking).
+     */
+    #[Route('/{id<\d+>}/invite-many', name: 'organization_invite_bulk')]
+    #[IsGranted(OrganizationVoter::MANAGE, 'organization')]
+    public function inviteMany(Request $request, Organization $organization, #[CurrentUser] User $user, InvitationManager $invitations, FacilityRepository $facilities, ContactGroupRepository $groups, OrganizationMailer $mailer, TranslatorInterface $translator): Response
+    {
+        $orgGroups = $organization->hasFeature(Feature::Contacts) ? $groups->findBy(['organization' => $organization], ['name' => 'ASC']) : [];
+        $result = null;
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid('invite-bulk', $request->getPayload()->getString('_token'))) {
+                throw $this->createAccessDeniedException();
+            }
+            $payload = $request->getPayload();
+            $text = $payload->getString('addresses');
+            if ($payload->getBoolean('facilities')) {
+                $text .= "\n".implode("\n", $facilities->addresses($organization, FacilityRepository::TO_ALL));
+            }
+            $group = array_find($orgGroups, static fn ($g): bool => $g->getId() === $payload->getInt('group'));
+            if (null !== $group) {
+                $text .= "\n".implode("\n", $group->getAddresses());
+            }
+            $role = OrganizationRole::tryFrom($payload->getString('role')) ?? OrganizationRole::Member;
+            $result = $invitations->inviteMany($organization, InvitationManager::extractAddresses($text), $role, $user);
+            if ([] !== $result['invited'] && null === $organization->getJoinToken()) {
+                $organization->renewJoinToken();
+            }
+            $this->em->flush();
+        }
+        $mailbox = $mailer->account($organization, $user);
+        $body = null === $organization->getJoinToken() ? '' : $invitations->bulkText($organization, $user);
+
+        return $this->render('organization/invite_bulk.html.twig', [
+            'organizations' => $this->organizations->findForUser($user),
+            'organization' => $organization,
+            'groups' => $orgGroups,
+            'with_facilities' => $organization->hasFeature(Feature::Facilities) && $organization->hasFeature(Feature::Contacts),
+            'roles' => [OrganizationRole::Member, OrganizationRole::Admin],
+            'result' => $result,
+            'text' => $body,
+            'compose_url' => null === $mailbox || null === $result || [] === $result['invited'] ? null : $this->generateUrl('mail_compose', [
+                'account' => $mailbox->getId(),
+                'to' => implode(', ', $result['invited']),
+                'subject' => $translator->trans('invitation.send.subject', ['%organization%' => $organization->getName()]),
+                'body' => $body,
+                'circular' => 1,
+            ]),
+        ]);
     }
 
     /**

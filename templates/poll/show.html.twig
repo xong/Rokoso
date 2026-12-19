@@ -4,6 +4,8 @@
 {% set has_detail = true %}
 {% set ended_poll = poll.ended %}
 {% set schedule = poll.kind.value == 'schedule' %}
+{% set election = poll.kind.value == 'election' %}
+{% set ranking = poll.kind.value == 'ranking' %}
 {% set ballots = poll.ballots|length %}
 {% set eligible = poll.eligible %}
 {% set top = poll.topScore %}
@@ -42,8 +44,9 @@
 
         {% if poll.description %}<div class="markdown">{{ poll.description|markdown }}</div>{% endif %}
 
-        {% if poll.topic or poll.meeting or poll.project or poll.resolution or poll.calendarItem %}
+        {% if poll.topic or poll.meeting or poll.project or poll.resolution or poll.calendarItem or statement %}
             <ul role="list" class="space-y-1 text-sm">
+                {% if statement and is_granted('WIKI_EDIT', statement) %}<li class="flex items-center gap-2">{{ ux_icon('lucide:file-pen-line', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ path('wiki_show', {id: statement.id}) }}">{{ 'wiki.statement.open'|trans({'%title%': statement.title}) }}</a></li>{% endif %}
                 {% if poll.topic %}<li class="flex items-center gap-2">{{ ux_icon('lucide:messages-square', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ path('forum_topic_show', {id: poll.topic.id}) }}">{{ poll.topic.title }}</a></li>{% endif %}
                 {% if poll.meeting %}<li class="flex items-center gap-2">{{ ux_icon('lucide:presentation', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ path('meeting_show', {id: poll.meeting.id, _fragment: poll.agendaItem ? 'agenda-' ~ poll.agendaItem.id : null}) }}">{{ poll.meeting.title }}{% if poll.agendaItem %} – {{ poll.agendaItem.title }}{% endif %}</a></li>{% endif %}
                 {% if poll.project %}<li class="flex items-center gap-2">{{ ux_icon('lucide:folder-kanban', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ path('project_show', {id: poll.project.id}) }}">{{ poll.project.name }}</a></li>{% endif %}
@@ -74,18 +77,50 @@
                             </li>
                         {% endfor %}
                     </ul>
+                {% elseif ranking %}
+                    {# Rangfolge ohne JavaScript: je Möglichkeit ein Platz, jeder Platz nur einmal (prüft der Server) #}
+                    <fieldset class="space-y-2">
+                        <legend class="mb-1 font-semibold">{{ 'poll.ranking.your_order'|trans }}</legend>
+                        <p class="mb-2 text-sm text-slate-600">{{ 'poll.ranking.help'|trans }}</p>
+                        {% set count = poll.options|length %}
+                        {% for option in poll.options %}
+                            {% set mine = option.answerOf(app.user) %}
+                            <div class="flex items-center gap-3">
+                                <select id="rank-{{ option.id }}" name="rank[{{ option.id }}]" class="input w-24 py-1" required>
+                                    <option value="">–</option>
+                                    {% for place in 1..count %}
+                                        <option value="{{ place }}" {{ (mine ?? loop.parent.loop.index) == place ? 'selected' }}>{{ 'poll.ranking.place'|trans({'%n%': place}) }}</option>
+                                    {% endfor %}
+                                </select>
+                                <label for="rank-{{ option.id }}">{{ option.label }}</label>
+                            </div>
+                        {% endfor %}
+                    </fieldset>
                 {% else %}
                     <fieldset class="space-y-2">
-                        <legend class="mb-2 font-semibold">{{ (poll.multiple ? 'poll.your_vote_multiple' : 'poll.your_vote')|trans }}</legend>
+                        <legend class="mb-2 font-semibold">
+                            {% if election %}{{ 'poll.election.your_vote'|trans({'%count%': poll.seats}) }}{% else %}{{ (poll.multiple ? 'poll.your_vote_multiple' : 'poll.your_vote')|trans }}{% endif %}
+                        </legend>
                         {% for option in poll.options %}
-                            <label class="flex items-center gap-2">
+                            {% if option.abstention %}<hr class="border-slate-100">{% endif %}
+                            <label class="flex items-center gap-2 {{ option.abstention ? 'text-slate-600' : '' }}">
                                 <input type="{{ poll.multiple ? 'checkbox' : 'radio' }}" name="choice[]" value="{{ option.id }}" {% if option.answerOf(app.user) %}checked{% endif %} {% if not poll.multiple %}required{% endif %}>
                                 {{ option.label }}
                             </label>
                         {% endfor %}
+                        {% if election and poll.multiple %}<p class="text-xs text-slate-500">{{ 'poll.election.multiple_help'|trans({'%count%': poll.seats}) }}</p>{% endif %}
                     </fieldset>
                 {% endif %}
-                {% if poll.secret %}<p class="text-sm text-slate-600">{{ 'poll.secret_hint'|trans }}</p>{% endif %}
+                {% if poll.secret %}
+                    <p class="text-sm text-slate-600">{{ 'poll.secret_hint'|trans }}</p>
+                {% else %}
+                    {% set ballot = poll.ballot(app.user) %}
+                    <div>
+                        <label for="poll-reason" class="block text-sm font-medium">{{ 'poll.reason.label'|trans }}</label>
+                        <textarea id="poll-reason" name="reason" rows="2" maxlength="500" class="input mt-1" aria-describedby="poll-reason-help">{{ ballot ? ballot.reason }}</textarea>
+                        <p id="poll-reason-help" class="mt-1 text-xs text-slate-500">{{ 'poll.reason.help'|trans }}</p>
+                    </div>
+                {% endif %}
                 <button type="submit" class="btn-primary">{{ (poll.hasVoted(app.user) ? 'poll.change_vote' : 'poll.submit_vote')|trans }}</button>
             </form>
         {% elseif not ended_poll %}
@@ -101,24 +136,40 @@
                 <h3 id="result-heading" class="font-semibold">{{ 'poll.result'|trans }}</h3>
                 <p class="text-sm text-slate-600">{{ 'poll.participation'|trans({'%count%': ballots, '%total%': eligible|length}) }}</p>
             </div>
+            {% if show_results and election and ended_poll %}
+                {% set elected = poll.elected %}
+                <div id="election-result" class="card space-y-1 p-4 {{ elected is not empty ? 'border-brand-200 bg-brand-50' : '' }}">
+                    {% if elected is not empty %}
+                        <p class="font-semibold text-brand-700">{{ 'poll.election.elected'|trans({'%count%': elected|length, '%names%': elected|map(o => o.label)|join(', ')}) }}</p>
+                    {% endif %}
+                    {% if poll.tieForLastSeat %}<p class="text-sm text-amber-800">{{ 'poll.election.tie'|trans }}</p>{% endif %}
+                    {% if elected is empty and not poll.tieForLastSeat %}<p class="text-sm text-slate-600">{{ 'poll.election.nobody'|trans }}</p>{% endif %}
+                </div>
+            {% endif %}
             {% if show_results %}
+                {% set ordered = election or ranking ? poll.ranked|merge(poll.abstentionOption ? [poll.abstentionOption] : []) : poll.options %}
+                {% set top_points = ranking ? max(1, ballots * (poll.options|length)) : 0 %}
                 <ul role="list" class="space-y-3">
-                    {% for option in poll.options %}
+                    {% for option in ordered %}
                         {% set score = option.score %}
-                        {% set percent = ballots > 0 ? (score * 100 / ballots)|round : 0 %}
-                        {% set leading = score > 0 and score == top %}
+                        {% set percent = ranking ? (score * 100 / top_points)|round : (ballots > 0 ? (score * 100 / ballots)|round : 0) %}
+                        {% set leading = score > 0 and score == top and not option.abstention %}
                         <li class="card p-3 {{ leading ? 'ring-1 ring-brand-300' : '' }}">
                             <div class="flex flex-wrap items-baseline gap-2">
                                 <span class="min-w-0 flex-1 font-medium">{{ _self.when(option) }}{% if leading %} <span class="badge bg-brand-50 text-brand-700">{{ 'poll.leading'|trans }}</span>{% endif %}</span>
                                 <span class="text-sm tabular-nums">
+                                    {% if ranking %}
+                                        {{ 'poll.ranking.points'|trans({'%count%': score}) }}{% if option.averageRank %} · {{ 'poll.ranking.average'|trans({'%rank%': option.averageRank|number_format(1, ',')}) }}{% endif %}
+                                    {% else %}
                                     {{ 'poll.score'|trans({'%count%': score, '%percent%': percent}) }}
+                                    {% endif %}
                                     {% if schedule and option.maybeCount > 0 %} · {{ 'poll.maybe_count'|trans({'%count%': option.maybeCount}) }}{% endif %}
                                 </span>
                             </div>
                             <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
                                 <div class="h-full rounded-full bg-brand-500" style="width: {{ percent }}%"></div>
                             </div>
-                            {% if not poll.secret %}
+                            {% if not poll.secret and not ranking %}
                                 {% set yes = option.voterNames %}
                                 {% set maybe = schedule ? option.voterNames(2) : [] %}
                                 {% if yes is not empty or maybe is not empty %}
@@ -133,10 +184,30 @@
             {% else %}
                 <p class="card p-4 text-sm text-slate-600">{{ (poll.secret ? 'poll.results_after_end' : 'poll.results_after_vote')|trans }}</p>
             {% endif %}
+            {% if show_results and not poll.secret %}
+                {% set reasons = poll.ballots|filter(b => b.reason) %}
+                {% if reasons is not empty %}
+                    <div class="card p-4">
+                        <h4 class="mb-2 text-sm font-semibold">{{ 'poll.reason.title'|trans }}</h4>
+                        <ul role="list" class="space-y-2 text-sm">
+                            {% for b in reasons %}
+                                <li><span class="font-medium">{{ b.user.name }}:</span> <span class="whitespace-pre-line">{{ b.reason }}</span></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            {% endif %}
             {% if can_manage and not ended_poll %}
                 {% set missing = eligible|filter(u => not poll.hasVoted(u)) %}
                 {% if missing is not empty %}
-                    <p class="text-sm text-slate-600">{{ 'poll.missing'|trans({'%names%': missing|map(u => u.name)|join(', ')}) }}</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <p class="text-sm text-slate-600">{{ 'poll.missing'|trans({'%names%': missing|map(u => u.name)|join(', ')}) }}</p>
+                        {% if poll.canRemind %}
+                            {{ ui.post_button(path('poll_remind', {id: poll.id}), 'poll-remind', 'poll.remind.button',
+                                {class: 'btn-secondary py-1 text-xs', icon: 'lucide:bell-ring'}) }}
+                        {% endif %}
+                        {% if poll.remindedAt %}<span class="text-xs text-slate-500">{{ 'poll.remind.last'|trans({'%date%': poll.remindedAt|date('d.m. H:i')}) }}</span>{% endif %}
+                    </div>
                 {% endif %}
             {% endif %}
         </section>

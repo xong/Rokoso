@@ -19,7 +19,8 @@ abstract class AppTestCase extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
+        // Request::create() pretends an English browser; the pages for parents would follow it (LocaleListener)
+        $this->client = static::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'de-DE,de;q=0.9']);
     }
 
     protected function em(): EntityManagerInterface

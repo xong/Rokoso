@@ -9,8 +9,15 @@
             {% set org = entry.organization %}
             <section aria-labelledby="overview-{{ org.id }}" class="space-y-3">
                 <h2 id="overview-{{ org.id }}" class="text-xs font-semibold tracking-wide text-slate-500 uppercase">{{ org.name }}</h2>
-                <dl class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {% for key, filter in {represented: null, missing: 'missing', no_deputy: 'no_deputy', review: 'review'} %}
+                {% if entry.reports > 0 %}
+                    <a href="{{ path('facility_reports') }}" class="card flex items-center gap-3 border-brand-200 bg-brand-50 px-4 py-3 hover:bg-brand-100">
+                        {{ ux_icon('lucide:clipboard-list', {class: 'size-5 text-brand-700', 'aria-hidden': 'true'}) }}
+                        <span class="flex-1 font-medium text-brand-700">{{ 'facility.report.pending'|trans({'%count%': entry.reports}) }}</span>
+                        {{ ux_icon('lucide:chevron-right', {class: 'size-4 text-brand-700', 'aria-hidden': 'true'}) }}
+                    </a>
+                {% endif %}
+                <dl class="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+                    {% for key, filter in {represented: null, missing: 'missing', no_deputy: 'no_deputy', review: 'review', not_reported: 'not_reported'} %}
                         <div class="card px-3 py-2">
                             <dt class="text-xs text-slate-500">{{ ('facility.stat_' ~ key)|trans }}</dt>
                             <dd class="text-lg font-semibold">
@@ -28,11 +35,15 @@
                         <h3 class="font-semibold">{{ 'facility.circular'|trans }}</h3>
                         <p class="text-sm text-slate-600">{{ (district ? 'facility.circular_district' : 'facility.circular_help')|trans({'%district%': district}) }}</p>
                         <div class="flex flex-wrap gap-2">
-                            {% for recipients in ['representatives', 'all', 'missing'] %}
+                            {% for recipients in ['representatives', 'all', 'missing', 'not_reported'] %}
                                 {% set count = entry.recipients[recipients] %}
                                 {% set label = ('facility.circular_' ~ recipients)|trans({'%count%': count}) %}
+                                {# Erinnerung an die Wahlmeldung: Text mit dem Link zum Meldeformular #}
+                                {% set prepared = recipients == 'not_reported' and entry.report_url
+                                    ? {subject: 'facility.report.circular_subject'|trans, body: 'facility.report.circular_body'|trans({'%name%': org.name, '%url%': entry.report_url})}
+                                    : {} %}
                                 {% if count > 0 %}
-                                    <a href="{{ path('mail_compose', {facilities: org.id, recipients: recipients, district: district}|filter(v => v)) }}" class="{{ loop.first ? 'btn-primary' : 'btn-secondary' }}">
+                                    <a href="{{ path('mail_compose', {facilities: org.id, recipients: recipients, district: district}|filter(v => v)|merge(prepared)) }}" class="{{ loop.first ? 'btn-primary' : 'btn-secondary' }}">
                                         {{ ux_icon('lucide:mails', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ label }}
                                     </a>
                                 {% else %}
@@ -40,7 +51,15 @@
                                 {% endif %}
                             {% endfor %}
                         </div>
+                        {% if not entry.report_url and is_granted('ORG_MANAGE', org) %}
+                            <p class="text-xs text-slate-500">{{ 'facility.report.enable_hint'|trans }} <a class="link" href="{{ path('public_settings', {id: org.id}) }}">{{ 'facility.report.enable_link'|trans }}</a></p>
+                        {% endif %}
                     </div>
+                {% endif %}
+                {% if is_granted('ORG_MANAGE', org) %}
+                    <a href="{{ path('organization_term_change', {id: org.id}) }}" class="link inline-flex items-center gap-1 text-sm">
+                        {{ ux_icon('lucide:repeat', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'term_change.link'|trans }}
+                    </a>
                 {% endif %}
             </section>
         {% else %}

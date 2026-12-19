@@ -57,6 +57,9 @@ final readonly class PollService
             foreach ($labels as $label) {
                 $poll->addOption(new PollOption($poll)->setLabel($label));
             }
+            if (PollKind::Election === $poll->getKind()) {
+                $poll->addOption(new PollOption($poll)->setLabel($this->translator->trans('poll.election.abstain'))->setAbstention(true));
+            }
         }
         $this->em->persist($poll);
         $this->em->flush();
@@ -65,17 +68,26 @@ final readonly class PollService
     }
 
     /**
+     * Reminds everybody who may vote and has not yet: 24 hours before the deadline (once, via refKey) or on request of a manager.
+     *
+     * @return int number of people reminded
+     */
+    public function remind(Poll $poll, ?User $actor = null, ?string $refKey = null): int
+    {
+        return \count($this->notifications->notify($poll->getMissingVoters(), NotificationType::PollReminder, $poll->getTitle(),
+            $this->urls->generate('poll_show', ['id' => $poll->getId()]), $actor, [PollVoter::VIEW, $poll], $refKey));
+    }
+
+    /**
      * Stores the answers of a person, replacing earlier ones in open polls.
      *
-     * @param array<int, int> $answers option id => PollAnswer::YES|MAYBE (missing = no / not selected)
+     * @param array<int, int> $answers option id => PollAnswer::YES|MAYBE (missing = no / not selected), for rankings => place (1 = first)
      *
      * @return bool false if the input is invalid (nothing selected where required, several where only one is allowed)
      */
-    public function vote(Poll $poll, User $user, array $answers): bool
+    public function vote(Poll $poll, User $user, array $answers, ?string $reason = null): bool
     {
-        $answers = array_filter($answers, static fn (int $value, int $id): bool => null !== $poll->getOption($id)
-            && (PollAnswer::YES === $value || (PollAnswer::MAYBE === $value && PollKind::Schedule === $poll->getKind())), \ARRAY_FILTER_USE_BOTH);
-        if (PollKind::Schedule !== $poll->getKind() && (0 === \count($answers) || (!$poll->isMultiple() && \count($answers) > 1))) {
+        if (!$this->isValid($poll, $answers)) {
             return false;
         }
 
@@ -96,6 +108,8 @@ final readonly class PollService
                 }
             }
         }
+        // secret polls: no reason, it would reveal the vote
+        $ballot->setReason($poll->isSecret() ? null : $reason);
         foreach ($answers as $id => $value) {
             $option = $poll->getOption($id);
             if (null !== $option) {
@@ -105,6 +119,35 @@ final readonly class PollService
         }
 
         return true;
+    }
+
+    /**
+     * @param array<int, int> $answers
+     */
+    private function isValid(Poll $poll, array &$answers): bool
+    {
+        if (PollKind::Ranking === $poll->getKind()) {
+            // every option exactly one place, each place once
+            $count = \count($poll->getOptions());
+            $answers = array_filter($answers, static fn (int $place, int $id): bool => null !== $poll->getOption($id) && $place >= 1 && $place <= $count, \ARRAY_FILTER_USE_BOTH);
+
+            return \count($answers) === $count && \count(array_unique($answers)) === $count;
+        }
+        $answers = array_filter($answers, static fn (int $value, int $id): bool => null !== $poll->getOption($id)
+            && (PollAnswer::YES === $value || (PollAnswer::MAYBE === $value && PollKind::Schedule === $poll->getKind())), \ARRAY_FILTER_USE_BOTH);
+        if (PollKind::Schedule === $poll->getKind()) {
+            return true;
+        }
+        if (PollKind::Election === $poll->getKind()) {
+            $abstention = $poll->getAbstentionOption();
+            if (null !== $abstention && isset($answers[(int) $abstention->getId()])) {
+                return 1 === \count($answers);
+            }
+
+            return \count($answers) >= 1 && \count($answers) <= $poll->getSeats();
+        }
+
+        return 0 !== \count($answers) && ($poll->isMultiple() || 1 === \count($answers));
     }
 
     /**

@@ -76,8 +76,11 @@
                     {% for r in resolutions %}
                         <li class="card p-4">
                             <details>
-                                <summary class="cursor-pointer font-medium">{{ r.number ? r.number ~ ' · ' }}{{ r.title }} <span class="font-normal text-slate-500">({{ r.decidedOn|date('d.m.Y') }})</span></summary>
+                                <summary class="cursor-pointer font-medium">{{ r.number ? r.number ~ ' · ' }}{{ r.title }} <span class="font-normal text-slate-500">({{ r.decidedOn|date('d.m.Y') }}{% if r.tracksProgress and r.progress.value != 'open' %} · {{ r.progress.label|trans }}{% endif %})</span></summary>
                                 <div class="markdown mt-3">{{ r.text|markdown }}</div>
+                                {% if r.tracksProgress and (r.progress.value != 'open' or r.progressNote) %}
+                                    <p class="mt-3 text-sm"><span class="font-medium">{{ 'resolution.progress.title'|trans }}: {{ r.progress.label|trans }}</span>{% if r.progressNote %} – <span class="whitespace-pre-line">{{ r.progressNote }}</span>{% endif %}</p>
+                                {% endif %}
                             </details>
                         </li>
                     {% endfor %}
@@ -106,6 +109,14 @@
                 <h2 id="confidential-heading" class="mb-1 text-lg font-semibold">{{ 'public.confidential.title'|trans }}</h2>
                 <p class="mb-4 text-slate-600">{{ 'public.confidential.intro'|trans({'%name%': settings.organization.name}) }}</p>
                 <a href="{{ path('public_confidential', {slug: settings.slug}) }}" class="btn-secondary">{{ ux_icon('lucide:lock', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'public.home.confidential_start'|trans }}</a>
+            </section>
+        {% endif %}
+
+        {% if sections.report is defined %}
+            <section id="report" aria-labelledby="report-heading" class="scroll-mt-6">
+                <h2 id="report-heading" class="mb-1 text-lg font-semibold">{{ 'public.report.title'|trans }}</h2>
+                <p class="mb-4 text-slate-600">{{ 'public.report.intro'|trans({'%name%': settings.organization.name}) }}</p>
+                <a href="{{ path('public_report', {slug: settings.slug}) }}" class="btn-secondary">{{ ux_icon('lucide:clipboard-list', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'public.report.start'|trans }}</a>
             </section>
         {% endif %}
 

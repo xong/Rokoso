@@ -14,6 +14,20 @@
 {% block detail %}
     <div class="max-w-3xl space-y-6 p-4 lg:p-6">
         <p class="text-slate-600">{{ 'forum.intro'|trans }}</p>
+        {% for entry in merged %}
+            <p class="card flex flex-wrap items-center gap-2 p-3 text-sm" role="note">
+                {{ ux_icon('lucide:merge', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}
+                <span class="flex-1">{{ 'forum.merge.moved'|trans({'%name%': entry.organization.name}) }}</span>
+                <a class="link" href="{{ path('community_index', {slug: entry.slug}) }}">{{ 'forum.merge.open'|trans }}</a>
+            </p>
+        {% endfor %}
+        {% for org in organizations|filter(o => is_granted('ORG_MANAGE', o)) %}
+            <div class="card flex flex-wrap items-center gap-3 p-3 text-sm">
+                {{ ux_icon('lucide:merge', {class: 'size-4 text-brand-700', 'aria-hidden': 'true'}) }}
+                <span class="flex-1">{{ 'forum.merge.offer'|trans({'%name%': org.name}) }}</span>
+                <a class="btn-secondary py-1 text-xs" href="{{ path('forum_merge', {id: org.id}) }}">{{ 'forum.merge.title'|trans }}</a>
+            </div>
+        {% endfor %}
         {% if organizations is empty %}
             <p class="text-sm text-slate-500">{{ 'folder.no_organization'|trans }}</p>
         {% elseif tree is empty %}

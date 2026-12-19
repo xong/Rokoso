@@ -1,0 +1,115 @@
+{#
+    Gemeinsame Stellungnahme: Stand, Text mit Kommentaren je Absatz, Kommentarformular, „Zur Abstimmung stellen“.
+    Variablen aus WikiController::show(): paragraphs, paragraph_comments, general_comments, can_vote, comment_paragraph, default_deadline
+#}
+{% set status = page.statementStatus %}
+{% set poll = page.statementPoll %}
+{% set status_class = {draft: 'bg-slate-50 ring-slate-200', voting: 'bg-amber-50 ring-amber-200', counting: 'bg-amber-50 ring-amber-200',
+    adopted: 'bg-emerald-50 ring-emerald-200', rejected: 'bg-red-50 ring-red-200'}[status] %}
+<section aria-labelledby="statement-status" class="rounded-lg p-3 text-sm ring-1 {{ status_class }}">
+    <h2 id="statement-status" class="flex items-center gap-2 font-semibold">
+        {{ ux_icon('lucide:file-pen-line', {class: 'size-4', 'aria-hidden': 'true'}) }}
+        {{ ('wiki.statement.status.' ~ status)|trans }}
+    </h2>
+    <p class="mt-1 text-slate-700">{{ ('wiki.statement.status_help.' ~ status)|trans({'%date%': poll and poll.deadline ? poll.deadline|date('d.m.Y') : ''}) }}</p>
+    {% if poll %}
+        <p class="mt-2 flex flex-wrap gap-3">
+            <a class="link inline-flex items-center gap-1" href="{{ path('poll_show', {id: poll.id}) }}">{{ ux_icon('lucide:vote', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'wiki.statement.to_poll'|trans }}</a>
+            {% if poll.resolution %}
+                <a class="link inline-flex items-center gap-1" href="{{ path('resolution_show', {id: poll.resolution.id}) }}">{{ ux_icon('lucide:gavel', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'resolution.single'|trans }} {{ poll.resolution.number }}</a>
+            {% endif %}
+        </p>
+    {% endif %}
+</section>
+
+{% if paragraphs is empty %}
+    <p class="text-slate-500">{{ 'wiki.empty_page'|trans }}</p>
+{% else %}
+    <ol role="list" class="space-y-4" aria-label="{{ 'wiki.statement.paragraphs'|trans }}">
+        {% for i, text in paragraphs %}
+            {% set own = paragraph_comments[i] ?? [] %}
+            <li id="p-{{ i }}" class="scroll-mt-20 rounded-lg border-l-4 pl-3 {{ own is empty ? 'border-transparent' : 'border-amber-300' }}">
+                <div class="markdown">{{ text|markdown }}</div>
+                {% if own is not empty %}
+                    <ul role="list" class="mt-2 space-y-2" aria-label="{{ 'wiki.statement.paragraph_comments'|trans({'%n%': i + 1}) }}">
+                        {% for c in own %}{{ _self.comment(c, page, false) }}{% endfor %}
+                    </ul>
+                {% endif %}
+                <a href="{{ path('wiki_show', {id: page.id, paragraph: i, _fragment: 'comment-form'}) }}" class="mt-1 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-brand-700">
+                    {{ ux_icon('lucide:message-square-plus', {class: 'size-3.5', 'aria-hidden': 'true'}) }}{{ 'wiki.statement.comment_paragraph'|trans({'%n%': i + 1}) }}
+                </a>
+            </li>
+        {% endfor %}
+    </ol>
+{% endif %}
+
+<section id="comments" aria-labelledby="statement-comments" tabindex="-1" class="space-y-3 border-t border-slate-100 pt-4">
+    <h2 id="statement-comments" class="text-sm font-semibold text-slate-600">{{ 'wiki.statement.general_comments'|trans }} <span class="font-normal text-slate-500">({{ general_comments|length }})</span></h2>
+    {% if general_comments is not empty %}
+        <ul role="list" class="space-y-2">
+            {% for c in general_comments %}{{ _self.comment(c, page, true) }}{% endfor %}
+        </ul>
+    {% endif %}
+    <form id="comment-form" method="post" action="{{ path('wiki_comment', {id: page.id}) }}" class="card space-y-2 p-3">
+        <input type="hidden" name="_token" value="{{ csrf_token('wiki-comment') }}">
+        <div>
+            <label for="comment-paragraph" class="label">{{ 'wiki.statement.comment_on'|trans }}</label>
+            <select id="comment-paragraph" name="paragraph" class="input">
+                <option value="">{{ 'wiki.statement.whole_text'|trans }}</option>
+                {% for i, text in paragraphs %}
+                    <option value="{{ i }}" {{ comment_paragraph is same as(i) ? 'selected' }}>{{ 'wiki.statement.paragraph'|trans({'%n%': i + 1}) }}: {% set plain = text|striptags|replace({'\n': ' '}) %}{{ plain|length > 60 ? plain|slice(0, 60) ~ '…' : plain }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="relative" data-controller="mention" data-mention-names-value="{{ mention_names(page.organization)|json_encode }}"
+             data-mention-count-value="{{ 'notification.mention.count'|trans }}">
+            <label for="comment-body" class="label">{{ 'mail.comments.new'|trans }}</label>
+            <textarea id="comment-body" name="body" rows="3" required class="input resize-y" placeholder="{{ 'wiki.statement.comment_placeholder'|trans }}"
+                      {{ comment_paragraph is not null ? 'autofocus' }}
+                      data-mention-target="input" data-action="input->mention#update keydown->mention#key blur->mention#close"></textarea>
+            {{ include('_partials/mention_list.html.twig') }}
+        </div>
+        <button type="submit" class="btn-primary">{{ ux_icon('lucide:send', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'mail.comments.submit'|trans }}</button>
+    </form>
+</section>
+
+{% if can_vote %}
+    <section aria-labelledby="statement-vote" class="card space-y-2 p-4">
+        <h2 id="statement-vote" class="font-semibold">{{ 'wiki.statement.vote_title'|trans }}</h2>
+        <p class="text-sm text-slate-600">{{ 'wiki.statement.vote_help'|trans }}</p>
+        <form method="post" action="{{ path('wiki_statement_vote', {id: page.id}) }}" class="flex flex-wrap items-end gap-2"
+              data-turbo-confirm="{{ 'wiki.statement.vote_confirm'|trans }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('wiki-statement') }}">
+            <div>
+                <label for="statement-deadline" class="label">{{ 'wiki.statement.deadline'|trans }}</label>
+                <input id="statement-deadline" type="date" name="deadline" required class="input" value="{{ default_deadline|date('Y-m-d') }}"
+                       min="{{ 'today'|date('Y-m-d') }}" max="{{ '+90 days'|date('Y-m-d') }}">
+            </div>
+            <button type="submit" class="btn-primary">{{ ux_icon('lucide:vote', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'wiki.statement.vote_submit'|trans }}</button>
+        </form>
+    </section>
+{% endif %}
+
+{% macro comment(c, page, show_quote) %}
+    <li class="flex gap-2 text-sm">
+        <twig:Avatar name="{{ c.author ? c.author.name : '?' }}" image="{{ c.author ? c.author.avatar : null }}" size="size-7 text-[10px]" />
+        <div class="min-w-0 flex-1 rounded-lg bg-surface p-2.5 shadow-sm ring-1 ring-slate-200">
+            <p class="flex items-baseline gap-2 text-xs">
+                <span class="font-semibold">{{ c.author ? c.author.name : 'mail.comments.deleted_user'|trans }}</span>
+                <time datetime="{{ c.createdAt|date('c') }}" class="text-slate-500">{{ c.createdAt|short_date }}</time>
+                {% if c.author == app.user %}
+                    <form method="post" action="{{ path('wiki_comment_delete', {id: page.id, comment: c.id}) }}" class="ml-auto" data-turbo-confirm="{{ 'mail.comments.delete_confirm'|trans }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('wiki-comment') }}">
+                        <button type="submit" class="text-slate-400 hover:text-red-600" aria-label="{{ 'mail.comments.delete'|trans }}" title="{{ 'mail.comments.delete'|trans }}">
+                            {{ ux_icon('lucide:x', {class: 'size-3.5', 'aria-hidden': 'true'}) }}
+                        </button>
+                    </form>
+                {% endif %}
+            </p>
+            {% if show_quote and c.quote %}
+                <p class="mt-1 border-l-2 border-slate-300 pl-2 text-xs text-slate-500">{{ 'wiki.statement.quote_changed'|trans({'%quote%': c.quote|length > 80 ? c.quote|slice(0, 80) ~ '…' : c.quote}) }}</p>
+            {% endif %}
+            <p class="mt-1 break-words whitespace-pre-line">{{ c.body }}</p>
+        </div>
+    </li>
+{% endmacro %}

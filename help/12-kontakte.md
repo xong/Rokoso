@@ -25,8 +25,14 @@ Unter **Kontakte → Einrichtungen** führt ihr die Einrichtungen (z. B. Kitas u
 - **Eintragen** bzw. **Wechseln** trägt eine neu gemeldete Person ein. Gibt es die E-Mail-Adresse schon in den Kontakten, wird dieser Kontakt verwendet – so rückt z. B. die Stellvertretung zur Vertretung auf. Die bisherige Person kann beim Wechsel aus den Kontakten gelöscht werden.
 - **Gemeldet am** hältst du fest, wann die Wahl mitgeteilt wurde. Nach einem Jahr wird die Einrichtung als „Prüfen“ markiert, damit ihr nachfragen könnt, ob neu gewählt wurde.
 - **Austragen** leert einen Platz, wenn jemand das Amt abgibt und noch keine Nachfolge feststeht.
-- Über Suche und Filter findest du Einrichtungen nach Name, Person, Stadtteil oder Status (ohne Vertretung, ohne Stellvertretung, zu prüfen).
+- Über Suche und Filter findest du Einrichtungen nach Name, Person, Stadtteil oder Status (ohne Vertretung, ohne Stellvertretung, zu prüfen, ohne Wahlmeldung im Schuljahr).
 
-Die Übersicht zeigt, wie viele Einrichtungen vertreten sind, und öffnet ein [Rundschreiben](/help/rundschreiben) an alle Vertretungen, an Vertretungen und Stellvertretungen oder an die eigene Adresse der Einrichtungen ohne Vertretung – auf Wunsch nur für einen Stadtteil.
+### Wahlergebnisse melden lassen
+
+Schaltet auf der [öffentlichen Seite](/help/oeffentliche-seite) den Baustein **Wahlergebnis melden** ein. Einrichtungen wählen dort sich selbst aus und tragen Vertretung, Stellvertretung und Wahldatum ein. Die Meldung landet nicht sofort in den Kontakten: Unter **Gemeldete Wahlergebnisse** (Hinweis in der Übersicht, Administratoren bekommen eine Benachrichtigung) übernehmt ihr sie mit einem Klick – auf Wunsch werden die bisherigen Personen dabei aus den Kontakten gelöscht – oder verwerft sie. Übernommene und verworfene Meldungen werden nach 30 Tagen gelöscht.
+
+„Ohne Wahlmeldung“ zählt alle Einrichtungen, deren Meldedatum vor dem 1. August des laufenden Schuljahres liegt. Das Rundschreiben **An Einrichtungen ohne Wahlmeldung** geht an deren eigene Adresse (sonst an die bisherige Vertretung) und enthält schon einen Text mit dem Link zum Formular.
+
+Die Übersicht zeigt, wie viele Einrichtungen vertreten sind, und öffnet ein [Rundschreiben](/help/rundschreiben) an alle Vertretungen, an Vertretungen und Stellvertretungen an die eigene Adresse der Einrichtungen ohne Vertretung oder an die Einrichtungen ohne Wahlmeldung – auf Wunsch nur für einen Stadtteil.
 
 Wer den Bereich nicht braucht, schaltet ihn unter Organisation bearbeiten → „Bereiche“ ab.

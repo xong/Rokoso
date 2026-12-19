@@ -1,0 +1,42 @@
+{% extends 'public/_layout.html.twig' %}
+
+{% block title %}{{ 'public.report.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block content %}
+    <h1 class="mb-2 text-2xl font-semibold">{{ 'public.report.title'|trans }}</h1>
+    <p class="mb-6 text-slate-600">{{ 'public.report.intro'|trans({'%name%': settings.organization.name}) }}</p>
+    {{ form_start(form, {attr: {class: 'card space-y-2 p-6', 'data-turbo': 'false'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.facility) }}
+        {{ form_row(form.electedOn) }}
+        <fieldset class="mt-4">
+            <legend class="mb-2 font-semibold">{{ 'facility.role.representative'|trans }}</legend>
+            <div class="grid gap-x-4 sm:grid-cols-2">
+                {{ form_row(form.repFirstName) }}
+                {{ form_row(form.repLastName) }}
+                {{ form_row(form.repEmail) }}
+                {{ form_row(form.repPhone) }}
+            </div>
+        </fieldset>
+        <fieldset class="mt-4">
+            <legend class="mb-2 font-semibold">{{ 'facility.role.deputy'|trans }} <span class="text-sm font-normal text-slate-500">({{ 'public.report.optional'|trans }})</span></legend>
+            <div class="grid gap-x-4 sm:grid-cols-2">
+                {{ form_row(form.depFirstName) }}
+                {{ form_row(form.depLastName) }}
+                {{ form_row(form.depEmail) }}
+                {{ form_row(form.depPhone) }}
+            </div>
+        </fieldset>
+        <fieldset class="mt-4">
+            <legend class="mb-2 font-semibold">{{ 'public.report.reporter'|trans }}</legend>
+            <div class="grid gap-x-4 sm:grid-cols-2">
+                {{ form_row(form.reporterName) }}
+                {{ form_row(form.reporterEmail) }}
+            </div>
+            {{ form_row(form.note) }}
+        </fieldset>
+        {{ form_row(form.consent) }}
+        {{ form_rest(form) }}
+        <button type="submit" class="btn-primary">{{ ux_icon('lucide:send', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'public.report.submit'|trans }}</button>
+    {{ form_end(form) }}
+{% endblock %}

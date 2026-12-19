@@ -80,6 +80,10 @@ class PublicSettings
     #[ORM\Column(options: ['default' => false])]
     private bool $forumEnabled = false;
 
+    /** Form for facilities to report their election result (/p/{slug}/wahlergebnis) */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $reportEnabled = false;
+
     /** New people may sign up for the forum themselves */
     #[ORM\Column(options: ['default' => true])]
     private bool $forumSignup = true;
@@ -168,11 +172,11 @@ class PublicSettings
     /** At least one feature is switched on */
     public function isActive(): bool
     {
-        return $this->infoEnabled || $this->contactEnabled || $this->surveysEnabled || $this->eventsEnabled || $this->subscribeEnabled || $this->confidentialEnabled || $this->forumEnabled;
+        return $this->infoEnabled || $this->contactEnabled || $this->surveysEnabled || $this->eventsEnabled || $this->subscribeEnabled || $this->confidentialEnabled || $this->forumEnabled || $this->reportEnabled;
     }
 
     /**
-     * Whether the public page shows the part (info, contact, surveys, events, subscribe, confidential): switched on here and
+     * Whether the public page shows the part (info, contact, surveys, events, subscribe, confidential, forum, report): switched on here and
      * its area used by the organization – the switches stay stored while an area is off.
      */
     public function offers(string $part): bool
@@ -185,6 +189,7 @@ class PublicSettings
             'subscribe' => [$this->subscribeEnabled, Feature::Contacts],
             'confidential' => [$this->confidentialEnabled, null],
             'forum' => [$this->forumEnabled, null],
+            'report' => [$this->reportEnabled && $this->organization->hasFeature(Feature::Contacts), Feature::Facilities],
             default => throw new \InvalidArgumentException($part),
         };
 
@@ -329,6 +334,18 @@ class PublicSettings
     public function setForumEnabled(bool $forumEnabled): static
     {
         $this->forumEnabled = $forumEnabled;
+
+        return $this;
+    }
+
+    public function isReportEnabled(): bool
+    {
+        return $this->reportEnabled;
+    }
+
+    public function setReportEnabled(bool $reportEnabled): static
+    {
+        $this->reportEnabled = $reportEnabled;
 
         return $this;
     }

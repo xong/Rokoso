@@ -27,7 +27,7 @@
             <label for="facility-status" class="sr-only">{{ 'facility.filter_status'|trans }}</label>
             <select id="facility-status" name="status" class="input py-1 text-sm" data-action="autosubmit#submit">
                 <option value="">{{ 'facility.filter_all'|trans }}</option>
-                {% for s in ['missing', 'no_deputy', 'review'] %}
+                {% for s in ['missing', 'no_deputy', 'review', 'not_reported'] %}
                     <option value="{{ s }}" {{ status == s ? 'selected' }}>{{ ('facility.filter_' ~ s)|trans }}</option>
                 {% endfor %}
             </select>

@@ -88,6 +88,54 @@ final readonly class InvitationManager
         ]);
     }
 
+    /**
+     * All e-mail addresses in a pasted text ("Name <a@b.de>", lists separated by commas, semicolons or lines), lower case, each once.
+     *
+     * @return list<string>
+     */
+    public static function extractAddresses(string $text): array
+    {
+        preg_match_all('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i', $text, $matches);
+
+        return array_values(array_unique(array_map(mb_strtolower(...), $matches[0])));
+    }
+
+    /**
+     * Invites many addresses at once; members and addresses with a pending invitation are skipped.
+     *
+     * @param list<string> $emails
+     *
+     * @return array{invited: list<string>, members: list<string>, pending: list<string>}
+     */
+    public function inviteMany(Organization $organization, array $emails, OrganizationRole $role, User $inviter): array
+    {
+        $result = ['invited' => [], 'members' => [], 'pending' => []];
+        $members = array_map(static fn (User $u): string => $u->getEmail(), $organization->getMembers());
+        $open = array_map(static fn (Invitation $i): string => $i->getEmail(), array_filter($this->invitations->findPending($organization), static fn (Invitation $i): bool => !$i->isExpired()));
+        foreach ($emails as $email) {
+            if (\in_array($email, $members, true)) {
+                $result['members'][] = $email;
+            } elseif (\in_array($email, $open, true)) {
+                $result['pending'][] = $email;
+            } else {
+                $this->invite($organization, $email, $role, $inviter);
+                $result['invited'][] = $email;
+            }
+        }
+
+        return $result;
+    }
+
+    /** Prepared circular with the join link (no personal links: one mail text for everybody) */
+    public function bulkText(Organization $organization, User $inviter): string
+    {
+        return $this->translator->trans('invitation.bulk.text', [
+            '%organization%' => $organization->getName(),
+            '%url%' => $this->urls->generate('join_show', ['token' => (string) $organization->getJoinToken()], UrlGeneratorInterface::ABSOLUTE_URL),
+            '%inviter%' => $inviter->getName(),
+        ]);
+    }
+
     public static function validUntil(Invitation $invitation): \DateTimeImmutable
     {
         return $invitation->getCreatedAt()->modify(Invitation::VALIDITY);

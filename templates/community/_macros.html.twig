@@ -28,7 +28,7 @@
     {% set inner %}
         <span class="size-2.5 shrink-0 rounded-sm" style="background-color: {{ category.color }}" aria-hidden="true"></span>
         {{ category.name }}
-        {% if not category.public %}{{ ux_icon('lucide:lock', {class: 'size-3 text-slate-400', 'aria-label': 'community.access.members'|trans, role: 'img'}) }}{% endif %}
+        {% if not category.public %}{{ ux_icon('lucide:lock', {class: 'size-3 text-slate-400', 'aria-label': category.access.label|trans, role: 'img'}) }}{% endif %}
     {% endset %}
     {% if link %}
         <a href="{{ path('community_category', {slug: slug, category: category.slug}) }}" class="-my-1 inline-flex items-center gap-1.5 py-1 text-xs text-slate-600 hover:text-slate-900 hover:underline">{{ inner }}</a>

@@ -66,13 +66,19 @@
                     <ul role="list" aria-label="{{ weekdays[col.date|date('w')] }}, {{ col.date|date('d.m.Y') }}">
                         {% for t in col.timed %}
                             {% set item = t.o.item %}
-                            <li class="absolute overflow-hidden px-px" style="top: {{ t.start * hour_px / 60 }}px; height: {{ max(14, (t.end - t.start) * hour_px / 60 - 1) }}px; left: {{ t.lane * 100 / t.lanes }}%; width: {{ 100 / t.lanes }}%">
+                            {% set height = max(14, (t.end - t.start) * hour_px / 60 - 1) %}
+                            <li class="absolute overflow-hidden px-px" style="top: {{ t.start * hour_px / 60 }}px; height: {{ height }}px; left: {{ t.lane * 100 / t.lanes }}%; width: {{ 100 / t.lanes }}%">
                                 <a href="{{ path('calendar_item_show', {id: item.id, date: t.o.day}) }}"
                                    title="{{ t.o.start|date('H:i') }}{% if not item.task %}–{{ t.o.end|date('H:i') }}{% endif %} {{ t.o.title }}"
                                    class="event-tint block h-full overflow-hidden rounded-sm border-l-[3px] px-1 py-px leading-tight shadow-sm hover:brightness-95 {{ compact ? 'text-[11px]' : 'text-xs' }} {{ item.done ? 'line-through opacity-60' : '' }}"
                                    style="--event-color: {{ item.color }}; border-color: {{ item.color }}">
-                                    <span class="block truncate font-medium">{{ t.o.title }}</span>
-                                    <span class="block truncate tabular-nums">{{ t.o.start|date('H:i') }}{% if not item.task %}–{{ t.o.end|date('H:i') }}{% endif %}{% if t.o.location and not compact %} · {{ t.o.location }}{% endif %}</span>
+                                    {% if height < 30 %}
+                                        {# too short for two lines: time and title in one line instead of a cut-off second line #}
+                                        <span class="block truncate"><span class="tabular-nums">{{ t.o.start|date('H:i') }}</span> <span class="font-medium">{{ t.o.title }}</span></span>
+                                    {% else %}
+                                        <span class="block truncate font-medium">{{ t.o.title }}</span>
+                                        <span class="block truncate tabular-nums">{{ t.o.start|date('H:i') }}{% if not item.task %}–{{ t.o.end|date('H:i') }}{% endif %}{% if t.o.location and not compact %} · {{ t.o.location }}{% endif %}</span>
+                                    {% endif %}
                                 </a>
                             </li>
                         {% endfor %}

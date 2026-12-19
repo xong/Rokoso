@@ -13,6 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Page of an organization's knowledge base (handbook): Markdown, nested, every save kept as revision.
+ * A statement (Stellungnahme) is a page written together: comments per paragraph, then put to a circular vote.
  */
 #[ORM\Entity(repositoryClass: WikiPageRepository::class)]
 class WikiPage
@@ -51,6 +52,14 @@ class WikiPage
 
     #[ORM\Column]
     private \DateTimeImmutable $updatedAt;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $statement = false;
+
+    /** Circular vote on the statement (its resolution holds the adopted text). */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?Poll $statementPoll = null;
 
     public function __construct(
         #[ORM\ManyToOne]
@@ -186,5 +195,83 @@ class WikiPage
         }
 
         return $this->record($author);
+    }
+
+    public function isStatement(): bool
+    {
+        return $this->statement;
+    }
+
+    public function setStatement(bool $statement): static
+    {
+        $this->statement = $statement;
+
+        return $this;
+    }
+
+    public function getStatementPoll(): ?Poll
+    {
+        return $this->statementPoll;
+    }
+
+    public function setStatementPoll(?Poll $statementPoll): static
+    {
+        $this->statementPoll = $statementPoll;
+
+        return $this;
+    }
+
+    /**
+     * Stage of a statement: draft (being written), voting (vote running), counting (vote ended, not yet closed),
+     * adopted or rejected.
+     */
+    public function getStatementStatus(): string
+    {
+        $poll = $this->statementPoll;
+        if (null === $poll) {
+            return 'draft';
+        }
+        $resolution = $poll->getResolution();
+        if (null !== $resolution) {
+            return $resolution->isAdopted() ? 'adopted' : 'rejected';
+        }
+
+        return $poll->isEnded() ? 'counting' : 'voting';
+    }
+
+    /** True while the text is put to the vote: it must not change under the voters' feet. */
+    public function isLocked(): bool
+    {
+        return \in_array($this->getStatementStatus(), ['voting', 'counting'], true);
+    }
+
+    /**
+     * Paragraphs of the body (blocks separated by blank lines, fenced code kept together) – the units comments refer to.
+     *
+     * @return list<string>
+     */
+    public function getParagraphs(): array
+    {
+        $paragraphs = [];
+        $current = [];
+        $fenced = false;
+        foreach (preg_split('/\R/', $this->body) ?: [] as $line) {
+            if (str_starts_with(ltrim($line), '```')) {
+                $fenced = !$fenced;
+            }
+            if (!$fenced && '' === trim($line)) {
+                if ([] !== $current) {
+                    $paragraphs[] = implode("\n", $current);
+                    $current = [];
+                }
+                continue;
+            }
+            $current[] = $line;
+        }
+        if ([] !== $current) {
+            $paragraphs[] = implode("\n", $current);
+        }
+
+        return $paragraphs;
     }
 }

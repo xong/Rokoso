@@ -40,6 +40,10 @@ class Poll
     #[ORM\Column]
     private bool $multiple = false;
 
+    /** Elections: number of seats (= candidates each ballot may mark) */
+    #[ORM\Column(options: ['default' => 1])]
+    private int $seats = 1;
+
     #[ORM\Column]
     private bool $secret = false;
 
@@ -56,6 +60,10 @@ class Poll
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $closedAt = null;
+
+    /** Last reminder of the managers to those who have not voted (at most every few hours) */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $remindedAt = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
@@ -172,7 +180,19 @@ class Poll
 
     public function isMultiple(): bool
     {
-        return PollKind::Choice === $this->kind && $this->multiple;
+        return (PollKind::Choice === $this->kind && $this->multiple) || (PollKind::Election === $this->kind && $this->seats > 1);
+    }
+
+    public function getSeats(): int
+    {
+        return PollKind::Election === $this->kind ? $this->seats : 1;
+    }
+
+    public function setSeats(int $seats): static
+    {
+        $this->seats = max(1, min(50, $seats));
+
+        return $this;
     }
 
     public function setMultiple(bool $multiple): static
@@ -233,6 +253,34 @@ class Poll
     public function getClosedAt(): ?\DateTimeImmutable
     {
         return $this->closedAt;
+    }
+
+    public function getRemindedAt(): ?\DateTimeImmutable
+    {
+        return $this->remindedAt;
+    }
+
+    public function setRemindedAt(?\DateTimeImmutable $remindedAt): static
+    {
+        $this->remindedAt = $remindedAt;
+
+        return $this;
+    }
+
+    /** Managers may remind again after six hours. */
+    public function canRemind(\DateTimeImmutable $now = new \DateTimeImmutable()): bool
+    {
+        return !$this->isEnded() && (null === $this->remindedAt || $this->remindedAt <= $now->modify('-6 hours'));
+    }
+
+    /**
+     * People who may vote and have not yet.
+     *
+     * @return list<User>
+     */
+    public function getMissingVoters(): array
+    {
+        return array_values(array_filter($this->getEligible(), fn (User $user): bool => !$this->hasVoted($user)));
     }
 
     public function close(): static
@@ -412,15 +460,67 @@ class Poll
         return null !== $membership && (!$this->votingOnly || $membership->hasVotingRight());
     }
 
-    /** Highest yes count of all options (to highlight the leaders). */
+    /** Highest yes count (points for rankings) of all options (to highlight the leaders); abstention does not count. */
     public function getTopScore(): int
     {
         $max = 0;
         foreach ($this->options as $option) {
-            $max = max($max, $option->getScore());
+            if (!$option->isAbstention()) {
+                $max = max($max, $option->getScore());
+            }
         }
 
         return $max;
+    }
+
+    /**
+     * Options without the abstention, highest score first (ties keep their order).
+     *
+     * @return list<PollOption>
+     */
+    public function getRanked(): array
+    {
+        $options = array_values(array_filter($this->options->toArray(), static fn (PollOption $o): bool => !$o->isAbstention()));
+        usort($options, static fn (PollOption $a, PollOption $b): int => [$b->getScore(), $a->getPosition()] <=> [$a->getScore(), $b->getPosition()]);
+
+        return $options;
+    }
+
+    /**
+     * Elections: the candidates on the seats – the most votes, at least one. A tie at the last seat leaves it open
+     * ({@see self::hasTieForLastSeat()}).
+     *
+     * @return list<PollOption>
+     */
+    public function getElected(): array
+    {
+        if (PollKind::Election !== $this->kind) {
+            return [];
+        }
+        $ranked = array_values(array_filter($this->getRanked(), static fn (PollOption $o): bool => $o->getScore() > 0));
+        $elected = \array_slice($ranked, 0, $this->seats);
+        if ($this->hasTieForLastSeat()) {
+            $last = end($elected);
+            $elected = array_values(array_filter($elected, static fn (PollOption $o): bool => false !== $last && $o->getScore() > $last->getScore()));
+        }
+
+        return $elected;
+    }
+
+    /** Elections: the last seat is tied between candidates (a run-off or lot decides). */
+    public function hasTieForLastSeat(): bool
+    {
+        if (PollKind::Election !== $this->kind) {
+            return false;
+        }
+        $ranked = array_values(array_filter($this->getRanked(), static fn (PollOption $o): bool => $o->getScore() > 0));
+
+        return \count($ranked) > $this->seats && $ranked[$this->seats - 1]->getScore() === $ranked[$this->seats]->getScore();
+    }
+
+    public function getAbstentionOption(): ?PollOption
+    {
+        return $this->options->findFirst(static fn (int $k, PollOption $o): bool => $o->isAbstention());
     }
 
     public function getCreatedAt(): \DateTimeImmutable

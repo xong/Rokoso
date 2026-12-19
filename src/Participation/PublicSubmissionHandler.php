@@ -15,6 +15,7 @@ use App\Entity\PublicSettings;
 use App\Entity\PublicTopic;
 use App\Enum\MessageFolder;
 use App\Enum\PublicRequestKind;
+use App\Locale\Locales;
 use App\Notification\ActivityNotifier;
 use App\Service\AttachmentStorage;
 use App\Service\SystemMailer;
@@ -214,10 +215,10 @@ final readonly class PublicSubmissionHandler
         $name = (string) ($payload['name'] ?? '');
         $lines = [];
         if (null !== $topic) {
-            $lines[] = $this->translator->trans('public.contact.topic').': '.$topic->getName();
+            $lines[] = $this->translator->trans('public.contact.topic', locale: Locales::APP).': '.$topic->getName();
         }
         if (\is_string($payload['institution'] ?? null) && '' !== $payload['institution']) {
-            $lines[] = $this->translator->trans('public.contact.institution').': '.$payload['institution'];
+            $lines[] = $this->translator->trans('public.contact.institution', locale: Locales::APP).': '.$payload['institution'];
         }
         $body = ([] === $lines ? '' : implode("\n", $lines)."\n\n").$payload['message'];
 
@@ -316,7 +317,7 @@ final readonly class PublicSubmissionHandler
                 ->setFirstName([] === $parts ? null : implode(' ', $parts))
                 ->setLastName('' === $last ? null : $last)
                 ->setEmail($email)
-                ->setNotes($this->translator->trans('public.subscribe.contact_note'));
+                ->setNotes($this->translator->trans('public.subscribe.contact_note', locale: Locales::APP));
             $this->em->persist($contact);
         }
         $links = [];

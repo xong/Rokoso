@@ -60,6 +60,9 @@
             {% if item.meeting %}
                 <div class="grid grid-cols-[8rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'meeting.single'|trans }}</dt><dd><a class="link" href="{{ path('meeting_show', {id: item.meeting.id}) }}">{{ 'meeting.open'|trans }}</a></dd></div>
             {% endif %}
+            {% if item.resolution %}
+                <div class="grid grid-cols-[8rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'resolution.single'|trans }}</dt><dd><a class="link" href="{{ path('resolution_show', {id: item.resolution.id}) }}">{{ item.resolution.number }} – {{ item.resolution.title }}</a></dd></div>
+            {% endif %}
             {% if item.agendaItem %}
                 <div class="grid grid-cols-[8rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'task.source'|trans }}</dt><dd><a class="link" href="{{ path('meeting_show', {id: item.agendaItem.meeting.id, _fragment: 'agenda-' ~ item.agendaItem.id}) }}">{{ item.agendaItem.meeting.title }} – {{ item.agendaItem.title }}</a></dd></div>
             {% endif %}

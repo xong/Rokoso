@@ -4,6 +4,58 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.36.0 – 2026-12-19
+
+### Neu
+
+- **Wahlen:** Neue Abstimmungsart mit Kandidierenden, Zahl der zu besetzenden Plätze und Enthaltung, standardmäßig geheim. Das Ergebnis zeigt, wer gewählt ist, und weist auf einen Gleichstand um den letzten Platz hin. In Sitzungen startet ihr eine Wahl direkt am Tagesordnungspunkt.
+- **Rangfolge:** Alle bringen die Möglichkeiten in eine Reihenfolge, gezählt wird nach Punkten – gut für Prioritätenlisten.
+- **Gemeinsame Stellungnahmen:** Im Handbuch gibt es Stellungnahmen. Alle kommentieren einzelne Absätze, danach geht der Text als Umlaufbeschluss in die Abstimmung. Während der Abstimmung ist er gesperrt, der Beschluss enthält genau den abgestimmten Text.
+- **Ein Forum statt zwei:** Administratoren können das interne Forum ins Forum der öffentlichen Seite übernehmen. Die Bereiche werden Kategorien, die nur Mitglieder der Organisation lesen; Themen, Beiträge, Anhänge und alte Links bleiben erhalten.
+- **Elternseiten auf Englisch:** Öffentliche Seite, Forum, Formulare und Anmeldung gibt es jetzt auch auf Englisch – unten auf der Seite umschaltbar, sonst nach Sprache des Browsers. Eure eigenen Texte werden nicht übersetzt.
+
+## 0.35.0 – 2026-12-19
+
+### Neu
+
+- **Amtswechsel Schritt für Schritt:** Bei den Mitgliedern führt „Amtswechsel“ durch alles, was nach den Wahlen ansteht – vom Meldeformular über Einladungen und Amtszeiten bis zur konstituierenden Sitzung – und hakt Erledigtes ab.
+- **Viele auf einmal einladen:** Adressliste einfügen, alle Vertretungen der Einrichtungen oder einen Verteiler wählen – Rokoso legt die Einladungen an und bereitet eine Rundmail mit dem Beitrittslink vor.
+- **Beitrittslink:** Ein Link für alle. Wer eingeladen ist, tritt direkt bei; alle anderen fragen an und die Verwaltung nimmt sie mit einem Klick auf.
+- **Wahlergebnis melden:** Neuer Baustein der öffentlichen Seite. Kitas und Schulen melden ihre gewählte Vertretung und Stellvertretung selbst; ihr übernehmt die Meldung unter Kontakte → Einrichtungen in die Kontakte.
+- **Ohne Wahlmeldung:** Die Einrichtungen zeigen, wer im laufenden Schuljahr noch nicht gemeldet hat, und bieten ein fertiges Erinnerungs-Rundschreiben mit Link zum Formular.
+- **Vorlagen für neue Organisationen:** Stadtelternvertretung, Elternvertretung einer Kita oder Schule oder Arbeitsgruppe – mit passenden Bereichen und ersten Ordnern.
+
+## 0.34.0 – 2026-12-19
+
+### Neu
+
+- **Zu- und Absagen für Sitzungen:** Auf der Sitzungsseite sagt ihr unter „Teilnahme“ zu oder ab, antwortet mit „Vielleicht“ oder meldet eure Stellvertretung mit Namen. Alle sehen, ob die Sitzung voraussichtlich beschlussfähig ist; die Sitzungsleitung sieht, wer noch nicht geantwortet hat. Die Anwesenheitsliste ist am Sitzungstag aus den Antworten vorbefüllt.
+- **Sitzungsmappe:** Einladung, Tagesordnung und alle Unterlagen in einer ZIP-Datei, nach Tagesordnungspunkten geordnet.
+- **Sitzungsmodus:** Große Ansicht für Beamer oder geteilten Bildschirm – ein Tagesordnungspunkt nach dem anderen, laufende Abstimmungen mit Ergebnis.
+- **Erinnerung an Abstimmungen:** 24 Stunden vor der Frist bekommen alle, die noch nicht abgestimmt haben, eine Erinnerung. Wer die Abstimmung verwaltet, kann zusätzlich selbst erinnern.
+- **Begründung zur Stimme:** Bei offenen Abstimmungen lässt sich die eigene Stimme kurz begründen; die Begründungen stehen beim Ergebnis.
+- **Umsetzung von Beschlüssen:** Angenommene Beschlüsse bekommen einen Stand (offen, in Umsetzung, umgesetzt, verworfen), eine Notiz, eine Wiedervorlage und verknüpfte Aufgaben. Fällige Wiedervorlagen stehen in der wöchentlichen Übersicht, öffentliche Beschlüsse zeigen den Stand auch auf der öffentlichen Seite.
+
+## 0.33.0 – 2026-12-19
+
+### Neu
+
+- **Wöchentliche Übersicht:** Unter Profil → Benachrichtigungen gibt es „Wöchentlich“: montags früh eine E-Mail mit allem Ungelesenen und dem, was in der Woche ansteht – Termine, Sitzungen, eigene Aufgaben mit Frist und Abstimmungen, bei denen die eigene Stimme fehlt.
+- **Nächste Sitzung auf einen Blick:** Über der Sitzungsliste steht die nächste Sitzung mit Datum, Ort und Zahl der Tagesordnungspunkte.
+- **Posteingang mit Überblick:** Oben im Eingang steht, wie viele E-Mails offen, ungelesen und noch ohne Verantwortliche sind – ein Klick filtert danach.
+
+### Verbessert
+
+- **Datum bei kommenden Terminen:** Listen zeigen bei Terminen und Fristen in der Zukunft jetzt immer den Tag („Morgen 19:30“, „Do 18:00“, „29.12. 19:00“) statt nur der Uhrzeit.
+- **E-Mail auf dem Smartphone:** Der Betreff hat eine eigene Zeile und wird nicht mehr abgeschnitten; auf großen Bildschirmen sind „Antworten“ und „Erledigt“ beschriftet.
+- **Heute:** Leere Kacheln rutschen nach hinten, damit oben steht, was zu tun ist.
+- **Aufgaben filtern** wirkt sofort, ohne Knopf.
+- **Wochenansicht:** Kurze Termine zeigen Uhrzeit und Titel in einer Zeile.
+- **Öffentliches Forum auf dem Smartphone:** Die Seitennavigation ist in einem Menü „Seiten“ zusammengefasst, die Reiter des Forums zeigen, dass sie seitlich weitergehen.
+- **Direktnachrichten** zeigen keine Projekt- und Verantwortlichen-Auswahl mehr, die dort nicht passt.
+- **Internes Forum** heißt im Menü so, damit es nicht mit den öffentlichen Foren verwechselt wird.
+- Einzelne Knöpfe zeigten ihren Text doppelt übersetzt bzw. als Schlüssel – behoben.
+
 ## 0.32.0 – 2026-12-19
 
 ### Neu

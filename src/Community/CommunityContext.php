@@ -34,11 +34,17 @@ final readonly class CommunityContext
     public function viewer(string $slug): Viewer
     {
         $settings = $this->settings->findOneBy(['slug' => $slug]);
-        if (null === $settings || !$settings->getOrganization()->hasFeature(Feature::PublicPage)) {
+        if (null === $settings) {
             throw new NotFoundHttpException();
         }
         $user = $this->user();
-        if (!$settings->offers('forum') && !(null !== $user && $settings->getOrganization()->isAdmin($user))) {
+        $organization = $settings->getOrganization();
+        // a taken-over internal forum stays open to the members, also when nothing is public
+        $internal = null !== $organization->getForumMergedAt() && null !== $user && null !== $organization->getMembership($user);
+        if (!$organization->hasFeature(Feature::PublicPage) && !$internal) {
+            throw new NotFoundHttpException();
+        }
+        if (!$settings->offers('forum') && !$internal && !(null !== $user && $organization->isAdmin($user))) {
             throw new NotFoundHttpException();
         }
         $viewer = $this->viewerFor($settings, $user);
@@ -62,7 +68,8 @@ final readonly class CommunityContext
         $member ??= null === $user ? null : $this->members->findForUser($organization, $user);
         $groups = null === $member ? [] : $this->groups->membershipsByCategory($member);
 
-        return new Viewer($settings, $member, $admin || ($member?->isModerator() ?? false), null !== $user, $admin, $groups);
+        return new Viewer($settings, $member, $admin || ($member?->isModerator() ?? false), null !== $user, $admin, $groups,
+            orgMember: null !== $user && null !== $organization->getMembership($user));
     }
 
     /** The logged-in, active account (also without a forum profile). */

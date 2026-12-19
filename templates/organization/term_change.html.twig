@@ -1,0 +1,68 @@
+{% extends 'organization/_layout.html.twig' %}
+
+{% set has_detail = true %}
+
+{% block title %}{{ 'term_change.title'|trans }}{% endblock %}
+{% block detail_title %}{{ 'term_change.title'|trans }} · {{ organization.name }}{% endblock %}
+
+{# Ein Schritt der Checkliste: erledigt (Haken) oder offen (Nummer), Text und Knöpfe #}
+{% macro step(number, done, title, text, actions = []) %}
+    <li class="card flex gap-3 p-4">
+        {% if done %}
+            <span class="grid size-7 shrink-0 place-items-center rounded-full bg-brand-600 text-white" aria-hidden="true">{{ ux_icon('lucide:check', {class: 'size-4'}) }}</span>
+        {% else %}
+            <span class="grid size-7 shrink-0 place-items-center rounded-full bg-slate-100 text-sm font-semibold text-slate-600" aria-hidden="true">{{ number }}</span>
+        {% endif %}
+        <div class="min-w-0 flex-1 space-y-2">
+            <h3 class="font-semibold">{{ title }}{% if done %}<span class="sr-only"> ({{ 'term_change.done'|trans }})</span>{% endif %}</h3>
+            <p class="text-sm text-slate-600">{{ text }}</p>
+            {% if actions is not empty %}
+                <div class="flex flex-wrap gap-2">
+                    {% for action in actions %}
+                        <a href="{{ action.url }}" class="{{ loop.first and not done ? 'btn-primary' : 'btn-secondary' }}">{{ action.label }}</a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </li>
+{% endmacro %}
+
+{% block detail %}
+    {% import _self as t %}
+    <div class="max-w-2xl p-4 lg:p-6">
+        <p class="mb-6 text-sm text-slate-600">{{ 'term_change.intro'|trans }}</p>
+        <ol class="space-y-3">
+            {% set n = 0 %}
+            {% if has_facilities %}
+                {% set n = n + 1 %}
+                {{ t.step(n, report_form, 'term_change.form.title'|trans,
+                    (report_form ? 'term_change.form.on' : 'term_change.form.off')|trans,
+                    [{url: path('public_settings', {id: organization.id}), label: 'term_change.form.action'|trans}]) }}
+                {% set n = n + 1 %}
+                {{ t.step(n, facility_count > 0 and not_reported == 0, 'term_change.remind.title'|trans,
+                    'term_change.remind.text'|trans({'%count%': not_reported, '%total%': facility_count, '%date%': term_start|date('d.m.Y')}),
+                    not_reported > 0 ? [{url: path('facility_index'), label: 'term_change.remind.action'|trans}, {url: path('facility_index', {status: 'not_reported'}), label: 'term_change.remind.list'|trans}] : []) }}
+                {% set n = n + 1 %}
+                {{ t.step(n, reports == 0 and facility_count > 0 and not_reported == 0, 'term_change.reports.title'|trans,
+                    'term_change.reports.text'|trans({'%count%': reports}),
+                    reports > 0 ? [{url: path('facility_reports'), label: 'term_change.reports.action'|trans}] : []) }}
+            {% endif %}
+            {% set n = n + 1 %}
+            {{ t.step(n, false, 'term_change.invite.title'|trans,
+                'term_change.invite.text'|trans({'%count%': invitations}),
+                [{url: path('organization_invite_bulk', {id: organization.id}), label: 'invitation.bulk.title'|trans}]) }}
+            {% set n = n + 1 %}
+            {{ t.step(n, ending is empty and without_term == 0, 'term_change.terms.title'|trans,
+                ending is empty ? 'term_change.terms.none'|trans({'%count%': without_term}) : 'term_change.terms.ending'|trans({'%names%': ending|map(m => m.user.name)|join(', ')}),
+                [{url: path('organization_show', {id: organization.id}) ~ '#members-heading', label: 'term_change.terms.action'|trans}]) }}
+            {% set n = n + 1 %}
+            {{ t.step(n, false, 'handover.title'|trans, 'term_change.handover'|trans,
+                [{url: path('organization_handover', {id: organization.id}), label: 'handover.title'|trans}]) }}
+            {% if organization.hasFeature('meetings') %}
+                {% set n = n + 1 %}
+                {{ t.step(n, false, 'term_change.meeting.title'|trans, 'term_change.meeting.text'|trans,
+                    [{url: path('meeting_new'), label: 'meeting.new'|trans}]) }}
+            {% endif %}
+        </ol>
+    </div>
+{% endblock %}

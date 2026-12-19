@@ -24,11 +24,14 @@ class FacilityRepository extends ServiceEntityRepository
     public const string MISSING = 'missing';
     public const string NO_DEPUTY = 'no_deputy';
     public const string REVIEW = 'review';
+    public const string NOT_REPORTED = 'not_reported';
 
     /** Recipients of a circular */
     public const string TO_REPRESENTATIVES = 'representatives';
     public const string TO_ALL = 'all';
     public const string TO_MISSING = 'missing';
+    /** Facilities without an election result this school year: their own address, otherwise the representative */
+    public const string TO_NOT_REPORTED = 'not_reported';
 
     public function __construct(ManagerRegistry $registry, private readonly Features $features)
     {
@@ -69,6 +72,8 @@ class FacilityRepository extends ServiceEntityRepository
             self::REVIEW => $qb->andWhere('f.representative IS NOT NULL OR f.deputy IS NOT NULL')
                 ->andWhere('f.reportedOn IS NULL OR f.reportedOn < :reviewBefore')
                 ->setParameter('reviewBefore', (new \DateTimeImmutable('today'))->modify(Facility::REVIEW_AFTER)),
+            self::NOT_REPORTED => $qb->andWhere('f.reportedOn IS NULL OR f.reportedOn < :termStart')
+                ->setParameter('termStart', Facility::termStart()),
             default => null,
         };
 
@@ -125,6 +130,18 @@ class FacilityRepository extends ServiceEntityRepository
             if (self::TO_MISSING === $recipients) {
                 if (null === $facility->getRepresentative() && null !== $facility->getEmail()) {
                     $addresses[$facility->getEmail()] ??= self::address($facility->getName(), $facility->getEmail());
+                }
+                continue;
+            }
+            if (self::TO_NOT_REPORTED === $recipients) {
+                if ($facility->isReportedThisTerm()) {
+                    continue;
+                }
+                $contact = $facility->getRepresentative();
+                $email = $facility->getEmail() ?? $contact?->getEmail() ?? $contact?->getEmail2();
+                if (null !== $email) {
+                    $name = $email === $facility->getEmail() || null === $contact ? $facility->getName() : $contact->getDisplayName();
+                    $addresses[$email] ??= self::address($name, $email);
                 }
                 continue;
             }

@@ -20,7 +20,7 @@
                     <div>
                         <h2 class="flex items-center gap-1.5 text-base font-semibold">
                             <a href="{{ path('community_category', {slug: slug, category: c.slug}) }}" class="text-slate-900 hover:underline">{{ c.name }}</a>
-                            {% if not c.public %}{{ ux_icon('lucide:lock', {class: 'size-3.5 text-slate-400', role: 'img', 'aria-label': 'community.access.members'|trans}) }}{% endif %}
+                            {% if not c.public %}{{ ux_icon('lucide:lock', {class: 'size-3.5 text-slate-400', role: 'img', 'aria-label': c.access.label|trans}) }}{% endif %}
                         </h2>
                         {% if c.description %}<p class="mt-1 text-sm text-slate-600">{{ c.description }}</p>{% endif %}
                         <p class="mt-1 text-xs text-slate-500">{{ 'community.category.topics'|trans({'%count%': c.topicCount}) }}</p>

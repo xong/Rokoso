@@ -8,6 +8,7 @@ use App\Entity\AgendaItem;
 use App\Entity\Resolution;
 use App\Entity\User;
 use App\Enum\Feature;
+use App\Enum\ResolutionProgress;
 use App\Form\ResolutionFormType;
 use App\Repository\OrganizationRepository;
 use App\Repository\ProjectRepository;
@@ -49,7 +50,30 @@ final class ResolutionController extends AbstractController
         return $this->render('resolution/show.html.twig', [
             'resolution' => $resolution,
             'can_manage' => $this->isGranted(MeetingVoter::MANAGE, $resolution),
+            'progresses' => ResolutionProgress::cases(),
         ] + $this->listContext($request, $user, $resolution));
+    }
+
+    /**
+     * Implementation status, note and follow-up date: every member may keep them up to date.
+     */
+    #[Route('/{id<\d+>}/progress', name: 'resolution_progress', methods: ['POST'])]
+    #[IsGranted(MeetingVoter::VIEW, 'resolution')]
+    #[IsCsrfTokenValid('resolution-progress')]
+    public function progress(Request $request, Resolution $resolution): Response
+    {
+        $payload = $request->getPayload();
+        $progress = ResolutionProgress::tryFrom($payload->getString('progress'));
+        if (null !== $progress && $resolution->tracksProgress()) {
+            $followUp = \DateTimeImmutable::createFromFormat('!Y-m-d', $payload->getString('follow_up'));
+            $resolution->setProgressNote(mb_substr($payload->getString('note'), 0, 1000))
+                ->setFollowUpOn(false === $followUp ? null : $followUp)
+                ->setProgress($progress);
+            $this->em->flush();
+            $this->addFlash('success', 'flash.saved');
+        }
+
+        return $this->redirectToRoute('resolution_show', ['id' => $resolution->getId()]);
     }
 
     /**
@@ -136,10 +160,12 @@ final class ResolutionController extends AbstractController
             'year' => $request->query->getInt('year') ?: null,
             'project' => $request->query->getInt('project') ?: null,
             'organization' => $request->query->getInt('organization') ?: null,
+            'progress' => ResolutionProgress::tryFrom($request->query->getString('progress'))?->value,
         ];
 
         return [
-            'resolutions' => $this->resolutions->search($user, $filters['q'], $filters['year'], $filters['project'], $filters['organization']),
+            'resolutions' => $this->resolutions->search($user, $filters['q'], $filters['year'], $filters['project'], $filters['organization'], progress: ResolutionProgress::tryFrom((string) $filters['progress'])),
+            'progresses' => ResolutionProgress::cases(),
             'filters' => $filters,
             'filter_params' => array_filter($filters),
             'years' => $this->resolutions->years($user),

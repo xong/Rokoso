@@ -12,7 +12,7 @@
                 <a href="{{ path('wiki_show', {id: p.id}) }}" {% if active %}aria-current="page"{% endif %}
                    class="flex items-center gap-2 border-b border-slate-100 py-2.5 pr-4 {{ active ? 'bg-brand-50 font-medium text-brand-700' : 'hover:bg-slate-50' }}"
                    style="padding-left: {{ 1 + depth * 1.25 }}rem">
-                    {{ ux_icon(p.children is empty ? 'lucide:file-text' : 'lucide:book-open', {class: 'size-4 shrink-0 text-slate-400', 'aria-hidden': 'true'}) }}
+                    {{ ux_icon(p.statement ? 'lucide:file-pen-line' : (p.children is empty ? 'lucide:file-text' : 'lucide:book-open'), {class: 'size-4 shrink-0 text-slate-400', 'aria-hidden': 'true'}) }}
                     <span class="truncate">{{ p.title }}</span>
                 </a>
                 {% if p.children is not empty %}{{ wiki.branch(p.children, current, depth + 1) }}{% endif %}
@@ -27,6 +27,9 @@
 
 {% block list_actions %}
     {% if trees is not empty %}
+        <a href="{{ path('wiki_new', {statement: 1}) }}" class="btn-icon" aria-label="{{ 'wiki.statement.new'|trans }}" title="{{ 'wiki.statement.new'|trans }}">
+            {{ ux_icon('lucide:file-pen-line', {class: 'size-5', 'aria-hidden': 'true'}) }}
+        </a>
         <a href="{{ path('wiki_new') }}" class="btn-icon" aria-label="{{ 'wiki.new'|trans }}" title="{{ 'wiki.new'|trans }}">
             {{ ux_icon('lucide:plus', {class: 'size-5', 'aria-hidden': 'true'}) }}
         </a>

@@ -1,0 +1,75 @@
+{% extends 'organization/_layout.html.twig' %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{# Viele auf einmal einladen: persönliche Einladungen anlegen, eine Rundmail mit dem Beitrittslink vorbereiten #}
+{% set has_detail = true %}
+
+{% block title %}{{ 'invitation.bulk.title'|trans }}{% endblock %}
+{% block detail_title %}{{ 'invitation.bulk.title'|trans }}{% endblock %}
+{% block back_url %}{{ path('organization_show', {id: organization.id}) }}{% endblock %}
+
+{% block detail %}
+    <div class="max-w-2xl space-y-6 p-4 lg:p-6">
+        {% if result %}
+            <section aria-labelledby="bulk-result" class="card space-y-3 p-4" role="status">
+                <h3 id="bulk-result" class="font-semibold">{{ 'invitation.bulk.result'|trans({'%count%': result.invited|length}) }}</h3>
+                {% if result.members is not empty %}<p class="text-sm text-slate-600">{{ 'invitation.bulk.skipped_members'|trans({'%list%': result.members|join(', ')}) }}</p>{% endif %}
+                {% if result.pending is not empty %}<p class="text-sm text-slate-600">{{ 'invitation.bulk.skipped_pending'|trans({'%list%': result.pending|join(', ')}) }}</p>{% endif %}
+                {% if result.invited is not empty %}
+                    <p class="text-sm text-slate-600">{{ 'invitation.bulk.next'|trans }}</p>
+                    {% if compose_url %}
+                        <a href="{{ compose_url }}" class="btn-primary">{{ ux_icon('lucide:mail', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'invitation.bulk.compose'|trans }}</a>
+                    {% else %}
+                        <p class="text-sm text-slate-600">{{ 'invitation.send.no_mailbox'|trans }}</p>
+                    {% endif %}
+                    <div>
+                        <label for="bulk-text" class="label">{{ 'invitation.send.text_label'|trans }}</label>
+                        <textarea id="bulk-text" readonly rows="8" class="input text-sm">{{ text }}</textarea>
+                    </div>
+                    <span data-controller="copy" data-copy-text-value="{{ text }}" data-copy-done-value="{{ 'invitation.send.text_copied'|trans }}">
+                        <button type="button" class="btn-secondary" data-action="copy#copy">
+                            {{ ux_icon('lucide:copy', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                            <span data-copy-target="label">{{ 'invitation.send.copy_button'|trans }}</span>
+                        </button>
+                        <span class="sr-only" role="status" data-copy-target="status"></span>
+                    </span>
+                {% endif %}
+            </section>
+        {% endif %}
+
+        {# zeigt das Ergebnis auf derselben Seite – ohne Turbo, das bei Formularen eine Weiterleitung erwartet #}
+        <form method="post" class="card space-y-4 p-4" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('invite-bulk') }}">
+            <p class="text-sm text-slate-600">{{ 'invitation.bulk.intro'|trans }}</p>
+            <div>
+                <label for="bulk-addresses" class="label">{{ 'invitation.bulk.addresses'|trans }}</label>
+                <textarea id="bulk-addresses" name="addresses" rows="6" class="input" aria-describedby="bulk-addresses-help" data-autogrow="false"></textarea>
+                <p id="bulk-addresses-help" class="mt-1 text-xs text-slate-500">{{ 'invitation.bulk.addresses_help'|trans }}</p>
+            </div>
+            {% if with_facilities %}
+                <label class="flex items-start gap-2">
+                    <input type="checkbox" name="facilities" value="1" class="mt-1">
+                    <span>{{ 'invitation.bulk.facilities'|trans }}</span>
+                </label>
+            {% endif %}
+            {% if groups is not empty %}
+                <div>
+                    <label for="bulk-group" class="label">{{ 'invitation.bulk.group'|trans }}</label>
+                    <select id="bulk-group" name="group" class="input">
+                        <option value="">{{ 'invitation.bulk.no_group'|trans }}</option>
+                        {% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}
+                    </select>
+                </div>
+            {% endif %}
+            <fieldset class="flex flex-wrap gap-x-4 gap-y-1">
+                <legend class="label">{{ 'invitation.bulk.role'|trans }}</legend>
+                {% for role in roles %}
+                    <label class="flex items-center gap-1.5"><input type="radio" name="role" value="{{ role.value }}" {{ loop.first ? 'checked' }}> {{ role.label|trans }}</label>
+                {% endfor %}
+            </fieldset>
+            <button type="submit" class="btn-primary">{{ ux_icon('lucide:user-plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'invitation.bulk.submit'|trans }}</button>
+        </form>
+
+        <p><a href="{{ path('organization_show', {id: organization.id}) }}" class="link">{{ 'invitation.send.back'|trans({'%organization%': organization.name}) }}</a></p>
+    </div>
+{% endblock %}

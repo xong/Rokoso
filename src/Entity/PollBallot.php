@@ -23,6 +23,10 @@ class PollBallot
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
+    /** Optional reason for the vote, visible with the results (never in secret polls) */
+    #[ORM\Column(length: 500, nullable: true)]
+    private ?string $reason = null;
+
     /** @var Collection<int, PollAnswer> */
     #[ORM\OneToMany(targetEntity: PollAnswer::class, mappedBy: 'ballot')]
     private Collection $answers;
@@ -52,6 +56,19 @@ class PollBallot
     public function getUser(): User
     {
         return $this->user;
+    }
+
+    public function getReason(): ?string
+    {
+        return $this->reason;
+    }
+
+    public function setReason(?string $reason): static
+    {
+        $reason = null === $reason ? '' : trim($reason);
+        $this->reason = '' === $reason ? null : mb_substr($reason, 0, 500);
+
+        return $this;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

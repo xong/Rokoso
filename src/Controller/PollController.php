@@ -10,6 +10,7 @@ use App\Entity\Meeting;
 use App\Entity\Poll;
 use App\Entity\PollAnswer;
 use App\Entity\User;
+use App\Entity\WikiPage;
 use App\Enum\Feature;
 use App\Enum\PollKind;
 use App\Form\PollFormType;
@@ -67,6 +68,8 @@ final class PollController extends AbstractController
         }
         $poll = new Poll($choices[0], $user);
         $poll->setKind(PollKind::tryFrom($request->query->getString('kind')) ?? PollKind::Decision);
+        // elections are usually secret (many statutes require it on request)
+        $poll->setSecret(PollKind::Election === $poll->getKind());
         $lock = false;
 
         $topic = $this->em->find(ForumTopic::class, $request->query->getInt('topic'));
@@ -99,8 +102,10 @@ final class PollController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             [$labels, $slots] = $this->readOptions($form, $poll);
-            if (PollKind::Choice === $poll->getKind() && \count($labels) < 2) {
+            if (\in_array($poll->getKind(), [PollKind::Choice, PollKind::Ranking], true) && \count($labels) < 2) {
                 $form->get('options')->addError(new FormError($this->translator->trans('poll.options_min')));
+            } elseif (PollKind::Election === $poll->getKind() && [] === $labels) {
+                $form->get('options')->addError(new FormError($this->translator->trans('poll.election.candidates_min')));
             } elseif (PollKind::Schedule === $poll->getKind() && [] === $slots) {
                 $form->get('slot1')->addError(new FormError($this->translator->trans('poll.slots_min')));
             } else {
@@ -129,6 +134,7 @@ final class PollController extends AbstractController
             'can_vote' => $this->isGranted(PollVoter::VOTE, $poll),
             'can_manage' => $canManage,
             'show_results' => $poll->isEnded() || (!$poll->isSecret() && ($canManage || $poll->hasVoted($user))),
+            'statement' => $this->em->getRepository(WikiPage::class)->findOneBy(['statementPoll' => $poll]),
         ] + $this->listContext($request, $user, $poll));
     }
 
@@ -146,6 +152,12 @@ final class PollController extends AbstractController
             foreach ($payload->all('slot') as $id => $value) {
                 $answers[(int) $id] = is_numeric($value) ? (int) $value : 0;
             }
+        } elseif (PollKind::Ranking === $poll->getKind()) {
+            foreach ($payload->all('rank') as $id => $place) {
+                if (is_numeric($place)) {
+                    $answers[(int) $id] = (int) $place;
+                }
+            }
         } else {
             foreach ($payload->all('choice') as $id) {
                 if (is_numeric($id)) {
@@ -153,11 +165,16 @@ final class PollController extends AbstractController
                 }
             }
         }
-        if ($this->service->vote($poll, $user, $answers)) {
+        if ($this->service->vote($poll, $user, $answers, $payload->getString('reason'))) {
             $this->em->flush();
             $this->addFlash('success', 'poll.voted_flash');
         } else {
-            $this->addFlash('error', $poll->isMultiple() ? 'poll.vote_invalid' : 'poll.vote_invalid_single');
+            $this->addFlash('error', match (true) {
+                PollKind::Ranking === $poll->getKind() => 'poll.ranking.invalid',
+                PollKind::Election === $poll->getKind() => $this->translator->trans('poll.election.invalid', ['%count%' => $poll->getSeats()]),
+                $poll->isMultiple() => 'poll.vote_invalid',
+                default => 'poll.vote_invalid_single',
+            });
         }
 
         return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
@@ -178,6 +195,22 @@ final class PollController extends AbstractController
         $this->addFlash('success', null !== $poll->getResolution()
             ? $this->translator->trans('poll.closed_resolution_flash', ['%number%' => $poll->getResolution()->getNumber()])
             : (null !== $poll->getCalendarItem() ? 'poll.closed_date_flash' : 'poll.closed_flash'));
+
+        return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
+    }
+
+    /** Notifies everybody who has not voted yet; at most every six hours. */
+    #[Route('/{id<\d+>}/remind', name: 'poll_remind', methods: ['POST'])]
+    #[IsGranted(PollVoter::MANAGE, 'poll')]
+    #[IsCsrfTokenValid('poll-remind')]
+    public function remind(Poll $poll, #[CurrentUser] User $user): Response
+    {
+        if ($poll->canRemind()) {
+            $count = $this->service->remind($poll, $user);
+            $poll->setRemindedAt(new \DateTimeImmutable());
+            $this->em->flush();
+            $this->addFlash('success', $this->translator->trans('poll.remind.done', ['%count%' => $count]));
+        }
 
         return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
     }
@@ -220,7 +253,7 @@ final class PollController extends AbstractController
     {
         $labels = [];
         $slots = [];
-        if (PollKind::Choice === $poll->getKind()) {
+        if (\in_array($poll->getKind(), [PollKind::Choice, PollKind::Election, PollKind::Ranking], true)) {
             $text = $form->get('options')->getData();
             $lines = preg_split('/\R/', \is_string($text) ? $text : '') ?: [];
             $labels = array_values(array_unique(array_filter(array_map('trim', $lines), static fn (string $l): bool => '' !== $l)));

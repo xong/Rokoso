@@ -8,19 +8,25 @@ use App\Confidential\ConfidentialInbox;
 use App\Entity\CalendarItem;
 use App\Entity\ConfidentialCase;
 use App\Entity\ContactGroup;
+use App\Entity\Facility;
+use App\Entity\FacilityReport;
 use App\Entity\PublicRequest;
 use App\Entity\PublicSettings;
 use App\Entity\Survey;
 use App\Entity\SurveyResponse;
 use App\Enum\Feature;
+use App\Enum\NotificationType;
 use App\Enum\SurveyQuestionType;
+use App\Facility\FacilityPerson;
 use App\Form\PublicForm\ConfidentialNewType;
 use App\Form\PublicForm\ConfidentialOpenType;
 use App\Form\PublicForm\ConfidentialReplyType;
 use App\Form\PublicForm\ContactType;
+use App\Form\PublicForm\ReportType;
 use App\Form\PublicForm\SignupType;
 use App\Form\PublicForm\SubscribeType;
 use App\Form\PublicForm\SurveyAnswerType;
+use App\Notification\NotificationCenter;
 use App\Participation\PublicGuard;
 use App\Participation\PublicPage;
 use App\Participation\PublicSubmissionHandler;
@@ -191,6 +197,47 @@ final class PublicController extends AbstractController
 
         return $this->submitSubscribe($request, $settings, $form)
             ?? $this->render('public/subscribe.html.twig', ['settings' => $settings, 'form' => $form], $this->status($form));
+    }
+
+    /**
+     * Facilities (or their carriers) report the election result: lands as a report for the admins, who take it over.
+     */
+    #[Route('/{slug<[a-z0-9-]+>}/wahlergebnis', name: 'public_report', methods: ['GET', 'POST'])]
+    public function report(Request $request, string $slug, NotificationCenter $notifications): Response
+    {
+        $settings = $this->load($slug, 'report');
+        $organization = $settings->getOrganization();
+        $facilities = $this->em->getRepository(Facility::class)->findBy(['organization' => $organization], ['name' => 'ASC']);
+        if ([] === $facilities) {
+            throw new NotFoundHttpException();
+        }
+        $form = $this->createForm(ReportType::class, null, ['facilities' => $facilities]);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid() && $this->passes($settings, $form, $request)) {
+            /** @var array{facility: Facility, electedOn: \DateTimeImmutable, repFirstName: string, repLastName: string, repEmail: string, repPhone: ?string, depFirstName: ?string, depLastName: ?string, depEmail: ?string, depPhone: ?string, reporterName: string, reporterEmail: string, note: ?string} $data */
+            $data = $form->getData();
+            $person = static function (?string $first, ?string $last, ?string $email, ?string $phone): ?FacilityPerson {
+                if ('' === trim(($first ?? '').($last ?? ''))) {
+                    return null;
+                }
+                $p = new FacilityPerson();
+                [$p->firstName, $p->lastName, $p->email, $p->phone] = [$first, $last, null === $email ? null : mb_strtolower(trim($email)), $phone];
+
+                return $p;
+            };
+            $representative = $person($data['repFirstName'], $data['repLastName'], $data['repEmail'], $data['repPhone']) ?? new FacilityPerson();
+            $report = new FacilityReport($data['facility'], $representative, $person($data['depFirstName'], $data['depLastName'], $data['depEmail'], $data['depPhone']),
+                $data['electedOn'], $data['reporterName'], $data['reporterEmail'], $data['note']);
+            $this->em->persist($report);
+            $this->em->flush();
+            $notifications->notify($organization->getAdmins(), NotificationType::FacilityReport, $data['facility']->getName(),
+                $this->generateUrl('facility_reports'));
+            $this->em->flush();
+
+            return $this->done($request, $settings, 'public.report.done');
+        }
+
+        return $this->render('public/report.html.twig', ['settings' => $settings, 'form' => $form], $this->status($form));
     }
 
     #[Route('/{slug<[a-z0-9-]+>}/unsubscribe/{group<\d+>}', name: 'public_unsubscribe', methods: ['GET', 'POST'])]

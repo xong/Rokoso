@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {# laufende Abstimmungen: Ergebnis regelmäßig neu laden #}
+    {% if polls|filter(p => not p.ended) is not empty %}<meta http-equiv="refresh" content="20">{% endif %}
+    <title>{{ meeting.title }} · {{ 'meeting.present.title'|trans }}</title>
+    <style>
+        :root { color-scheme: light dark; }
+        body { font: 1.5rem/1.45 system-ui, sans-serif; margin: 0; background: Canvas; color: CanvasText; }
+        header, nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: .75rem 2rem; font-size: 1rem; border-bottom: 1px solid #8884; }
+        header strong { font-size: 1.1rem; }
+        main { max-width: 70rem; margin: 0 auto; padding: 2rem; }
+        h1 { font-size: 2.6rem; margin: 0 0 1rem; line-height: 1.15; }
+        h2 { font-size: 1.6rem; margin: 2rem 0 .75rem; }
+        .muted { opacity: .7; }
+        .grow { flex: 1; }
+        a { color: inherit; }
+        nav { border-top: 1px solid #8884; border-bottom: 0; position: fixed; bottom: 0; left: 0; right: 0; background: Canvas; }
+        nav a { padding: .4rem .9rem; border: 1px solid #8886; border-radius: .5rem; text-decoration: none; }
+        nav a[aria-current] { background: #417230; color: #fff; border-color: #417230; }
+        ol.agenda { padding-left: 2.5rem; }
+        ol.agenda li { margin: .35rem 0; }
+        .bar { height: .8rem; background: #8883; border-radius: .4rem; overflow: hidden; margin: .25rem 0 1rem; }
+        .bar span { display: block; height: 100%; background: #417230; }
+        .box { border-left: 4px solid #417230; padding-left: 1rem; margin: 1rem 0; }
+        main { padding-bottom: 6rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <strong class="grow">{{ meeting.title }}</strong>
+        <span class="muted">{{ meeting.organization.name }} · {{ meeting.startsAt|date('d.m.Y H:i') }}{% if meeting.location %} · {{ meeting.location }}{% endif %}</span>
+        <a href="{{ path('meeting_show', {id: meeting.id}) }}">{{ 'meeting.present.close'|trans }}</a>
+    </header>
+    <main>
+        {% if item %}
+            <p class="muted">{{ 'meeting.agenda.number'|trans({'%n%': position}) }}{% if item.responsible %} · {{ item.responsible.name }}{% endif %}{% if item.durationMinutes %} · {{ 'meeting.minutes_count'|trans({'%count%': item.durationMinutes}) }}{% endif %}</p>
+            <h1>{{ item.title }}</h1>
+            {% if item.description %}<div>{{ item.description|markdown }}</div>{% endif %}
+            {% if item.attachments is not empty %}
+                <p class="muted">{{ 'meeting.agenda.attachments'|trans }}: {{ item.attachments|map(f => f.filename)|join(', ') }}</p>
+            {% endif %}
+            {% for r in item.resolutions %}
+                <div class="box"><strong>{{ 'resolution.single'|trans }} {{ r.number }}: {{ r.title }}</strong> – {{ (r.adopted ? 'resolution.adopted' : 'resolution.rejected')|trans }}</div>
+            {% endfor %}
+        {% else %}
+            <h1>{{ meeting.title }}</h1>
+            <h2>{{ 'meeting.agenda.title_plural'|trans }}</h2>
+            <ol class="agenda">
+                {% for top in agenda %}
+                    <li><a href="{{ path('meeting_present', {id: meeting.id, top: loop.index}) }}">{{ top.title }}</a></li>
+                {% else %}
+                    <li class="muted">{{ 'meeting.agenda.empty'|trans }}</li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+
+        {% for poll in polls %}
+            {% set ballots = poll.ballots|length %}
+            <section>
+                <h2>{{ poll.title }} <span class="muted">· {{ (poll.ended ? 'poll.status_ended' : 'poll.status_running')|trans }}</span></h2>
+                <p class="muted">{{ 'poll.participation'|trans({'%count%': ballots, '%total%': poll.eligible|length}) }}</p>
+                {% if poll.ended or not poll.secret %}
+                    {% for option in poll.options %}
+                        {% set percent = ballots > 0 ? (option.score * 100 / ballots)|round : 0 %}
+                        <div>{{ option.label }} – {{ 'poll.score'|trans({'%count%': option.score, '%percent%': percent}) }}</div>
+                        <div class="bar" aria-hidden="true"><span style="width: {{ percent }}%"></span></div>
+                    {% endfor %}
+                {% else %}
+                    <p>{{ 'poll.results_after_end'|trans }}</p>
+                {% endif %}
+            </section>
+        {% endfor %}
+    </main>
+    <nav aria-label="{{ 'meeting.agenda.title_plural'|trans }}">
+        {% if position > 0 %}<a href="{{ path('meeting_present', {id: meeting.id, top: position - 1}) }}" rel="prev">← {{ 'meeting.present.previous'|trans }}</a>{% endif %}
+        <a href="{{ path('meeting_present', {id: meeting.id}) }}" {{ position == 0 ? 'aria-current="page"' }}>{{ 'meeting.present.overview'|trans }}</a>
+        {% for top in agenda %}
+            <a href="{{ path('meeting_present', {id: meeting.id, top: loop.index}) }}" {{ position == loop.index ? 'aria-current="page"' }} title="{{ top.title }}">{{ loop.index }}</a>
+        {% endfor %}
+        <span class="grow"></span>
+        {% if position < agenda|length %}<a href="{{ path('meeting_present', {id: meeting.id, top: position + 1}) }}" rel="next">{{ 'meeting.present.next'|trans }} →</a>{% endif %}
+    </nav>
+</body>
+</html>

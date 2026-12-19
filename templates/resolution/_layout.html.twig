@@ -31,6 +31,11 @@
                 </select>
             </div>
         </div>
+        <label for="res-progress" class="sr-only">{{ 'resolution.progress.title'|trans }}</label>
+        <select id="res-progress" name="progress" class="input py-1.5">
+            <option value="">{{ 'resolution.progress.all'|trans }}</option>
+            {% for p in progresses %}<option value="{{ p.value }}" {% if p.value == filters.progress %}selected{% endif %}>{{ p.label|trans }}</option>{% endfor %}
+        </select>
         {% if organizations|length > 1 %}
             <label for="res-org" class="sr-only">{{ 'meeting.organization'|trans }}</label>
             <select id="res-org" name="organization" class="input py-1.5">
@@ -51,7 +56,7 @@
             {% for r in resolutions %}
                 <li>{{ ui.list_link(path('resolution_show', {id: r.id}|merge(filter_params)), current and current.id == r.id,
                         r.number ~ ' · ' ~ r.title,
-                        r.decidedOn|date('d.m.Y') ~ ' · ' ~ r.organization.name ~ ' · ' ~ (r.adopted ? 'resolution.adopted' : 'resolution.rejected')|trans) }}</li>
+                        r.decidedOn|date('d.m.Y') ~ ' · ' ~ r.organization.name ~ ' · ' ~ (r.adopted ? 'resolution.adopted' : 'resolution.rejected')|trans ~ (r.tracksProgress and r.progress.value != 'open' ? ' · ' ~ r.progress.label|trans : '')) }}</li>
             {% endfor %}
         </ul>
     {% endif %}

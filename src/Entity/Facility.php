@@ -284,6 +284,21 @@ class Facility implements AgentAware
         return null === $this->reportedOn || $this->reportedOn < ($now ?? new \DateTimeImmutable('today'))->modify(self::REVIEW_AFTER);
     }
 
+    /** Start of the current school year (1 August), from which election results count as reported for this term. */
+    public static function termStart(?\DateTimeImmutable $now = null): \DateTimeImmutable
+    {
+        $now ??= new \DateTimeImmutable('today');
+        $year = (int) $now->format('n') >= 8 ? (int) $now->format('Y') : (int) $now->format('Y') - 1;
+
+        return new \DateTimeImmutable($year.'-08-01');
+    }
+
+    /** No election result reported since the start of the school year. */
+    public function isReportedThisTerm(?\DateTimeImmutable $now = null): bool
+    {
+        return null !== $this->reportedOn && $this->reportedOn >= self::termStart($now);
+    }
+
     public function getAddress(): ?string
     {
         $place = trim(($this->postalCode ?? '').' '.($this->city ?? ''));

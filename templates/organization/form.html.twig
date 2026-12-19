@@ -7,6 +7,26 @@
 
 {% block detail %}
     <div class="max-w-xl p-4 lg:p-6">
+        {% if not organization and kinds is defined %}
+            {# Vorlage: lädt das Formular mit passenden Bereichen neu, alles bleibt änderbar #}
+            <nav aria-labelledby="kind-heading" class="mb-6">
+                <h2 id="kind-heading" class="mb-1 text-sm font-semibold">{{ 'organization.kind.title'|trans }}</h2>
+                <p class="mb-3 text-sm text-slate-600">{{ 'organization.kind.intro'|trans }}</p>
+                <ul role="list" class="grid gap-2 sm:grid-cols-3">
+                    {% for k in kinds %}
+                        {% set active = kind == k %}
+                        <li>
+                            <a href="{{ path('organization_new', active ? {} : {kind: k.value}) }}" {% if active %}aria-current="true"{% endif %}
+                               class="card flex h-full flex-col gap-1 p-3 {{ active ? 'border-brand-600 bg-brand-50 ring-1 ring-brand-600' : 'hover:bg-slate-50' }}">
+                                {{ ux_icon(active ? 'lucide:circle-check' : k.icon, {class: 'size-5 shrink-0 ' ~ (active ? 'text-brand-700' : 'text-slate-500'), 'aria-hidden': 'true'}) }}
+                                <span class="font-medium break-words hyphens-auto {{ active ? 'text-brand-700' : '' }}">{{ k.label|trans }}</span>
+                                <span class="text-xs text-slate-600">{{ k.help|trans }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        {% endif %}
         {{ form_start(form) }}
             {{ form_errors(form) }}
             {{ form_row(form.name) }}

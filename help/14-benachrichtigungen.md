@@ -11,6 +11,7 @@ Unter **Mein Profil → Benachrichtigungen** wählst du für E-Mails:
 
 - **Sofort** – eine E-Mail je Benachrichtigung.
 - **Täglich** – morgens eine Zusammenfassung mit allem, was du noch nicht gelesen hast.
+- **Wöchentlich** – montags ab 7 Uhr eine E-Mail mit allem Ungelesenen und dem, was in den nächsten sieben Tagen ansteht: Termine, Sitzungen, deine offenen Aufgaben mit Frist und Abstimmungen, bei denen deine Stimme noch fehlt. Gut für alle, die nur gelegentlich in Rokoso schauen.
 - **Nie** – Benachrichtigungen erscheinen nur in Rokoso.
 
 Zusätzlich kannst du **Täglich eine Übersicht der neuen E-Mails** anhaken: Dann kommt morgens ab 7 Uhr eine E-Mail mit allen E-Mails, die seit der letzten Übersicht in den Postfächern deiner Organisationen angekommen sind – je mit Datum und Uhrzeit, Absender, Betreff, den ersten 100 Zeichen und einem Link in Rokoso. Spam, Erledigtes und Wiedervorlagen fehlen darin. Bei „Täglich“ steckt die Übersicht in derselben E-Mail wie die Benachrichtigungen, sonst kommt sie für sich. Gibt es keine neuen E-Mails, kommt auch keine Übersicht.

@@ -57,6 +57,13 @@ final class PollFormType extends AbstractType
                 'constraints' => [new Assert\Length(max: 5000)],
             ])
             ->add('multiple', CheckboxType::class, ['label' => 'poll.multiple', 'required' => false])
+            ->add('seats', IntegerType::class, [
+                'label' => 'poll.election.seats',
+                'help' => 'poll.election.seats_help',
+                'empty_data' => '1',
+                'attr' => ['min' => 1, 'max' => 50],
+                'constraints' => [new Assert\Range(min: 1, max: 50)],
+            ])
             ->add('slotMinutes', IntegerType::class, [
                 'label' => 'poll.slot_minutes',
                 'mapped' => false,
