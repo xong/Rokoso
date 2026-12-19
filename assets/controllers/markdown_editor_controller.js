@@ -30,6 +30,11 @@ export default class extends Controller {
         this.uploadAll(images);
     }
 
+    // Bilder, die im formatierten Editor eingefügt oder abgelegt wurden (rich-text)
+    files(event) {
+        this.uploadAll(this.images(event.detail.files));
+    }
+
     pick(event) {
         this.uploadAll(this.images(event.target.files));
         event.target.value = '';
@@ -43,7 +48,11 @@ export default class extends Controller {
         for (const file of files) {
             await this.upload(file);
         }
-        this.inputTarget.focus();
+        if (this.inputTarget.richText?.active()) {
+            this.inputTarget.richText.focus();
+        } else {
+            this.inputTarget.focus();
+        }
     }
 
     async upload(file) {
@@ -64,6 +73,10 @@ export default class extends Controller {
 
     insert(text) {
         const input = this.inputTarget;
+        if (input.richText?.active()) {
+            input.richText.insertMarkdown(text);
+            return;
+        }
         const { selectionStart: start, selectionEnd: end, value } = input;
         const before = value.slice(0, start);
         const prefix = before === '' || before.endsWith('\n') ? '' : '\n';

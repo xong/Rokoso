@@ -12,7 +12,7 @@ Im Forum diskutiert ihr Themen, die mehrere betreffen, statt lange Rundmails mit
 
 ## Schreiben
 
-- Text mit Markdown formatieren: `**fett**`, `*kursiv*`, Listen mit „-“, Links.
+- Text formatieren: Der Editor zeigt den Text gleich so, wie er später erscheint – fett, kursiv, Listen, Zitate und Links über die Leiste oder mit Strg+B / Strg+I. Wer lieber Markdown schreibt (`**fett**`, `*kursiv*`, Listen mit „-“), schaltet oben rechts am Feld auf **Markdown** um; die Wahl merkt sich der Browser.
 - Bilder per Drag & Drop oder durch Einfügen, Dateien als Anhang.
 - Mit **@Name** erwähnst du jemanden. Die Person bekommt eine Benachrichtigung.
 

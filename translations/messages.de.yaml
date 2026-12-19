@@ -929,6 +929,11 @@ compose:
         ordered: Nummerierte Liste
         quote: Zitat
         link: Link
+        link_prompt: 'Adresse des Links (leer lassen, um den Link zu entfernen)'
+        to_plain: 'Markdown'
+        to_plain_title: 'Als Markdown-Text bearbeiten'
+        to_rich: 'Formatiert'
+        to_rich_title: 'Formatiert bearbeiten (wie es später aussieht)'
     no_drafts: Keine Entwürfe.
     draft_to: 'An: %to%'
     draft_no_recipient: Noch kein Empfänger
@@ -1451,7 +1456,7 @@ forum:
     reply: Antworten
     reply_submit: Antwort senden
     body: Text
-    markdown_help: 'Formatierung mit Markdown: **fett**, *kursiv*, [Link](https://…), Listen mit „-“. Bilder per Drag&Drop oder Einfügen.'
+    markdown_help: 'Formatieren über die Leiste oder mit Markdown (**fett**, *kursiv*, Listen mit „-“). Bilder per Drag&Drop oder Einfügen.'
     attachments: Anhänge
     attachment_remove: Anhang entfernen
     image_add: Bild einfügen
@@ -2448,7 +2453,7 @@ community:
         bio: 'Über mich'
         adult: 'Ich bin mindestens 16 Jahre alt.'
         body: 'Text'
-        body_help: 'Markdown ist möglich: **fett**, *kursiv*, Listen und Links. Mit @nutzername erwähnst du jemanden.'
+        body_help: 'Formatieren über die Leiste oder mit Markdown (**fett**, *kursiv*, Listen). Mit @nutzername erwähnst du jemanden.'
         category: 'Kategorie'
         category_choose: 'Kategorie wählen …'
         email: 'E-Mail-Benachrichtigungen'
@@ -2727,7 +2732,7 @@ community:
         recipients_help: 'Nutzernamen, mehrere mit Komma getrennt, z. B. @anna, @bert (höchstens 10).'
         subject: 'Betreff (freiwillig)'
         body: 'Nachricht'
-        body_help: 'Markdown ist möglich: **fett**, *kursiv*, Listen und Links.'
+        body_help: 'Formatieren über die Leiste oder mit Markdown (**fett**, *kursiv*, Listen).'
         send: 'Senden'
         no_subject: 'Gespräch mit %names%'
         with: 'Mit %names%'

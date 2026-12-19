@@ -52,6 +52,7 @@ export default class extends Controller {
         const hasInput = this.bodyTarget.value.trim() !== '';
         if (draft && !hasInput) {
             this.bodyTarget.value = draft.body;
+            this.bodyTarget.dispatchEvent(new Event('input', { bubbles: true }));
             if (draft.replyTo) {
                 this.setReply(draft.replyTo, draft.name ?? '');
             }

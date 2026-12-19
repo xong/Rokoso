@@ -35,7 +35,7 @@ Die ersten Beiträge neuer Mitglieder prüft die Moderation, bevor andere sie se
 ## Mitmachen
 
 - **Profilbild:** In den **Einstellungen** des Forums lässt sich ein Bild hochladen (JPG, PNG, GIF oder WebP, bis 2 MB) oder mit **Bild von Gravatar übernehmen** das Bild, das bei [Gravatar](https://gravatar.com) zur eigenen E-Mail-Adresse hinterlegt ist. Rokoso fragt Gravatar nur auf Knopfdruck und speichert das Bild selbst; ohne Bild zeigt das Forum die Initialen. Das Bild gilt nur für dieses Forum, nicht für das Profil in der App.
-- **Thema eröffnen**, **Antworten** (auch auf einen bestimmten Beitrag) und Text mit Markdown formatieren.
+- **Thema eröffnen**, **Antworten** (auch auf einen bestimmten Beitrag) und Text formatieren – im Editor sieht der Text gleich so aus wie später im Forum. Mit **Markdown** oben rechts am Feld schreibt ihr stattdessen Markdown.
 - Mit **@benutzername** jemanden erwähnen. Die Person bekommt eine Benachrichtigung.
 - **Gefällt mir**, **Lesezeichen** und **Melden** stehen unter jedem Beitrag.
 - Wer ein Thema eröffnet hat, kann eine Antwort als **Lösung** markieren (wenn die Kategorie das erlaubt).

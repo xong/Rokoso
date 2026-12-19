@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Asset;
 
+use Symfony\Component\AssetMapper\ImportMap\ImportMapEntry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Process\Process;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Bundles all JavaScript into one file (var/js/build/app.js) with the esbuild standalone binary (MIT) – no Node needed.
- * AssetMapper serves the result as "build/app.js" with a content hash in the URL.
+ * Bundles all JavaScript into var/js/build/app.js with the esbuild standalone binary (MIT) – no Node needed.
+ * The rich text editor (TipTap) is a second bundle var/js/build/editor.js, loaded by rich_text_controller from
+ * asset('build/editor.js') only on pages with an editor. AssetMapper serves both with a content hash in the URL.
  *
  * Stimulus controllers are registered from a generated module (var/js/controllers.js, imported as "@app/controllers"):
  * every assets/controllers/**\/*_controller.js, name like StimulusBundle ("foo_bar" → "foo-bar", sub/x → "sub--x").
@@ -33,8 +35,10 @@ final readonly class JsBundler
     public function build(bool $minify, bool $watch, callable $output): int
     {
         $this->writeControllers();
-        $args = [$this->binary($output), 'assets/app.js', '--bundle', '--format=esm', '--target=es2022', '--charset=utf8',
-            '--outfile=var/js/build/app.js', '--log-level=warning', '--alias:@app/controllers=./var/js/controllers.js'];
+        // two bundles: the app and the rich text editor (TipTap), which pages load only when they have an editor
+        $args = [$this->binary($output), 'app=assets/app.js', 'editor=assets/controllers/rich_text/editor.js',
+            '--bundle', '--format=esm', '--target=es2022', '--charset=utf8', '--outdir=var/js/build',
+            '--log-level=warning', '--alias:@app/controllers=./var/js/controllers.js'];
         foreach ($this->vendorPackages() as $name => $path) {
             $args[] = '--alias:'.$name.'=./'.$path;
         }
@@ -49,7 +53,7 @@ final readonly class JsBundler
     }
 
     /**
-     * Versioned packages from importmap.php, downloaded to assets/vendor/<name>/<basename>.index.js.
+     * Versioned packages from importmap.php, downloaded to assets/vendor (see RemotePackageStorage).
      *
      * @return array<string, string>
      */
@@ -62,7 +66,9 @@ final readonly class JsBundler
             if (!isset($entry['version'])) {
                 continue;
             }
-            $path = 'assets/vendor/'.$name.'/'.basename($name).'.index.js';
+            // like RemotePackageStorage::getDownloadPath(): "pkg" → pkg/pkg.index.js, "pkg/sub" → pkg/sub.js
+            [$package, $file] = ImportMapEntry::splitPackageNameAndFilePath($name);
+            $path = 'assets/vendor/'.$package.('' === $file ? '/'.basename($package).'.index.js' : '/'.ltrim($file, '/').'.js');
             if (!is_file($this->projectDir.'/'.$path)) {
                 throw new \RuntimeException(\sprintf('"%s" is missing – run "php bin/console importmap:install".', $path));
             }

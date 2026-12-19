@@ -20,7 +20,8 @@ export default class extends Controller {
 
     update() {
         const input = this.inputTarget;
-        const before = input.value.slice(0, input.selectionStart);
+        const rich = input.richText?.active() ? input.richText : null;
+        const before = rich ? rich.textBeforeCaret() : input.value.slice(0, input.selectionStart);
         const match = before.match(/(?:^|[^\p{L}\p{N}.])@([^@\n]{0,30})$/u);
         if (!match || this.namesValue.length === 0) {
             this.close();
@@ -28,6 +29,7 @@ export default class extends Controller {
         }
         const query = match[1].toLocaleLowerCase();
         this.start = before.length - match[1].length - 1;
+        this.typed = match[1].length + 1;
         this.matches = this.namesValue
             .filter((name) => {
                 const lower = name.toLocaleLowerCase();
@@ -87,8 +89,13 @@ export default class extends Controller {
             return;
         }
         const input = this.inputTarget;
-        const caret = input.selectionStart;
         const insert = `@${name} `;
+        if (input.richText?.active()) {
+            input.richText.replaceBeforeCaret(this.typed, insert);
+            this.close();
+            return;
+        }
+        const caret = input.selectionStart;
         input.value = input.value.slice(0, this.start) + insert + input.value.slice(caret);
         const position = this.start + insert.length;
         input.setSelectionRange(position, position);

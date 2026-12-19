@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.32.0 – 2026-12-19
+
+### Neu
+
+- **Formatierter Editor im Forum:** Beiträge im Forum, im öffentlichen Forum und private Nachrichten schreibt ihr jetzt so, wie sie später aussehen – fett, kursiv, Listen, Zitate und Links über die Leiste, Strg+B/Strg+I oder Markdown-Kürzel wie `**`. Erwähnungen mit @, Zitieren, Bilder per Einfügen oder Ziehen und Entwürfe funktionieren wie bisher. Wer lieber Markdown tippt, schaltet am Feld auf „Markdown“ um.
+
 ## 0.31.0 – 2026-12-18
 
 ### Neu

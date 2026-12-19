@@ -76,7 +76,7 @@ class CommunityMessage
     /** Plain text start for the list of conversations (Markdown and quotes removed) */
     public function getExcerpt(int $length = 120): string
     {
-        $text = trim((string) preg_replace(['/^>.*$/m', '/!?\[([^\]]*)\]\([^)]*\)/', '/[*_`#>~]+/', '/\s+/'], ['', '$1', '', ' '], $this->body));
+        $text = trim((string) preg_replace(['/^>.*$/m', '/!?\[([^\]]*)\]\([^)]*\)/', '/[*`#>~\\\\]+|(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/u', '/\s+/'], ['', '$1', '', ' '], $this->body));
 
         return mb_strlen($text) > $length ? rtrim(mb_substr($text, 0, $length)).'…' : $text;
     }

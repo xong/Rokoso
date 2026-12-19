@@ -197,6 +197,16 @@
     .markdown th, .markdown td { @apply border border-slate-200 px-2 py-1; }
     .markdown th { @apply bg-slate-50 font-semibold; }
     .help-article h3 { @apply mt-6 text-base; }
+
+    /* Formatierter Editor (rich_text_controller): Textfeld bleibt für Formular und Screenreader-freie Synchronisation */
+    .rich-text-source { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
+    .rich-text-content { @apply block cursor-text overflow-y-auto; max-height: 70dvh; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .rich-text-content > * + * { @apply mt-2; }
+    .rich-text-content p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; @apply text-slate-400; }
+    [data-rich-format][aria-pressed="true"] { @apply bg-brand-50 text-brand-700; }
+    .rich-text-content img.ProseMirror-selectednode { @apply outline-2 outline-brand-600; }
+    .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write .rich-text { height: 100%; }
+    .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write .rich-text-content { height: 100%; max-height: none; }
 }
 
 @layer base {

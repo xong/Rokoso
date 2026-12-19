@@ -194,7 +194,8 @@ class CommunityPost
     /** Plain start of the text for lists, mails and search results. */
     public function getExcerpt(int $length = 200): string
     {
-        $text = (string) preg_replace(['/^>.*$/m', '/!?\[([^\]]*)\]\([^)]*\)/', '/[*_`#>~]+/', '/\s+/'], ['', '$1', '', ' '], $this->body);
+        // backslashes: escaped Markdown characters from the rich text editor; "_" inside words stays (@max_m)
+        $text = (string) preg_replace(['/^>.*$/m', '/!?\[([^\]]*)\]\([^)]*\)/', '/[*`#>~\\\\]+|(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/u', '/\s+/'], ['', '$1', '', ' '], $this->body);
         $text = trim($text);
 
         return mb_strlen($text) > $length ? rtrim(mb_substr($text, 0, $length)).'…' : $text;

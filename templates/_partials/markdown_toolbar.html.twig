@@ -1,0 +1,20 @@
+{# Werkzeugleiste für Markdown-Felder (markdown_toolbar_controller, mit rich-text für den formatierten Editor). Variable: controls = id des Textfelds #}
+<div role="toolbar" aria-label="{{ 'compose.toolbar'|trans }}" aria-controls="{{ controls }}"
+     class="flex flex-wrap items-center gap-0.5 rounded-md ring-1 ring-slate-200"
+     data-action="keydown->markdown-toolbar#navigate">
+    {% for tool in [
+        {action: 'wrap', icon: 'lucide:bold', label: 'compose.format.bold', params: {before: '**', after: '**'}, format: 'bold'},
+        {action: 'wrap', icon: 'lucide:italic', label: 'compose.format.italic', params: {before: '_', after: '_'}, format: 'italic'},
+        {action: 'prefix', icon: 'lucide:list', label: 'compose.format.list', params: {prefix: '- '}, format: 'bulletList'},
+        {action: 'prefix', icon: 'lucide:list-ordered', label: 'compose.format.ordered', params: {prefix: '1. '}, format: 'orderedList'},
+        {action: 'prefix', icon: 'lucide:quote', label: 'compose.format.quote', params: {prefix: '> '}, format: 'blockquote'},
+        {action: 'link', icon: 'lucide:link', label: 'compose.format.link', params: {}, format: 'link'},
+    ] %}
+        <button type="button" class="btn-icon size-8" tabindex="{{ loop.first ? 0 : -1 }}"
+                aria-label="{{ tool.label|trans }}" title="{{ tool.label|trans }}"
+                data-action="markdown-toolbar#{{ tool.action }}" data-rich-format="{{ tool.format }}"
+                {% for name, value in tool.params %}data-markdown-toolbar-{{ name }}-param="{{ value }}" {% endfor %}>
+            {{ ux_icon(tool.icon, {class: 'size-4', 'aria-hidden': 'true'}) }}
+        </button>
+    {% endfor %}
+</div>

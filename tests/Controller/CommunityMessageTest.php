@@ -93,6 +93,10 @@ final class CommunityMessageTest extends AppTestCase
         $this->login($mia->getUser());
         $crawler = $this->client->request('GET', '/p/sev-test/forum/u/paul');
         self::assertCount(1, $crawler->filter('a[href="/p/sev-test/forum/nachrichten/neu?an=paul"]'));
+        // the text field gets the rich text editor, which loads its own bundle
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/nachrichten/neu?an=paul');
+        self::assertCount(1, $crawler->filter('[data-controller~="rich-text"] textarea[data-rich-text-target="input"]'));
+        self::assertStringContainsString('build/editor', (string) $crawler->filter('[data-controller~="rich-text"]')->attr('data-rich-text-module-value'));
 
         $id = $this->start('paul', 'Hallo Paul, hast du die **Liste** für Freitag?', 'Kuchenliste');
         // the notification links to the conversation and contains no text of the message
@@ -122,6 +126,8 @@ final class CommunityMessageTest extends AppTestCase
         self::assertCount(1, $crawler->filter('[data-conversations] li[data-unread]'));
         self::assertSelectorTextContains('[data-conversations]', 'Kuchenliste');
         self::assertSelectorTextContains('[data-conversations]', 'Teller');
+        $excerpt = new CommunityMessage(new CommunityConversation($this->org), null, 'Treffen um 5\\*3 Uhr bei @max_m, **bitte** [pünktlich](https://example.org)');
+        self::assertSame('Treffen um 53 Uhr bei @max_m, bitte pünktlich', $excerpt->getExcerpt());
 
         $crawler = $this->client->request('GET', '/p/sev-test/forum/nachrichten/'.$id);
         self::assertSelectorTextContains('[data-messages]', 'Hallo Paul');
