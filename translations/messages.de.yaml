@@ -443,6 +443,21 @@ organization:
     none: Du bist noch in keiner Organisation.
     intro: Lege eine Organisation an, z. B. deine Stadtelternvertretung, und lade die anderen Mitglieder per E-Mail ein.
     created: Organisation angelegt. Du bist ihr Administrator.
+    kind:
+        title: Vorlage
+        intro: Wähle, was am besten passt – Bereiche und erste Ordner werden vorbereitet. Du kannst alles später ändern.
+        city: Stadtelternvertretung
+        city_help: Gremium für eine ganze Stadt, mit Einrichtungen, Wahlmeldungen und öffentlicher Seite.
+        facility: Elternvertretung einer Kita oder Schule
+        facility_help: Elternrat oder Kuratorium einer Einrichtung, mit Sitzungen, Abstimmungen und Forum für die Eltern.
+        group: Arbeitsgruppe
+        group_help: Kleine Runde mit Terminen, Aufgaben, Abstimmungen und Dateien.
+        folder:
+            minutes: Protokolle
+            rules: Satzung und Geschäftsordnung
+            facilities: Einrichtungen
+            templates: Vorlagen
+            shared: Gemeinsame Dateien
     name: Name
     description: Beschreibung
     color: Farbe
@@ -516,6 +531,38 @@ membership:
     confidant: Vertrauensperson
     confidant_help: Liest und beantwortet die anonymen vertraulichen Nachrichten über die öffentliche Seite. Admins sehen sie nur, wenn sie selbst Vertrauensperson sind.
 
+term_change:
+    title: Amtswechsel
+    link: Amtswechsel vorbereiten
+    intro: 'Nach den Wahlen in den Einrichtungen und zum neuen Gremium: die Schritte in der üblichen Reihenfolge. Erledigte Schritte sind abgehakt, du kannst aber jederzeit zurückspringen.'
+    done: erledigt
+    form:
+        title: Meldeformular für Wahlergebnisse
+        on: Das Formular „Wahlergebnis melden“ ist auf der öffentlichen Seite eingeschaltet.
+        off: Schalte auf der öffentlichen Seite das Formular „Wahlergebnis melden“ ein, damit die Einrichtungen ihre Vertretung selbst melden.
+        action: Öffentliche Seite einrichten
+    remind:
+        title: Einrichtungen erinnern
+        text: '{0}Alle %total% Einrichtungen haben seit dem %date% gemeldet.|]0,Inf[%count% von %total% Einrichtungen haben seit dem %date% noch nicht gemeldet. Schicke ihnen ein Rundschreiben mit dem Link zum Formular.'
+        action: Zum Rundschreiben
+        list: Einrichtungen anzeigen
+    reports:
+        title: Meldungen übernehmen
+        text: '{0}Keine offenen Meldungen.|{1}1 Meldung wartet darauf, übernommen zu werden.|]1,Inf[%count% Meldungen warten darauf, übernommen zu werden.'
+        action: Meldungen ansehen
+    invite:
+        title: Neue Mitglieder einladen
+        text: '{0}Lade die neu Gewählten mit einem Rundschreiben ein – auch alle Vertretungen der Einrichtungen auf einmal.|]0,Inf[Lade die neu Gewählten mit einem Rundschreiben ein. Offene Einladungen: %count%.'
+    terms:
+        title: Amtszeiten prüfen
+        none: '{0}Bei allen Mitgliedern ist eine Amtszeit eingetragen, keine endet in den nächsten zwei Monaten.|]0,Inf[Keine Amtszeit endet in den nächsten zwei Monaten. Bei %count% Mitgliedern ist kein Ende der Amtszeit eingetragen.'
+        ending: 'Amtszeit endet bald oder ist vorbei: %names%. Nach dem Ende verlieren sie den Zugriff und stimmen nicht mehr mit ab.'
+        action: Mitglieder bearbeiten
+    handover: Übertrage Aufgaben, Zuständigkeiten, Regeln und Projekte ausscheidender Mitglieder an ihre Nachfolge.
+    meeting:
+        title: Konstituierende Sitzung
+        text: Lege die erste Sitzung des neuen Gremiums an, z. B. mit Wahl des Vorstands.
+
 handover:
     title: Übergabe
     intro: Bei einem Amtswechsel werden offene Zuweisungen einer Person an eine andere übertragen. Erledigtes bleibt unverändert.
@@ -574,7 +621,56 @@ org_mail:
     no_mailbox: '{1}Ein Gast wurde nicht eingeladen: Für die Organisation ist kein E-Mail-Postfach eingerichtet.|]1,Inf[%count% Gäste wurden nicht eingeladen: Für die Organisation ist kein E-Mail-Postfach eingerichtet.'
     failed: '{1}Die Einladung an eine Adresse konnte nicht verschickt werden (%error%). Sie liegt unter „Entwürfe“.|]1,Inf[Die Einladung an %count% Adressen konnte nicht verschickt werden (%error%). Sie liegt unter „Entwürfe“.'
 
+join:
+    title: Beitreten
+    invalid: Dieser Beitrittslink gilt nicht mehr. Bitte frage die Organisation nach einem neuen Link.
+    text: 'Du möchtest der Organisation „%organization%“ in Rokoso beitreten.'
+    invited: 'Für %email% liegt eine Einladung vor – du kannst direkt beitreten.'
+    note: Wer bist du? (optional)
+    note_help: Zum Beispiel „Elternvertretung Kita Sonnenschein“. Hilft der Verwaltung beim Freigeben.
+    ask: Beitritt anfragen
+    ask_help: 'Die Verwaltung der Organisation sieht deinen Namen und %email% und entscheidet über die Anfrage.'
+    requested: Deine Anfrage ist gestellt. Du bekommst eine Benachrichtigung, sobald sie freigegeben ist.
+    pending: Deine Anfrage liegt der Verwaltung vor.
+    requests: Beitrittsanfragen
+    accept: 'Aufnehmen'
+    decline: 'Ablehnen'
+    accepted: Die Person ist jetzt Mitglied.
+    declined: Die Anfrage ist abgelehnt.
+    link:
+        title: Beitrittslink
+        help: Ein Link für alle, z. B. in einer Rundmail. Wer mit einer eingeladenen Adresse kommt, tritt direkt bei; alle anderen fragen an und ihr gebt frei.
+        'on': Beitrittslink einschalten
+        'off': Ausschalten
+        renew: Neuen Link erzeugen
+        renew_confirm: Der bisherige Link funktioniert danach nicht mehr. Fortfahren?
 invitation:
+    bulk:
+        title: Viele auf einmal einladen
+        link: Viele auf einmal einladen (Adressliste, Einrichtungen, Verteiler)
+        intro: Rokoso legt für jede Adresse eine Einladung an und bereitet eine Rundmail aus dem Postfach der Organisation mit dem Beitrittslink vor. Wer mit einer eingeladenen Adresse beitritt, ist sofort Mitglied.
+        addresses: E-Mail-Adressen
+        addresses_help: Eine pro Zeile oder durch Komma getrennt; auch „Name <adresse@beispiel.de>“ geht.
+        facilities: Vertretungen und Stellvertretungen aller Einrichtungen
+        group: Verteiler
+        no_group: kein Verteiler
+        role: Rolle
+        submit: Einladungen anlegen
+        result: '{0} Keine neuen Einladungen.|{1} Eine Einladung angelegt.|]1,Inf[ %count% Einladungen angelegt.'
+        skipped_members: 'Schon Mitglied: %list%'
+        skipped_pending: 'Schon eingeladen: %list%'
+        next: Jetzt die Rundmail mit dem Beitrittslink verschicken – jede Adresse bekommt eine eigene E-Mail.
+        compose: Rundmail vorbereiten
+        text: |-
+            Hallo,
+
+            die Organisation „%organization%“ arbeitet mit Rokoso: E-Mails, Termine, Sitzungen und Abstimmungen an einem Ort. Wir laden dich herzlich ein, dabei zu sein.
+
+            Über diesen Link trittst du bei (mit dieser E-Mail-Adresse ein Konto anlegen oder anmelden):
+            %url%
+
+            Viele Grüße
+            %inviter%
     title: Einladung
     invalid: Diese Einladung ist ungültig oder abgelaufen. Bitte frage nach einer neuen Einladung.
     text: '%inviter% lädt dich in die Organisation „%organization%“ ein.'
@@ -1096,6 +1192,27 @@ facility:
     circular_representatives: '{0}An die Vertretungen (keine Adresse)|{1}An die Vertretung (1)|]1,Inf[An die Vertretungen (%count%)'
     circular_all: '{0}An Vertretungen und Stellvertretungen (keine Adresse)|]0,Inf[An Vertretungen und Stellvertretungen (%count%)'
     circular_missing: '{0}An Einrichtungen ohne Vertretung (keine Adresse)|]0,Inf[An Einrichtungen ohne Vertretung (%count%)'
+    circular_not_reported: '{0}An Einrichtungen ohne Wahlmeldung (keine Adresse)|]0,Inf[An Einrichtungen ohne Wahlmeldung (%count%)'
+    filter_not_reported: Ohne Wahlmeldung im Schuljahr
+    stat_not_reported: Ohne Wahlmeldung
+    report:
+        title: Gemeldete Wahlergebnisse
+        intro: 'Einrichtungen melden ihre Vertretung über das Formular auf der öffentlichen Seite. Beim Übernehmen werden die Personen als Kontakte eingetragen (bekannte E-Mail-Adressen nutzen den vorhandenen Kontakt) und das Wahldatum als Meldedatum gesetzt.'
+        pending: '{1}1 neue Wahlmeldung übernehmen|]1,Inf[%count% neue Wahlmeldungen übernehmen'
+        elected_on: 'gewählt am %date%'
+        by: 'gemeldet von %name%'
+        none: Nicht gemeldet
+        replaces: 'ersetzt %name%'
+        remove_previous: Bisherige Personen aus den Kontakten löschen (wenn sie sonst nirgends eingetragen sind)
+        accept: Übernehmen
+        discard: Verwerfen
+        accepted: Die Wahlmeldung wurde übernommen.
+        discarded: Die Wahlmeldung wurde verworfen.
+        empty: Keine offenen Wahlmeldungen.
+        enable_hint: 'Tipp: Mit dem Meldeformular auf der öffentlichen Seite tragen die Einrichtungen ihre Wahlergebnisse selbst ein.'
+        enable_link: Meldeformular einschalten
+        circular_subject: Bitte meldet eure gewählte Elternvertretung
+        circular_body: "Liebe Eltern, liebe Einrichtungsleitung,\n\nbitte meldet uns eure in diesem Jahr gewählte Elternvertretung und Stellvertretung. Das geht in zwei Minuten über unser Formular:\n%url%\n\nVielen Dank!\n%name%"
     name: Name
     number: Kennnummer
     number_help: Nummer der Einrichtung in der Liste der Stadt, falls vorhanden.
@@ -1570,6 +1687,8 @@ notification:
         contact: 'Neue Anfrage über das Kontaktformular: „%subject%“'
         confidential: 'Neue vertrauliche Nachricht an %subject%'
         invitation: '%actor% lädt dich in „%subject%“ ein'
+        join_request: '%actor% möchte „%subject%“ beitreten'
+        facility_report: 'Wahlergebnis gemeldet: „%subject%“'
         message: '%actor% hat dir eine Nachricht geschickt: „%subject%“'
         meeting: '%actor% lädt zur Sitzung „%subject%“ ein'
     email:
@@ -2176,6 +2295,22 @@ public:
         subscribed_text: 'Du bist jetzt in folgenden Verteilern von %organization% eingetragen:'
         subscribed_hint: Über die Links kannst du dich jederzeit wieder austragen.
         unsubscribe: austragen
+    report:
+        nav: Wahlergebnis melden
+        title: Wahlergebnis melden
+        intro: 'Eure Einrichtung hat eine Elternvertretung gewählt? Meldet sie hier an %name% – so erhalten die Gewählten Einladungen und Informationen.'
+        start: Zum Meldeformular
+        facility: Einrichtung
+        facility_choose: – Einrichtung wählen –
+        elected_on: Gewählt am
+        optional: freiwillig
+        reporter: Wer meldet?
+        reporter_name: Dein Name
+        reporter_help: z. B. Einrichtungsleitung oder gewählte Vertretung
+        note: Anmerkung
+        consent: Die gemeldeten Personen sind mit der Weitergabe ihrer Kontaktdaten einverstanden. Sie werden nur für die Arbeit des Gremiums verwendet.
+        submit: Wahlergebnis senden
+        done: Danke! Die Meldung ist angekommen und wird geprüft.
     settings:
         title: Öffentliche Seite
         appearance: Aussehen
@@ -2219,6 +2354,8 @@ public:
         forum_about: Begrüßung und Regeln des Forums
         forum_about_help: Erscheint über der Themenliste und bei der Registrierung; Markdown ist möglich.
         forum_open: Forum öffnen
+        report: Wahlergebnis melden
+        report_help: 'Einrichtungen melden ihre gewählte Vertretung und Stellvertretung über ein Formular. Die Meldungen übernimmst du unter Kontakte → Einrichtungen.'
         privacy: Datenschutzhinweis
         privacy_help: Wird auf der Datenschutzseite angezeigt; Markdown ist möglich. Leer = kurzer Standardtext.
         spam_invisible: Unsichtbarer Spamschutz

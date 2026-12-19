@@ -4,6 +4,17 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.35.0 – 2026-12-19
+
+### Neu
+
+- **Amtswechsel Schritt für Schritt:** Bei den Mitgliedern führt „Amtswechsel“ durch alles, was nach den Wahlen ansteht – vom Meldeformular über Einladungen und Amtszeiten bis zur konstituierenden Sitzung – und hakt Erledigtes ab.
+- **Viele auf einmal einladen:** Adressliste einfügen, alle Vertretungen der Einrichtungen oder einen Verteiler wählen – Rokoso legt die Einladungen an und bereitet eine Rundmail mit dem Beitrittslink vor.
+- **Beitrittslink:** Ein Link für alle. Wer eingeladen ist, tritt direkt bei; alle anderen fragen an und die Verwaltung nimmt sie mit einem Klick auf.
+- **Wahlergebnis melden:** Neuer Baustein der öffentlichen Seite. Kitas und Schulen melden ihre gewählte Vertretung und Stellvertretung selbst; ihr übernehmt die Meldung unter Kontakte → Einrichtungen in die Kontakte.
+- **Ohne Wahlmeldung:** Die Einrichtungen zeigen, wer im laufenden Schuljahr noch nicht gemeldet hat, und bieten ein fertiges Erinnerungs-Rundschreiben mit Link zum Formular.
+- **Vorlagen für neue Organisationen:** Stadtelternvertretung, Elternvertretung einer Kita oder Schule oder Arbeitsgruppe – mit passenden Bereichen und ersten Ordnern.
+
 ## 0.34.0 – 2026-12-19
 
 ### Neu

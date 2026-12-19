@@ -200,7 +200,10 @@
             <div class="mb-3 flex items-center justify-between gap-2">
                 <h3 id="members-heading" class="font-semibold">{{ 'organization.members'|trans }} <span class="font-normal text-slate-500">({{ organization.members|length }})</span></h3>
                 {% if is_admin %}
-                    <a href="{{ path('organization_handover', {id: organization.id}) }}" class="btn-secondary">{{ ux_icon('lucide:arrow-right-left', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'handover.title'|trans }}</a>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="{{ path('organization_term_change', {id: organization.id}) }}" class="btn-secondary">{{ ux_icon('lucide:repeat', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'term_change.title'|trans }}</a>
+                        <a href="{{ path('organization_handover', {id: organization.id}) }}" class="btn-secondary">{{ ux_icon('lucide:arrow-right-left', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'handover.title'|trans }}</a>
+                    </div>
                 {% endif %}
             </div>
             <ul role="list" class="card divide-y divide-slate-100">
@@ -259,6 +262,45 @@
                     <button type="submit" class="btn-primary">{{ ux_icon('lucide:user-plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'organization.send_invite'|trans }}</button>
                 {{ form_end(invite_form) }}
                 <p class="mt-2 text-sm text-slate-600">{{ 'organization.invite_help'|trans }}</p>
+                <p class="mt-2 text-sm"><a href="{{ path('organization_invite_bulk', {id: organization.id}) }}" class="link inline-flex items-center gap-1">{{ ux_icon('lucide:users', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'invitation.bulk.link'|trans }}</a></p>
+
+                {# Beitrittslink: ein Link für alle, Eingeladene treten direkt bei, andere fragen an #}
+                <div id="join-link" class="card mt-4 scroll-mt-4 space-y-2 p-4">
+                    <h4 class="font-medium">{{ 'join.link.title'|trans }}</h4>
+                    <p class="text-sm text-slate-600">{{ 'join.link.help'|trans }}</p>
+                    {% if organization.joinToken %}
+                        {% set join_url = url('join_show', {token: organization.joinToken}) %}
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" readonly value="{{ join_url }}" class="input min-w-64 flex-1 text-sm" aria-label="{{ 'join.link.title'|trans }}">
+                            <span data-controller="copy" data-copy-text-value="{{ join_url }}" data-copy-done-value="{{ 'organization.invitation_link_copied'|trans }}">
+                                <button type="button" class="btn-secondary" data-action="copy#copy">{{ ux_icon('lucide:copy', {class: 'size-4', 'aria-hidden': 'true'}) }}<span data-copy-target="label">{{ 'organization.copy_link'|trans }}</span></button>
+                                <span class="sr-only" role="status" data-copy-target="status"></span>
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            {{ ui.post_button(path('join_link', {id: organization.id}), 'join-link', 'join.link.renew', {class: 'btn-secondary py-1 text-xs', icon: 'lucide:refresh-cw', fields: {action: 'renew'}, confirm: 'join.link.renew_confirm'}) }}
+                            {{ ui.post_button(path('join_link', {id: organization.id}), 'join-link', 'join.link.off', {class: 'btn-secondary py-1 text-xs', icon: 'lucide:link-2-off', fields: {action: 'off'}}) }}
+                        </div>
+                    {% else %}
+                        {{ ui.post_button(path('join_link', {id: organization.id}), 'join-link', 'join.link.on', {class: 'btn-secondary', icon: 'lucide:link', fields: {action: 'renew'}}) }}
+                    {% endif %}
+                </div>
+
+                {% if join_requests is not empty %}
+                    <div id="join-requests" class="scroll-mt-4">
+                    <h4 class="mt-4 mb-2 text-sm font-medium text-slate-600">{{ 'join.requests'|trans }}</h4>
+                    <ul role="list" class="card divide-y divide-slate-100">
+                        {% for jr in join_requests %}
+                            <li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
+                                <span class="min-w-0 flex-1"><span class="font-medium">{{ jr.user.name }}</span> <span class="text-sm text-slate-500">{{ jr.user.email }}</span>{% if jr.note %}<span class="block text-sm text-slate-600">{{ jr.note }}</span>{% endif %}</span>
+                                <span class="text-xs text-slate-500">{{ jr.createdAt|date('d.m.Y') }}</span>
+                                {{ ui.post_button(path('join_decide', {id: organization.id, joinRequest: jr.id}), 'join-decide', 'join.accept', {label_params: {'%name%': jr.user.name}, class: 'btn-primary px-2 py-1 text-xs', fields: {decision: 'accept'}}) }}
+                                {{ ui.post_button(path('join_decide', {id: organization.id, joinRequest: jr.id}), 'join-decide', 'join.decline', {label_params: {'%name%': jr.user.name}, class: 'btn-secondary px-2 py-1 text-xs', fields: {decision: 'decline'}}) }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    </div>
+                {% endif %}
 
                 {% if invitations is not empty %}
                     <h4 class="mt-4 mb-2 text-sm font-medium text-slate-600">{{ 'organization.pending_invitations'|trans }}</h4>

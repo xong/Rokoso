@@ -19,6 +19,14 @@ Eine Organisation braucht immer mindestens einen Administrator.
 
 Bei der Organisation unter **Mitglied einladen** die E-Mail-Adresse und die Rolle eingeben. Rokoso legt einen Link an, der 14 Tage gilt und nur für diese Adresse funktioniert. Den Link gibst du selbst weiter – per E-Mail aus dem Postfach der Organisation (Text ist vorbereitet) oder per Messenger. Unter **Offene Einladungen** kannst du ihn erneut **verschicken** oder die Einladung zurückziehen. Schritt für Schritt: [Jemanden einladen](/help/jemanden-einladen).
 
+### Viele auf einmal einladen
+
+**Viele auf einmal einladen** nimmt eine Liste von Adressen (eine pro Zeile, durch Komma getrennt oder als „Name <adresse>“), auf Wunsch alle Vertretungen und Stellvertretungen der [Einrichtungen](/help/kontakte) und einen Verteiler. Rokoso legt für jede neue Adresse eine Einladung an – wer schon Mitglied oder eingeladen ist, wird übersprungen – und bereitet eine Rundmail aus dem Postfach der Organisation vor: jede Adresse bekommt eine eigene E-Mail mit dem **Beitrittslink**.
+
+### Beitrittslink
+
+Der Beitrittslink ist ein Link für alle, z. B. für eine Rundmail oder den Elternbrief. Wer damit kommt und eine Einladung für die eigene Adresse hat, ist nach der Anmeldung sofort Mitglied. Alle anderen stellen eine **Beitrittsanfrage** mit einer kurzen Notiz („Elternvertretung Kita Sonnenschein“); die Administratoren bekommen eine Benachrichtigung und nehmen die Person unter **Beitrittsanfragen** auf oder lehnen ab. Den Link schaltest du bei der Organisation unter „Beitrittslink“ ein und aus; **Neuen Link erzeugen** macht den bisherigen ungültig.
+
 ## Mitgliedschaft bearbeiten
 
 Über das Stift-Symbol bei einem Mitglied legst du fest:
@@ -29,9 +37,17 @@ Bei der Organisation unter **Mitglied einladen** die E-Mail-Adresse und die Roll
 - **Vertrauensperson** – liest und beantwortet die anonymen Nachrichten des [vertraulichen Kontakts](/help/oeffentliche-seite).
 - **Freigegebene Projekte** – nur bei Gästen.
 
-## Übergabe beim Amtswechsel
+## Amtswechsel
+
+Die Seite **Amtswechsel** (bei den Mitgliedern) führt durch die Schritte nach den Wahlen und zeigt, wie weit ihr seid: Meldeformular für Wahlergebnisse einschalten, Einrichtungen ohne Meldung erinnern, gemeldete Ergebnisse übernehmen, die neu Gewählten einladen, Amtszeiten prüfen, Aufgaben übergeben und die konstituierende Sitzung anlegen.
+
+### Übergabe
 
 Die **Übergabe** überträgt offene Zuweisungen von einer Person auf eine andere: zugewiesene Nachrichten, offene Aufgaben, Zuweisungen in E-Mail-Regeln, Projektleitungen und die Protokollführung kommender Sitzungen. Auf Wunsch endet dabei auch die Amtszeit der bisherigen Person.
+
+## Neue Organisation anlegen
+
+Beim Anlegen wählst du eine **Vorlage** – Stadtelternvertretung, Elternvertretung einer Kita oder Schule oder Arbeitsgruppe. Sie schaltet die passenden Bereiche ein und legt erste Ordner an (z. B. „Protokolle“ und „Satzung und Geschäftsordnung“). Jede Kita oder Schule kann so eine eigene Organisation haben; die Eltern können sich zusätzlich nur fürs Forum registrieren, und die Vertretungen bei der Stadtelternvertretung bleiben Kontakte, solange sie kein Konto brauchen. Alles lässt sich später unter Organisation bearbeiten ändern.
 
 ## Einstellungen der Organisation
 

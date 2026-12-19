@@ -15,6 +15,7 @@ use App\Entity\CommunityMessage;
 use App\Entity\CommunityPost;
 use App\Entity\Draft;
 use App\Entity\ForumPost;
+use App\Entity\JoinRequest;
 use App\Entity\MeetingResponse;
 use App\Entity\Membership;
 use App\Entity\Message;
@@ -117,6 +118,11 @@ final readonly class AccountExport
                 'answer' => $r->getAnswer()->value,
                 'deputy' => $r->getDeputy(),
             ], $this->find(MeetingResponse::class, 'user', $user)),
+            'join_requests' => array_map(static fn (JoinRequest $r): array => [
+                'organization' => $r->getOrganization()->getName(),
+                'created_at' => self::date($r->getCreatedAt()),
+                'note' => $r->getNote(),
+            ], $this->find(JoinRequest::class, 'user', $user)),
             'poll_reasons' => array_map(static fn (PollBallot $b): array => [
                 'poll' => $b->getPoll()->getTitle(),
                 'reason' => $b->getReason(),

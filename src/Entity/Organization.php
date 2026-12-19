@@ -42,6 +42,10 @@ class Organization
     #[Assert\Range(min: 1, max: 100)]
     private int $quorumPercent = 50;
 
+    /** Join link /join/{token}: invited addresses join right away, everybody else asks the admins (null = off) */
+    #[ORM\Column(length: 32, unique: true, nullable: true)]
+    private ?string $joinToken = null;
+
     /** Minimum notice in days between invitation and meeting */
     #[ORM\Column(options: ['default' => 7])]
     #[Assert\Range(min: 0, max: 90)]
@@ -139,6 +143,24 @@ class Organization
     public function setLogo(?string $logo): static
     {
         $this->logo = $logo;
+
+        return $this;
+    }
+
+    public function getJoinToken(): ?string
+    {
+        return $this->joinToken;
+    }
+
+    /** Creates a new join link (the old one stops working). */
+    public function renewJoinToken(): string
+    {
+        return $this->joinToken = bin2hex(random_bytes(16));
+    }
+
+    public function disableJoinLink(): static
+    {
+        $this->joinToken = null;
 
         return $this;
     }

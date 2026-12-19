@@ -14,6 +14,7 @@ feature: public_page
 - **Termine** – öffentliche Termine, auf Wunsch mit Anmeldung.
 - **Verteiler-Abo** – Eintragen in öffentlich abonnierbare Verteiler.
 - **Vertraulicher Kontakt** – siehe unten.
+- **Wahlergebnis melden** – Einrichtungen melden ihre gewählte Vertretung und Stellvertretung; ihr übernehmt die Meldung unter [Kontakte → Einrichtungen](/help/kontakte).
 
 Alle Bausteine stehen untereinander auf der Startseite der öffentlichen Seite – auch das Kontaktformular und die Anmeldung zum Verteiler. Die Navigation oben springt zum jeweiligen Abschnitt.
 

@@ -7,6 +7,8 @@ namespace App\Security;
 use App\Entity\AgentToken;
 use App\Entity\Draft;
 use App\Entity\ForumTopicRead;
+use App\Entity\JoinRequest;
+use App\Entity\MeetingResponse;
 use App\Entity\Membership;
 use App\Entity\MessageRead;
 use App\Entity\MessageUserState;
@@ -58,7 +60,7 @@ final readonly class AccountDeleter
         foreach ([Membership::class => 'user', Draft::class => 'owner', ShelfItem::class => 'owner', Notification::class => 'recipient',
             PushSubscription::class => 'user', Signature::class => 'user', ResetPasswordRequest::class => 'user', Watch::class => 'user',
             ForumTopicRead::class => 'user', MessageRead::class => 'user', MessageUserState::class => 'user',
-            AgentToken::class => 'user', OAuthCode::class => 'user'] as $class => $field) {
+            AgentToken::class => 'user', OAuthCode::class => 'user', JoinRequest::class => 'user', MeetingResponse::class => 'user'] as $class => $field) {
             $this->em->createQueryBuilder()->delete($class, 'x')->where('x.'.$field.' = :user')->setParameter('user', $user)->getQuery()->execute();
         }
         foreach ($this->communityMembers->findAllForUser($user) as $member) {

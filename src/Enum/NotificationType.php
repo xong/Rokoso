@@ -21,6 +21,10 @@ enum NotificationType: string
     case Contact = 'contact';
     case Confidential = 'confidential';
     case Invitation = 'invitation';
+    /** Somebody asks to join via the join link (to the admins) */
+    case JoinRequest = 'join_request';
+    /** Election result of a facility reported on the public page (to the admins) */
+    case FacilityReport = 'facility_report';
     case Message = 'message';
     case Meeting = 'meeting';
 
@@ -38,9 +42,9 @@ enum NotificationType: string
             self::Topic, self::Post => PushCategory::Forum,
             self::Due => PushCategory::Due,
             self::Poll, self::PollReminder => PushCategory::Poll,
-            self::Contact => PushCategory::Contact,
+            self::Contact, self::FacilityReport => PushCategory::Contact,
             self::Confidential => PushCategory::Confidential,
-            self::Invitation => PushCategory::Invitation,
+            self::Invitation, self::JoinRequest => PushCategory::Invitation,
             self::Message => PushCategory::Message,
             self::Meeting => PushCategory::Meeting,
         };
@@ -56,8 +60,9 @@ enum NotificationType: string
             self::Due => 'lucide:alarm-clock',
             self::Poll, self::PollReminder => 'lucide:vote',
             self::Contact => 'lucide:inbox',
+            self::FacilityReport => 'lucide:clipboard-list',
             self::Confidential => 'lucide:lock',
-            self::Invitation => 'lucide:user-plus',
+            self::Invitation, self::JoinRequest => 'lucide:user-plus',
             self::Message => 'lucide:mail',
             self::Meeting => 'lucide:calendar-check',
         };

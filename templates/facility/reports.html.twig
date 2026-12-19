@@ -1,0 +1,62 @@
+{% extends 'facility/_layout.html.twig' %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% set has_detail = true %}
+
+{% block title %}{{ 'facility.report.title'|trans }}{% endblock %}
+{% block detail_title %}{{ 'facility.report.title'|trans }}{% endblock %}
+
+{% block detail %}
+    <div class="max-w-2xl space-y-4 p-4 lg:p-6">
+        <p class="text-sm text-slate-600">{{ 'facility.report.intro'|trans }}</p>
+        {% for entry in reports %}
+            {% set report = entry.report %}
+            {% set facility = report.facility %}
+            <article class="card space-y-3 p-4" aria-labelledby="report-{{ report.id }}">
+                <header>
+                    <h2 id="report-{{ report.id }}" class="font-semibold"><a class="link" href="{{ path('facility_show', {id: facility.id}) }}">{{ facility.name }}</a></h2>
+                    <p class="text-xs text-slate-500">
+                        {{ facility.organization.name }} · {{ 'facility.report.elected_on'|trans({'%date%': report.electedOn|date('d.m.Y')}) }}
+                        · {{ 'facility.report.by'|trans({'%name%': report.reporterName}) }} (<a class="link" href="mailto:{{ report.reporterEmail }}">{{ report.reporterEmail }}</a>), {{ report.createdAt|short_date }}
+                    </p>
+                </header>
+                <dl class="grid gap-3 sm:grid-cols-2">
+                    {% for role in ['representative', 'deputy'] %}
+                        {% set person = entry[role] %}
+                        {% set current = attribute(facility, role) %}
+                        <div class="rounded-md border border-slate-200 p-3 text-sm">
+                            <dt class="text-xs text-slate-500">{{ ('facility.role.' ~ role)|trans }}</dt>
+                            <dd>
+                                {% if person %}
+                                    <p class="font-medium">{{ [person.firstName, person.lastName]|filter(v => v)|join(' ') }}</p>
+                                    {% if person.email %}<p class="truncate">{{ person.email }}</p>{% endif %}
+                                    {% if person.phone %}<p>{{ person.phone }}</p>{% endif %}
+                                {% else %}
+                                    <p class="text-slate-500">{{ 'facility.report.none'|trans }}</p>
+                                {% endif %}
+                                {% if current and person %}
+                                    <p class="mt-1 text-xs text-slate-500">{{ 'facility.report.replaces'|trans({'%name%': current.displayName}) }}</p>
+                                {% endif %}
+                            </dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+                {% if report.note %}<p class="text-sm whitespace-pre-line text-slate-600">{{ report.note }}</p>{% endif %}
+                <form method="post" action="{{ path('facility_report_decide', {report: report.id}) }}" class="flex flex-wrap items-center gap-3">
+                    <input type="hidden" name="_token" value="{{ csrf_token('facility-report-' ~ report.id) }}">
+                    {% if facility.representative or facility.deputy %}
+                        <label class="flex items-center gap-2 text-sm">
+                            <input type="checkbox" name="remove_previous" value="1" class="size-4 accent-brand-600">
+                            {{ 'facility.report.remove_previous'|trans }}
+                        </label>
+                    {% endif %}
+                    <span class="flex-1"></span>
+                    <button type="submit" name="decision" value="discard" class="btn-secondary">{{ 'facility.report.discard'|trans }}</button>
+                    <button type="submit" name="decision" value="accept" class="btn-primary">{{ ux_icon('lucide:check', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'facility.report.accept'|trans }}</button>
+                </form>
+            </article>
+        {% else %}
+            {{ ui.empty('facility.report.empty', 'lucide:clipboard-list') }}
+        {% endfor %}
+    </div>
+{% endblock %}

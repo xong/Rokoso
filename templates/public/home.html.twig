@@ -112,5 +112,13 @@
             </section>
         {% endif %}
 
+        {% if sections.report is defined %}
+            <section id="report" aria-labelledby="report-heading" class="scroll-mt-6">
+                <h2 id="report-heading" class="mb-1 text-lg font-semibold">{{ 'public.report.title'|trans }}</h2>
+                <p class="mb-4 text-slate-600">{{ 'public.report.intro'|trans({'%name%': settings.organization.name}) }}</p>
+                <a href="{{ path('public_report', {slug: settings.slug}) }}" class="btn-secondary">{{ ux_icon('lucide:clipboard-list', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'public.report.start'|trans }}</a>
+            </section>
+        {% endif %}
+
     </div>
 {% endblock %}

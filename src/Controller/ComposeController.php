@@ -99,6 +99,8 @@ final class ComposeController extends AbstractController
             // e.g. text shared from another app
             $data->subject = mb_substr($request->query->getString('subject'), 0, 500);
             $data->body = mb_substr($request->query->getString('body'), 0, 10000);
+            // prepared circular (e.g. invitations to many): one mail per address
+            $data->circular = $request->query->getBoolean('circular');
             if ($request->query->getInt('group') > 0) {
                 $group = $groups->find($request->query->getInt('group'));
                 if (null === $group) {
@@ -219,7 +221,7 @@ final class ComposeController extends AbstractController
         }
         $this->denyAccessUnlessGranted(OrganizationVoter::VIEW, $organization);
         $recipients = $request->query->getString('recipients');
-        if (!\in_array($recipients, [FacilityRepository::TO_ALL, FacilityRepository::TO_MISSING], true)) {
+        if (!\in_array($recipients, [FacilityRepository::TO_ALL, FacilityRepository::TO_MISSING, FacilityRepository::TO_NOT_REPORTED], true)) {
             $recipients = FacilityRepository::TO_REPRESENTATIVES;
         }
 

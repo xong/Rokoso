@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Facility;
+use App\Entity\FacilityReport;
 use App\Entity\Organization;
 use App\Entity\User;
 use App\Enum\FacilityRole;
@@ -13,8 +14,10 @@ use App\Facility\FacilityPerson;
 use App\Facility\FacilitySeats;
 use App\Form\FacilityFormType;
 use App\Form\FacilityPersonFormType;
+use App\Repository\FacilityReportRepository;
 use App\Repository\FacilityRepository;
 use App\Repository\OrganizationRepository;
+use App\Repository\PublicSettingsRepository;
 use App\Security\Voter\FacilityVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -22,6 +25,7 @@ use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -36,11 +40,12 @@ final class FacilityController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly FacilityRepository $facilities,
         private readonly OrganizationRepository $organizations,
+        private readonly FacilityReportRepository $reports,
     ) {
     }
 
     #[Route('', name: 'facility_index')]
-    public function index(Request $request, #[CurrentUser] User $user): Response
+    public function index(Request $request, #[CurrentUser] User $user, PublicSettingsRepository $publicSettings): Response
     {
         $context = $this->listContext($request, $user);
 
@@ -48,7 +53,7 @@ final class FacilityController extends AbstractController
         $overview = [];
         foreach ($this->facilities->search($user) as $facility) {
             $organization = $facility->getOrganization();
-            $entry = $overview[spl_object_id($organization)] ?? ['organization' => $organization, 'total' => 0, 'represented' => 0, 'missing' => 0, 'no_deputy' => 0, 'review' => 0];
+            $entry = $overview[spl_object_id($organization)] ?? ['organization' => $organization, 'total' => 0, 'represented' => 0, 'missing' => 0, 'no_deputy' => 0, 'review' => 0, 'not_reported' => 0];
             ++$entry['total'];
             null === $facility->getRepresentative() ? ++$entry['missing'] : ++$entry['represented'];
             if (null === $facility->getDeputy()) {
@@ -57,15 +62,71 @@ final class FacilityController extends AbstractController
             if ($facility->needsReview()) {
                 ++$entry['review'];
             }
+            if (!$facility->isReportedThisTerm()) {
+                ++$entry['not_reported'];
+            }
             $overview[spl_object_id($organization)] = $entry;
         }
+        $pending = [];
+        foreach ($this->reports->findPending($user) as $report) {
+            $key = spl_object_id($report->getFacility()->getOrganization());
+            $pending[$key] = ($pending[$key] ?? 0) + 1;
+        }
         foreach ($overview as $id => $entry) {
-            foreach ([FacilityRepository::TO_REPRESENTATIVES, FacilityRepository::TO_ALL, FacilityRepository::TO_MISSING] as $recipients) {
+            $overview[$id]['reports'] = $pending[$id] ?? 0;
+            foreach ([FacilityRepository::TO_REPRESENTATIVES, FacilityRepository::TO_ALL, FacilityRepository::TO_MISSING, FacilityRepository::TO_NOT_REPORTED] as $recipients) {
                 $overview[$id]['recipients'][$recipients] = \count($this->facilities->addresses($entry['organization'], $recipients, $context['district']));
             }
+            // link to the report form of the public page, for the circular to facilities that have not reported yet
+            $settings = $publicSettings->forOrganization($entry['organization']);
+            $overview[$id]['report_url'] = $settings->offers('report') && null !== $settings->getSlug()
+                ? $this->generateUrl('public_report', ['slug' => $settings->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL)
+                : null;
         }
 
         return $this->render('facility/index.html.twig', $context + ['overview' => array_values($overview)]);
+    }
+
+    /** Election results reported on the public page, waiting to be taken over onto the seats. */
+    #[Route('/reports', name: 'facility_reports')]
+    public function reports(Request $request, #[CurrentUser] User $user): Response
+    {
+        $reports = array_map(static fn (FacilityReport $r): array => [
+            'report' => $r,
+            'representative' => $r->getRepresentative(),
+            'deputy' => $r->getDeputy(),
+        ], $this->reports->findPending($user));
+
+        return $this->render('facility/reports.html.twig', $this->listContext($request, $user) + ['reports' => $reports]);
+    }
+
+    /** Takes a report over (representative and deputy onto the seats, dated with the election) or discards it. */
+    #[Route('/reports/{report<\d+>}', name: 'facility_report_decide', methods: ['POST'])]
+    #[IsCsrfTokenValid(new Expression('"facility-report-" ~ args["report"].getId()'))]
+    public function decideReport(Request $request, FacilityReport $report, FacilitySeats $seats, #[CurrentUser] User $user): Response
+    {
+        $this->denyAccessUnlessGranted(FacilityVoter::EDIT, $report->getFacility());
+        if (null !== $report->getProcessedAt()) {
+            return $this->redirectToRoute('facility_reports');
+        }
+        $payload = $request->getPayload();
+        $accept = 'accept' === $payload->getString('decision');
+        if ($accept) {
+            $facility = $report->getFacility();
+            $removePrevious = $payload->getBoolean('remove_previous');
+            foreach ([FacilityRole::Representative->value => $report->getRepresentative(), FacilityRole::Deputy->value => $report->getDeputy()] as $role => $person) {
+                if (null === $person) {
+                    continue;
+                }
+                $person->removePrevious = $removePrevious;
+                $seats->assign($facility, FacilityRole::from($role), $person, $user);
+            }
+        }
+        $report->process($accept);
+        $this->em->flush();
+        $this->addFlash('success', $accept ? 'facility.report.accepted' : 'facility.report.discarded');
+
+        return $this->redirectToRoute('facility_reports');
     }
 
     #[Route('/new', name: 'facility_new')]
@@ -202,7 +263,7 @@ final class FacilityController extends AbstractController
     {
         $query = trim($request->query->getString('q'));
         $status = $request->query->getString('status');
-        $status = \in_array($status, [FacilityRepository::MISSING, FacilityRepository::NO_DEPUTY, FacilityRepository::REVIEW], true) ? $status : null;
+        $status = \in_array($status, [FacilityRepository::MISSING, FacilityRepository::NO_DEPUTY, FacilityRepository::REVIEW, FacilityRepository::NOT_REPORTED], true) ? $status : null;
         $districts = $this->facilities->distinctValues($user, 'district');
         $district = $request->query->getString('district');
         $district = \in_array($district, $districts, true) ? $district : null;

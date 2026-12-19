@@ -33,6 +33,7 @@
                 {{ form_row(form.eventsEnabled) }}
                 {{ form_row(form.subscribeEnabled, {help_translation_parameters: {'%count%': subscribable}}) }}
                 {{ form_row(form.confidentialEnabled, {help_translation_parameters: {'%count%': settings.organization.confidants|length}}) }}
+                {{ form_row(form.reportEnabled) }}
                 {{ form_row(form.forumEnabled) }}
                 {{ form_row(form.forumSignup) }}
                 {{ form_row(form.forumGroups) }}

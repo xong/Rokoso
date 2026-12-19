@@ -1,0 +1,40 @@
+{% extends 'layout/auth.html.twig' %}
+
+{% block title %}{{ 'join.title'|trans }}{% endblock %}
+
+{% block content %}
+    {% if organization is null %}
+        <p class="text-slate-700">{{ 'join.invalid'|trans }}</p>
+    {% else %}
+        <p class="mb-4 text-slate-700">{{ 'join.text'|trans({'%organization%': organization.name}) }}</p>
+        {% if app.user %}
+            {% if member %}
+                <p class="mb-4 text-slate-600">{{ 'invitation.already_member'|trans }}</p>
+                <a class="btn-primary w-full" href="{{ path('organization_show', {id: organization.id}) }}">{{ 'invitation.open'|trans }}</a>
+            {% elseif pending %}
+                <p class="rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-800">{{ 'join.pending'|trans }}</p>
+            {% else %}
+                <form method="post" action="{{ path('join_request', {token: token}) }}" class="space-y-3" data-backup="off">
+                    <input type="hidden" name="_token" value="{{ csrf_token('join') }}">
+                    {% if invited %}
+                        <p class="text-sm text-slate-600">{{ 'join.invited'|trans({'%email%': app.user.email}) }}</p>
+                        <button type="submit" class="btn-primary w-full">{{ 'invitation.accept'|trans }}</button>
+                    {% else %}
+                        <div>
+                            <label for="join-note" class="block text-sm font-medium">{{ 'join.note'|trans }}</label>
+                            <input type="text" id="join-note" name="note" maxlength="300" class="input mt-1" aria-describedby="join-note-help">
+                            <p id="join-note-help" class="mt-1 text-xs text-slate-500">{{ 'join.note_help'|trans }}</p>
+                        </div>
+                        <button type="submit" class="btn-primary w-full">{{ 'join.ask'|trans }}</button>
+                        <p class="text-xs text-slate-500">{{ 'join.ask_help'|trans({'%email%': app.user.email}) }}</p>
+                    {% endif %}
+                </form>
+            {% endif %}
+        {% else %}
+            <div class="space-y-2">
+                <a class="btn-primary w-full" href="{{ path('app_register') }}">{{ 'invitation.register'|trans }}</a>
+                <a class="btn-secondary w-full" href="{{ path('app_login') }}">{{ 'invitation.login'|trans }}</a>
+            </div>
+        {% endif %}
+    {% endif %}
+{% endblock %}
