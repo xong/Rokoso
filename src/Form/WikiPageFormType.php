@@ -7,6 +7,7 @@ namespace App\Form;
 use App\Entity\WikiPage;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -28,6 +29,11 @@ final class WikiPageFormType extends AbstractType
                 'choice_label' => static fn (WikiPage $p): string => str_repeat('– ', \count($p->getPath()) - 1).$p->getTitle(),
                 'required' => false,
                 'placeholder' => 'wiki.no_parent',
+            ])
+            ->add('statement', CheckboxType::class, [
+                'label' => 'wiki.statement.field',
+                'help' => 'wiki.statement.field_help',
+                'required' => false,
             ])
             ->add('body', TextareaType::class, [
                 'label' => 'wiki.body',

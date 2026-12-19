@@ -12,8 +12,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Internal note on a message, project, file or contact, visible to everyone who can see the target.
- * Exactly one target relation is set.
+ * Internal note on a message, project, file, contact or handbook page (statement), visible to everyone who can see
+ * the target. Exactly one target relation is set; on statements optionally tied to a paragraph.
  */
 #[ORM\Entity(repositoryClass: CommentRepository::class)]
 class Comment implements AgentAware
@@ -48,6 +48,18 @@ class Comment implements AgentAware
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(onDelete: 'CASCADE')]
     private ?Contact $contact = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    private ?WikiPage $wikiPage = null;
+
+    /** Paragraph of a statement (index when written, 0-based); null = the text as a whole. */
+    #[ORM\Column(nullable: true)]
+    private ?int $paragraph = null;
+
+    /** Start of the commented paragraph, to find it again after the text changed. */
+    #[ORM\Column(length: 200, nullable: true)]
+    private ?string $quote = null;
 
     private function __construct(
         #[ORM\ManyToOne]
@@ -89,6 +101,28 @@ class Comment implements AgentAware
         return $comment;
     }
 
+    /**
+     * Comment on a page; with $paragraph on one paragraph of it (remembered by index and by its beginning).
+     */
+    public static function onWikiPage(WikiPage $page, ?User $author, ?int $paragraph = null): self
+    {
+        $comment = new self($author);
+        $comment->wikiPage = $page;
+        $text = null === $paragraph ? null : ($page->getParagraphs()[$paragraph] ?? null);
+        if (null !== $text) {
+            $comment->paragraph = $paragraph;
+            $comment->quote = self::quoteOf($text);
+        }
+
+        return $comment;
+    }
+
+    /** Normalized beginning of a paragraph (whitespace collapsed), as stored in $quote. */
+    public static function quoteOf(string $paragraph): string
+    {
+        return mb_substr(trim((string) preg_replace('/\s+/u', ' ', $paragraph)), 0, 200);
+    }
+
     public function getId(): ?int
     {
         return $this->id;
@@ -114,10 +148,25 @@ class Comment implements AgentAware
         return $this->contact;
     }
 
-    /** The commented object, for permission checks. */
-    public function getTarget(): Message|Project|StoredFile|Contact
+    public function getWikiPage(): ?WikiPage
     {
-        return $this->message ?? $this->project ?? $this->file ?? $this->contact ?? throw new \LogicException('Comment without target');
+        return $this->wikiPage;
+    }
+
+    public function getParagraph(): ?int
+    {
+        return $this->paragraph;
+    }
+
+    public function getQuote(): ?string
+    {
+        return $this->quote;
+    }
+
+    /** The commented object, for permission checks. */
+    public function getTarget(): Message|Project|StoredFile|Contact|WikiPage
+    {
+        return $this->message ?? $this->project ?? $this->file ?? $this->contact ?? $this->wikiPage ?? throw new \LogicException('Comment without target');
     }
 
     public function getAuthor(): ?User

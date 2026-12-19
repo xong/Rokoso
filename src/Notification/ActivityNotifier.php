@@ -15,6 +15,8 @@ use App\Entity\Message;
 use App\Entity\Project;
 use App\Entity\StoredFile;
 use App\Entity\User;
+use App\Entity\WikiPage;
+use App\Entity\WikiRevision;
 use App\Enum\NotificationType;
 use App\Enum\PushCategory;
 use App\Mail\ParticipantResolver;
@@ -26,6 +28,7 @@ use App\Security\Voter\ForumVoter;
 use App\Security\Voter\MeetingVoter;
 use App\Security\Voter\MessageVoter;
 use App\Security\Voter\ProjectVoter;
+use App\Security\Voter\WikiVoter;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -79,6 +82,13 @@ final readonly class ActivityNotifier
                 [ContactVoter::EDIT, $target],
                 $target->getOrganization()?->getMembers() ?? [],
                 $this->authors($this->comments->forTarget($target)),
+            ],
+            $target instanceof WikiPage => [
+                $this->urls->generate('wiki_show', ['id' => $target->getId()]).'#comments',
+                $target->getTitle(),
+                [WikiVoter::EDIT, $target],
+                $target->getOrganization()->getMembers(),
+                [...array_map(static fn (WikiRevision $r): ?User => $r->getAuthor(), $target->getRevisions()->toArray()), ...$this->authors($this->comments->forTarget($target))],
             ],
         };
 

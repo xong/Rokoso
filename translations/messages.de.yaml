@@ -612,6 +612,42 @@ wiki:
     restore: Diese Version wiederherstellen
     restore_confirm: Diese Version als aktuellen Stand übernehmen? Der bisherige Stand bleibt als Version erhalten.
     restored: Version wiederhergestellt.
+    statement:
+        new: Neue Stellungnahme
+        field: Gemeinsame Stellungnahme
+        field_help: Alle Mitglieder kommentieren einzelne Absätze; am Ende stellt ihr den Text zur Abstimmung (Umlaufbeschluss).
+        open: 'Stellungnahme „%title%“'
+        paragraphs: Absätze der Stellungnahme
+        paragraph: 'Absatz %n%'
+        paragraph_comments: 'Kommentare zu Absatz %n%'
+        comment_paragraph: 'Absatz %n% kommentieren'
+        general_comments: Kommentare
+        comment_on: Kommentar zu
+        whole_text: Ganzer Text
+        comment_placeholder: Vorschlag, Frage oder Einwand – @Name erwähnt jemanden.
+        quote_changed: 'Zu einem inzwischen geänderten Absatz: „%quote%“'
+        to_poll: Zur Abstimmung
+        vote_title: Zur Abstimmung stellen
+        vote_help: Der aktuelle Text wird als Umlaufbeschluss abgestimmt (Ja/Nein/Enthaltung). Während der Abstimmung lässt er sich nicht ändern; der Beschluss enthält genau diesen Text.
+        deadline: Abstimmen bis
+        vote_submit: Abstimmung starten
+        vote_confirm: Text jetzt zur Abstimmung stellen? Bis zum Ende der Abstimmung lässt er sich nicht mehr ändern.
+        vote_started: Die Abstimmung läuft – alle Mitglieder wurden benachrichtigt.
+        deadline_invalid: Bitte ein Datum zwischen heute und in 90 Tagen wählen.
+        locked: Die Stellungnahme wird gerade abgestimmt und lässt sich bis zum Ende nicht ändern.
+        poll_title: 'Stellungnahme: %title%'
+        status:
+            draft: Entwurf – alle schreiben mit
+            voting: Abstimmung läuft
+            counting: Abstimmung beendet
+            adopted: Beschlossen
+            rejected: Abgelehnt
+        status_help:
+            draft: Kommentiert einzelne Absätze über „Absatz kommentieren“. Wer die Seite bearbeitet, arbeitet die Vorschläge ein. Ist der Text fertig, stellt ihn zur Abstimmung.
+            voting: 'Abgestimmt wird bis %date%. Bis dahin ist der Text gesperrt.'
+            counting: Die Frist ist abgelaufen. Wer die Abstimmung verwaltet, schließt sie ab – dann steht das Ergebnis im Beschlussregister.
+            adopted: Der Text ist als Umlaufbeschluss angenommen und steht im Beschlussregister.
+            rejected: Der Text wurde abgelehnt. Ihr könnt ihn überarbeiten und erneut zur Abstimmung stellen.
 
 org_mail:
     via: 'Gäste ohne Konto bekommen die Einladung als E-Mail von %account% – sie liegt danach unter „Gesendet“.'

@@ -10,6 +10,7 @@ use App\Entity\Meeting;
 use App\Entity\Poll;
 use App\Entity\PollAnswer;
 use App\Entity\User;
+use App\Entity\WikiPage;
 use App\Enum\Feature;
 use App\Enum\PollKind;
 use App\Form\PollFormType;
@@ -133,6 +134,7 @@ final class PollController extends AbstractController
             'can_vote' => $this->isGranted(PollVoter::VOTE, $poll),
             'can_manage' => $canManage,
             'show_results' => $poll->isEnded() || (!$poll->isSecret() && ($canManage || $poll->hasVoted($user))),
+            'statement' => $this->em->getRepository(WikiPage::class)->findOneBy(['statementPoll' => $poll]),
         ] + $this->listContext($request, $user, $poll));
     }
 
