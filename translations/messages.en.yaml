@@ -106,6 +106,7 @@ community:
         name_help: Shown next to your username. Leave empty if you only want to appear with your username.
         notify: Notify me by email about replies and mentions
         notify_help: You can turn this off at any time in your settings or via the link in every email.
+        project_help: 'Only in internal categories (for members of the organization only): the topic then appears on the project page.'
         title: Title
         username: Username
         username_help: '3–20 characters: lowercase letters, digits, dot, hyphen and underscore. It is visible to everyone and cannot be changed later.'
@@ -251,6 +252,8 @@ community:
     home_intro: 'In the forum of %name% you can ask questions and talk with others.'
     home_open: Go to the forum
     home_replies: '{0}No replies|{1}One reply|]1,Inf[%count% replies'
+    internal:
+        label: For members of the organization
     join:
         button: Join in
         closed: New sign-ups are not possible at the moment.

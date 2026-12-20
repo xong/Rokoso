@@ -44,10 +44,11 @@
 
         {% if poll.description %}<div class="markdown">{{ poll.description|markdown }}</div>{% endif %}
 
-        {% if poll.topic or poll.meeting or poll.project or poll.resolution or poll.calendarItem or statement %}
+        {% if poll.topic or poll.communityTopic or poll.meeting or poll.project or poll.resolution or poll.calendarItem or statement %}
             <ul role="list" class="space-y-1 text-sm">
                 {% if statement and is_granted('WIKI_EDIT', statement) %}<li class="flex items-center gap-2">{{ ux_icon('lucide:file-pen-line', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ path('wiki_show', {id: statement.id}) }}">{{ 'wiki.statement.open'|trans({'%title%': statement.title}) }}</a></li>{% endif %}
-                {% if poll.topic %}<li class="flex items-center gap-2">{{ ux_icon('lucide:messages-square', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ path('forum_topic_show', {id: poll.topic.id}) }}">{{ poll.topic.title }}</a></li>{% endif %}
+                {% if poll.communityTopic %}<li class="flex items-center gap-2">{{ ux_icon('lucide:messages-square', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ community_topic_url(poll.communityTopic) }}">{{ poll.communityTopic.title }}</a></li>{% endif %}
+                {% if poll.topic and not poll.communityTopic %}<li class="flex items-center gap-2">{{ ux_icon('lucide:messages-square', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ path('forum_topic_show', {id: poll.topic.id}) }}">{{ poll.topic.title }}</a></li>{% endif %}
                 {% if poll.meeting %}<li class="flex items-center gap-2">{{ ux_icon('lucide:presentation', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ path('meeting_show', {id: poll.meeting.id, _fragment: poll.agendaItem ? 'agenda-' ~ poll.agendaItem.id : null}) }}">{{ poll.meeting.title }}{% if poll.agendaItem %} – {{ poll.agendaItem.title }}{% endif %}</a></li>{% endif %}
                 {% if poll.project %}<li class="flex items-center gap-2">{{ ux_icon('lucide:folder-kanban', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ path('project_show', {id: poll.project.id}) }}">{{ poll.project.name }}</a></li>{% endif %}
                 {% if poll.resolution %}<li class="flex items-center gap-2">{{ ux_icon('lucide:gavel', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ path('resolution_show', {id: poll.resolution.id}) }}">{{ 'resolution.single'|trans }} {{ poll.resolution.number }}</a></li>{% endif %}

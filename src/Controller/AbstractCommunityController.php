@@ -18,6 +18,8 @@ use App\Repository\CommunityNotificationRepository;
 use App\Repository\CommunityPostRepository;
 use App\Repository\CommunityTopicRepository;
 use App\Repository\OrganizationRepository;
+use App\Repository\PollRepository;
+use App\Repository\ProjectRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
@@ -45,6 +47,8 @@ abstract class AbstractCommunityController extends AbstractController
         protected readonly CommunityForums $forums,
         protected readonly OrganizationRepository $organizations,
         protected readonly CommunityConversationRepository $conversations,
+        protected readonly PollRepository $polls,
+        protected readonly ProjectRepository $projects,
     ) {
     }
 

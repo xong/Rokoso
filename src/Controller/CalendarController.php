@@ -9,6 +9,7 @@ use App\Calendar\CalendarService;
 use App\Calendar\Occurrence;
 use App\Entity\AgendaItem;
 use App\Entity\CalendarItem;
+use App\Entity\CommunityTopic;
 use App\Entity\Resolution;
 use App\Entity\User;
 use App\Enum\CalendarItemType;
@@ -23,6 +24,7 @@ use App\Repository\MessageRepository;
 use App\Repository\OrganizationRepository;
 use App\Repository\ProjectRepository;
 use App\Security\Voter\CalendarItemVoter;
+use App\Security\Voter\CommunityTopicVoter;
 use App\Security\Voter\ForumVoter;
 use App\Security\Voter\MeetingVoter;
 use App\Security\Voter\MessageVoter;
@@ -108,6 +110,13 @@ final class CalendarController extends AbstractController
             $item->setType(CalendarItemType::Task)->setStartsAt($date?->setTime(9, 0))->setTitle($topic->getTitle())
                 ->setSourceTopic($topic)->setOrganization($topic->getOrganization());
             $project ??= $topic->getProject();
+        }
+        $communityTopic = $this->em->find(CommunityTopic::class, $request->query->getInt('community_topic'));
+        if (null !== $communityTopic && $this->isGranted(CommunityTopicVoter::INTERNAL, $communityTopic)) {
+            $source = $communityTopic->getTitle();
+            $item->setType(CalendarItemType::Task)->setStartsAt($date?->setTime(9, 0))->setTitle(mb_substr($communityTopic->getTitle(), 0, 200))
+                ->setSourceCommunityTopic($communityTopic)->setOrganization($communityTopic->getOrganization());
+            $project ??= $communityTopic->getProject();
         }
         // Task from the minutes of an agenda item
         $agendaItem = $this->em->find(AgendaItem::class, $request->query->getInt('agenda'));

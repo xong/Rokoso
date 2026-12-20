@@ -75,6 +75,11 @@ class CalendarItem implements AgentAware
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?ForumTopic $sourceTopic = null;
 
+    /** Task from an internal topic of the forum */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?CommunityTopic $sourceCommunityTopic = null;
+
     /** Task from the minutes of an agenda item */
     #[ORM\ManyToOne(inversedBy: 'tasks')]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
@@ -397,6 +402,18 @@ class CalendarItem implements AgentAware
     public function setMeeting(?Meeting $meeting): static
     {
         $this->meeting = $meeting;
+
+        return $this;
+    }
+
+    public function getSourceCommunityTopic(): ?CommunityTopic
+    {
+        return $this->sourceCommunityTopic;
+    }
+
+    public function setSourceCommunityTopic(?CommunityTopic $sourceCommunityTopic): static
+    {
+        $this->sourceCommunityTopic = $sourceCommunityTopic;
 
         return $this;
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\CommunityAccess;
 use App\Repository\CommunityTopicRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -74,6 +75,11 @@ class CommunityTopic
     #[ORM\Column(nullable: true, unique: true)]
     private ?int $legacyTopicId = null;
 
+    /** Project of the organization (only in internal categories, like topics of the former internal forum) */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?Project $project = null;
+
     public function __construct(
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
@@ -95,6 +101,24 @@ class CommunityTopic
     public function getCategory(): CommunityCategory
     {
         return $this->category;
+    }
+
+    public function getProject(): ?Project
+    {
+        return $this->project;
+    }
+
+    public function setProject(?Project $project): static
+    {
+        $this->project = $project;
+
+        return $this;
+    }
+
+    /** Internal topic: only full members of the organization read it, so it may hold polls, tasks and a project. */
+    public function isInternal(): bool
+    {
+        return CommunityAccess::Organization === $this->category->getAccess();
     }
 
     public function getLegacyTopicId(): ?int

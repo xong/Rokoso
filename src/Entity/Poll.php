@@ -81,6 +81,11 @@ class Poll
     #[ORM\JoinColumn(onDelete: 'CASCADE')]
     private ?ForumTopic $topic = null;
 
+    /** Internal topic of the forum (also the one a topic of the former internal forum was taken over to) */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?CommunityTopic $communityTopic = null;
+
     /** Result of a circular resolution */
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
@@ -350,6 +355,18 @@ class Poll
     public function setTopic(?ForumTopic $topic): static
     {
         $this->topic = $topic;
+
+        return $this;
+    }
+
+    public function getCommunityTopic(): ?CommunityTopic
+    {
+        return $this->communityTopic;
+    }
+
+    public function setCommunityTopic(?CommunityTopic $communityTopic): static
+    {
+        $this->communityTopic = $communityTopic;
 
         return $this;
     }

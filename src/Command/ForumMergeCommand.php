@@ -26,13 +26,19 @@ final readonly class ForumMergeCommand
     ) {
     }
 
-    public function __invoke(SymfonyStyle $io, #[Argument('ID der Organisation')] int $organization, #[Option('Nur zählen, nichts speichern')] bool $dryRun = false): int
+    public function __invoke(SymfonyStyle $io, #[Argument('ID der Organisation')] int $organization, #[Option('Nur zählen, nichts speichern')] bool $dryRun = false,
+        #[Option('Bei schon übernommenen Foren: Abstimmungen, Aufgaben, Projekte, Beobachten und Gemerktes nachziehen')] bool $relink = false): int
     {
         $org = $this->em->find(Organization::class, $organization);
         if (null === $org) {
             $io->error('Organisation nicht gefunden.');
 
             return 1;
+        }
+        if ($relink) {
+            $io->success(\sprintf('%d Verknüpfung(en) übertragen.', $this->merger->relink($org)));
+
+            return 0;
         }
         if (null !== $blocker = $this->merger->blocker($org)) {
             $io->error($this->translator->trans($blocker));
