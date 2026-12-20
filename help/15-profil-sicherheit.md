@@ -15,6 +15,7 @@ Unter **Mein Profil** unten in der Navigation verwaltest du dein Konto.
 ## Sicherheit
 
 - **Zwei-Faktor-Anmeldung** – zusätzlich zum Passwort ein Code aus einer Authenticator-App. Bewahre die **Ersatzcodes** gut auf. Jeder funktioniert einmal, falls das Handy fehlt. Verlangt eine deiner Organisationen die Zwei-Faktor-Anmeldung, führt Rokoso dich zur Einrichtung, und du kannst sie dann nicht ausschalten.
+- **Passkeys** – Anmelden ohne Passwort mit Fingerabdruck, Gesichtserkennung oder der PIN deines Geräts. Lege unter *Sicherheit* für jedes Gerät einen Passkey an (oder nutze einen, den dein Passwortmanager auf alle Geräte überträgt) und tippe auf der Anmeldeseite auf **Mit Passkey anmelden**. Ein Passkey zählt als zwei Faktoren, der Code der Zwei-Faktor-Anmeldung entfällt dann. Dein Passwort bleibt gültig; eine Zwei-Faktor-Pflicht deiner Organisation erfüllst du weiterhin mit der Authenticator-App. Verlorenes Gerät? Entferne seinen Passkey in der Liste.
 - **Überall abmelden** – meldet alle Geräte ab, z. B. nach dem Verlust eines Handys.
 - **Sicherheitsprotokoll** – zeigt Anmeldungen und Änderungen an deinem Konto.
 

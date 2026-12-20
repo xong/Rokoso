@@ -988,6 +988,8 @@ resolution:
     progress:
         title: التنفيذ
 security:
+    passkey_login: 'تسجيل الدخول بمفتاح المرور'
+    passkey_browser_failed: 'لم ينجح تسجيل الدخول بمفتاح المرور أو تم إلغاؤه. حاول مرة أخرى أو سجّل الدخول بكلمة المرور.'
     back_to_login: العودة إلى تسجيل الدخول
     forgot: نسيت كلمة المرور؟
     login: تسجيل الدخول

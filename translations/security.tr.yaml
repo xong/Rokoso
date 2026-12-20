@@ -1,4 +1,5 @@
 # Türkische Anmelde-Fehlermeldungen (siehe messages.tr.yaml).
 security:
+    passkey_failed: 'Bu geçiş anahtarı burada bilinmiyor veya doğrulanamadı. Şifrenizle giriş yapın ve geçiş anahtarını profilinizde yeniden kurun.'
     not_verified: 'Lütfen önce size gönderdiğimiz bağlantıyla e-posta adresinizi onaylayın.'
     blocked: 'Bu hesap engellenmiş veya silinmiş.'

@@ -1,3 +1,4 @@
 security:
+    passkey_failed: 'This passkey is not known here or could not be verified. Sign in with your password and set up the passkey again in your profile.'
     not_verified: Please confirm your email address first using the link we sent you.
     blocked: This account is blocked or deleted.

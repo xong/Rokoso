@@ -988,6 +988,8 @@ resolution:
     progress:
         title: Realizacja
 security:
+    passkey_login: 'Zaloguj się kluczem dostępu'
+    passkey_browser_failed: 'Logowanie kluczem dostępu nie powiodło się lub zostało przerwane. Spróbuj ponownie albo zaloguj się hasłem.'
     back_to_login: Wróć do logowania
     forgot: Nie pamiętasz hasła?
     login: Zaloguj się

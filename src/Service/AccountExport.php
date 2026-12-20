@@ -21,6 +21,7 @@ use App\Entity\MeetingResponse;
 use App\Entity\Membership;
 use App\Entity\Message;
 use App\Entity\Notification;
+use App\Entity\Passkey;
 use App\Entity\PollBallot;
 use App\Entity\SecurityEvent;
 use App\Entity\User;
@@ -159,6 +160,11 @@ final readonly class AccountExport
                 'created_at' => self::date($t->getCreatedAt()),
                 'last_used_at' => null === $t->getLastUsedAt() ? null : self::date($t->getLastUsedAt()),
             ], $this->find(AgentToken::class, 'user', $user)),
+            'passkeys' => array_map(static fn (Passkey $p): array => [
+                'name' => $p->getName(),
+                'created_at' => self::date($p->getCreatedAt()),
+                'last_used_at' => null === $p->getLastUsedAt() ? null : self::date($p->getLastUsedAt()),
+            ], $this->find(Passkey::class, 'user', $user)),
         ];
     }
 

@@ -49,6 +49,7 @@
                 <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
                 <button type="submit" class="btn-secondary w-full">{{ 'security.login'|trans }}</button>
             </form>
+            {{ include('_partials/passkey_login.html.twig', {target: target, failure: path('community_login', {slug: settings.slug, next: target})}) }}
         </section>
     </div>
 {% endblock %}

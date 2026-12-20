@@ -47,6 +47,45 @@
             {% endif %}
         </section>
 
+        <section aria-labelledby="passkeys-heading" class="space-y-3">
+            <h2 id="passkeys-heading" class="text-base font-semibold">{{ 'passkey.title'|trans }}</h2>
+            <p class="text-slate-600">{{ 'passkey.intro'|trans }}</p>
+            {% if passkeys is not empty %}
+                <ul role="list" class="divide-y divide-slate-100 rounded-md border border-slate-200" data-test="passkeys">
+                    {% for passkey in passkeys %}
+                        <li class="flex items-center gap-3 px-3 py-2">
+                            {{ ux_icon('lucide:key-round', {class: 'size-4 shrink-0 text-slate-400', 'aria-hidden': 'true'}) }}
+                            <div class="min-w-0 grow">
+                                <p class="truncate font-medium">{{ passkey.name }}</p>
+                                <p class="text-xs text-slate-500">
+                                    {{ 'passkey.created'|trans({'%date%': passkey.createdAt|date('d.m.Y')}) }}
+                                    · {{ passkey.lastUsedAt ? 'passkey.last_used'|trans({'%date%': passkey.lastUsedAt|short_date}) : 'passkey.never_used'|trans }}
+                                </p>
+                            </div>
+                            {{ ui.post_button(path('profile_passkey_delete', {id: passkey.id}), 'passkey-delete', 'passkey.remove',
+                                {class: 'btn-ghost', icon: 'lucide:trash-2', icon_only: true, confirm: 'passkey.remove_confirm'}) }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <form method="post" action="{{ path('profile_passkey_add') }}" class="flex flex-wrap items-end gap-2" hidden
+                  data-controller="passkey" data-passkey-mode-value="create" data-passkey-options-url-value="{{ path('profile_passkey_options') }}"
+                  data-action="submit->passkey#submit" data-backup="off">
+                <div class="grow">
+                    <label for="passkey-name" class="label">{{ 'passkey.name'|trans }}</label>
+                    <input type="text" id="passkey-name" name="name" maxlength="100" class="input" placeholder="{{ 'passkey.name_placeholder'|trans }}">
+                </div>
+                <input type="hidden" name="credential" data-passkey-target="credential">
+                <input type="hidden" name="_token" value="{{ csrf_token('passkey-add') }}">
+                <button type="submit" class="btn-primary">
+                    {{ ux_icon('lucide:key-round', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                    {{ 'passkey.add'|trans }}
+                </button>
+                <p class="w-full text-sm text-red-700" role="alert" hidden data-passkey-target="error">{{ 'passkey.browser_failed'|trans }}</p>
+            </form>
+            <noscript><p class="text-sm text-slate-500">{{ 'passkey.no_support'|trans }}</p></noscript>
+        </section>
+
         <section aria-labelledby="sessions-heading" class="space-y-3">
             <h2 id="sessions-heading" class="text-base font-semibold">{{ 'security_log.sessions'|trans }}</h2>
             <p class="text-slate-600">{{ 'security_log.sessions_intro'|trans }}</p>

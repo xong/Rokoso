@@ -1,4 +1,5 @@
 # Polnische Anmelde-Fehlermeldungen (siehe messages.pl.yaml).
 security:
+    passkey_failed: 'Ten klucz dostępu nie jest tutaj znany lub nie dało się go sprawdzić. Zaloguj się hasłem i skonfiguruj klucz dostępu ponownie w profilu.'
     not_verified: 'Najpierw potwierdź swój adres e-mail linkiem, który ci wysłaliśmy.'
     blocked: 'To konto jest zablokowane lub usunięte.'

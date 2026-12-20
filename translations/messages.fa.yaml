@@ -988,6 +988,8 @@ resolution:
     progress:
         title: اجرا
 security:
+    passkey_login: 'ورود با کلید عبور'
+    passkey_browser_failed: 'ورود با کلید عبور انجام نشد یا لغو شد. دوباره تلاش کنید یا با گذرواژه وارد شوید.'
     back_to_login: بازگشت به ورود
     forgot: گذرواژه را فراموش کرده‌اید؟
     login: ورود

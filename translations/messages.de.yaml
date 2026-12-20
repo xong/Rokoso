@@ -69,6 +69,23 @@ compose_menu:
     poll: Abstimmung
     survey: Umfrage
 
+passkey:
+    title: Passkeys
+    intro: 'Mit einem Passkey meldest du dich ohne Passwort an – mit Fingerabdruck, Gesichtserkennung oder der PIN deines Geräts. Passkeys lassen sich nicht erraten oder abfangen und ersetzen beim Anmelden auch den Code der Zwei-Faktor-Anmeldung. Dein Passwort bleibt daneben gültig.'
+    name: Name
+    name_placeholder: 'z. B. Handy oder Laptop'
+    add: Passkey hinzufügen
+    added: Passkey hinzugefügt. Du kannst dich ab jetzt auf der Anmeldeseite mit „Mit Passkey anmelden“ anmelden.
+    add_failed: Der Passkey konnte nicht gespeichert werden. Bitte versuche es noch einmal.
+    browser_failed: Der Passkey wurde nicht angelegt – abgebrochen, schon vorhanden oder vom Gerät nicht unterstützt.
+    no_support: Für Passkeys braucht es JavaScript und einen aktuellen Browser.
+    created: 'Angelegt am %date%'
+    last_used: 'zuletzt benutzt %date%'
+    never_used: noch nicht benutzt
+    remove: Passkey entfernen
+    remove_confirm: Diesen Passkey entfernen? Mit ihm kannst du dich danach nicht mehr anmelden.
+    removed: Passkey entfernt
+
 two_factor:
     title: Zwei-Faktor-Anmeldung
     required: 'Diese Organisation verlangt die Zwei-Faktor-Anmeldung: %organizations%. Richte sie ein, um weiterzuarbeiten – es dauert zwei Minuten.'
@@ -112,6 +129,8 @@ security_log:
         two_factor_enabled: Zwei-Faktor-Anmeldung eingeschaltet
         two_factor_disabled: Zwei-Faktor-Anmeldung ausgeschaltet
         two_factor_policy: Zwei-Faktor-Pflicht der Organisation geändert
+        passkey_added: Passkey hinzugefügt
+        passkey_removed: Passkey entfernt
         backup_codes_renewed: Neue Ersatzcodes erzeugt
         logout_everywhere: Überall abgemeldet
         password_changed: Passwort geändert
@@ -317,6 +336,8 @@ user:
         dark: Dunkel
 
 security:
+    passkey_login: 'Mit Passkey anmelden'
+    passkey_browser_failed: 'Die Anmeldung mit Passkey hat nicht geklappt oder wurde abgebrochen. Versuche es noch einmal oder melde dich mit Passwort an.'
     login: Anmelden
     forgot: Passwort vergessen?
     remember_me: Angemeldet bleiben
