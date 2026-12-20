@@ -168,6 +168,80 @@ final class PollTest extends AppTestCase
         $this->client->request('GET', '/polls/'.$poll->getId());
         self::assertSelectorTextContains('#election-result', 'Gewählt: Nora Neu');
         self::assertSelectorTextContains('#election-result', 'Stimmengleichheit');
+        self::assertSame(['Paul Stell', 'Rita Rot'], array_map(static fn ($o) => $o->getLabel(), $poll->getTied()));
+        self::assertSame(1, $poll->getOpenSeats());
+
+        // run-off among the tied candidates for the open seat
+        $this->client->submit($this->client->getCrawler()->selectButton('Stichwahl starten')->form());
+        $runoff = $this->reload($poll)->getRunoff();
+        self::assertNotNull($runoff);
+        self::assertResponseRedirects('/polls/'.$runoff->getId());
+        self::assertSame('Stichwahl: Delegierte Landeselternrat', $runoff->getTitle());
+        self::assertSame(1, $runoff->getSeats());
+        self::assertTrue($runoff->isSecret());
+        [$runoffPaul, $runoffRita] = $runoff->getOptions();
+        self::assertSame(['Paul Stell', 'Rita Rot', 'Enthaltung'], array_map(static fn ($o) => $o->getLabel(), $runoff->getOptions()));
+
+        $this->login($this->member);
+        $this->vote($runoff, ['choice' => [(string) $runoffRita->getId()]]);
+        $this->login($this->admin);
+        $this->vote($runoff, ['choice' => [(string) $runoffRita->getId()]]);
+        $this->close($runoff);
+
+        $poll = $this->reload($poll);
+        self::assertSame(['Nora Neu', 'Rita Rot'], array_map(static fn ($o) => $o->getLabel(), $poll->getElected()));
+        self::assertFalse($poll->hasTieForLastSeat());
+        $this->client->request('GET', '/polls/'.$poll->getId());
+        self::assertSelectorTextContains('#election-result', 'Gewählt (2): Nora Neu, Rita Rot');
+        self::assertSelectorTextContains('#election-result', 'Entschieden durch die Stichwahl');
+
+        // protocol with eligible, ballots and abstentions
+        $this->client->request('GET', '/polls/'.$poll->getId().'/protocol');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Wahlprotokoll: Delegierte Landeselternrat');
+        self::assertSelectorTextContains('dl', 'Abgegebene Stimmen');
+        self::assertSelectorTextContains('dl', '3 (100 %)');
+        self::assertSelectorTextContains('main', 'Entschieden durch die Stichwahl');
+    }
+
+    public function testLotDecidesTieAndElectedGetTheirFunction(): void
+    {
+        $poll = $this->poll(new Poll($this->org, $this->admin)->setKind(PollKind::Election)->setSecret(true)->setTitle('Vorsitz'), ['Anna Schulz', 'Eva Owner']);
+        [$anna, $eva] = $poll->getOptions();
+
+        $this->login($this->member);
+        $this->vote($poll, ['choice' => [(string) $anna->getId()]]);
+        $this->login($this->admin);
+        $this->vote($poll, ['choice' => [(string) $eva->getId()]]);
+        $this->close($poll);
+
+        $crawler = $this->client->request('GET', '/polls/'.$poll->getId());
+        $this->client->submit($crawler->selectButton('Los entscheiden lassen')->form());
+        $poll = $this->reload($poll);
+        self::assertNotNull($poll->getLotDrawnAt());
+        self::assertSame('Eva Owner', $poll->getLotDrawnBy()?->getName());
+        self::assertCount(1, $poll->getElected());
+        $winner = $poll->getElected()[0]->getLabel();
+        self::assertContains($winner, ['Anna Schulz', 'Eva Owner']);
+        self::assertFalse($poll->hasTieForLastSeat());
+
+        // no second draw, no reopening after the lot
+        $crawler = $this->client->request('GET', '/polls/'.$poll->getId());
+        self::assertSelectorTextContains('#election-result', 'Durch Los entschieden: '.$winner);
+        self::assertCount(0, $crawler->selectButton('Los entscheiden lassen'));
+
+        // the elected candidate gets the function in the membership (member preselected by name)
+        $form = $crawler->selectButton('Funktionen eintragen')->form();
+        $form['position['.$poll->getElected()[0]->getId().']'] = 'Vorsitzende';
+        $this->client->submit($form);
+        self::assertResponseRedirects();
+        $this->em()->clear();
+        $org = $this->em()->find(Organization::class, $this->org->getId());
+        self::assertNotNull($org);
+        $winnerUser = 'Anna Schulz' === $winner ? $this->member : $this->admin;
+        $loserUser = 'Anna Schulz' === $winner ? $this->admin : $this->member;
+        self::assertSame('Vorsitzende', $org->getMembership($this->em()->find(User::class, $winnerUser->getId()) ?? $winnerUser)?->getPosition());
+        self::assertNull($org->getMembership($this->em()->find(User::class, $loserUser->getId()) ?? $loserUser)?->getPosition());
     }
 
     public function testRankingCountsPoints(): void

@@ -1,0 +1,92 @@
+{# Protokoll einer beendeten Abstimmung bzw. Wahl zum Ausdrucken (Satzung Halle § 6: Berechtigte, Anwesende, Stimmen, Enthaltungen) #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ 'poll.protocol.title'|trans }}: {{ poll.title }} · {{ 'app.name'|trans }}</title>
+    <style>
+        body { font: 11pt/1.45 system-ui, sans-serif; color: #111; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+        h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+        h2 { font-size: 1.15rem; margin: 1.5rem 0 .5rem; border-bottom: 1px solid #ccc; padding-bottom: .2rem; }
+        dl { display: grid; grid-template-columns: 14rem 1fr; gap: .2rem .75rem; margin: 1rem 0; }
+        dt { color: #555; }
+        dd { margin: 0; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: .3rem .4rem; border-bottom: 1px solid #ddd; }
+        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+        .muted { color: #555; font-size: .9em; }
+        .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+        .signatures div { border-top: 1px solid #111; padding-top: .25rem; font-size: .9em; }
+        .no-print { margin-bottom: 1rem; }
+        @media print { .no-print { display: none; } body { margin: 0; } a { color: inherit; text-decoration: none; } }
+    </style>
+</head>
+<body>
+    <p class="no-print"><a href="{{ path('poll_show', {id: poll.id}) }}">{{ 'nav.back'|trans }}</a> · {{ 'poll.protocol.print_hint'|trans }}</p>
+    <main>
+        {% set election = poll.kind.value == 'election' %}
+        {% set ballots = poll.ballots|length %}
+        <h1>{{ (election ? 'poll.protocol.title_election' : 'poll.protocol.title')|trans }}: {{ poll.title }}</h1>
+        <p class="muted">{{ poll.organization.name }} · {{ poll.kind.label|trans }}{% if poll.runoffOf %} · {{ 'poll.election.runoff_of'|trans }} „{{ poll.runoffOf.title }}“{% endif %}</p>
+
+        <dl>
+            {% if poll.meeting %}
+                <dt>{{ 'poll.protocol.meeting'|trans }}</dt>
+                <dd>{{ poll.meeting.title }}, {{ poll.meeting.startsAt|date('d.m.Y H:i') }}{% if poll.agendaItem %} – {{ 'poll.protocol.agenda'|trans }} {{ poll.agendaItem.title }}{% endif %}</dd>
+            {% endif %}
+            <dt>{{ 'poll.protocol.lead'|trans }}</dt><dd>{{ poll.createdBy.name }}</dd>
+            <dt>{{ 'poll.protocol.period'|trans }}</dt>
+            <dd>{{ poll.createdAt|date('d.m.Y H:i') }} – {{ (poll.closedAt ?? poll.deadline)|date('d.m.Y H:i') }}</dd>
+            <dt>{{ 'poll.protocol.mode'|trans }}</dt>
+            <dd>{{ (poll.secret ? 'poll.protocol.secret' : 'poll.protocol.open')|trans }}{% if election %}, {{ 'poll.protocol.seats'|trans({'%count%': poll.seats}) }}{% endif %}</dd>
+            <dt>{{ (poll.votingOnly ? 'poll.protocol.eligible_voting' : 'poll.protocol.eligible')|trans }}</dt><dd>{{ poll.eligibleCount }}</dd>
+            {% if poll.meeting %}
+                {% set quorum = poll.meeting.quorum %}
+                <dt>{{ 'poll.protocol.present'|trans }}</dt>
+                <dd>{{ 'poll.protocol.present_value'|trans({'%present%': quorum.present, '%voting%': quorum.voting}) }}</dd>
+            {% endif %}
+            <dt>{{ 'poll.protocol.ballots'|trans }}</dt>
+            <dd>{{ ballots }}{% if poll.eligibleCount > 0 %} ({{ (ballots * 100 / poll.eligibleCount)|round }} %){% endif %}</dd>
+            {% set abstention = election ? poll.abstentionOption : (poll.kind.value == 'decision' ? poll.options|last : null) %}
+            {% if abstention %}
+                <dt>{{ 'poll.protocol.abstentions'|trans }}</dt><dd>{{ abstention.score }}</dd>
+            {% endif %}
+            <dt>{{ 'poll.protocol.invalid'|trans }}</dt><dd>0 <span class="muted">({{ 'poll.protocol.invalid_help'|trans }})</span></dd>
+        </dl>
+
+        <h2>{{ 'poll.protocol.result'|trans }}</h2>
+        <table>
+            <thead><tr><th>{{ (election ? 'poll.protocol.candidate' : 'poll.protocol.option')|trans }}</th><th class="num">{{ (poll.kind.value == 'ranking' ? 'poll.protocol.points' : 'poll.protocol.votes')|trans }}</th></tr></thead>
+            <tbody>
+                {% for option in (election or poll.kind.value == 'ranking' ? poll.ranked : poll.options) %}
+                    {% if not option.abstention %}
+                        <tr><td>{{ option.label }}{% if option in poll.elected %} – <strong>{{ 'poll.protocol.elected'|trans }}</strong>{% endif %}</td><td class="num">{{ option.score }}</td></tr>
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if election %}
+            <h2>{{ 'poll.protocol.outcome'|trans }}</h2>
+            {% set elected = poll.elected %}
+            <p>{% if elected is not empty %}{{ 'poll.election.elected'|trans({'%count%': elected|length, '%names%': elected|map(o => o.label)|join(', ')}) }}{% else %}{{ 'poll.election.nobody'|trans }}{% endif %}</p>
+            {% if poll.tied %}
+                <p>{{ 'poll.protocol.tie'|trans({'%names%': poll.tied|map(o => o.label)|join(', '), '%count%': poll.openSeats}) }}</p>
+                {% if poll.lotDrawnAt %}
+                    <p>{{ 'poll.election.lot_result'|trans({'%names%': poll.lotWinners|map(id => poll.option(id).label ?? '')|join(', '), '%date%': poll.lotDrawnAt|date('d.m.Y H:i'), '%name%': poll.lotDrawnBy.name ?? '–'}) }}</p>
+                {% elseif poll.runoff %}
+                    <p>{{ (poll.tieForLastSeat ? 'poll.election.runoff_running' : 'poll.election.runoff_decided')|trans }} „{{ poll.runoff.title }}“{% if poll.runoff.ended %}: {{ poll.runoff.elected|map(o => o.label ~ ' (' ~ o.score ~ ')')|join(', ') }}{% endif %}</p>
+                {% endif %}
+            {% endif %}
+            <p class="muted">{{ 'poll.protocol.acceptance'|trans }}</p>
+        {% endif %}
+
+        <div class="signatures">
+            <div>{{ 'poll.protocol.sign_lead'|trans }}</div>
+            <div>{{ 'poll.protocol.sign_minutes'|trans }}</div>
+        </div>
+        <p class="muted">{{ 'poll.protocol.generated'|trans({'%date%': 'now'|date('d.m.Y H:i')}) }}</p>
+    </main>
+</body>
+</html>

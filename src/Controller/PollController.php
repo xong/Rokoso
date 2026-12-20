@@ -227,7 +227,8 @@ final class PollController extends AbstractController
     #[IsCsrfTokenValid('poll-reopen')]
     public function reopen(Poll $poll): Response
     {
-        if (null === $poll->getResolution() && null === $poll->getCalendarItem()) {
+        // a lot or a run-off builds on the result: no reopening afterwards
+        if (null === $poll->getResolution() && null === $poll->getCalendarItem() && null === $poll->getLotDrawnAt() && null === $poll->getRunoff()) {
             $poll->reopen();
             if (null !== $poll->getDeadline() && $poll->getDeadline() <= new \DateTimeImmutable()) {
                 $poll->setDeadline(null);
@@ -235,6 +236,84 @@ final class PollController extends AbstractController
             $this->em->flush();
             $this->addFlash('success', 'poll.reopened_flash');
         }
+
+        return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
+    }
+
+    /** Elections: a run-off among the candidates tied for the last seat. */
+    #[Route('/{id<\d+>}/runoff', name: 'poll_runoff', methods: ['POST'])]
+    #[IsGranted(PollVoter::MANAGE, 'poll')]
+    #[IsCsrfTokenValid('poll-tie')]
+    public function runoff(Poll $poll, #[CurrentUser] User $user): Response
+    {
+        if (!$poll->isEnded() || !$poll->hasTieForLastSeat() || null !== $poll->getRunoff()) {
+            return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
+        }
+        $runoff = $this->service->runoff($poll, $user);
+        $this->em->flush();
+        $this->addFlash('success', 'poll.election.runoff_flash');
+
+        return $this->redirectToRoute('poll_show', ['id' => $runoff->getId()]);
+    }
+
+    /** Elections: the lot decides the seats left open by a tie (when the rules allow it). */
+    #[Route('/{id<\d+>}/lot', name: 'poll_lot', methods: ['POST'])]
+    #[IsGranted(PollVoter::MANAGE, 'poll')]
+    #[IsCsrfTokenValid('poll-tie')]
+    public function lot(Poll $poll, #[CurrentUser] User $user): Response
+    {
+        if ($poll->isEnded() && $poll->hasTieForLastSeat() && null === $poll->getRunoff()) {
+            $this->service->drawLot($poll, $user);
+            $this->em->flush();
+            $this->addFlash('success', 'poll.election.lot_flash');
+        }
+
+        return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
+    }
+
+    /**
+     * Protocol of an ended poll for the files: eligible, present (in a meeting), votes cast, abstentions, result per
+     * option, tie-break (run-off or lot) – the details the statutes ask for (Satzung Halle § 6).
+     */
+    #[Route('/{id<\d+>}/protocol', name: 'poll_protocol', methods: ['GET'])]
+    #[IsGranted(PollVoter::VIEW, 'poll')]
+    public function protocol(Poll $poll): Response
+    {
+        if (!$poll->isEnded() || PollKind::Schedule === $poll->getKind()) {
+            return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
+        }
+
+        return $this->render('poll/protocol.html.twig', ['poll' => $poll]);
+    }
+
+    /**
+     * Elections: enter the result as function ("position") in the memberships of the elected – each elected candidate
+     * is matched to a member (preselected by name).
+     */
+    #[Route('/{id<\d+>}/positions', name: 'poll_positions', methods: ['POST'])]
+    #[IsGranted(PollVoter::MANAGE, 'poll')]
+    #[IsCsrfTokenValid('poll-positions')]
+    public function positions(Request $request, Poll $poll, #[CurrentUser] User $user): Response
+    {
+        $organization = $poll->getOrganization();
+        if (!$poll->isEnded() || !$organization->isAdmin($user)) {
+            throw $this->createAccessDeniedException();
+        }
+        $members = $request->getPayload()->all('member');
+        $positions = $request->getPayload()->all('position');
+        $count = 0;
+        foreach ($poll->getElected() as $option) {
+            $memberId = (int) ($members[(string) $option->getId()] ?? 0);
+            $position = mb_substr(trim((string) ($positions[(string) $option->getId()] ?? '')), 0, 80);
+            foreach ($organization->getMemberships() as $membership) {
+                if ($membership->getUser()->getId() === $memberId && '' !== $position) {
+                    $membership->setPosition($position);
+                    ++$count;
+                }
+            }
+        }
+        $this->em->flush();
+        $this->addFlash('success', $this->translator->trans('poll.election.positions_flash', ['%count%' => $count]));
 
         return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
     }

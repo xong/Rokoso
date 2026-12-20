@@ -2142,7 +2142,58 @@ poll:
         multiple_help: 'Kreuze bis zu %count% Personen an – oder nur „Enthaltung“.'
         elected: '{1}Gewählt: %names%|]1,Inf[Gewählt (%count%): %names%'
         tie: Für den letzten Platz gibt es Stimmengleichheit – eine Stichwahl oder das Los entscheidet.
+        tie_names: '{1}Stimmengleichheit um den letzten Platz zwischen %names% – ein Platz ist noch offen.|]1,Inf[Stimmengleichheit um die letzten Plätze zwischen %names% – %count% Plätze sind noch offen.'
+        tie_help: Was gilt, regelt eure Satzung bzw. Wahlordnung – meist erst eine Stichwahl, bei erneutem Gleichstand das Los.
+        runoff: Stichwahl starten
+        runoff_title: 'Stichwahl: %title%'
+        runoff_flash: Die Stichwahl läuft – alle Stimmberechtigten wurden benachrichtigt.
+        runoff_running: 'Die Stichwahl läuft:'
+        runoff_decided: 'Entschieden durch die Stichwahl:'
+        runoff_of: 'Stichwahl zur Wahl'
+        lot: Los entscheiden lassen
+        lot_confirm: Das Los zieht jetzt zufällig aus den Stimmengleichen. Das lässt sich nicht wiederholen. Fortfahren?
+        lot_flash: Das Los hat entschieden.
+        lot_result: 'Durch Los entschieden: %names% (gezogen am %date% von %name%).'
+        positions: Funktion bei den Gewählten eintragen
+        positions_help: Trägt das Ergebnis als Funktion in die Mitgliedschaft ein (sichtbar unter Verwaltung → Mitglieder). Gewählte ohne Konto bleiben leer.
+        positions_member: 'Mitglied für „%name%“'
+        positions_none: – kein Mitglied –
+        positions_function: Funktion
+        positions_save: Funktionen eintragen
+        positions_flash: '{0}Keine Funktion eingetragen.|{1}Funktion bei einem Mitglied eingetragen.|]1,Inf[Funktion bei %count% Mitgliedern eingetragen.'
         nobody: Niemand hat eine Stimme erhalten.
+    protocol:
+        title: Protokoll
+        title_election: Wahlprotokoll
+        print_hint: Zum Drucken oder als PDF speichern die Druckfunktion des Browsers nutzen (Strg+P).
+        meeting: Sitzung
+        agenda: TOP
+        lead: Leitung
+        period: Zeitraum der Stimmabgabe
+        mode: Verfahren
+        secret: geheim
+        open: offen
+        seats: '{1}ein Platz|]1,Inf[%count% Plätze'
+        eligible: Stimmberechtigte (alle Mitglieder)
+        eligible_voting: Stimmberechtigte (Mitglieder mit Stimmrecht)
+        present: Anwesend in der Sitzung
+        present_value: '%present% von %voting% Mitgliedern mit Stimmrecht'
+        ballots: Abgegebene Stimmen
+        abstentions: Enthaltungen
+        invalid: Ungültige Stimmen
+        invalid_help: online nicht möglich
+        result: Ergebnis
+        candidate: Kandidat:in
+        option: Möglichkeit
+        votes: Stimmen
+        points: Punkte
+        elected: gewählt
+        outcome: Wahlergebnis
+        tie: '{1}Stimmengleichheit um den letzten Platz zwischen %names%.|]1,Inf[Stimmengleichheit um die letzten %count% Plätze zwischen %names%.'
+        acceptance: 'Annahme der Wahl durch die Gewählten:'
+        sign_lead: Unterschrift Leitung
+        sign_minutes: Unterschrift Protokoll
+        generated: 'Erstellt mit Rokoso am %date%'
     ranking:
         your_order: Deine Reihenfolge
         help: Gib jeder Möglichkeit einen Platz – Platz 1 ist dir am wichtigsten. Jeder Platz nur einmal.
