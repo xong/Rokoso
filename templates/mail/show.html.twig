@@ -12,66 +12,71 @@
 
 {% block detail_actions %}
     {% block message_actions %}
-        {% if not message.trashed and not message.spam %}
-            <a href="{{ path(message.internal ? 'mail_message_new' : 'mail_compose', {reply: message.id}) }}" class="btn-icon xl:flex xl:w-auto xl:gap-1.5 xl:px-2.5 xl:text-sm" aria-label="{{ 'mail.reply'|trans }}" title="{{ 'mail.reply'|trans }}">{{ ux_icon('lucide:reply', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="hidden xl:inline" aria-hidden="true">{{ 'mail.reply'|trans }}</span></a>
-            {% if not message.internal %}
-                <a href="{{ path('mail_compose', {reply: message.id, all: 1}) }}" class="btn-icon" aria-label="{{ 'mail.reply_all'|trans }}" title="{{ 'mail.reply_all'|trans }}">{{ ux_icon('lucide:reply-all', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
-                <a href="{{ path('mail_compose', {forward: message.id}) }}" class="btn-icon" aria-label="{{ 'mail.forward'|trans }}" title="{{ 'mail.forward'|trans }}">{{ ux_icon('lucide:forward', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
-            {% endif %}
-        {% endif %}
-        {% if not message.trashed and not message.spam %}
+        {# Zwei Hauptaktionen mit Text, der Rest im „…“-Menü (Entscheidung 118) #}
+        {% set open_message = not message.trashed and not message.spam %}
+        {% if open_message %}
+            <a href="{{ path(message.internal ? 'mail_message_new' : 'mail_compose', {reply: message.id}) }}" class="btn-secondary max-sm:px-2.5">{{ ux_icon('lucide:reply', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'mail.reply'|trans }}</a>
             {% set done_for_me = message.done or (state and state.done) %}
             {{ ui.post_button(path('mail_action'), 'mail-action', done_for_me ? 'mail.reopen' : 'mail.done',
-                {class: 'btn-icon hover:text-emerald-600 xl:flex xl:w-auto xl:gap-1.5 xl:px-2.5 xl:text-sm', icon: done_for_me ? 'lucide:rotate-ccw' : 'lucide:check', icon_only: true, label_class: 'hidden xl:inline',
+                {class: 'btn-secondary max-sm:px-2.5', icon: done_for_me ? 'lucide:rotate-ccw' : 'lucide:check',
                  fields: action_fields|merge({action: done_for_me ? 'reopen' : 'done', 'ids[]': message.id, return: done_for_me ? 'message' : 'list'})}) }}
-            {% if not message.done %}
-                {{ ui.post_button(path('mail_action'), 'mail-action', 'mail.done_all',
-                    {class: 'btn-icon hover:text-emerald-600', icon: 'lucide:check-check', icon_only: true,
-                     fields: action_fields|merge({action: 'done_all', 'ids[]': message.id, return: 'list'})}) }}
-            {% endif %}
-            {% if has_feature('tasks') %}
-                <a href="{{ path('calendar_item_new', {message: message.id}) }}" class="btn-icon" aria-label="{{ 'task.create_from'|trans }}" title="{{ 'task.create_from'|trans }}">{{ ux_icon('lucide:list-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
-            {% endif %}
-            {{ include('_partials/shelf_button.html.twig', {target: message, url: path('shelf_toggle_message', {id: message.id})}) }}
-            {# Wiedervorlage #}
-            <details class="relative" data-controller="dropdown" data-action="keydown.esc->dropdown#close">
-                <summary class="btn-icon list-none" aria-label="{{ 'mail.snooze.label'|trans }}" title="{{ 'mail.snooze.label'|trans }}">{{ ux_icon('lucide:alarm-clock', {class: 'size-4', 'aria-hidden': 'true'}) }}</summary>
-                <form method="post" action="{{ path('mail_action') }}" class="absolute right-0 z-30 mt-1 w-64 space-y-1 rounded-lg bg-surface p-2 text-sm shadow-lg ring-1 ring-slate-200">
-                    <input type="hidden" name="_token" value="{{ csrf_token('mail-action') }}">
-                    <input type="hidden" name="action" value="snooze">
-                    <input type="hidden" name="ids[]" value="{{ message.id }}">
-                    <input type="hidden" name="folder" value="{{ folder }}">
-                    {% for key, value in filter.params %}<input type="hidden" name="params[{{ key }}]" value="{{ value }}">{% endfor %}
-                    <input type="hidden" name="return" value="list">
-                    <p class="px-2 pb-1 text-xs font-semibold text-slate-500">{{ 'mail.snooze.label'|trans }}</p>
-                    {% for preset in ['tomorrow', 'monday', 'week'] %}
-                        <button type="submit" name="until" value="{{ preset }}" class="block w-full rounded px-2 py-1.5 text-left hover:bg-slate-100">{{ ('mail.snooze.' ~ preset)|trans }}</button>
-                    {% endfor %}
-                    <div class="flex items-end gap-1 border-t border-slate-100 pt-2">
-                        <label class="min-w-0 flex-1 text-xs text-slate-500">{{ 'mail.snooze.custom'|trans }}
-                            <input type="datetime-local" name="until_custom" class="input mt-0.5 py-1">
-                        </label>
-                        <button type="submit" class="btn-secondary py-1">{{ 'action.ok'|trans }}</button>
-                    </div>
-                    {% if state and state.snoozedUntil %}
-                        <button type="submit" name="action" value="unsnooze" class="block w-full rounded px-2 py-1.5 text-left text-red-700 hover:bg-red-50">{{ 'mail.snooze.cancel'|trans }}</button>
-                    {% endif %}
-                </form>
-            </details>
-        {% endif %}
-        {% if message.spam %}
+        {% elseif message.spam %}
             {{ ui.post_button(path('mail_action'), 'mail-action', 'mail.spam.not_spam',
                 {class: 'btn-secondary', icon: 'lucide:shield-check', fields: action_fields|merge({action: 'not_spam', 'ids[]': message.id, return: 'list'})}) }}
-        {% elseif not message.internal and not message.trashed and message.organization %}
-            {{ ui.post_button(path('mail_action'), 'mail-action', 'mail.spam.mark',
-                {class: 'btn-icon', icon: 'lucide:shield-alert', icon_only: true, fields: action_fields|merge({action: 'spam', 'ids[]': message.id, return: 'list'})}) }}
-            {{ ui.post_button(path('mail_action'), 'mail-action', 'mail.spam.block',
-                {class: 'btn-icon hover:text-red-600', icon: 'lucide:ban', icon_only: true, fields: action_fields|merge({action: 'block', 'ids[]': message.id, return: 'list'})}) }}
         {% endif %}
-        {{ ui.post_button(path('mail_unread', {id: message.id}), 'mail-action', 'mail.mark_unread',
-            {class: 'btn-icon', icon: 'lucide:mail', icon_only: true, fields: action_fields}) }}
-        {{ ui.post_button(path('mail_trash_message', {id: message.id}), 'mail-action', message.trashed ? 'mail.restore' : 'mail.trash',
-            {class: 'btn-icon hover:text-red-600', icon: message.trashed ? 'lucide:archive-restore' : 'lucide:trash-2', icon_only: true, fields: action_fields}) }}
+        {% embed '_partials/more_menu.html.twig' with {menu_id: 'message-more'} %}
+            {% block items %}
+                {% import '_partials/ui.html.twig' as ui %}
+                {% if open_message %}
+                    {% if not message.internal %}
+                        <a href="{{ path('mail_compose', {reply: message.id, all: 1}) }}" class="menu-item">{{ ux_icon('lucide:reply-all', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'mail.reply_all'|trans }}</a>
+                        <a href="{{ path('mail_compose', {forward: message.id}) }}" class="menu-item">{{ ux_icon('lucide:forward', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'mail.forward'|trans }}</a>
+                    {% endif %}
+                    {% if not message.done %}
+                        {{ ui.post_button(path('mail_action'), 'mail-action', 'mail.done_all',
+                            {class: 'menu-item', form_class: 'block', icon: 'lucide:check-check', fields: action_fields|merge({action: 'done_all', 'ids[]': message.id, return: 'list'})}) }}
+                    {% endif %}
+                    {% if has_feature('tasks') %}
+                        <a href="{{ path('calendar_item_new', {message: message.id}) }}" class="menu-item">{{ ux_icon('lucide:list-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'task.create_from'|trans }}</a>
+                    {% endif %}
+                    {{ include('_partials/shelf_button.html.twig', {target: message, url: path('shelf_toggle_message', {id: message.id}), menu: true}) }}
+                    {# Wiedervorlage #}
+                    <form method="post" action="{{ path('mail_action') }}" class="space-y-0.5 border-t border-slate-100 pt-1">
+                        <input type="hidden" name="_token" value="{{ csrf_token('mail-action') }}">
+                        <input type="hidden" name="action" value="snooze">
+                        <input type="hidden" name="ids[]" value="{{ message.id }}">
+                        <input type="hidden" name="folder" value="{{ folder }}">
+                        {% for key, value in filter.params %}<input type="hidden" name="params[{{ key }}]" value="{{ value }}">{% endfor %}
+                        <input type="hidden" name="return" value="list">
+                        <p class="flex items-center gap-2 px-2.5 pt-1 pb-0.5 text-xs font-semibold text-slate-500">{{ ux_icon('lucide:alarm-clock', {class: 'size-3.5', 'aria-hidden': 'true'}) }}{{ 'mail.snooze.label'|trans }}</p>
+                        {% for preset in ['tomorrow', 'monday', 'week'] %}
+                            <button type="submit" name="until" value="{{ preset }}" class="menu-item ps-8">{{ ('mail.snooze.' ~ preset)|trans }}</button>
+                        {% endfor %}
+                        <div class="flex items-end gap-1 px-2.5 pb-1">
+                            <label class="min-w-0 flex-1 text-xs text-slate-500">{{ 'mail.snooze.custom'|trans }}
+                                <input type="datetime-local" name="until_custom" class="input mt-0.5 py-1">
+                            </label>
+                            <button type="submit" class="btn-secondary py-1">{{ 'action.ok'|trans }}</button>
+                        </div>
+                        {% if state and state.snoozedUntil %}
+                            <button type="submit" name="action" value="unsnooze" class="menu-item-danger">{{ 'mail.snooze.cancel'|trans }}</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+                <div class="border-t border-slate-100 pt-1">
+                    {% if not message.internal and not message.trashed and not message.spam and message.organization %}
+                        {{ ui.post_button(path('mail_action'), 'mail-action', 'mail.spam.mark',
+                            {class: 'menu-item', form_class: 'block', icon: 'lucide:shield-alert', fields: action_fields|merge({action: 'spam', 'ids[]': message.id, return: 'list'})}) }}
+                        {{ ui.post_button(path('mail_action'), 'mail-action', 'mail.spam.block',
+                            {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:ban', fields: action_fields|merge({action: 'block', 'ids[]': message.id, return: 'list'})}) }}
+                    {% endif %}
+                    {{ ui.post_button(path('mail_unread', {id: message.id}), 'mail-action', 'mail.mark_unread',
+                        {class: 'menu-item', form_class: 'block', icon: 'lucide:mail', fields: action_fields}) }}
+                    {{ ui.post_button(path('mail_trash_message', {id: message.id}), 'mail-action', message.trashed ? 'mail.restore' : 'mail.trash',
+                        {class: message.trashed ? 'menu-item' : 'menu-item-danger', form_class: 'block', icon: message.trashed ? 'lucide:archive-restore' : 'lucide:trash-2', fields: action_fields}) }}
+                </div>
+            {% endblock %}
+        {% endembed %}
     {% endblock %}
 {% endblock %}
 

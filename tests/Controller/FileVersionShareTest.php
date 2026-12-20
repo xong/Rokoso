@@ -158,7 +158,7 @@ final class FileVersionShareTest extends AppTestCase
         $file = $this->createFile($this->createFolder($org, $user), $user, 'plan.txt', 'text/plain', 'Plan');
 
         $this->client->request('GET', '/files/'.$file->getId());
-        $this->client->click($this->client->getCrawler()->filter('a[aria-label="Per E-Mail senden"]')->link());
+        $this->client->click($this->client->getCrawler()->selectLink('Per E-Mail senden')->link());
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('input[name="compose_form[storedFiles][]"][value="'.$file->getId().'"][checked]');
         $this->client->submitForm('Senden', [

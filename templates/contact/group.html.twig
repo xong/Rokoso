@@ -7,14 +7,18 @@
 {% block detail_title %}{{ group.name }}{% endblock %}
 
 {% block detail_actions %}
-    <a href="{{ path('contact_group_vcard', {id: group.id}) }}" class="btn-icon" data-turbo="false" aria-label="{{ 'contact.export'|trans }}" title="{{ 'contact.export'|trans }}">
-        {{ ux_icon('lucide:download', {class: 'size-4', 'aria-hidden': 'true'}) }}
-    </a>
-    <a href="{{ path('contact_group_edit', {id: group.id}) }}" class="btn-icon" aria-label="{{ 'action.edit'|trans }}" title="{{ 'action.edit'|trans }}">
-        {{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}
-    </a>
-    {{ ui.post_button(path('contact_group_delete', {id: group.id}), 'delete-contact-group-' ~ group.id, 'contact_group.delete',
-        {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'contact_group.delete_confirm'}) }}
+    {# Zwei Hauptaktionen mit Text, der Rest im „…“-Menü (Entscheidung 118) #}
+    <a href="{{ path('contact_group_edit', {id: group.id}) }}" class="btn-secondary max-sm:px-2.5">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'action.edit'|trans }}</span></a>
+    {% embed '_partials/more_menu.html.twig' with {menu_id: 'contact-group-more'} %}
+        {% block items %}
+            {% import '_partials/ui.html.twig' as ui %}
+            <a href="{{ path('contact_group_vcard', {id: group.id}) }}" class="menu-item" data-turbo="false">{{ ux_icon('lucide:download', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'contact.export'|trans }}</a>
+                <div class="border-t border-slate-100 pt-0.5">
+                    {{ ui.post_button(path('contact_group_delete', {id: group.id}), 'delete-contact-group-' ~ group.id, 'contact_group.delete',
+                        {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'contact_group.delete_confirm'}) }}
+                </div>
+        {% endblock %}
+    {% endembed %}
 {% endblock %}
 
 {% block detail %}

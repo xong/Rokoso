@@ -20,8 +20,8 @@ Ausführlich: [Sitzung vorbereiten und protokollieren](/help/sitzung-vorbereiten
 
 ## Sitzungsmappe und Sitzungsmodus
 
-- **Sitzungsmappe** (Ordner-Symbol oben): eine ZIP-Datei mit Einladung und Tagesordnung als Webseite und allen Unterlagen, je Tagesordnungspunkt in einem eigenen Ordner – zum Lesen unterwegs oder Ausdrucken.
-- **Sitzungsmodus** (Bildschirm-Symbol): große Ansicht für Beamer oder geteilten Bildschirm. Ein Tagesordnungspunkt nach dem anderen, unten die Nummern zum Springen. Laufende Abstimmungen der Sitzung erscheinen mit ihrem Ergebnis und aktualisieren sich alle 20 Sekunden (bei geheimen Abstimmungen erst nach dem Ende).
+- **Sitzungsmappe** (im Menü „…“ oben): eine ZIP-Datei mit Einladung und Tagesordnung als Webseite und allen Unterlagen, je Tagesordnungspunkt in einem eigenen Ordner – zum Lesen unterwegs oder Ausdrucken.
+- **Sitzungsmodus** (Knopf oben): große Ansicht für Beamer oder geteilten Bildschirm. Ein Tagesordnungspunkt nach dem anderen, unten die Nummern zum Springen. Laufende Abstimmungen der Sitzung erscheinen mit ihrem Ergebnis und aktualisieren sich alle 20 Sekunden (bei geheimen Abstimmungen erst nach dem Ende).
 
 Bearbeiten dürfen Administratoren, wer die Sitzung angelegt hat, und wer Protokoll führt.
 

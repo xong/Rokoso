@@ -7,15 +7,23 @@
 {% block detail_title %}{{ page.title }}{% endblock %}
 
 {% block detail_actions %}
-    <a href="{{ path('wiki_new', {parent: page.id}) }}" class="btn-icon" aria-label="{{ 'wiki.new_child'|trans }}" title="{{ 'wiki.new_child'|trans }}">{{ ux_icon('lucide:file-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
-    <a href="{{ path('wiki_revisions', {id: page.id}) }}" class="btn-icon" aria-label="{{ 'wiki.revisions'|trans }}" title="{{ 'wiki.revisions'|trans }}">{{ ux_icon('lucide:history', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
+    {# Zwei Hauptaktionen mit Text, der Rest im „…“-Menü (Entscheidung 118) #}
     {% if not page.locked %}
-        <a href="{{ path('wiki_edit', {id: page.id}) }}" class="btn-icon" aria-label="{{ 'action.edit'|trans }}" title="{{ 'action.edit'|trans }}">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
+        <a href="{{ path('wiki_edit', {id: page.id}) }}" class="btn-secondary max-sm:px-2.5">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'action.edit'|trans }}</span></a>
     {% endif %}
-    {% if is_granted('WIKI_DELETE', page) %}
-        {{ ui.post_button(path('wiki_delete', {id: page.id}), 'wiki-delete', 'wiki.delete',
-            {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: page.children is empty ? 'wiki.delete_confirm' : 'wiki.delete_confirm_children'}) }}
-    {% endif %}
+    {% embed '_partials/more_menu.html.twig' with {menu_id: 'wiki-more'} %}
+        {% block items %}
+            {% import '_partials/ui.html.twig' as ui %}
+            <a href="{{ path('wiki_new', {parent: page.id}) }}" class="menu-item">{{ ux_icon('lucide:file-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'wiki.new_child'|trans }}</a>
+            <a href="{{ path('wiki_revisions', {id: page.id}) }}" class="menu-item">{{ ux_icon('lucide:history', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'wiki.revisions'|trans }}</a>
+            {% if is_granted('WIKI_DELETE', page) %}
+                <div class="border-t border-slate-100 pt-0.5">
+                    {{ ui.post_button(path('wiki_delete', {id: page.id}), 'wiki-delete', 'wiki.delete',
+                        {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: page.children is empty ? 'wiki.delete_confirm' : 'wiki.delete_confirm_children'}) }}
+                </div>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}
 
 {% block detail %}
