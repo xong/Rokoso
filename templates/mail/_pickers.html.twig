@@ -55,7 +55,8 @@
                     <label class="flex items-center gap-2 rounded px-2 py-1.5 hover:bg-slate-50" data-picker-target="option" data-label="{{ u.name }} {{ u.email }}">
                         <input type="checkbox" name="assignees[]" value="{{ u.id }}" {{ message.isAssignedTo(u) ? 'checked' }} class="accent-brand-600">
                         <twig:Avatar name="{{ u.name }}" image="{{ u.avatar }}" size="size-6 text-[10px]" />
-                        <span class="truncate">{{ u.name }}</span>
+                        <span class="min-w-0"><span class="block truncate">{{ u.name }}</span>
+                            {% if u.away %}<span class="block text-xs text-amber-700">{{ 'away.until_short'|trans({'%date%': u.awayUntil|date('d.m.')}) }}</span>{% endif %}</span>
                     </label>
                 {% endfor %}
                 <p class="px-2 py-1.5 text-slate-500" data-picker-target="empty" hidden>{{ 'mail.picker.no_match'|trans }}</p>

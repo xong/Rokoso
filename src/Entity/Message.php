@@ -23,6 +23,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(columns: ['thread_key'])]
 class Message
 {
+    /** Message-ID prefix of requests from the public contact form (`PublicSubmissionHandler`). */
+    public const string PUBLIC_ID_PREFIX = '<public-';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

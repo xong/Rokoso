@@ -17,6 +17,7 @@ use App\Entity\User;
 use App\Enum\CalendarItemType;
 use App\Enum\NotificationType;
 use App\Mail\MessageFilter;
+use App\Mail\WaitingRequests;
 use App\Repository\CalendarItemRepository;
 use App\Repository\ForumTopicRepository;
 use App\Repository\MailAccountRepository;
@@ -71,6 +72,7 @@ final class HomeController extends AbstractController
         MailAccountRepository $mailAccounts,
         Changelog $changelog,
         Acknowledgements $acknowledgements,
+        WaitingRequests $waiting,
     ): Response {
         // parents without an organization: straight into their forum, with several the overview
         if ($forums->isForumOnly($user)) {
@@ -123,6 +125,7 @@ final class HomeController extends AbstractController
             'organization' => $organization,
             'setup' => $setup->stepsFor($user),
             'acknowledge' => $acknowledgements->pendingFor($user),
+            'waiting' => $waiting->for($user, $now),
             'release' => $changelog->unseenBy($user),
             'sync_problems' => $mailAccounts->findWithSyncProblems($user),
             'now' => $now,

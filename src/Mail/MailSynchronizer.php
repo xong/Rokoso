@@ -13,6 +13,7 @@ use App\Notification\ActivityNotifier;
 use App\Repository\BlockedSenderRepository;
 use App\Repository\MailRuleRepository;
 use App\Repository\MessageRepository;
+use App\Service\Absences;
 use App\Service\AttachmentStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,6 +34,7 @@ final readonly class MailSynchronizer
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
         private MailReplies $replies,
+        private Absences $absences,
     ) {
     }
 
@@ -157,7 +159,7 @@ final readonly class MailSynchronizer
                 $message->addProject($rule->getProject());
             }
             foreach ($rule->getAssignees() as $assignee) {
-                $message->addAssignee($assignee);
+                $this->absences->assign($message, $assignee, null, false);
             }
             if ($rule->isMarkDone() && !$message->isDone()) {
                 $message->markDone(null);

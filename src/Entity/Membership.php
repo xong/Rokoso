@@ -44,6 +44,11 @@ class Membership
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $termEndsOn = null;
 
+    /** Stands in while the member is away (`User::$awayUntil`). */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?User $deputy = null;
+
     /** @var Collection<int, Project> projects released to a guest */
     #[ORM\ManyToMany(targetEntity: Project::class)]
     #[ORM\JoinTable(name: 'membership_guest_project')]
@@ -182,6 +187,18 @@ class Membership
     public function setTermEndsOn(?\DateTimeImmutable $termEndsOn): static
     {
         $this->termEndsOn = $termEndsOn;
+
+        return $this;
+    }
+
+    public function getDeputy(): ?User
+    {
+        return $this->deputy;
+    }
+
+    public function setDeputy(?User $deputy): static
+    {
+        $this->deputy = $deputy === $this->user ? null : $deputy;
 
         return $this;
     }

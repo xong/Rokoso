@@ -207,6 +207,9 @@
                                 {% if membership.position %}{{ membership.position }} · {% endif %}{{ member.email }}
                                 {% if membership.termEndsOn and not membership.former %} · {{ 'membership.term_until'|trans({'%date%': membership.termEndsOn|date('d.m.Y')}) }}{% endif %}
                             </p>
+                            {% if member.away %}
+                                <p class="flex items-center gap-1 text-xs text-amber-700">{{ ux_icon('lucide:tree-palm', {class: 'size-3.5', 'aria-hidden': 'true'}) }}{{ membership.deputy ? 'away.until_deputy'|trans({'%date%': member.awayUntil|date('d.m.Y'), '%deputy%': membership.deputy.name}) : 'away.until'|trans({'%date%': member.awayUntil|date('d.m.Y')}) }}</p>
+                            {% endif %}
                             {% if membership.guest and membership.guestProjects is not empty %}
                                 <p class="truncate text-xs text-slate-500">{{ 'membership.guest_in'|trans({'%projects%': membership.guestProjects|map(p => p.name)|join(', ')}) }}</p>
                             {% endif %}

@@ -27,6 +27,8 @@ enum MessageEventType: string
     case NotSpam = 'not_spam';
     case Blocked = 'blocked';
     case SendFailed = 'send_failed';
+    /** Assignment went to the deputy of an absent member (detail = absent member). */
+    case Deputy = 'deputy';
 
     public function label(): string
     {

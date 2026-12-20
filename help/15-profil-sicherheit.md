@@ -10,6 +10,7 @@ Unter **Mein Profil** unten in der Navigation verwaltest du dein Konto.
 - **Passwort** und **E-Mail-Adresse** – eine neue Adresse gilt erst, wenn du sie über den Link in der E-Mail bestätigt hast.
 - **Benachrichtigungen** – siehe [Benachrichtigungen](/help/benachrichtigungen).
 - **Kalender-Abo** – persönlicher Link für deinen Kalender auf Handy oder Rechner.
+- **Abwesenheit** – bis wann du nicht da bist und wer dich vertritt, siehe [E-Mails](/help/e-mails).
 
 ## Sicherheit
 

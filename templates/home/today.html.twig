@@ -68,6 +68,28 @@
             </section>
         {% endif %}
 
+        {% if app.user.away %}
+            <p class="mb-4 flex flex-wrap items-center gap-2 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+                {{ ux_icon('lucide:tree-palm', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'profile.away.active'|trans({'%date%': app.user.awayUntil|date('d.m.Y')}) }}
+                <a href="{{ path('profile_away') }}" class="link ml-auto">{{ 'profile.away.change'|trans }}</a>
+            </p>
+        {% endif %}
+
+        {% if waiting is not empty %}
+            {# Anfragen ohne Antwort seit drei Tagen (WaitingRequests) #}
+            <section aria-labelledby="waiting-today-heading" class="card mb-4 border-amber-200 bg-amber-50 p-4">
+                <h2 id="waiting-today-heading" class="flex items-center gap-2 font-semibold">{{ ux_icon('lucide:hourglass', {class: 'size-5 text-amber-700', 'aria-hidden': 'true'}) }}{{ 'waiting.today'|trans }}</h2>
+                <ul role="list" class="mt-2 space-y-1 text-sm">
+                    {% for entry in waiting %}
+                        <li>
+                            <a href="{{ path('mail_show', {folder: 'all', id: entry.message.id}) }}" class="link">{{ entry.message.subject ?: 'mail.no_subject'|trans }}</a>
+                            <span class="text-xs text-slate-500">· {{ entry.message.fromName ?: entry.message.fromAddress }} · {{ 'waiting.days'|trans({'%count%': entry.days}) }} · {{ (entry.unassigned ? 'waiting.unassigned' : 'waiting.unanswered')|trans }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
         {% if acknowledge is not empty %}
             {# Themen, die um Kenntnisnahme bitten (Acknowledgements) #}
             <section aria-labelledby="acknowledge-today-heading" class="card mb-4 border-amber-200 bg-amber-50 p-4">
