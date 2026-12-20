@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Entity\Invitation;
+use App\Entity\JoinRequest;
 use App\Entity\Notification;
 use App\Entity\Organization;
 use App\Entity\User;
+use App\Enum\Feature;
 use App\Enum\NotificationType;
 use App\Enum\OrganizationRole;
 use App\Repository\UserRepository;
@@ -16,6 +18,51 @@ use App\Tests\AppTestCase;
 
 final class OrganizationTest extends AppTestCase
 {
+    public function testAdministrationIsSplitIntoTabs(): void
+    {
+        $owner = $this->login();
+        $org = $this->createOrganization($owner);
+        $member = $this->createUser('member@example.org', 'Mia Member');
+        $org->addMember($member, OrganizationRole::Member);
+        $this->em()->persist(new JoinRequest($org, $this->createUser('fremd@example.org', 'Sven Fremd')));
+        $this->em()->flush();
+
+        $this->client->request('GET', '/organizations/'.$org->getId());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('#org-tab-overview[aria-current="page"]');
+        self::assertSelectorTextContains('#org-tab-members .badge', '1');
+        self::assertSelectorExists('a[href="/organizations/'.$org->getId().'/members#invite-heading"]');
+        self::assertSelectorNotExists('#members-heading');
+
+        $this->client->request('GET', '/organizations/'.$org->getId().'/members');
+        self::assertSelectorExists('#org-tab-members[aria-current="page"]');
+        self::assertSelectorTextContains('#members-heading', 'Mitglieder');
+        self::assertSelectorTextContains('#join-requests', 'Sven Fremd');
+        self::assertSelectorNotExists('#accounts-heading');
+
+        $this->client->request('GET', '/organizations/'.$org->getId().'/mailbox');
+        self::assertSelectorExists('#accounts-heading');
+        self::assertSelectorExists('#snippets-heading');
+        self::assertSelectorNotExists('#members-heading');
+
+        // without the mail area there is no mailbox tab
+        $org = $this->em()->find(Organization::class, $org->getId());
+        self::assertNotNull($org);
+        $org->setEnabledFeatures(array_filter(Feature::cases(), static fn (Feature $f): bool => Feature::Mail !== $f));
+        $this->em()->flush();
+        $this->client->request('GET', '/organizations/'.$org->getId());
+        self::assertSelectorNotExists('#org-tab-mailbox');
+        $this->client->request('GET', '/organizations/'.$org->getId().'/mailbox');
+        self::assertResponseRedirects('/organizations/'.$org->getId());
+
+        // members see the tabs, but neither the public page nor the settings
+        $this->login($member);
+        $this->client->request('GET', '/organizations/'.$org->getId());
+        self::assertSelectorExists('#org-tab-members');
+        self::assertSelectorNotExists('#org-tab-settings');
+        self::assertSelectorNotExists('#org-tab-public');
+    }
+
     public function testCreateOrganizationMakesCreatorAdmin(): void
     {
         $user = $this->login();
@@ -63,7 +110,7 @@ final class OrganizationTest extends AppTestCase
         $membership = $org->getMembership($owner);
         self::assertNotNull($membership);
 
-        $crawler = $this->client->request('GET', '/organizations/'.$org->getId());
+        $crawler = $this->client->request('GET', '/organizations/'.$org->getId().'/members');
         $form = $crawler->filter(\sprintf('form[action$="/members/%d/remove"]', $membership->getId()))->form();
         $this->client->submit($form);
         $this->client->followRedirect();
@@ -75,7 +122,7 @@ final class OrganizationTest extends AppTestCase
     {
         $owner = $this->login();
         $org = $this->createOrganization($owner);
-        $this->client->request('GET', '/organizations/'.$org->getId());
+        $this->client->request('GET', '/organizations/'.$org->getId().'/members');
         $this->client->submitForm('Einladung anlegen', [
             'invitation_form[email]' => 'neu@example.org',
             'invitation_form[role]' => 'member',
@@ -133,7 +180,7 @@ final class OrganizationTest extends AppTestCase
         $anna = $this->createUser();
         $owner = $this->login($this->createUser('owner@example.org', 'Owner'));
         $org = $this->createOrganization($owner);
-        $this->client->request('GET', '/organizations/'.$org->getId());
+        $this->client->request('GET', '/organizations/'.$org->getId().'/members');
         $this->client->submitForm('Einladung anlegen', [
             'invitation_form[email]' => 'Anna@Example.org',
             'invitation_form[role]' => 'member',
@@ -141,7 +188,7 @@ final class OrganizationTest extends AppTestCase
         $this->client->followRedirect();
         self::assertSelectorTextContains('main', 'unter ihren Benachrichtigungen');
         self::assertSelectorTextContains('#invitation-text', 'schon ein Konto');
-        $crawler = $this->client->request('GET', '/organizations/'.$org->getId());
+        $crawler = $this->client->request('GET', '/organizations/'.$org->getId().'/members');
 
         $notifications = fn (): array => $this->em()->getRepository(Notification::class)->findBy(['recipient' => $anna->getId()]);
         self::assertCount(1, $notifications());
@@ -185,7 +232,7 @@ final class OrganizationTest extends AppTestCase
         $invitation = static::getContainer()->get(InvitationManager::class)->invite($org, 'neu@example.org', OrganizationRole::Member, $owner);
         self::assertEmailCount(0);
 
-        $crawler = $this->client->request('GET', '/organizations/'.$org->getId());
+        $crawler = $this->client->request('GET', '/organizations/'.$org->getId().'/members');
         $this->client->click($crawler->filter('a:contains("Verschicken")')->link());
         self::assertSelectorTextContains('main', 'sev@example.org');
 

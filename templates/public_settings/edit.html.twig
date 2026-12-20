@@ -8,7 +8,8 @@
 {% block back_url %}{{ path('organization_show', {id: organization.id}) }}{% endblock %}
 
 {% block detail %}
-    <div class="max-w-2xl space-y-8 p-4 lg:p-6">
+    <div class="max-w-3xl space-y-8 p-4 lg:p-6">
+        {{ include('organization/_tabs.html.twig', {current: 'public'}) }}
         <p class="text-slate-600">{{ 'public.settings.intro_text'|trans }}</p>
         {% if settings.active %}
             {% set url = url('public_home', {slug: settings.slug}) %}
@@ -16,32 +17,50 @@
                 <p><span class="font-medium">{{ 'public.settings.url'|trans }}:</span> <a href="{{ url }}" class="link break-all" target="_blank" rel="noopener">{{ url }}</a></p>
                 <p class="text-xs text-slate-500">{{ 'public.settings.embed_hint'|trans }}</p>
                 <code class="block overflow-x-auto rounded bg-slate-100 p-2 text-xs">&lt;iframe src="{{ url }}/contact?embed=1" title="{{ organization.name }}" width="100%" height="900"&gt;&lt;/iframe&gt;</code>
+                {# Vorschau des gespeicherten Stands; nach dem Speichern lädt die Seite neu #}
+                <details class="pt-2" id="public-preview">
+                    <summary class="cursor-pointer font-medium">{{ 'public.settings.preview'|trans }}</summary>
+                    <iframe src="{{ url }}" title="{{ 'public.settings.preview'|trans }}" class="mt-3 h-[36rem] w-full rounded-md ring-1 ring-slate-200" loading="lazy"></iframe>
+                </details>
             </div>
         {% endif %}
 
         {{ form_start(form) }}
             {{ form_errors(form) }}
             {{ form_row(form.slug) }}
-            <fieldset class="mb-6">
-                <legend class="mb-2 text-base font-semibold">{{ 'public.settings.features'|trans }}</legend>
-                {{ form_row(form.infoEnabled) }}
-                {{ form_row(form.intro) }}
-                {{ form_row(form.contactEnabled) }}
-                {{ form_row(form.contactAccount) }}
-                {{ form_row(form.topicsEnabled) }}
-                {{ form_row(form.surveysEnabled) }}
-                {{ form_row(form.eventsEnabled) }}
-                {{ form_row(form.subscribeEnabled, {help_translation_parameters: {'%count%': subscribable}}) }}
-                {{ form_row(form.confidentialEnabled, {help_translation_parameters: {'%count%': settings.organization.confidants|length}}) }}
-                {{ form_row(form.reportEnabled) }}
-                {{ form_row(form.forumEnabled) }}
-                {{ form_row(form.forumSignup) }}
-                {{ form_row(form.forumGroups) }}
-                {{ form_row(form.forumAbout) }}
-                {% if settings.forumEnabled and settings.slug %}
-                    <p class="mb-4 text-sm"><a href="{{ path('community_index', {slug: settings.slug}) }}" class="link" target="_blank" rel="noopener">{{ 'public.settings.forum_open'|trans }}</a></p>
-                {% endif %}
-            </fieldset>
+            {# Bausteine der Seite: Schalter je Baustein, Optionen nur sichtbar, wenn er an ist (Entscheidung 117) #}
+            <section class="mb-6" aria-labelledby="public-blocks">
+                <h3 id="public-blocks" class="mb-1 text-base font-semibold">{{ 'public.settings.features'|trans }}</h3>
+                <p class="mb-3 text-sm text-slate-500">{{ 'public.settings.blocks_help'|trans }}</p>
+                <div class="space-y-3">
+                    {% set blocks = [
+                        {toggle: form.infoEnabled, icon: 'lucide:house', options: [form.intro]},
+                        {toggle: form.contactEnabled, icon: 'lucide:mail', options: [form.contactAccount, form.topicsEnabled]},
+                        {toggle: form.surveysEnabled, icon: 'lucide:clipboard-list', options: []},
+                        {toggle: form.eventsEnabled, icon: 'lucide:calendar', options: []},
+                        {toggle: form.subscribeEnabled, icon: 'lucide:users', options: [], params: {'%count%': subscribable}},
+                        {toggle: form.confidentialEnabled, icon: 'lucide:shield-check', options: [], params: {'%count%': settings.organization.confidants|length}},
+                        {toggle: form.reportEnabled, icon: 'lucide:clipboard-check', options: []},
+                        {toggle: form.forumEnabled, icon: 'lucide:messages-square', options: [form.forumSignup, form.forumGroups, form.forumAbout], forum: true},
+                    ] %}
+                    {% for block in blocks %}
+                        <div class="public-block card p-4">
+                            <div class="public-block-toggle flex items-start gap-3">
+                                {{ ux_icon(block.icon, {class: 'mt-0.5 size-5 shrink-0 text-slate-400', 'aria-hidden': 'true'}) }}
+                                <div class="min-w-0 flex-1 [&_.mb-4]:mb-0">{{ form_row(block.toggle, block.params is defined ? {help_translation_parameters: block.params} : {}) }}</div>
+                            </div>
+                            {% if block.options is not empty or block.forum is defined %}
+                                <div class="public-block-options mt-4 border-t border-slate-100 pt-4 ps-8">
+                                    {% for option in block.options %}{{ form_row(option) }}{% endfor %}
+                                    {% if block.forum is defined and settings.forumEnabled and settings.slug %}
+                                        <p class="text-sm"><a href="{{ path('community_index', {slug: settings.slug}) }}" class="link" target="_blank" rel="noopener">{{ 'public.settings.forum_open'|trans }}</a></p>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
             <fieldset class="mb-6">
                 <legend class="mb-2 text-base font-semibold">{{ 'public.settings.appearance'|trans }}</legend>
                 <fieldset class="mb-4">

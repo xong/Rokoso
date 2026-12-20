@@ -61,7 +61,7 @@ final class LayoutTest extends BrowserTestCase
         $user = $this->createUser();
         $organization = $this->createOrganization($user);
         $this->login($user);
-        $this->client->request('GET', '/organizations/'.$organization->getId());
+        $this->client->request('GET', '/organizations/'.$organization->getId().'/members');
         $this->client->waitFor('#members-heading');
 
         $offsets = $this->client->executeScript(<<<'JS'

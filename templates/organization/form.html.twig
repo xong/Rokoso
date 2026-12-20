@@ -7,6 +7,9 @@
 
 {% block detail %}
     <div class="max-w-xl p-4 lg:p-6">
+        {% if organization %}
+            <div class="mb-6">{{ include('organization/_tabs.html.twig', {current: 'settings'}) }}</div>
+        {% endif %}
         {% if not organization and kinds is defined %}
             {# Vorlage: lädt das Formular mit passenden Bereichen neu, alles bleibt änderbar #}
             <nav aria-labelledby="kind-heading" class="mb-6">

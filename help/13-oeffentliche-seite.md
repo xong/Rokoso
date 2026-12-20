@@ -4,7 +4,7 @@ feature: public_page
 ---
 # Öffentliche Seite und vertraulicher Kontakt
 
-Über die öffentliche Seite erreichen euch Eltern und andere Menschen ohne Konto. Administratoren richten sie unter **Verwaltung → Öffentliche Seite** ein: Ein **Kurzname** ergibt die Adresse, danach wählt ihr die Bausteine.
+Über die öffentliche Seite erreichen euch Eltern und andere Menschen ohne Konto. Administratoren richten sie unter **Verwaltung → Öffentliche Seite** ein: Ein **Kurzname** ergibt die Adresse, danach schaltet ihr die Bausteine ein – jeder Baustein ist eine Karte mit Schalter, seine Einstellungen erscheinen, sobald er an ist. Unter **Vorschau der Seite** seht ihr den gespeicherten Stand, ohne die Verwaltung zu verlassen.
 
 ## Bausteine
 

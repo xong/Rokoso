@@ -45,7 +45,7 @@ final class BlockedSenderController extends AbstractController
             $this->addFlash('success', 'blocked_sender.added');
         }
 
-        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'blocked' => 1, '_fragment' => 'blocked-senders']);
+        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'mailbox', 'blocked' => 1, '_fragment' => 'blocked-senders']);
     }
 
     #[Route('/blocked-senders/{id<\d+>}/delete', name: 'blocked_sender_delete', methods: ['POST'])]
@@ -58,6 +58,6 @@ final class BlockedSenderController extends AbstractController
         $this->em->flush();
         $this->addFlash('success', 'blocked_sender.removed');
 
-        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'blocked' => 1, '_fragment' => 'blocked-senders']);
+        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'mailbox', 'blocked' => 1, '_fragment' => 'blocked-senders']);
     }
 }

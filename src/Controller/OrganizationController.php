@@ -104,10 +104,14 @@ final class OrganizationController extends AbstractController
         ]);
     }
 
-    #[Route('/{id<\d+>}', name: 'organization_show')]
+    /** Administration page in tabs: overview, members, mailbox, projects (Entscheidung 117). */
+    #[Route('/{id<\d+>}/{tab<members|mailbox|projects>?overview}', name: 'organization_show')]
     #[IsGranted(OrganizationVoter::VIEW, 'organization')]
-    public function show(Organization $organization, #[CurrentUser] User $user, InvitationRepository $invitations, MailAccountRepository $mailAccounts, MailRuleRepository $mailRules, BlockedSenderRepository $blockedSenders, ProjectRepository $projects): Response
+    public function show(Organization $organization, #[CurrentUser] User $user, InvitationRepository $invitations, MailAccountRepository $mailAccounts, MailRuleRepository $mailRules, BlockedSenderRepository $blockedSenders, ProjectRepository $projects, PublicSettingsRepository $publicSettings, string $tab = 'overview'): Response
     {
+        if (('mailbox' === $tab && !$organization->hasFeature(Feature::Mail)) || ('projects' === $tab && !$organization->hasFeature(Feature::Projects))) {
+            return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+        }
         $inviteForm = $this->createForm(InvitationFormType::class, null, [
             'action' => $this->generateUrl('organization_invite', ['id' => $organization->getId()]),
         ]);
@@ -123,6 +127,8 @@ final class OrganizationController extends AbstractController
             'org_projects' => $projects->findBy(['organization' => $organization], ['name' => 'ASC']),
             'snippets' => $this->em->getRepository(TextSnippet::class)->findBy(['organization' => $organization], ['title' => 'ASC']),
             'join_requests' => $this->em->getRepository(JoinRequest::class)->findBy(['organization' => $organization], ['createdAt' => 'ASC']),
+            'public_settings' => $publicSettings->findOneBy(['organization' => $organization]),
+            'tab' => $tab,
         ]);
     }
 
@@ -185,7 +191,7 @@ final class OrganizationController extends AbstractController
                 $this->em->refresh($membership);
                 $this->addFlash('error', 'organization.last_admin');
 
-                return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+                return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
             }
             if (!$membership->isGuest()) {
                 $membership->getGuestProjects()->clear();
@@ -197,7 +203,7 @@ final class OrganizationController extends AbstractController
             }
             $this->addFlash('success', 'flash.saved');
 
-            return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+            return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
         }
 
         return $this->render('organization/member.html.twig', [
@@ -267,7 +273,7 @@ final class OrganizationController extends AbstractController
                     '%count%' => array_sum($counts),
                 ]));
 
-                return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+                return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
             }
         }
 
@@ -295,7 +301,7 @@ final class OrganizationController extends AbstractController
         if ($membership->isAdmin() && 1 === $organization->countAdmins()) {
             $this->addFlash('error', 'organization.last_admin');
 
-            return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+            return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
         }
 
         $organization->getMemberships()->removeElement($membership);
@@ -305,7 +311,7 @@ final class OrganizationController extends AbstractController
 
         return $self
             ? $this->redirectToRoute('organization_index')
-            : $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+            : $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
     }
 
     #[Route('/{id<\d+>}/invite', name: 'organization_invite', methods: ['POST'])]
@@ -334,7 +340,7 @@ final class OrganizationController extends AbstractController
             $this->addFlash('error', 'organization.invite_invalid');
         }
 
-        return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
     }
 
     /**
@@ -432,7 +438,7 @@ final class OrganizationController extends AbstractController
         $invitations->revoke($invitation);
         $this->addFlash('success', 'organization.invitation_revoked');
 
-        return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
     }
 
     /**

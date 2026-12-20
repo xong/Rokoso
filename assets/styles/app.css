@@ -318,3 +318,6 @@
 /* Right-to-left pages (Arabic, Persian): user content keeps the direction of its own language (German posts stay left to right). */
 [dir="rtl"] .markdown, [dir="rtl"] .markdown * { unicode-bidi: plaintext; }
 [dir="rtl"] time { unicode-bidi: plaintext; }
+
+/* Public page settings: options of a building block only while it is switched on (Entscheidung 117) */
+.public-block:not(:has(.public-block-toggle input:checked)) .public-block-options { display: none; }

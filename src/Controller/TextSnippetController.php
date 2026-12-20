@@ -56,7 +56,7 @@ final class TextSnippetController extends AbstractController
             $this->addFlash('success', 'snippet.deleted');
         }
 
-        return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'mailbox']);
     }
 
     private function form(Request $request, TextSnippet $snippet, User $user): Response
@@ -68,7 +68,7 @@ final class TextSnippetController extends AbstractController
             $this->em->flush();
             $this->addFlash('success', 'flash.saved');
 
-            return $this->redirectToRoute('organization_show', ['id' => $snippet->getOrganization()->getId()]);
+            return $this->redirectToRoute('organization_show', ['id' => $snippet->getOrganization()->getId(), 'tab' => 'mailbox']);
         }
 
         return $this->render('organization/snippet.html.twig', [

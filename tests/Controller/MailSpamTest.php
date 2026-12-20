@@ -136,7 +136,7 @@ final class MailSpamTest extends AppTestCase
     public function testAdminBlocksDomain(): void
     {
         $this->login($this->user);
-        $crawler = $this->client->request('GET', '/organizations/'.$this->org->getId());
+        $crawler = $this->client->request('GET', '/organizations/'.$this->org->getId().'/mailbox');
         // Collapsed by default, so a long list does not fill the page
         self::assertSelectorNotExists('#blocked-senders details[open]');
         $this->client->submit($crawler->selectButton('Sperren')->form(['address' => '@Spam.example']));

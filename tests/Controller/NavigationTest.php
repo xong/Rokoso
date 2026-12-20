@@ -106,7 +106,7 @@ final class NavigationTest extends AppTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('nav a[href="/organizations"][aria-current="page"]');
-        self::assertCount(1, $crawler->filter(\sprintf('a[href="/organizations/%d#accounts-heading"]', $org->getId())));
+        self::assertCount(1, $crawler->filter(\sprintf('a[href="/organizations/%d/mailbox#accounts-heading"]', $org->getId())));
         self::assertCount(0, $crawler->filter('#main-nav a[href="/mail"][aria-current="page"]'));
     }
 

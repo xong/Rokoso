@@ -4,6 +4,13 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.40.0 – 2026-12-20
+
+### Verbessert
+
+- **Verwaltung in Reitern:** Die Seite einer Organisation ist jetzt aufgeteilt in Überblick, Mitglieder, Postfach, Projekte, Öffentliche Seite und Einstellungen. Der Überblick zeigt das Wichtigste – wartende Beitrittsanfragen, Abrufprobleme, die Adresse der öffentlichen Seite – und bringt euch mit einem Klick zum Einladen.
+- **Öffentliche Seite in Bausteinen:** Jeder Baustein (Infoseite, Kontaktformular, Umfragen, Veranstaltungen, Verteiler, Vertraulicher Kontakt, Wahlmeldung, Forum) ist eine eigene Karte mit Schalter; seine Einstellungen erscheinen erst, wenn er an ist. Eine Vorschau zeigt die Seite direkt in der Verwaltung.
+
 ## 0.39.0 – 2026-12-20
 
 ### Neu
