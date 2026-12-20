@@ -258,6 +258,8 @@
         content: ""; position: absolute; inset: 0 -0.75rem; z-index: -1; border-radius: 0.5rem;
         background: var(--color-brand-100); opacity: 0; pointer-events: none;
     }
+    /* ausgeblendeter Beitrag: farbiger Balken links und leicht getönte Fläche */
+    .community-post-hidden::before { opacity: 1; background: color-mix(in oklab, var(--color-amber-50) 70%, transparent); box-shadow: inset 4px 0 0 var(--color-amber-500); }
     .community-post[data-highlight]::before { animation: community-highlight 2.4s ease-out; }
     .community-post[data-selected]::before { opacity: 1; background: var(--color-slate-100); box-shadow: inset 3px 0 0 var(--color-brand-600); }
     @keyframes community-highlight { 0%, 30% { opacity: 1; } 100% { opacity: 0; } }
@@ -288,7 +290,9 @@
         .community-composer:is([data-state="open"], [data-state="max"]) { top: 0; height: auto; border-top: 0; }
     }
     /* Textfeld füllt den Editor */
-    .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write > div { display: flex; height: 100%; flex-direction: column; margin-bottom: 0.75rem; }
+    /* Feldbereich als Flex-Spalte, damit der Abstand zu den Knöpfen nicht über height: 100% hinausläuft und sie berührt */
+    .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write { display: flex; flex-direction: column; }
+    .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write > div { display: flex; flex: 1; min-height: 0; flex-direction: column; margin-bottom: 1.5rem; }
     .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write > div > .relative { flex: 1; min-height: 4rem; }
     .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write textarea { height: 100% !important; resize: none; }
     .community-composer-spacer { height: var(--composer-height, 0px); }

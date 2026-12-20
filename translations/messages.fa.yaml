@@ -450,7 +450,11 @@ community:
         deleted: حذف شده – فقط برای ناظران قابل مشاهده است.
         edit: ویرایش نوشته
         edited: 'ویرایش شده در %date%'
-        hidden: پس از گزارش‌ها پنهان شده – برای نمایش باز کنید
+        hidden: 'پس از گزارش‌ها یا توسط مدیریت پنهان شده'
+        hidden_badge: 'پنهان'
+        hidden_collapse: 'بستن'
+        hidden_moderator: 'پنهان – دیگران این نوشته را فقط بسته می‌بینند'
+        hidden_show: 'با این حال نمایش بده'
         hide: پنهان کردن
         in_reply_to: 'پاسخ به %name%'
         label: 'نوشتهٔ %number% از %name%'

@@ -18,8 +18,12 @@
                             {{ 'community.replies.jump'|trans({'%number%': reply.number}) }}
                         </a>
                     </p>
-                    {% if reply.hidden or reply.deleted %}
-                        <p class="mt-1 text-sm italic text-slate-500">{{ (reply.deleted ? 'community.post.deleted' : 'community.replies.hidden')|trans }}</p>
+                    {% if reply.deleted %}
+                        <p class="mt-1 text-sm italic text-slate-500">{{ 'community.post.deleted'|trans }}</p>
+                    {% elseif reply.hidden %}
+                        <p class="mt-1 inline-flex items-center gap-1.5 rounded-md border-2 border-dashed border-amber-500 bg-amber-50 px-2 py-1 text-sm text-amber-900">
+                            {{ ux_icon('lucide:eye-off', {class: 'size-3.5 shrink-0', 'aria-hidden': 'true'}) }} {{ 'community.replies.hidden'|trans }}
+                        </p>
                     {% else %}
                         <div class="markdown mt-1 text-sm">{{ reply|community_body(slug) }}</div>
                     {% endif %}
