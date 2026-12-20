@@ -4,6 +4,13 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.36.1 – 2026-12-20
+
+### Verbessert
+
+- **Ausgeblendete Beiträge im Forum:** Sie tragen jetzt ein Schild „Ausgeblendet“ und stehen in einem gestrichelten gelben Rahmen mit „Trotzdem anzeigen“. Die Moderation sieht den Text weiterhin offen, aber blasser und mit dem Hinweis, dass alle anderen ihn nur zugeklappt sehen.
+- **Antworten schreiben:** Zwischen Textfeld und den Knöpfen „Antworten“ und „Vorschau“ ist wieder Abstand.
+
 ## 0.36.0 – 2026-12-19
 
 ### Neu

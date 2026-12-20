@@ -447,7 +447,11 @@ community:
         deleted: Deleted – visible to moderators only.
         edit: Edit post
         edited: 'edited on %date%'
-        hidden: Hidden after reports – expand to show
+        hidden: Hidden after reports or by the moderators
+        hidden_badge: Hidden
+        hidden_collapse: Collapse
+        hidden_moderator: Hidden – everyone else only sees this post collapsed
+        hidden_show: Show anyway
         hide: Hide
         in_reply_to: 'Reply to %name%'
         label: 'Post %number% by %name%'

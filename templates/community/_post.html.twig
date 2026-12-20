@@ -18,7 +18,7 @@
 
 <li id="post-{{ n }}" class="community-post scroll-mt-4 py-5 first:pt-2 {{ post.deleted ? 'opacity-60' }}" data-number="{{ n }}" data-date="{{ post.createdAt|date('U') }}" data-community-topic-target="post" data-controller="community-expand">
     <article class="flex gap-3" aria-labelledby="post-{{ n }}-label">
-        <div class="shrink-0">
+        <div class="shrink-0 {{ post.hidden ? 'opacity-50 grayscale' }}">
             {% if author and not author.deleted %}
                 <a href="{{ path('community_user', {slug: slug, username: author.username}) }}" tabindex="-1" aria-hidden="true">{{ forum_ui.avatar(author, 'size-10 text-sm') }}</a>
             {% else %}
@@ -34,6 +34,9 @@
                     {% if author.moderator or author.organization.isAdmin(author.user) %}
                         <span class="badge bg-slate-100 text-slate-700">{{ ux_icon('lucide:shield-check', {class: 'size-3', 'aria-hidden': 'true'}) }} {{ 'community.badge.team'|trans }}</span>
                     {% endif %}
+                {% endif %}
+                {% if post.hidden %}
+                    <span class="badge bg-amber-100 text-amber-900 ring-1 ring-amber-300">{{ ux_icon('lucide:eye-off', {class: 'size-3', 'aria-hidden': 'true'}) }} {{ 'community.post.hidden_badge'|trans }}</span>
                 {% endif %}
                 <a href="{{ url }}" class="ml-auto text-xs text-slate-500 hover:underline" title="{{ 'community.post.permalink'|trans }}">{{ forum_ui.time(post.createdAt) }}</a>
             </header>
@@ -78,9 +81,18 @@
             {% endif %}
 
             {% if post.hidden %}
-                <details class="mt-2 rounded-md bg-slate-50 px-3 py-2 ring-1 ring-slate-200" {{ viewer.moderator ? 'open' }}>
-                    <summary class="cursor-pointer text-sm text-slate-600">{{ 'community.post.hidden'|trans }}</summary>
-                    <div class="markdown mt-2">{{ post|community_body(slug) }}</div>
+                {# Ausgeblendet (nach Meldungen oder von der Moderation): zugeklappt, gestrichelt umrandet; die Moderation sieht ihn offen, aber gedämpft #}
+                <details class="group mt-2 rounded-md border-2 border-dashed border-amber-300 bg-amber-50 px-3 py-2" {{ viewer.moderator ? 'open' }}>
+                    <summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-amber-900 [&::-webkit-details-marker]:hidden">
+                        {{ ux_icon('lucide:eye-off', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                        <span class="flex-1">{{ (viewer.moderator ? 'community.post.hidden_moderator' : 'community.post.hidden')|trans }}</span>
+                        <span class="inline-flex shrink-0 items-center gap-1 text-xs font-normal underline">
+                            <span class="group-open:hidden">{{ 'community.post.hidden_show'|trans }}</span>
+                            <span class="hidden group-open:inline">{{ 'community.post.hidden_collapse'|trans }}</span>
+                            {{ ux_icon('lucide:chevron-down', {class: 'size-3.5 transition-transform group-open:rotate-180', 'aria-hidden': 'true'}) }}
+                        </span>
+                    </summary>
+                    <div class="markdown mt-2 border-t border-amber-200 pt-2 opacity-70">{{ post|community_body(slug) }}</div>
                 </details>
             {% else %}
                 <div class="markdown mt-2" data-community-composer-target="text" data-number="{{ n }}" data-name="{{ author and not author.deleted ? author.displayName : '' }}" data-header="{{ post.quoteHeader(url) }}">{{ post|community_body(slug) }}</div>
