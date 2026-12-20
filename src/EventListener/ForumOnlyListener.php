@@ -38,7 +38,7 @@ final readonly class ForumOnlyListener
             return;
         }
         $route = (string) $event->getRequest()->attributes->get('_route');
-        if (!$this->blocked($route)) {
+        if (!self::isOrganizationRoute($route)) {
             return;
         }
         $user = $this->security->getUser();
@@ -47,7 +47,8 @@ final readonly class ForumOnlyListener
         }
     }
 
-    private function blocked(string $route): bool
+    /** Pages of the areas of an organization (also used by TwoFactorListener). */
+    public static function isOrganizationRoute(string $route): bool
     {
         if ('' === $route) {
             return false;

@@ -62,7 +62,7 @@ Statt eines eigenen Webservers kann Rokoso als Docker-Image laufen. Das Image ba
 | Dienst | Aufgabe |
 |---|---|
 | `app` | Webserver; führt beim Start die Datenbank-Migrationen aus |
-| `cron` | Hintergrundaufgaben ohne System-Cron (Ausgang jede Minute, Abruf alle 5 Min., `app:notify` alle 15 Min., Passwort-Links täglich) |
+| `cron` | Hintergrundaufgaben ohne System-Cron (Ausgang jede Minute, Abruf und PDF-Text alle 5 Min., `app:notify` alle 15 Min., Passwort-Links täglich) |
 | `db` | MariaDB 11.8 |
 
 `.env.prod` neben `compose.prod.yaml` anlegen (nicht einchecken):
@@ -95,6 +95,9 @@ Läuft ein anderer Reverse-Proxy davor, `SERVER_NAME=:80` setzen und nur Port 80
 # Ausgang: verzögert gesendete E-Mails („Senden rückgängig“) verschicken (jede Minute)
 * * * * * cd /pfad/zu/rokoso && php bin/console app:mail:outbox --no-interaction >> var/log/outbox.log 2>&1
 
+# Text neuer PDF- und Textdateien für die Suche auslesen (alle 5 Minuten)
+*/5 * * * * cd /pfad/zu/rokoso && php bin/console app:files:index --no-interaction >> var/log/files-index.log 2>&1
+
 # Erinnerungen, Tageszusammenfassung, Aufräumen und Löschfristen (alle 15 Minuten)
 */15 * * * * cd /pfad/zu/rokoso && php bin/console app:notify --no-interaction >> var/log/notify.log 2>&1
 
@@ -104,7 +107,7 @@ Läuft ein anderer Reverse-Proxy davor, `SERVER_NAME=:80` setzen und nur Port 80
 
 Ein Dauer-Worker (Messenger) ist **nicht** nötig: Systemmails werden direkt verschickt.
 
-**Cron per URL (ohne passendes PHP auf der Kommandozeile, z. B. KeyHelp bei GN2):** In `shared/.env.local` bzw. `.env.local` ein `CRON_TOKEN` mit mindestens 32 Zeichen setzen (z. B. `openssl rand -hex 24`) und im Hosting-Panel **eine** Aufgabe anlegen, die jede Minute die URL `https://<domain>/_cron/<CRON_TOKEN>` aufruft (KeyHelp: *Geplante Aufgaben* → Typ „Befehl“ mit `curl -sS --fail-with-body https://<domain>/_cron/<CRON_TOKEN>`; bei curl älter als 7.76 `-fsS` statt `-sS --fail-with-body`). Rokoso führt mit dem PHP des Webservers die fälligen Aufgaben aus – in denselben Abständen wie oben (Ausgang jede Minute, Abruf alle 5 Minuten, `app:notify` alle 15 Minuten, Passwort-Links täglich). **Ist alles in Ordnung, kommt eine leere Antwort (204)** – curl gibt nichts aus, der Cron-Dienst schickt keine Mail. Schlägt eine Aufgabe fehl (auch ein E-Mail-Konto, das sich nicht abrufen lässt), antwortet Rokoso mit 500 und der Ausgabe der fehlgeschlagenen Aufgaben; curl gibt sie aus und der Cron-Dienst mailt sie. Die letzten Läufe stehen in `var/cache/prod/cron.json`, das gleichzeitig als Sperre dient (nach einem Deployment laufen alle Aufgaben einmal sofort; läuft der vorige Aufruf noch, passiert nichts). Fehler stehen zusätzlich im Fehlerlog; ein falscher Token ergibt 404 (mit curl `-f`/`--fail-with-body` ebenfalls eine Fehlermeldung). Ohne `CRON_TOKEN` ist der Aufruf abgeschaltet. Den Token wie ein Passwort behandeln – er steht im Zugriffslog des Webservers, erlaubt aber nur, die Aufgaben früher anzustoßen.
+**Cron per URL (ohne passendes PHP auf der Kommandozeile, z. B. KeyHelp bei GN2):** In `shared/.env.local` bzw. `.env.local` ein `CRON_TOKEN` mit mindestens 32 Zeichen setzen (z. B. `openssl rand -hex 24`) und im Hosting-Panel **eine** Aufgabe anlegen, die jede Minute die URL `https://<domain>/_cron/<CRON_TOKEN>` aufruft (KeyHelp: *Geplante Aufgaben* → Typ „Befehl“ mit `curl -sS --fail-with-body https://<domain>/_cron/<CRON_TOKEN>`; bei curl älter als 7.76 `-fsS` statt `-sS --fail-with-body`). Rokoso führt mit dem PHP des Webservers die fälligen Aufgaben aus – in denselben Abständen wie oben (Ausgang jede Minute, Abruf und PDF-Text alle 5 Minuten, `app:notify` alle 15 Minuten, Passwort-Links täglich). **Ist alles in Ordnung, kommt eine leere Antwort (204)** – curl gibt nichts aus, der Cron-Dienst schickt keine Mail. Schlägt eine Aufgabe fehl (auch ein E-Mail-Konto, das sich nicht abrufen lässt), antwortet Rokoso mit 500 und der Ausgabe der fehlgeschlagenen Aufgaben; curl gibt sie aus und der Cron-Dienst mailt sie. Die letzten Läufe stehen in `var/cache/prod/cron.json`, das gleichzeitig als Sperre dient (nach einem Deployment laufen alle Aufgaben einmal sofort; läuft der vorige Aufruf noch, passiert nichts). Fehler stehen zusätzlich im Fehlerlog; ein falscher Token ergibt 404 (mit curl `-f`/`--fail-with-body` ebenfalls eine Fehlermeldung). Ohne `CRON_TOKEN` ist der Aufruf abgeschaltet. Den Token wie ein Passwort behandeln – er steht im Zugriffslog des Webservers, erlaubt aber nur, die Aufgaben früher anzustoßen.
 
 **Abruf beim Öffnen:** Zusätzlich ruft Rokoso die Postfächer ab, wenn jemand „Heute“ oder den Posteingang öffnet und der letzte Abruf länger als `MAIL_SYNC_INTERVAL` Minuten (Standard 5, `0` = aus) zurückliegt – nach dem Ausliefern der Seite, also ohne Wartezeit. Der Cronjob bleibt trotzdem empfohlen. Hängt der Abruf eines Kontos länger als eine Stunde oder ist er fehlgeschlagen, sehen die Admins der Organisation einen Hinweis auf „Heute“ und in der Organisation.
 

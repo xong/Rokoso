@@ -30,7 +30,7 @@
                 <h2 id="post-{{ n }}-label" class="sr-only">{{ 'community.post.label'|trans({'%number%': n, '%name%': author and not author.deleted ? author.displayName : 'community.deleted_user'|trans}) }}</h2>
                 {{ forum_ui.user_link(author, slug) }}
                 {% if author and not author.deleted %}
-                    {% if author.name %}<span class="text-slate-500">@{{ author.username }}</span>{% endif %}
+                    {% if author.name %}<span class="text-slate-500"><bdi>@{{ author.username }}</bdi></span>{% endif %}
                     {% if author.moderator or author.organization.isAdmin(author.user) %}
                         <span class="badge bg-slate-100 text-slate-700">{{ ux_icon('lucide:shield-check', {class: 'size-3', 'aria-hidden': 'true'}) }} {{ 'community.badge.team'|trans }}</span>
                     {% endif %}

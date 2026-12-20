@@ -9,15 +9,25 @@
 {% block detail_title %}{{ meeting.title }}{% endblock %}
 
 {% block detail_actions %}
-    <a href="{{ path('meeting_present', {id: meeting.id}) }}" class="btn-icon" aria-label="{{ 'meeting.present.open'|trans }}" title="{{ 'meeting.present.open'|trans }}" data-turbo="false" target="_blank">{{ ux_icon('lucide:monitor-play', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
-    <a href="{{ path('meeting_pack', {id: meeting.id}) }}" class="btn-icon" aria-label="{{ 'meeting.pack.download'|trans }}" title="{{ 'meeting.pack.download'|trans }}" data-turbo="false">{{ ux_icon('lucide:folder-down', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
-    <a href="{{ path('meeting_print', {id: meeting.id}) }}" class="btn-icon" aria-label="{{ 'meeting.print'|trans }}" title="{{ 'meeting.print'|trans }}" data-turbo="false">{{ ux_icon('lucide:printer', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
-    <a href="{{ path('meeting_ics', {id: meeting.id}) }}" class="btn-icon" aria-label="{{ 'meeting.ics'|trans }}" title="{{ 'meeting.ics'|trans }}" data-turbo="false">{{ ux_icon('lucide:calendar-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
+    {# Zwei Hauptaktionen mit Text, der Rest im „…“-Menü (Entscheidung 118) #}
+    <a href="{{ path('meeting_present', {id: meeting.id}) }}" class="btn-secondary max-sm:px-2.5" title="{{ 'meeting.present.open'|trans }}" data-turbo="false" target="_blank">{{ ux_icon('lucide:monitor-play', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'meeting.present.title'|trans }}</span></a>
     {% if can_manage %}
-        <a href="{{ path('meeting_edit', {id: meeting.id}) }}" class="btn-icon" aria-label="{{ 'action.edit'|trans }}" title="{{ 'action.edit'|trans }}">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
-        {{ ui.post_button(path('meeting_delete', {id: meeting.id}), 'meeting-delete', 'meeting.delete',
-            {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'meeting.delete_confirm'}) }}
+        <a href="{{ path('meeting_edit', {id: meeting.id}) }}" class="btn-secondary max-sm:px-2.5">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'action.edit'|trans }}</span></a>
     {% endif %}
+    {% embed '_partials/more_menu.html.twig' with {menu_id: 'meeting-more'} %}
+        {% block items %}
+            {% import '_partials/ui.html.twig' as ui %}
+            <a href="{{ path('meeting_pack', {id: meeting.id}) }}" class="menu-item" data-turbo="false">{{ ux_icon('lucide:folder-down', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'meeting.pack.download'|trans }}</a>
+            <a href="{{ path('meeting_print', {id: meeting.id}) }}" class="menu-item" data-turbo="false">{{ ux_icon('lucide:printer', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'meeting.print'|trans }}</a>
+            <a href="{{ path('meeting_ics', {id: meeting.id}) }}" class="menu-item" data-turbo="false">{{ ux_icon('lucide:calendar-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'meeting.ics'|trans }}</a>
+            {% if can_manage %}
+                <div class="border-t border-slate-100 pt-0.5">
+                    {{ ui.post_button(path('meeting_delete', {id: meeting.id}), 'meeting-delete', 'meeting.delete',
+                        {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'meeting.delete_confirm'}) }}
+                </div>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}
 
 {% macro row(label, value) %}

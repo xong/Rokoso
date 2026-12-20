@@ -13,6 +13,7 @@ use App\Notification\ActivityNotifier;
 use App\Repository\BlockedSenderRepository;
 use App\Repository\MailRuleRepository;
 use App\Repository\MessageRepository;
+use App\Service\Absences;
 use App\Service\AttachmentStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,6 +33,8 @@ final readonly class MailSynchronizer
         private AttachmentStorage $storage,
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
+        private MailReplies $replies,
+        private Absences $absences,
     ) {
     }
 
@@ -87,6 +90,10 @@ final readonly class MailSynchronizer
     {
         $parsed = $this->parser->parse($raw);
         if ($this->messages->existsForAccount((int) $account->getId(), $parsed->messageId, $uid)) {
+            return null;
+        }
+        // test mail of the plus-address check and answers to notifications by email
+        if ($this->replies->intercept($account, $parsed)) {
             return null;
         }
 
@@ -152,7 +159,7 @@ final readonly class MailSynchronizer
                 $message->addProject($rule->getProject());
             }
             foreach ($rule->getAssignees() as $assignee) {
-                $message->addAssignee($assignee);
+                $this->absences->assign($message, $assignee, null, false);
             }
             if ($rule->isMarkDone() && !$message->isDone()) {
                 $message->markDone(null);

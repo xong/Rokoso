@@ -39,7 +39,7 @@ final class TermChangeTest extends AppTestCase
         $this->em()->flush();
 
         $this->login($admin);
-        $this->client->request('GET', '/organizations/'.$org->getId());
+        $this->client->request('GET', '/organizations/'.$org->getId().'/members');
         $this->client->submitForm('Beitrittslink einschalten');
         self::assertResponseRedirects();
         $token = $this->reload($org)->getJoinToken();
@@ -63,7 +63,7 @@ final class TermChangeTest extends AppTestCase
         self::assertSame(1, $this->em()->getRepository(Notification::class)->count(['type' => NotificationType::JoinRequest]));
 
         $this->login($admin);
-        $this->client->request('GET', '/organizations/'.$org->getId());
+        $this->client->request('GET', '/organizations/'.$org->getId().'/members');
         self::assertSelectorTextContains('#join-requests', 'Sven Fremd');
         self::assertSelectorTextContains('#join-requests', 'Kita Sonnenschein');
         $this->client->submitForm('Aufnehmen');
@@ -71,7 +71,7 @@ final class TermChangeTest extends AppTestCase
         self::assertSame(0, $this->em()->getRepository(JoinRequest::class)->count([]));
 
         // switched off: the link no longer works
-        $this->client->request('GET', '/organizations/'.$org->getId());
+        $this->client->request('GET', '/organizations/'.$org->getId().'/members');
         $this->client->submitForm('Ausschalten');
         self::assertNull($this->reload($org)->getJoinToken());
         $this->client->request('GET', '/join/'.$token);

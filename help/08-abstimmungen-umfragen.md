@@ -18,8 +18,21 @@ Beide sammeln Meinungen, aber von verschiedenen Leuten:
 
 - **Entscheidung** – Ja, Nein oder Enthaltung.
 - **Auswahl** – eigene Antwortmöglichkeiten, auf Wunsch mit Mehrfachwahl.
-- **Wahl** – Kandidierende (eine Person pro Zeile) und die Zahl der **zu besetzenden Plätze**. Jede Stimme kreuzt höchstens so viele Personen an, wie Plätze frei sind, oder stimmt mit **Enthaltung**. Gewählt sind die mit den meisten Stimmen; bei Gleichstand um den letzten Platz weist Rokoso darauf hin (z. B. für eine Stichwahl). Wahlen sind standardmäßig **geheim**. In einer Sitzung startet ihr sie direkt am Tagesordnungspunkt über **Wahl durchführen**.
+- **Wahl** – Kandidierende (eine Person pro Zeile) und die Zahl der **zu besetzenden Plätze**. Jede Stimme kreuzt höchstens so viele Personen an, wie Plätze frei sind, oder stimmt mit **Enthaltung**. Gewählt sind die mit den meisten Stimmen. Wahlen sind standardmäßig **geheim**. In einer Sitzung startet ihr sie direkt am Tagesordnungspunkt über **Wahl durchführen**.
+
+### Gleichstand, Wahlprotokoll und Funktionen
+
+Gibt es nach dem Ende Stimmengleichheit um den letzten Platz, bietet Rokoso zwei Wege an – was gilt, regelt eure Satzung oder Wahlordnung:
+
+- **Stichwahl starten** legt eine neue Wahl nur mit den Stimmengleichen für die offenen Plätze an (gleiche Regeln, gleiche Sitzung). Ihr Ergebnis vervollständigt die ursprüngliche Wahl.
+- **Los entscheiden lassen** zieht zufällig aus den Stimmengleichen. Wer gezogen hat und wann, steht im Ergebnis und im Protokoll; das Los lässt sich nicht wiederholen.
+
+Nach dem Ende jeder Abstimmung (außer Terminfindung) gibt es oben das **Protokoll** zum Drucken oder als PDF: Leitung, Zeitraum, Verfahren, Zahl der Stimmberechtigten, in einer Sitzung die Anwesenden mit Stimmrecht, abgegebene Stimmen, Enthaltungen, das Ergebnis je Kandidat:in, wie ein Gleichstand entschieden wurde, und Zeilen für die Unterschriften – die Angaben, die Satzungen für Wahlen meist verlangen.
+
+Administratoren tragen über **Funktion bei den Gewählten eintragen** das Ergebnis direkt als Funktion in die Mitgliedschaft ein (z. B. „Vorsitzende“); Rokoso schlägt dafür das Mitglied mit gleichem Namen vor.
 - **Rangfolge** – alle bringen die Möglichkeiten in eine Reihenfolge (Platz 1, 2, …). Gezählt wird nach Punkten (Borda): Platz 1 bekommt so viele Punkte, wie es Möglichkeiten gibt, der letzte Platz einen. Gut für Prioritätenlisten.
+- **Punkte verteilen** – jede Person verteilt eine feste Zahl Punkte (z. B. 10) auf die Möglichkeiten, gern auch mehrere auf eine. So zeigt sich, was wie wichtig ist. Offen seht ihr, wer wie viele Punkte vergeben hat.
+- **Wer macht mit?** – sammelt Freiwillige für Aufgaben oder Schichten, etwa beim Sommerfest. Eine Höchstzahl steht in eckigen Klammern hinter der Aufgabe („Kuchen backen [3]“); ist sie erreicht, kann sich niemand mehr eintragen. Alle sehen von Anfang an, wer wobei dabei ist, und können sich jederzeit wieder austragen. Diese Art ist immer offen.
 - **Terminfindung** – Terminvorschläge, auf die alle mit Ja, Vielleicht oder Nein antworten.
 
 Einstellungen:

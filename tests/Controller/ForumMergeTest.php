@@ -5,17 +5,26 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Community\CommunityContext;
+use App\Entity\CalendarItem;
+use App\Entity\CommunityBookmark;
 use App\Entity\CommunityCategory;
 use App\Entity\CommunityMember;
 use App\Entity\CommunityPost;
 use App\Entity\CommunityTopic;
+use App\Entity\CommunityTopicUser;
 use App\Entity\ForumBoard;
 use App\Entity\ForumPost;
 use App\Entity\ForumTopic;
 use App\Entity\Organization;
+use App\Entity\Poll;
+use App\Entity\Project;
 use App\Entity\PublicSettings;
+use App\Entity\ShelfItem;
 use App\Entity\User;
+use App\Entity\Watch;
+use App\Enum\CalendarItemType;
 use App\Enum\CommunityAccess;
+use App\Enum\CommunityWatch;
 use App\Enum\OrganizationRole;
 use App\Tests\AppTestCase;
 use Psr\Cache\CacheItemPoolInterface;
@@ -97,5 +106,65 @@ final class ForumMergeTest extends AppTestCase
         self::assertResponseStatusCodeSame(404);
         $this->client->request('GET', '/p/sev-test/forum');
         self::assertSelectorTextNotContains('main', 'Haushalt 2027');
+    }
+
+    public function testPollsTasksProjectsWatchesAndShelfMoveAlong(): void
+    {
+        $project = (new Project($this->admin))->setName('Haushalt')->setOrganization($this->org);
+        $this->em()->persist($project);
+        $this->topic->setProject($project);
+        $poll = (new Poll($this->org, $this->admin))->setTitle('Haushalt beschließen')->setTopic($this->topic);
+        $task = (new CalendarItem($this->admin))->setType(CalendarItemType::Task)->setTitle('Kassenprüfung')
+            ->setOrganization($this->org)->setSourceTopic($this->topic);
+        $this->em()->persist($poll);
+        $this->em()->persist($task);
+        $this->em()->persist(new Watch($this->member, $this->topic));
+        $this->em()->persist(ShelfItem::for($this->member, $this->topic));
+        $this->em()->flush();
+
+        $this->login($this->admin);
+        $this->client->request('GET', '/forum/merge/'.$this->org->getId());
+        $this->client->submitForm('Jetzt übernehmen');
+        self::assertResponseRedirects('/p/sev-test/forum');
+
+        $this->em()->clear();
+        $topic = $this->em()->getRepository(CommunityTopic::class)->findOneBy(['legacyTopicId' => $this->topic->getId()]);
+        self::assertNotNull($topic);
+        self::assertSame($project->getId(), $topic->getProject()?->getId());
+        self::assertSame($topic->getId(), $this->em()->find(Poll::class, $poll->getId())?->getCommunityTopic()?->getId());
+        self::assertSame($topic->getId(), $this->em()->find(CalendarItem::class, $task->getId())?->getSourceCommunityTopic()?->getId());
+        $states = $this->em()->getRepository(CommunityTopicUser::class)->findBy(['topic' => $topic]);
+        $watching = array_filter($states, static fn (CommunityTopicUser $s): bool => CommunityWatch::Watching === $s->getLevel());
+        self::assertCount(1, $watching);
+        self::assertSame(1, $this->em()->getRepository(CommunityBookmark::class)->count([]));
+        self::assertSame(0, $this->em()->getRepository(Watch::class)->count(['topic' => $this->topic->getId()]));
+        self::assertSame(0, $this->em()->getRepository(ShelfItem::class)->count([]));
+
+        // members see the internal tools on the topic, the project lists it
+        $this->login($this->member);
+        $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('a[href="/polls/new?community_topic='.$topic->getId().'"]');
+        self::assertSelectorExists('a[href^="/calendar/new"][href*="community_topic='.$topic->getId().'"]');
+        self::assertSelectorTextContains('main', 'Haushalt beschließen');
+        $this->client->request('GET', '/polls/new?community_topic='.$topic->getId());
+        self::assertResponseIsSuccessful();
+        self::assertInputValueSame('poll_form[title]', 'Haushalt 2027');
+        $this->client->request('GET', '/projects/'.$project->getId());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('a[href="/p/sev-test/forum/t/'.$topic->getId().'"]');
+
+        // another project of the organization can be set on the topic
+        $admin = $this->em()->find(User::class, $this->admin->getId());
+        $org = $this->em()->find(Organization::class, $this->org->getId());
+        self::assertNotNull($admin);
+        $other = (new Project($admin))->setName('Schulweg')->setOrganization($org);
+        $this->em()->persist($other);
+        $this->em()->flush();
+        $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        $this->client->submitForm('community-topic-project', ['project' => (string) $other->getId()]);
+        self::assertResponseRedirects();
+        $this->em()->clear();
+        self::assertSame($other->getId(), $this->em()->find(CommunityTopic::class, $topic->getId())?->getProject()?->getId());
     }
 }

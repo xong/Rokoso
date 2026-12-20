@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\User;
+use App\EventListener\TwoFactorListener;
 use App\Form\ConfirmPasswordType;
+use App\Repository\PasskeyRepository;
 use App\Repository\SecurityEventRepository;
 use App\Security\AccountDeleter;
 use App\Security\SecurityLog;
@@ -23,9 +25,10 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Profile sections "Sicherheit" (two-factor login, sessions, security log) and "Konto" (export, deletion).
+ * Profile sections "Sicherheit" (two-factor login, passkeys in ProfilePasskeyController, sessions, security log) and "Konto" (export, deletion).
  */
 #[Route('/profile')]
 final class ProfileSecurityController extends AbstractController
@@ -33,7 +36,7 @@ final class ProfileSecurityController extends AbstractController
     private const string SETUP_SECRET = 'totp_setup_secret';
     private const string NEW_CODES = 'totp_backup_codes';
 
-    public function __construct(private readonly EntityManagerInterface $em, private readonly SecurityLog $log)
+    public function __construct(private readonly EntityManagerInterface $em, private readonly SecurityLog $log, private readonly PasskeyRepository $passkeys)
     {
     }
 
@@ -48,11 +51,12 @@ final class ProfileSecurityController extends AbstractController
             // shown exactly once after enabling or renewing
             'new_codes' => $session->remove(self::NEW_CODES),
             'disable_form' => $this->createForm(ConfirmPasswordType::class, null, ['action' => $this->generateUrl('profile_2fa_disable')]),
+            'passkeys' => $this->passkeys->findForUser($user),
         ]);
     }
 
     #[Route('/security/2fa', name: 'profile_2fa_setup')]
-    public function setupTwoFactor(Request $request, #[CurrentUser] User $user, TotpAuthenticatorInterface $totp): Response
+    public function setupTwoFactor(Request $request, #[CurrentUser] User $user, TotpAuthenticatorInterface $totp, TwoFactorListener $policy): Response
     {
         if ($user->isTotpAuthenticationEnabled()) {
             return $this->redirectToRoute('profile_security');
@@ -91,6 +95,7 @@ final class ProfileSecurityController extends AbstractController
             'qr' => $qr->getDataUri(),
             'secret' => trim(chunk_split($secret, 4, ' ')),
             'error' => $error,
+            'required' => $policy->requiring($user),
         ], new Response(status: $error ? 422 : 200));
     }
 
@@ -108,8 +113,14 @@ final class ProfileSecurityController extends AbstractController
     }
 
     #[Route('/security/2fa/disable', name: 'profile_2fa_disable', methods: ['POST'])]
-    public function disableTwoFactor(Request $request, #[CurrentUser] User $user, SecurityEventRepository $events): Response
+    public function disableTwoFactor(Request $request, #[CurrentUser] User $user, SecurityEventRepository $events, TwoFactorListener $policy, TranslatorInterface $translator): Response
     {
+        $required = $policy->requiring($user);
+        if ([] !== $required) {
+            $this->addFlash('error', $translator->trans('two_factor.required_keep', ['%organizations%' => implode(', ', $required)]));
+
+            return $this->redirectToRoute('profile_security');
+        }
         $form = $this->createForm(ConfirmPasswordType::class);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
@@ -126,6 +137,7 @@ final class ProfileSecurityController extends AbstractController
             'events' => $events->findLatest($user, 30),
             'new_codes' => null,
             'disable_form' => $form,
+            'passkeys' => $this->passkeys->findForUser($user),
         ], new Response(status: 422));
     }
 

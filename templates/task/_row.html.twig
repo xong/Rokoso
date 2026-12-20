@@ -20,7 +20,7 @@
                 {{ task.assignees|map(u => u.name)|join(', ') }}
             </span>
         {% endif %}
-        {% if task.sourceMessage or task.sourceTopic %}
+        {% if task.sourceMessage or task.sourceTopic or task.sourceCommunityTopic %}
             <span class="flex items-center gap-1">{{ ux_icon('lucide:link', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'task.has_source'|trans }}</span>
         {% endif %}
     </p>

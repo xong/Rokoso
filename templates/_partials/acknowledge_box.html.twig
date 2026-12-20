@@ -1,0 +1,55 @@
+{#
+    „Zur Kenntnis nehmen“ eines Themas (Acknowledgements). Variablen: topic, route + params (Aktion request|confirm|remind|stop),
+    can_manage (Autor:in bzw. Moderation/Verwaltung), request_in_menu (Bitte steht im „…“-Menü statt als Knopf)
+#}
+{% if topic.acknowledgeRequired %}
+    {% set status = acknowledgement_status(topic) %}
+    {% set mine = acknowledgement_of(topic) %}
+    {% set in_audience = app.user and topic.organization.membership(app.user) %}
+    <section id="acknowledge" aria-labelledby="acknowledge-heading" class="card scroll-mt-4 space-y-2 border-amber-200 bg-amber-50 p-4">
+        <div class="flex flex-wrap items-baseline gap-2">
+            <h2 id="acknowledge-heading" class="flex items-center gap-2 font-semibold">{{ ux_icon('lucide:book-check', {class: 'size-5 text-amber-700', 'aria-hidden': 'true'}) }}{{ 'acknowledge.title'|trans }}</h2>
+            <p class="text-sm text-slate-600">{{ 'acknowledge.progress'|trans({'%done%': status.confirmed|length, '%total%': status.total}) }}</p>
+        </div>
+        {% if mine %}
+            <p class="flex items-center gap-2 text-sm text-emerald-800">{{ ux_icon('lucide:check', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'acknowledge.mine'|trans({'%date%': mine.createdAt|date('d.m.Y H:i')}) }}</p>
+        {% elseif in_audience %}
+            <form method="post" action="{{ path(route, params|merge({action: 'confirm'})) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('acknowledge') }}">
+                <button type="submit" class="btn-primary">{{ ux_icon('lucide:check', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'acknowledge.confirm'|trans }}</button>
+            </form>
+        {% endif %}
+        <div class="grid gap-2 text-sm sm:grid-cols-2">
+            <details {% if can_manage %}open{% endif %}>
+                <summary class="cursor-pointer font-medium text-slate-700">{{ 'acknowledge.missing'|trans({'%count%': status.missing|length}) }}</summary>
+                <p class="mt-1 text-slate-600">{{ status.missing is empty ? 'acknowledge.nobody_missing'|trans : status.missing|map(u => u.name)|join(', ') }}</p>
+            </details>
+            <details>
+                <summary class="cursor-pointer font-medium text-slate-700">{{ 'acknowledge.confirmed'|trans({'%count%': status.confirmed|length}) }}</summary>
+                <ul role="list" class="mt-1 text-slate-600">
+                    {% for a in status.confirmed %}<li>{{ a.user.name }} <span class="text-xs text-slate-500">· {{ a.createdAt|date('d.m.Y H:i') }}</span></li>{% endfor %}
+                </ul>
+            </details>
+        </div>
+        {% if can_manage %}
+            <div class="flex flex-wrap gap-2 border-t border-amber-200 pt-2">
+                {% if status.missing is not empty %}
+                    <form method="post" action="{{ path(route, params|merge({action: 'remind'})) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('acknowledge') }}">
+                        <button type="submit" class="btn-secondary text-sm">{{ ux_icon('lucide:bell', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'acknowledge.remind'|trans({'%count%': status.missing|length}) }}</button>
+                    </form>
+                {% endif %}
+                <form method="post" action="{{ path(route, params|merge({action: 'stop'})) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('acknowledge') }}">
+                    <button type="submit" class="btn-ghost text-sm">{{ 'acknowledge.stop'|trans }}</button>
+                </form>
+            </div>
+        {% endif %}
+    </section>
+{% elseif can_manage and not (request_in_menu ?? false) %}
+    <form id="acknowledge" method="post" action="{{ path(route, params|merge({action: 'request'})) }}" class="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+        <input type="hidden" name="_token" value="{{ csrf_token('acknowledge') }}">
+        <button type="submit" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:book-check', {class: 'size-3.5', 'aria-hidden': 'true'}) }}{{ 'acknowledge.request'|trans }}</button>
+        <span class="text-xs">{{ 'acknowledge.request_help'|trans }}</span>
+    </form>
+{% endif %}

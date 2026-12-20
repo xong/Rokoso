@@ -1,0 +1,5 @@
+# Rumänische Anmelde-Fehlermeldungen (siehe messages.ro.yaml).
+security:
+    passkey_failed: 'Această cheie de acces nu este cunoscută aici sau nu a putut fi verificată. Conectează-te cu parola și configurează din nou cheia de acces în profil.'
+    not_verified: 'Te rugăm să îți confirmi mai întâi adresa de e-mail prin linkul pe care ți l-am trimis.'
+    blocked: 'Acest cont este blocat sau șters.'

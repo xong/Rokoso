@@ -14,13 +14,14 @@
                             <a href="{{ path('organization_show', {id: organization.id}) }}" class="hover:underline">{{ organization.name }}</a>
                         </h2>
                         <ul role="list" class="space-y-1 text-sm">
-                            {% set show = path('organization_show', {id: organization.id}) %}
+                            {% set members = path('organization_show', {id: organization.id, tab: 'members'}) %}
+                            {% set mailbox = path('organization_show', {id: organization.id, tab: 'mailbox'}) %}
                             {% set manage = is_granted('ORG_MANAGE', organization) %}
                             {% set links = [
-                                [show ~ '#members-heading', 'lucide:users', 'organization.members', true],
-                                [show ~ '#accounts-heading', 'lucide:at-sign', 'mail_account.title', true],
-                                [show ~ '#rules-heading', 'lucide:wand-sparkles', 'mail_rule.title', manage],
-                                [show ~ '#snippets-heading', 'lucide:text-quote', 'snippet.title', true],
+                                [members ~ '#members-heading', 'lucide:users', 'organization.members', true],
+                                [mailbox ~ '#accounts-heading', 'lucide:at-sign', 'mail_account.title', organization.hasFeature('mail')],
+                                [mailbox ~ '#rules-heading', 'lucide:wand-sparkles', 'mail_rule.title', manage and organization.hasFeature('mail')],
+                                [mailbox ~ '#snippets-heading', 'lucide:text-quote', 'snippet.title', organization.hasFeature('mail')],
                                 [path('public_settings', {id: organization.id}), 'lucide:globe', 'public.settings.title', manage],
                             ] %}
                             {% for link in links|filter(l => l[3]) %}

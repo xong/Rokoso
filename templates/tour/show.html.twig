@@ -1,0 +1,87 @@
+{% extends 'layout/app.html.twig' %}
+{% import '_partials/ui.html.twig' as ui %}
+
+{% set show_list = false %}
+{% set has_detail = true %}
+
+{% block title %}{{ 'tour.title'|trans }}{% endblock %}
+{% block detail_title %}{{ 'tour.title'|trans }}{% endblock %}
+{% block back_url %}{{ path('home') }}{% endblock %}
+
+{% block detail %}
+    <div class="mx-auto max-w-2xl p-4 lg:p-8">
+        <p class="text-sm text-slate-500">{{ 'tour.progress'|trans({'%step%': step, '%steps%': steps}) }}</p>
+        <progress class="mt-1 h-2 w-full" max="{{ steps }}" value="{{ step }}" aria-hidden="true"></progress>
+
+        <section class="card mt-4 space-y-4 p-5 lg:p-6" aria-labelledby="tour-heading">
+            <h2 id="tour-heading" class="text-xl font-semibold">{{ ('tour.step' ~ step ~ '.title')|trans }}</h2>
+            <p class="text-slate-700">{{ ('tour.step' ~ step ~ '.text')|trans }}</p>
+
+            {% if step == 1 %}
+                {% if organizations is empty %}
+                    <p class="rounded-md bg-amber-50 p-3 text-sm text-amber-900">{{ 'tour.step1.no_organization'|trans }}</p>
+                {% else %}
+                    <ul role="list" class="space-y-1 text-sm">
+                        {% for organization in organizations %}
+                            <li class="flex items-center gap-2">
+                                {{ ux_icon('lucide:users', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}
+                                <span class="font-medium">{{ organization.name }}</span>
+                                <span class="text-slate-500">· {{ (organization.isAdmin(app.user) ? 'tour.step1.role_admin' : 'tour.step1.role_member')|trans }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            {% elseif step == 2 %}
+                <ul role="list" class="divide-y divide-slate-100 text-sm">
+                    {% for item in menu_items %}
+                        <li class="flex gap-3 py-2">
+                            {{ ux_icon(item.icon, {class: 'mt-0.5 size-5 shrink-0 text-brand-700', 'aria-hidden': 'true'}) }}
+                            <span><span class="font-medium">{{ item.label|trans }}</span> <span class="text-slate-600">– {{ ('tour.area.' ~ item.route)|trans }}</span></span>
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% if more_items is not empty %}
+                    <p class="text-sm text-slate-600">
+                        {{ 'tour.step2.more'|trans({'%areas%': more_items|map(i => i.label|trans)|join(', ')}) }}
+                        <a href="{{ path('profile_navigation') }}" class="link">{{ 'nav.customize'|trans }}</a>
+                    </p>
+                {% endif %}
+            {% elseif step == 3 %}
+                <ul role="list" class="space-y-2 text-sm">
+                    {% for key, icon in {bell: 'lucide:bell', mail: 'lucide:mail', push: 'lucide:smartphone', install: 'lucide:download'} %}
+                        <li class="flex gap-3">
+                            {{ ux_icon(icon, {class: 'mt-0.5 size-5 shrink-0 text-brand-700', 'aria-hidden': 'true'}) }}
+                            <span>{{ ('tour.step3.' ~ key)|trans }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <a href="{{ path('profile_notifications') }}" class="btn-secondary">{{ ux_icon('lucide:settings-2', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'tour.step3.settings'|trans }}</a>
+            {% else %}
+                <ul role="list" class="space-y-2 text-sm">
+                    {% for key, icon in {compose: 'lucide:plus', search: 'lucide:search', help: 'lucide:circle-help'} %}
+                        <li class="flex gap-3">
+                            {{ ux_icon(icon, {class: 'mt-0.5 size-5 shrink-0 text-brand-700', 'aria-hidden': 'true'}) }}
+                            <span>{{ ('tour.step4.' ~ key)|trans }}</span>
+                        </li>
+                    {% endfor %}
+                    <li class="flex gap-3">
+                        {{ ux_icon('lucide:list-checks', {class: 'mt-0.5 size-5 shrink-0 text-brand-700', 'aria-hidden': 'true'}) }}
+                        <span>{{ (admin or organizations is empty ? 'tour.step4.setup_admin' : 'tour.step4.setup_member')|trans }}</span>
+                    </li>
+                </ul>
+            {% endif %}
+        </section>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+            {% if step > 1 %}
+                <a href="{{ path('tour', {step: step - 1}) }}" class="btn-secondary">{{ ux_icon('lucide:arrow-left', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'tour.back'|trans }}</a>
+            {% endif %}
+            {% if step < steps %}
+                <a href="{{ path('tour', {step: step + 1}) }}" class="btn-primary" id="tour-next">{{ 'tour.next'|trans }}{{ ux_icon('lucide:arrow-right', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
+                <span class="ms-auto">{{ ui.post_button(path('tour_done'), 'tour', 'tour.skip', {class: 'btn-ghost'}) }}</span>
+            {% else %}
+                {{ ui.post_button(path('tour_done'), 'tour', 'tour.finish', {class: 'btn-primary', icon: 'lucide:check'}) }}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

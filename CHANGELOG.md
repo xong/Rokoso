@@ -4,12 +4,108 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
-## 0.36.1 – 2026-12-20
+## 0.51.1 – 2026-12-20
 
 ### Verbessert
 
 - **Ausgeblendete Beiträge im Forum:** Sie tragen jetzt ein Schild „Ausgeblendet“ und stehen in einem gestrichelten gelben Rahmen mit „Trotzdem anzeigen“. Die Moderation sieht den Text weiterhin offen, aber blasser und mit dem Hinweis, dass alle anderen ihn nur zugeklappt sehen.
 - **Antworten schreiben:** Zwischen Textfeld und den Knöpfen „Antworten“ und „Vorschau“ ist wieder Abstand.
+## 0.51.0 – 2026-12-20
+
+### Neu
+
+- **Passkeys:** Unter Profil → Sicherheit legst du einen Passkey an und meldest dich danach mit Fingerabdruck, Gesichtserkennung oder der PIN deines Geräts an – ohne Passwort und ohne Code der Zwei-Faktor-Anmeldung. Der Knopf „Mit Passkey anmelden“ steht auf der Anmeldeseite und auf der Anmeldeseite der Foren.
+
+## 0.50.0 – 2026-12-20
+
+### Neu
+
+- **Suche in PDF-Dateien:** Die Suche findet jetzt auch Wörter im Inhalt von PDFs und Textdateien – im Dateibereich und in E-Mail-Anhängen. Die Trefferliste zeigt die passende Stelle. Neue Dateien sind nach wenigen Minuten durchsuchbar; eingescannte PDFs ohne Textebene bleiben nur über ihren Namen auffindbar.
+
+## 0.49.0 – 2026-12-20
+
+### Verbessert
+
+- **Benachrichtigungen aus dem Forum in deiner Sprache:** E-Mails und Push-Nachrichten aus dem Forum kommen in der Sprache, in der du das Forum zuletzt gelesen hast – etwa auf Ukrainisch oder Arabisch.
+
+## 0.48.0 – 2026-12-20
+
+### Neu
+
+- **Zwei-Faktor-Pflicht:** Administratoren können in den Einstellungen der Organisation die Zwei-Faktor-Anmeldung für Administratoren oder für alle Mitglieder verlangen. Wer sie noch nicht hat, wird zur Einrichtung geleitet; die Mitgliederliste zeigt, wer noch fehlt.
+
+## 0.47.0 – 2026-12-20
+
+### Neu
+
+- **Wer macht mit?** Eine neue Abstimmungsart sammelt Freiwillige für Aufgaben und Schichten – auf Wunsch mit Höchstzahl je Aufgabe („Kuchen backen [3]“). Alle sehen, wer wobei dabei ist.
+- **Punkte verteilen:** Jede Person verteilt eine feste Zahl Punkte auf die Möglichkeiten. Gut, um Prioritäten im Gremium zu finden.
+
+## 0.46.0 – 2026-12-20
+
+### Neu
+
+- **Archiv der Organisation:** Administratoren laden im Überblick der Verwaltung ein ZIP herunter – mit Mitglieder- und Beschlussliste als Tabellen, Sitzungen und Abstimmungen mit Protokoll, Handbuch, allen Dateien und den Kontakten. Praktisch für Amtsübergabe und Jahresbericht.
+
+## 0.45.0 – 2026-12-20
+
+### Neu
+
+- **Anfragen ohne Antwort:** Bleibt eine Anfrage über das Kontaktformular oder eine zugeordnete E-Mail drei Tage unbeantwortet, steht sie auf „Heute“ und die Verantwortlichen – ohne Verantwortliche die Administratoren – bekommen einmal eine Benachrichtigung.
+- **Abwesenheit mit Vertretung:** Unter Profil → Abwesenheit trägst du ein, bis wann du nicht da bist, und wer dich vertritt. Neue Zuweisungen gehen solange an die Vertretung, und die anderen sehen, dass du abwesend bist.
+
+## 0.44.0 – 2026-12-20
+
+### Neu
+
+- **Zur Kenntnis nehmen:** Bei wichtigen Mitteilungen im Forum bittest du alle Mitglieder um eine Bestätigung. Sie sehen das Thema auf „Heute“ und tippen auf „Gelesen und zur Kenntnis genommen“; du siehst, wer bestätigt hat und wer noch fehlt, und kannst die Fehlenden erinnern. Das geht im internen Forum und in internen Kategorien des Forums der öffentlichen Seite.
+
+## 0.43.0 – 2026-12-20
+
+### Neu
+
+- **Stichwahl und Losentscheid:** Endet eine Wahl mit Stimmengleichheit um den letzten Platz, startet ihr mit einem Klick eine Stichwahl unter den Stimmengleichen – oder lasst, wenn eure Satzung es vorsieht, das Los entscheiden. Das Ergebnis der Stichwahl bzw. des Loses vervollständigt die ursprüngliche Wahl.
+- **Wahlprotokoll:** Jede beendete Abstimmung und Wahl hat ein Protokoll zum Drucken oder als PDF – mit Stimmberechtigten, Anwesenden in der Sitzung, abgegebenen Stimmen, Enthaltungen, Ergebnis und Unterschriftszeilen.
+- **Funktion für Gewählte:** Nach einer Wahl tragen Administratoren das Ergebnis direkt als Funktion in die Mitgliedschaft ein, etwa „Vorsitzende“ oder „Delegierter Landeselternrat“.
+
+## 0.42.0 – 2026-12-20
+
+### Neu
+
+- **Menü nach Nutzung:** Bereiche, in denen eure Organisation noch nichts angelegt hat – etwa Beschlüsse, Umfragen oder das Handbuch –, stehen jetzt ganz unten unter „Weitere Bereiche“. Sobald dort jemand etwas anlegt, rücken sie von selbst ins Menü. Unter **Profil → Menü** legst du für dich fest, was immer sichtbar ist und was unter „Weitere Bereiche“ bleibt.
+- **Rundgang für Neue:** Auf „Heute“ lädt ein Rundgang in vier kurzen Schritten ein: deine Organisationen, was in welchem Bereich steckt, wie du auf dem Laufenden bleibst und wie du loslegst. Mit „Nicht nötig“ verschwindet er.
+
+## 0.41.0 – 2026-12-20
+
+### Verbessert
+
+- **Weniger Symbole, mehr Klartext:** Detailansichten (E-Mail, Sitzung, Handbuch, Projekt, Kontakt, Verteiler, Datei, Ordner, Forenthema und -bereich) zeigen oben höchstens zwei Hauptaktionen mit Beschriftung, z. B. „Antworten“ und „Erledigt“. Alles Weitere steht im Menü „…“ – mit Text statt nur mit Symbol, Löschen und Sperren rot und unten abgesetzt. Am Handy bleiben die beiden Hauptaktionen als Symbol mit Beschriftung für Bildschirmleser.
+
+## 0.40.0 – 2026-12-20
+
+### Verbessert
+
+- **Verwaltung in Reitern:** Die Seite einer Organisation ist jetzt aufgeteilt in Überblick, Mitglieder, Postfach, Projekte, Öffentliche Seite und Einstellungen. Der Überblick zeigt das Wichtigste – wartende Beitrittsanfragen, Abrufprobleme, die Adresse der öffentlichen Seite – und bringt euch mit einem Klick zum Einladen.
+- **Öffentliche Seite in Bausteinen:** Jeder Baustein (Infoseite, Kontaktformular, Umfragen, Veranstaltungen, Verteiler, Vertraulicher Kontakt, Wahlmeldung, Forum) ist eine eigene Karte mit Schalter; seine Einstellungen erscheinen erst, wenn er an ist. Eine Vorschau zeigt die Seite direkt in der Verwaltung.
+
+## 0.39.0 – 2026-12-20
+
+### Neu
+
+- **Neun Sprachen für Eltern:** Öffentliche Seite, Forum, Formulare und Anmeldung gibt es jetzt außer auf Deutsch und Englisch auch auf Ukrainisch, Arabisch, Türkisch, Russisch, Polnisch, Rumänisch und Persisch. Arabisch und Persisch werden von rechts nach links angezeigt. Die Sprache wählt man unten auf der Seite im Sprachmenü, sonst gilt die Sprache des Browsers. Eure eigenen Texte und Beiträge werden nicht übersetzt; was an euch geht, bleibt Deutsch.
+
+## 0.38.0 – 2026-12-20
+
+### Neu
+
+- **Antworten per E-Mail:** Auf Benachrichtigungen zu Kommentaren, Forenbeiträgen und Direktnachrichten antwortet ihr einfach per E-Mail – die Antwort erscheint an der richtigen Stelle in Rokoso, ohne Zitat und Signatur. Administratoren schalten das beim E-Mail-Konto ein.
+- **Plus-Adressen prüfen:** Ein Test beim E-Mail-Konto schickt eine Testmail an eine Plus-Adresse (z. B. info+test@…) und erkennt beim Abruf, ob euer Mailanbieter sie zustellt. Der Link in der Testmail bestätigt den Empfang auch von Hand.
+
+## 0.37.0 – 2026-12-20
+
+### Verbessert
+
+- **Übernommenes Forum mit allem, was dazugehört:** Interne Themen im Forum (Kategorien nur für Mitglieder) haben wieder Abstimmungen, „Aufgabe erstellen“ und ein Projekt. Beim Übernehmen des internen Forums ziehen Abstimmungen, Aufgaben, Projekte, beobachtete Themen und „Gemerkt“ mit um – auch für Organisationen, die schon übernommen haben. Projekte zeigen ihre Forenthemen wieder.
 
 ## 0.36.0 – 2026-12-19
 

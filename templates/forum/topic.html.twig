@@ -7,18 +7,30 @@
 {% block detail_title %}{{ topic.title }}{% endblock %}
 
 {% block detail_actions %}
+    {# Beobachten bleibt als Schalter, der Rest im „…“-Menü (Entscheidung 118) #}
     {{ include('_partials/watch_button.html.twig', {target: topic, kind: 'topic'}) }}
-    {{ include('_partials/shelf_button.html.twig', {target: topic, url: path('shelf_toggle_topic', {id: topic.id})}) }}
-    {% if topic.board.organization.hasFeature('tasks') %}
-        <a href="{{ path('calendar_item_new', {topic: topic.id}) }}" class="btn-icon" aria-label="{{ 'task.create_from'|trans }}" title="{{ 'task.create_from'|trans }}">{{ ux_icon('lucide:list-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
-    {% endif %}
-    {% if is_granted('FORUM_MANAGE', topic) %}
-        <a href="{{ path('forum_topic_edit', {id: topic.id}) }}" class="btn-icon" aria-label="{{ 'forum.topic_edit'|trans }}" title="{{ 'forum.topic_edit'|trans }}">
-            {{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}
-        </a>
-        {{ ui.post_button(path('forum_topic_delete', {id: topic.id}), 'delete-topic-' ~ topic.id, 'forum.topic_delete',
-            {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'forum.topic_delete_confirm'}) }}
-    {% endif %}
+    {% embed '_partials/more_menu.html.twig' with {menu_id: 'topic-more'} %}
+        {% block items %}
+            {% import '_partials/ui.html.twig' as ui %}
+            {{ include('_partials/shelf_button.html.twig', {target: topic, url: path('shelf_toggle_topic', {id: topic.id}), menu: true}) }}
+            {% if topic.board.organization.hasFeature('tasks') %}
+                <a href="{{ path('calendar_item_new', {topic: topic.id}) }}" class="menu-item">{{ ux_icon('lucide:list-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'task.create_from'|trans }}</a>
+            {% endif %}
+            {% if not topic.acknowledgeRequired and topic.organization.membership(app.user) and (is_granted('FORUM_MANAGE', topic) or topic.createdBy == app.user) %}
+                <form method="post" action="{{ path('forum_topic_acknowledge', {id: topic.id, action: 'request'}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('acknowledge') }}">
+                    <button type="submit" class="menu-item">{{ ux_icon('lucide:book-check', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'acknowledge.request'|trans }}</button>
+                </form>
+            {% endif %}
+            {% if is_granted('FORUM_MANAGE', topic) %}
+                <a href="{{ path('forum_topic_edit', {id: topic.id}) }}" class="menu-item">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'forum.topic_edit'|trans }}</a>
+                <div class="border-t border-slate-100 pt-0.5">
+                    {{ ui.post_button(path('forum_topic_delete', {id: topic.id}), 'delete-topic-' ~ topic.id, 'forum.topic_delete',
+                        {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'forum.topic_delete_confirm'}) }}
+                </div>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}
 
 {% block detail %}
@@ -34,6 +46,9 @@
             {% endif %}
         </div>
 
+        {% if topic.organization.membership(app.user) %}
+            {{ include('_partials/acknowledge_box.html.twig', {topic: topic, route: 'forum_topic_acknowledge', params: {id: topic.id}, can_manage: is_granted('FORUM_MANAGE', topic) or topic.createdBy == app.user, request_in_menu: true}) }}
+        {% endif %}
         <ol role="list" class="space-y-4" aria-label="{{ 'forum.posts'|trans }}">
             {% for post in topic.posts %}
                 <li id="post-{{ post.id }}" class="card scroll-mt-4">

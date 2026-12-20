@@ -22,3 +22,18 @@ Die Zugangsdaten für **IMAP** (Empfang) und **SMTP** (Versand): Server, Port, B
 Rokoso liest das Postfach nur und löscht dort nichts. Entfernst du das Konto in Rokoso, bleibt beim Anbieter alles erhalten.
 
 **Abruf gestört?** Auf **Heute** und beim Konto steht dann ein Hinweis mit der Fehlermeldung. Häufige Ursache ist ein geändertes Passwort.
+
+## Antworten per E-Mail
+
+Wer eine Benachrichtigung per E-Mail bekommt, kann direkt darauf antworten: Die Antwort erscheint als Kommentar, als Beitrag im Forum oder als Antwort auf die Direktnachricht. Dafür trägt jede Benachrichtigung eine eigene Antwortadresse eures Postfachs, z. B. `info+r1a2b…@verein.de`. Ob euer Mailanbieter solche **Plus-Adressen** zustellt, ist von Anbieter zu Anbieter verschieden – deshalb gibt es einen Test.
+
+1. Beim E-Mail-Konto unter **Antworten per E-Mail** auf **Plus-Adressen prüfen** klicken. Rokoso schickt über euer SMTP eine Testmail an eine Plus-Adresse des Postfachs.
+2. **Jetzt abrufen und nachsehen**: Ist die Testmail im Posteingang angekommen, steht dort „Plus-Adressen funktionieren“. Alternativ bestätigt der Link in der Testmail den Empfang.
+3. **Antworten per E-Mail einschalten**. Das geht für ein Postfach je Organisation.
+
+Gut zu wissen:
+
+- Rokoso übernimmt nur Antworten von der Adresse, an die die Benachrichtigung ging, und nur mit den Rechten dieser Person. Zitat und Signatur werden abgeschnitten, Anhänge nicht übernommen.
+- Antworten landen nicht im gemeinsamen Eingang. Abwesenheitsnotizen verwirft Rokoso. Lässt sich eine Antwort nicht übernehmen (Inhalt gelöscht, kein Zugriff mehr, kein neuer Text), bekommt die Person eine kurze E-Mail.
+- Rokoso liest nur den Posteingang: Sortiert euer Anbieter Plus-Adressen in einen anderen Ordner, funktioniert es nicht. Bei einer neuen E-Mail-Adresse des Kontos muss der Test neu laufen.
+

@@ -27,6 +27,9 @@ enum NotificationType: string
     case FacilityReport = 'facility_report';
     case Message = 'message';
     case Meeting = 'meeting';
+    case Acknowledge = 'acknowledge';
+    /** Contact request or assigned email unanswered for three days (`WaitingRequests`). */
+    case Waiting = 'waiting';
 
     public function label(): string
     {
@@ -39,10 +42,10 @@ enum NotificationType: string
             self::Assigned => PushCategory::Assigned,
             self::Mentioned => PushCategory::Mentioned,
             self::Comment => PushCategory::Comment,
-            self::Topic, self::Post => PushCategory::Forum,
+            self::Topic, self::Post, self::Acknowledge => PushCategory::Forum,
             self::Due => PushCategory::Due,
             self::Poll, self::PollReminder => PushCategory::Poll,
-            self::Contact, self::FacilityReport => PushCategory::Contact,
+            self::Contact, self::FacilityReport, self::Waiting => PushCategory::Contact,
             self::Confidential => PushCategory::Confidential,
             self::Invitation, self::JoinRequest => PushCategory::Invitation,
             self::Message => PushCategory::Message,
@@ -65,6 +68,8 @@ enum NotificationType: string
             self::Invitation, self::JoinRequest => 'lucide:user-plus',
             self::Message => 'lucide:mail',
             self::Meeting => 'lucide:calendar-check',
+            self::Acknowledge => 'lucide:book-check',
+            self::Waiting => 'lucide:hourglass',
         };
     }
 }

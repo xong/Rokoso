@@ -5,6 +5,8 @@ app:
 
 nav:
     label: Hauptnavigation
+    more_areas: Weitere Bereiche
+    customize: Menü anpassen
     forums: Öffentliche Foren
     platform: Plattform
     today: Heute
@@ -67,8 +69,27 @@ compose_menu:
     poll: Abstimmung
     survey: Umfrage
 
+passkey:
+    title: Passkeys
+    intro: 'Mit einem Passkey meldest du dich ohne Passwort an – mit Fingerabdruck, Gesichtserkennung oder der PIN deines Geräts. Passkeys lassen sich nicht erraten oder abfangen und ersetzen beim Anmelden auch den Code der Zwei-Faktor-Anmeldung. Dein Passwort bleibt daneben gültig.'
+    name: Name
+    name_placeholder: 'z. B. Handy oder Laptop'
+    add: Passkey hinzufügen
+    added: Passkey hinzugefügt. Du kannst dich ab jetzt auf der Anmeldeseite mit „Mit Passkey anmelden“ anmelden.
+    add_failed: Der Passkey konnte nicht gespeichert werden. Bitte versuche es noch einmal.
+    browser_failed: Der Passkey wurde nicht angelegt – abgebrochen, schon vorhanden oder vom Gerät nicht unterstützt.
+    no_support: Für Passkeys braucht es JavaScript und einen aktuellen Browser.
+    created: 'Angelegt am %date%'
+    last_used: 'zuletzt benutzt %date%'
+    never_used: noch nicht benutzt
+    remove: Passkey entfernen
+    remove_confirm: Diesen Passkey entfernen? Mit ihm kannst du dich danach nicht mehr anmelden.
+    removed: Passkey entfernt
+
 two_factor:
     title: Zwei-Faktor-Anmeldung
+    required: 'Diese Organisation verlangt die Zwei-Faktor-Anmeldung: %organizations%. Richte sie ein, um weiterzuarbeiten – es dauert zwei Minuten.'
+    required_keep: 'Die Zwei-Faktor-Anmeldung lässt sich nicht ausschalten, solange sie verlangt wird: %organizations%.'
     intro: Zusätzlich zum Passwort fragt Rokoso bei der Anmeldung einen sechsstelligen Code aus einer Authenticator-App ab (z. B. Aegis, FreeOTP, Google Authenticator). So bleibt dein Konto geschützt, auch wenn jemand dein Passwort kennt.
     active: Die Zwei-Faktor-Anmeldung ist eingeschaltet.
     setup: Zwei-Faktor-Anmeldung einrichten
@@ -107,6 +128,9 @@ security_log:
         two_factor_failed: Falscher Bestätigungscode
         two_factor_enabled: Zwei-Faktor-Anmeldung eingeschaltet
         two_factor_disabled: Zwei-Faktor-Anmeldung ausgeschaltet
+        two_factor_policy: Zwei-Faktor-Pflicht der Organisation geändert
+        passkey_added: Passkey hinzugefügt
+        passkey_removed: Passkey entfernt
         backup_codes_renewed: Neue Ersatzcodes erzeugt
         logout_everywhere: Überall abgemeldet
         password_changed: Passwort geändert
@@ -119,6 +143,7 @@ security_log:
         account_unblocked: Konto entsperrt
         role_changed: Rolle geändert
         member_removed: Aus Organisation entfernt
+        organization_archived: Archiv der Organisation heruntergeladen
         organization_deleted: Organisation gelöscht
         platform_admin: Plattform-Admin ernannt
         agent_token_created: Token für KI-Agenten erstellt
@@ -258,6 +283,7 @@ empty:
 
 action:
     save: Speichern
+    more: Weitere Aktionen
     cancel: Abbrechen
     close: Schließen
     delete: Löschen
@@ -310,6 +336,8 @@ user:
         dark: Dunkel
 
 security:
+    passkey_login: 'Mit Passkey anmelden'
+    passkey_browser_failed: 'Die Anmeldung mit Passkey hat nicht geklappt oder wurde abgebrochen. Versuche es noch einmal oder melde dich mit Passwort an.'
     login: Anmelden
     forgot: Passwort vergessen?
     remember_me: Angemeldet bleiben
@@ -344,6 +372,27 @@ reset:
     done: Dein Passwort wurde geändert. Du kannst dich jetzt anmelden.
 
 profile:
+    away:
+        intro: 'Bist du im Urlaub oder eine Zeit lang nicht erreichbar? Trag ein, bis wann – und wer dich in jeder Organisation vertritt. Solange gehen neue Zuweisungen von E-Mails (auch über Regeln und das Kontaktformular) an deine Vertretung, und die anderen sehen in der Mitgliederliste und bei der Auswahl der Verantwortlichen, dass du abwesend bist.'
+        until: Abwesend bis einschließlich
+        deputies: Vertretung
+        deputies_help: Ohne Vertretung bleiben Zuweisungen bei dir, die anderen sehen aber den Hinweis.
+        no_deputy: Keine Vertretung
+        active: 'Du bist bis %date% abwesend.'
+        back: Ich bin wieder da
+        change: Ändern
+        flash_saved: Deine Abwesenheit ist eingetragen.
+        flash_back: Willkommen zurück! Zuweisungen gehen wieder an dich.
+        invalid_date: Bitte gib ein Datum zwischen heute und in einem Jahr an.
+    navigation:
+        intro: 'Bereiche, in denen deine Organisationen noch nichts angelegt haben, stehen unter „Weitere Bereiche“ – sobald dort etwas entsteht, rücken sie automatisch ins Menü. Hier legst du für dich fest, was immer sichtbar ist und was unter „Weitere Bereiche“ bleibt.'
+        item: Bereich
+        auto: Automatisch
+        show: Im Menü
+        more: Unter „Weitere Bereiche“
+        used: In Benutzung
+        unused: Noch nichts angelegt
+        reset: Zurücksetzen
     title: Mein Profil
     choose_section: Wähle links einen Bereich.
     section_profile: Name und Bild
@@ -351,6 +400,8 @@ profile:
     section_email: E-Mail-Adresse
     section_notifications: Benachrichtigungen
     section_calendar: Kalender-Abo
+    section_navigation: Menü
+    section_away: Abwesenheit
     section_security: Sicherheit
     section_account: Konto und Daten
     signed_in_as: 'Angemeldet mit %email%.'
@@ -436,6 +487,20 @@ email:
 
 organization:
     new: Organisation anlegen
+    tab:
+        label: Bereiche der Organisation
+        overview: Überblick
+        members: Mitglieder
+        mailbox: Postfach
+        projects: Projekte
+        public: Öffentliche Seite
+        settings: Einstellungen
+    overview:
+        open: Öffnen
+        join_requests: '{1}1 Beitrittsanfrage wartet|]1,Inf[%count% Beitrittsanfragen warten'
+        invitations: '{1}1 offene Einladung|]1,Inf[%count% offene Einladungen'
+        sync_problem: '{1}Ein E-Mail-Konto hat ein Abrufproblem.|]1,Inf[%count% E-Mail-Konten haben ein Abrufproblem.'
+        term_change: 'Neue Amtszeit vorbereiten: Wahlmeldungen, Einladungen und Übergabe an die Nachfolger.'
     new_another: Weitere Organisation anlegen
     edit: Organisation bearbeiten
     delete: Organisation löschen
@@ -499,6 +564,15 @@ organization:
     invitation_days: Ladungsfrist (Tage)
     invitation_days_help: Mindestabstand zwischen Einladung und Sitzung. 0 = keine Frist.
     retention_legend: Löschfristen (Datenschutz)
+    security_legend: Sicherheit
+    two_factor:
+        label: Zwei-Faktor-Anmeldung verlangen
+        help: 'Wer betroffen ist und sie noch nicht eingerichtet hat, wird beim Öffnen der Organisation zur Einrichtung geleitet. Empfohlen, sobald ihr Daten von Eltern oder Kindern verwaltet.'
+        'off': Nicht verlangen
+        admins: Für Administratoren
+        all: Für alle Mitglieder
+        own_first: Richte zuerst selbst die Zwei-Faktor-Anmeldung ein (Profil → Sicherheit), sonst sperrst du dich aus.
+        missing: ohne Zwei-Faktor-Anmeldung
     trash_days: Papierkorb leeren nach (Tagen)
     trash_days_help: Gelöschte Nachrichten werden danach endgültig entfernt.
     message_retention: Nachrichten löschen nach (Jahren)
@@ -836,6 +910,39 @@ mail_account:
         ssl: SSL/TLS
         starttls: STARTTLS
         none: keine
+    plus:
+        title: Antworten per E-Mail
+        intro: 'Wer eine Benachrichtigung bekommt, kann direkt auf die E-Mail antworten – die Antwort erscheint als Kommentar, Forenbeitrag oder Antwort auf die Direktnachricht. Dafür bekommt jede Benachrichtigung eine eigene Antwortadresse dieses Postfachs, z. B. %example%. Ob euer Mailanbieter solche Plus-Adressen in den Posteingang zustellt, prüft der Test.'
+        untested: Noch nicht geprüft.
+        sent: 'Testmail an %address% verschickt (%date%). Rokoso sieht beim nächsten Abruf nach, ob sie angekommen ist.'
+        verified: 'Plus-Adressen funktionieren (geprüft am %date%).'
+        test: Plus-Adressen prüfen
+        test_again: Erneut prüfen
+        check: Jetzt abrufen und nachsehen
+        test_sent: Testmail verschickt. Gleich abrufen, um zu sehen, ob sie angekommen ist.
+        test_failed: 'Die Testmail konnte nicht verschickt werden: %error%'
+        not_arrived: Die Testmail ist noch nicht im Posteingang angekommen. Kommt sie nicht an, stellt euer Anbieter Plus-Adressen nicht zu oder legt sie in einem anderen Ordner ab – dann geht „Antworten per E-Mail“ mit diesem Postfach nicht.
+        arrived: Die Testmail ist angekommen – Plus-Adressen funktionieren.
+        confirmed: Danke – die Testmail ist angekommen, Plus-Adressen funktionieren.
+        confirm_invalid: Dieser Link gehört zu einer älteren Testmail. Starte den Test neu.
+        enable: Antworten per E-Mail einschalten
+        disable: Antworten per E-Mail ausschalten
+        enabled: Antworten per E-Mail ist eingeschaltet. Benachrichtigungen zu Inhalten dieser Organisation tragen eine Antwortadresse dieses Postfachs.
+        enabled_flash: Antworten per E-Mail ist eingeschaltet.
+        disabled_flash: Antworten per E-Mail ist ausgeschaltet.
+        other_account: 'Eingeschaltet für das Postfach %name% – beim Einschalten hier wird es dort ausgeschaltet.'
+        inbox_note: Rokoso liest nur den Posteingang. Landet die Testmail in einem anderen Ordner oder im Spam, landen dort auch die Antworten – Rokoso findet sie dann nicht.
+        mail_subject: 'Rokoso: Test für Antworten per E-Mail'
+        mail_body: "Diese E-Mail hat Rokoso an %address% geschickt, um zu prüfen, ob Plus-Adressen bei eurem Mailanbieter ankommen.\n\nRokoso erkennt sie beim nächsten Abruf selbst. Du kannst den Empfang auch mit diesem Link bestätigen:\n%url%\n\nDu kannst diese E-Mail danach löschen."
+
+mail_reply:
+    marker: '##- Antworte oberhalb dieser Zeile, um direkt in Rokoso zu antworten -##'
+    hint: Du kannst direkt auf diese E-Mail antworten. Zitate und Signaturen schneidet Rokoso ab.
+    failed:
+        subject: 'Antwort nicht übernommen: %subject%'
+        text: Deine Antwort per E-Mail konnte nicht übernommen werden – zum Beispiel, weil der Inhalt gelöscht wurde, das Thema geschlossen ist oder du keinen Zugriff mehr hast. Bitte antworte direkt in Rokoso.
+        empty: In deiner Antwort per E-Mail hat Rokoso keinen neuen Text gefunden (nur Zitat oder Signatur). Bitte schreibe oberhalb der markierten Zeile oder antworte direkt in Rokoso.
+        button: Benachrichtigungen öffnen
 
 mail_rule:
     title: Postfach-Regeln
@@ -940,6 +1047,7 @@ mail:
         not_spam: '%user% hat die Nachricht als „kein Spam“ markiert'
         blocked: '%user% hat den Absender %detail% gesperrt'
         send_failed: 'Versand fehlgeschlagen an: %detail%'
+        deputy: '%detail% ist abwesend – die Vertretung übernimmt'
     no_accounts: Noch kein E-Mail-Konto verbunden.
     setup_account: E-Mail-Konto in einer Organisation einrichten
     no_subject: (kein Betreff)
@@ -1470,6 +1578,7 @@ folder:
     new: Neuer Ordner
     new_root: Neuer Ordner
     new_sub: 'Unterordner in „%name%“ anlegen'
+    new_sub_short: Unterordner
     new_for_project: Ordner für dieses Projekt anlegen
     created: Ordner angelegt.
     edit: Ordner bearbeiten
@@ -1750,6 +1859,8 @@ notification:
         facility_report: 'Wahlergebnis gemeldet: „%subject%“'
         message: '%actor% hat dir eine Nachricht geschickt: „%subject%“'
         meeting: '%actor% lädt zur Sitzung „%subject%“ ein'
+        acknowledge: '%actor% bittet dich, „%subject%“ zur Kenntnis zu nehmen'
+        waiting: 'Seit drei Tagen ohne Antwort: „%subject%“'
     email:
         legend: Benachrichtigungen per E-Mail
         instant: Sofort
@@ -2042,7 +2153,7 @@ poll:
         label: Begründung (optional)
         help: Für alle sichtbar, die das Ergebnis sehen. Hilft, die Entscheidung nachzuvollziehen.
         title: Begründungen
-    new_intro: Mit einer Abstimmung entscheiden die Mitglieder eurer Organisation – als Entscheidung (Ja, Nein, Enthaltung), als Auswahl aus eigenen Antworten, als Wahl von Personen, als Rangfolge oder als Terminfindung, offen oder geheim. Als Umlaufbeschluss wird das Ergebnis beim Beenden in die Beschlusssammlung eingetragen. Fragen an Außenstehende stellt ihr mit einer Umfrage.
+    new_intro: Mit einer Abstimmung entscheiden die Mitglieder eurer Organisation – als Entscheidung (Ja, Nein, Enthaltung), als Auswahl aus eigenen Antworten, als Wahl von Personen, als Rangfolge, mit verteilten Punkten oder als Terminfindung, offen oder geheim. Mit „Wer macht mit?“ sammelt ihr Freiwillige für Aufgaben und Schichten. Als Umlaufbeschluss wird das Ergebnis beim Beenden in die Beschlusssammlung eingetragen. Fragen an Außenstehende stellt ihr mit einer Umfrage.
     single: Abstimmung
     new: Neue Abstimmung
     start: Abstimmung starten
@@ -2070,6 +2181,8 @@ poll:
         schedule: Terminfindung
         election: Wahl
         ranking: Rangfolge
+        signup: Wer macht mit?
+        points: Punkte verteilen
     election:
         start: Wahl durchführen
         abstain: Enthaltung
@@ -2081,7 +2194,58 @@ poll:
         multiple_help: 'Kreuze bis zu %count% Personen an – oder nur „Enthaltung“.'
         elected: '{1}Gewählt: %names%|]1,Inf[Gewählt (%count%): %names%'
         tie: Für den letzten Platz gibt es Stimmengleichheit – eine Stichwahl oder das Los entscheidet.
+        tie_names: '{1}Stimmengleichheit um den letzten Platz zwischen %names% – ein Platz ist noch offen.|]1,Inf[Stimmengleichheit um die letzten Plätze zwischen %names% – %count% Plätze sind noch offen.'
+        tie_help: Was gilt, regelt eure Satzung bzw. Wahlordnung – meist erst eine Stichwahl, bei erneutem Gleichstand das Los.
+        runoff: Stichwahl starten
+        runoff_title: 'Stichwahl: %title%'
+        runoff_flash: Die Stichwahl läuft – alle Stimmberechtigten wurden benachrichtigt.
+        runoff_running: 'Die Stichwahl läuft:'
+        runoff_decided: 'Entschieden durch die Stichwahl:'
+        runoff_of: 'Stichwahl zur Wahl'
+        lot: Los entscheiden lassen
+        lot_confirm: Das Los zieht jetzt zufällig aus den Stimmengleichen. Das lässt sich nicht wiederholen. Fortfahren?
+        lot_flash: Das Los hat entschieden.
+        lot_result: 'Durch Los entschieden: %names% (gezogen am %date% von %name%).'
+        positions: Funktion bei den Gewählten eintragen
+        positions_help: Trägt das Ergebnis als Funktion in die Mitgliedschaft ein (sichtbar unter Verwaltung → Mitglieder). Gewählte ohne Konto bleiben leer.
+        positions_member: 'Mitglied für „%name%“'
+        positions_none: – kein Mitglied –
+        positions_function: Funktion
+        positions_save: Funktionen eintragen
+        positions_flash: '{0}Keine Funktion eingetragen.|{1}Funktion bei einem Mitglied eingetragen.|]1,Inf[Funktion bei %count% Mitgliedern eingetragen.'
         nobody: Niemand hat eine Stimme erhalten.
+    protocol:
+        title: Protokoll
+        title_election: Wahlprotokoll
+        print_hint: Zum Drucken oder als PDF speichern die Druckfunktion des Browsers nutzen (Strg+P).
+        meeting: Sitzung
+        agenda: TOP
+        lead: Leitung
+        period: Zeitraum der Stimmabgabe
+        mode: Verfahren
+        secret: geheim
+        open: offen
+        seats: '{1}ein Platz|]1,Inf[%count% Plätze'
+        eligible: Stimmberechtigte (alle Mitglieder)
+        eligible_voting: Stimmberechtigte (Mitglieder mit Stimmrecht)
+        present: Anwesend in der Sitzung
+        present_value: '%present% von %voting% Mitgliedern mit Stimmrecht'
+        ballots: Abgegebene Stimmen
+        abstentions: Enthaltungen
+        invalid: Ungültige Stimmen
+        invalid_help: online nicht möglich
+        result: Ergebnis
+        candidate: Kandidat:in
+        option: Möglichkeit
+        votes: Stimmen
+        points: Punkte
+        elected: gewählt
+        outcome: Wahlergebnis
+        tie: '{1}Stimmengleichheit um den letzten Platz zwischen %names%.|]1,Inf[Stimmengleichheit um die letzten %count% Plätze zwischen %names%.'
+        acceptance: 'Annahme der Wahl durch die Gewählten:'
+        sign_lead: Unterschrift Leitung
+        sign_minutes: Unterschrift Protokoll
+        generated: 'Erstellt mit Rokoso am %date%'
     ranking:
         your_order: Deine Reihenfolge
         help: Gib jeder Möglichkeit einen Platz – Platz 1 ist dir am wichtigsten. Jeder Platz nur einmal.
@@ -2089,11 +2253,27 @@ poll:
         invalid: Bitte vergib jeden Platz genau einmal.
         points: '{0}0 Punkte|{1}1 Punkt|]1,Inf[%count% Punkte'
         average: 'durchschnittlich Platz %rank%'
+    signup:
+        options_help: 'Eine Aufgabe oder Schicht pro Zeile. Höchstzahl in eckigen Klammern am Ende, z. B. „Kuchen backen [3]“ – ohne Klammern dürfen beliebig viele mitmachen.'
+        options_min: Bitte gib mindestens eine Aufgabe an.
+        your_choice: Wo machst du mit?
+        help: Kreuze alles an, wobei du mitmachst. Ohne Kreuz trägst du dich überall aus. Die Liste ist für alle sichtbar.
+        free: '{0}voll|{1}noch ein Platz frei|]1,Inf[noch %count% Plätze frei'
+        full_short: voll
+        full: Leider ist eine der Aufgaben inzwischen voll. Bitte wähle eine andere.
+        count: '{0}noch niemand|{1}1 Person|]1,Inf[%count% Personen'
+        count_of: '%count% von %capacity%'
+    points:
+        budget: Punkte pro Person
+        budget_help: So viele Punkte darf jede Person auf die Möglichkeiten verteilen – auch mehrere auf eine.
+        your_points: 'Verteile deine %count% Punkte'
+        help: 'Gib den Möglichkeiten, die dir wichtig sind, Punkte – zusammen höchstens %count%. Du kannst auch alle Punkte auf eine Möglichkeit setzen.'
+        invalid: 'Bitte verteile mindestens einen und höchstens %count% Punkte.'
     title: Frage bzw. Titel
     description: Erläuterung
     organization: Organisation
     options: Antwortmöglichkeiten
-    options_help: Eine Möglichkeit (bei Wahlen eine Person) pro Zeile – bei Auswahl und Rangfolge mindestens zwei.
+    options_help: Eine Möglichkeit (bei Wahlen eine Person) pro Zeile – bei Auswahl, Rangfolge und Punkten mindestens zwei.
     options_legend: Möglichkeiten bzw. Kandidierende
     options_min: Bitte gib mindestens zwei Antwortmöglichkeiten an.
     multiple: Mehrfachwahl erlauben
@@ -2402,6 +2582,8 @@ public:
         teaser: Infoseite, Kontaktformular, Umfragen, Veranstaltungsanmeldungen und Verteiler-Abos für Externe.
         configure: Einrichten
         intro_text: Hier legst du fest, was Externe ohne Anmeldung sehen und tun können.
+        preview: Vorschau der Seite
+        blocks_help: Schalte die Bausteine ein, die eure Seite zeigen soll. Die Einstellungen eines Bausteins erscheinen, sobald er an ist.
         url: Adresse
         embed_hint: 'Zum Einbinden in eine andere Website ?embed=1 anhängen, z. B.:'
         features: Bausteine
@@ -2769,6 +2951,9 @@ community:
         allow_messages_help: 'Ausgeschaltet kann dir niemand ein neues Gespräch beginnen. Laufende Gespräche bleiben, und der Moderation kannst du weiter schreiben.'
         username: 'Nutzername'
         username_help: '3–20 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Binde- und Unterstrich. Er ist für alle sichtbar und lässt sich später nicht ändern.'
+        project_help: 'Nur in internen Kategorien (nur für Mitglieder der Organisation): Das Thema erscheint dann auf der Projektseite.'
+    internal:
+        label: Für Mitglieder der Organisation
     flag:
         intro: 'Warum meldest du diesen Beitrag? Die Moderation schaut ihn sich an. Wer ihn geschrieben hat, erfährt nicht, wer gemeldet hat.'
         message: 'Hinweis an die Moderation (freiwillig)'
@@ -3301,3 +3486,106 @@ community:
 
 locale:
     label: Sprache
+tour:
+    title: Rundgang
+    progress: 'Schritt %step% von %steps%'
+    back: Zurück
+    next: Weiter
+    skip: Rundgang beenden
+    finish: Fertig – los geht’s
+    card:
+        title: Neu bei Rokoso?
+        text: Der Rundgang zeigt in vier kurzen Schritten, wo was ist und wie du auf dem Laufenden bleibst.
+        start: Rundgang starten
+        dismiss: Nicht nötig
+    step1:
+        title: Willkommen bei Rokoso
+        text: 'Rokoso bündelt, was eure Elternvertretung für die gemeinsame Arbeit braucht: ein gemeinsames Postfach, das Forum, Kalender, Sitzungen, Abstimmungen und Dateien. Alles gehört zu einer Organisation – sie sieht nur, wer Mitglied ist.'
+        no_organization: Du bist noch in keiner Organisation. Lass dich von deiner Elternvertretung einladen oder lege über „Verwaltung“ eine eigene Organisation an.
+        role_admin: Administrator:in
+        role_member: Mitglied
+    step2:
+        title: Das Menü
+        text: Links (am Handy über „Mehr“) findest du alle Bereiche. Das sind deine im Moment.
+        more: 'Ganz unten unter „Weitere Bereiche“ stehen außerdem: %areas%. Bereiche ohne Inhalt warten dort, bis jemand in deinen Organisationen etwas anlegt – dann rücken sie ins Menü.'
+    step3:
+        title: Auf dem Laufenden bleiben
+        text: Du musst nicht jeden Tag hereinschauen. Rokoso meldet sich, wenn dich etwas betrifft.
+        bell: Die Glocke sammelt Erwähnungen, Einladungen, Zuweisungen und Antworten in beobachteten Themen.
+        mail: Per E-Mail kommen Benachrichtigungen sofort, einmal täglich als Zusammenfassung oder gar nicht – dazu auf Wunsch eine Wochenübersicht.
+        push: Auf dem Handy und am Rechner gehen auch Push-Mitteilungen, für jede Art einzeln wählbar.
+        install: 'Am Handy lässt sich Rokoso wie eine App installieren: im Browser-Menü „Zum Startbildschirm hinzufügen“.'
+        settings: Benachrichtigungen einstellen
+    step4:
+        title: Los geht’s
+        text: Drei Wege, die du immer wieder brauchst.
+        compose: '„Verfassen“ oben im Menü legt alles Neue an: E-Mail, Thema, Termin, Aufgabe, Sitzung, Abstimmung oder Umfrage.'
+        search: 'Die Suche (Strg+K) findet E-Mails, Themen, Dateien, Kontakte und Seiten – und springt direkt dorthin.'
+        help: 'Das „?“ oben rechts öffnet die Hilfe zum Bereich, in dem du gerade bist.'
+        setup_admin: 'Auf „Heute“ zeigen dir die „Ersten Schritte“, was zum Start noch fehlt – etwa Postfach verbinden und Mitglieder einladen.'
+        setup_member: 'Auf „Heute“ siehst du jeden Tag, was ansteht: neue E-Mails, Termine, Aufgaben und offene Abstimmungen.'
+    area:
+        home: was heute ansteht – E-Mails, Termine, Aufgaben, Abstimmungen
+        notification_index: alles, was dich direkt betrifft
+        mail_inbox: das gemeinsame Postfach eurer Organisation und Direktnachrichten
+        forum_index: Diskussionen im Team, nach Themen sortiert
+        home_forums: die öffentlichen Foren mit Eltern
+        confidential_index: vertrauliche Anfragen, nur für Vertrauenspersonen
+        calendar_month: Termine eurer Organisation, abonnierbar im eigenen Kalender
+        task_index: wer was bis wann erledigt
+        meeting_index: Einladung, Tagesordnung, Anwesenheit und Protokoll
+        resolution_index: alle Beschlüsse und ihr Stand
+        poll_index: Abstimmungen, Wahlen und Terminfindung
+        survey_index: Umfragen, auch öffentlich für Eltern
+        project_index: Arbeitsgruppen mit eigenen Terminen, Aufgaben und Dateien
+        file_index: gemeinsame Ablage für Unterlagen
+        shelf_index: was du dir gemerkt hast, nur für dich
+        wiki_index: das Handbuch eurer Organisation – wie ihr arbeitet
+        contact_index: Kontakte, Verteiler und Einrichtungen
+        organization_index: Mitglieder, Postfach, öffentliche Seite und Einstellungen
+        help_index: Anleitungen zu allen Bereichen
+        platform_users: Verwaltung der ganzen Installation
+acknowledge:
+    title: Bitte zur Kenntnis nehmen
+    progress: '%done% von %total% haben bestätigt'
+    confirm: Gelesen und zur Kenntnis genommen
+    mine: 'Du hast am %date% bestätigt.'
+    missing: '{0}Alle haben bestätigt|]0,Inf[Es fehlen noch %count%'
+    nobody_missing: Niemand fehlt mehr.
+    confirmed: '{0}Noch niemand hat bestätigt|{1}Eine Person hat bestätigt|]1,Inf[%count% haben bestätigt'
+    remind: '{1}Eine Person erinnern|]1,Inf[%count% Personen erinnern'
+    stop: Anfrage beenden
+    request: Alle Mitglieder um Kenntnisnahme bitten
+    request_help: Jedes Mitglied bestätigt mit einem Klick, dass es das Thema gelesen hat – du siehst, wer noch fehlt.
+    requested_flash: Alle Mitglieder wurden gebeten, das Thema zur Kenntnis zu nehmen.
+    reminded_flash: Wer noch nicht bestätigt hat, wurde erinnert.
+    stopped_flash: Die Bitte um Kenntnisnahme ist beendet.
+    confirmed_flash: Danke – deine Kenntnisnahme ist vermerkt.
+    today: Bitte zur Kenntnis nehmen
+
+away:
+    until: 'Abwesend bis %date%'
+    until_short: 'abwesend bis %date%'
+    until_deputy: 'Abwesend bis %date%, Vertretung: %deputy%'
+
+waiting:
+    today: Anfragen ohne Antwort
+    days: '{1} seit einem Tag|]1,Inf[ seit %count% Tagen'
+    unassigned: niemand zuständig
+    unanswered: noch nicht beantwortet
+
+archive:
+    title: Archiv herunterladen
+    teaser: 'Alles Wichtige als ZIP für Amtsübergabe, Jahresbericht oder Umzug: Mitglieder, Beschlüsse, Sitzungen mit Protokoll, Abstimmungen, Handbuch, Dateien und Kontakte. E-Mails und Forum sind nicht enthalten.'
+    download: ZIP herunterladen
+    index_title: 'Archiv %organization%'
+    created: 'Erstellt am %date%'
+    contents: Inhalt
+    not_included: 'Nicht enthalten: E-Mails, Forum, Kalender, Aufgaben und Umfragen – sie enthalten Daten Dritter oder lassen sich in Rokoso direkt exportieren.'
+    members: Mitglieder (Tabelle)
+    resolutions: Beschlussliste (Tabelle)
+    meetings: Sitzungen mit Tagesordnung und Protokoll
+    polls: Beendete Abstimmungen und Wahlen mit Protokoll
+    wiki: Handbuch (Markdown)
+    files: Dateien
+    contacts: Kontakte (vCard)

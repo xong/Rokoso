@@ -68,6 +68,55 @@
             </section>
         {% endif %}
 
+        {% if app.user.away %}
+            <p class="mb-4 flex flex-wrap items-center gap-2 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+                {{ ux_icon('lucide:tree-palm', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'profile.away.active'|trans({'%date%': app.user.awayUntil|date('d.m.Y')}) }}
+                <a href="{{ path('profile_away') }}" class="link ml-auto">{{ 'profile.away.change'|trans }}</a>
+            </p>
+        {% endif %}
+
+        {% if waiting is not empty %}
+            {# Anfragen ohne Antwort seit drei Tagen (WaitingRequests) #}
+            <section aria-labelledby="waiting-today-heading" class="card mb-4 border-amber-200 bg-amber-50 p-4">
+                <h2 id="waiting-today-heading" class="flex items-center gap-2 font-semibold">{{ ux_icon('lucide:hourglass', {class: 'size-5 text-amber-700', 'aria-hidden': 'true'}) }}{{ 'waiting.today'|trans }}</h2>
+                <ul role="list" class="mt-2 space-y-1 text-sm">
+                    {% for entry in waiting %}
+                        <li>
+                            <a href="{{ path('mail_show', {folder: 'all', id: entry.message.id}) }}" class="link">{{ entry.message.subject ?: 'mail.no_subject'|trans }}</a>
+                            <span class="text-xs text-slate-500">· {{ entry.message.fromName ?: entry.message.fromAddress }} · {{ 'waiting.days'|trans({'%count%': entry.days}) }} · {{ (entry.unassigned ? 'waiting.unassigned' : 'waiting.unanswered')|trans }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if acknowledge is not empty %}
+            {# Themen, die um Kenntnisnahme bitten (Acknowledgements) #}
+            <section aria-labelledby="acknowledge-today-heading" class="card mb-4 border-amber-200 bg-amber-50 p-4">
+                <h2 id="acknowledge-today-heading" class="flex items-center gap-2 font-semibold">{{ ux_icon('lucide:book-check', {class: 'size-5 text-amber-700', 'aria-hidden': 'true'}) }}{{ 'acknowledge.today'|trans }}</h2>
+                <ul role="list" class="mt-2 space-y-1 text-sm">
+                    {% for entry in acknowledge %}
+                        <li><a href="{{ entry.url }}#acknowledge" class="link">{{ entry.topic.title }}</a> <span class="text-xs text-slate-500">· {{ entry.topic.organization.name }} · {{ entry.topic.createdAt|date('d.m.Y') }}</span></li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if app.user.tourDoneAt is null %}
+            {# Geführte Einführung, bis beendet oder übersprungen (TourController) #}
+            <section aria-labelledby="tour-card-heading" class="card mb-4 flex flex-wrap items-center gap-3 p-4">
+                {{ ux_icon('lucide:compass', {class: 'size-8 shrink-0 text-brand-700', 'aria-hidden': 'true'}) }}
+                <div class="min-w-0 flex-1">
+                    <h2 id="tour-card-heading" class="font-semibold">{{ 'tour.card.title'|trans }}</h2>
+                    <p class="text-sm text-slate-600">{{ 'tour.card.text'|trans }}</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ path('tour') }}" class="btn-primary">{{ 'tour.card.start'|trans }}</a>
+                    {{ ui.post_button(path('tour_done'), 'tour', 'tour.card.dismiss', {class: 'btn-ghost text-sm'}) }}
+                </div>
+            </section>
+        {% endif %}
+
         {% if setup %}
             {% set steps = setup.steps %}
             {% set done = steps|filter(s => s.done)|length %}

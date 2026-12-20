@@ -3,7 +3,7 @@ routes: [organization_]
 ---
 # Organisation und Mitglieder
 
-Unter **Verwaltung** richten Administratoren die Organisation ein: Mitglieder, E-Mail-Konten, Regeln, Textbausteine, die öffentliche Seite und die genutzten Bereiche.
+Unter **Verwaltung** richten Administratoren die Organisation ein. Die Seite einer Organisation hat Reiter: **Überblick** (das Wichtigste auf einen Blick, z. B. wartende Beitrittsanfragen oder ein E-Mail-Konto mit Abrufproblem), **Mitglieder** (einladen, Beitrittslink, Anfragen, Amtswechsel), **Postfach** (E-Mail-Konten, Regeln, gesperrte Absender, Textbausteine), **Projekte**, **Öffentliche Seite** und **Einstellungen** (Name, Bereiche, Fristen).
 
 ## Rollen
 
@@ -17,7 +17,7 @@ Eine Organisation braucht immer mindestens einen Administrator.
 
 ## Mitglieder einladen
 
-Bei der Organisation unter **Mitglied einladen** die E-Mail-Adresse und die Rolle eingeben. Rokoso legt einen Link an, der 14 Tage gilt und nur für diese Adresse funktioniert. Den Link gibst du selbst weiter – per E-Mail aus dem Postfach der Organisation (Text ist vorbereitet) oder per Messenger. Unter **Offene Einladungen** kannst du ihn erneut **verschicken** oder die Einladung zurückziehen. Schritt für Schritt: [Jemanden einladen](/help/jemanden-einladen).
+Bei der Organisation im Reiter **Mitglieder** unter **Mitglied einladen** (oder direkt über den Knopf im Überblick) die E-Mail-Adresse und die Rolle eingeben. Rokoso legt einen Link an, der 14 Tage gilt und nur für diese Adresse funktioniert. Den Link gibst du selbst weiter – per E-Mail aus dem Postfach der Organisation (Text ist vorbereitet) oder per Messenger. Unter **Offene Einladungen** kannst du ihn erneut **verschicken** oder die Einladung zurückziehen. Schritt für Schritt: [Jemanden einladen](/help/jemanden-einladen).
 
 ### Viele auf einmal einladen
 
@@ -45,10 +45,16 @@ Die Seite **Amtswechsel** (bei den Mitgliedern) führt durch die Schritte nach d
 
 Die **Übergabe** überträgt offene Zuweisungen von einer Person auf eine andere: zugewiesene Nachrichten, offene Aufgaben, Zuweisungen in E-Mail-Regeln, Projektleitungen und die Protokollführung kommender Sitzungen. Auf Wunsch endet dabei auch die Amtszeit der bisherigen Person.
 
+### Archiv herunterladen
+
+Im **Überblick** laden Administratoren das **Archiv** der Organisation als ZIP herunter – für die Übergabe an die Nachfolger, den Jahresbericht oder einen Umzug. Es enthält die Mitgliederliste und die Beschlussliste als Tabellen (für Excel oder LibreOffice), jede Sitzung mit Tagesordnung und Protokoll, jede beendete Abstimmung und Wahl mit Protokoll, das Handbuch als Textdateien, alle Dateien in ihren Ordnern und die Kontakte als vCard. Die Datei `index.html` zeigt den Inhalt. E-Mails, Forum, Kalender, Aufgaben und Umfragen sind nicht enthalten. Jeder Download steht im Sicherheitsprotokoll.
+
 ## Neue Organisation anlegen
 
 Beim Anlegen wählst du eine **Vorlage** – Stadtelternvertretung, Elternvertretung einer Kita oder Schule oder Arbeitsgruppe. Sie schaltet die passenden Bereiche ein und legt erste Ordner an (z. B. „Protokolle“ und „Satzung und Geschäftsordnung“). Jede Kita oder Schule kann so eine eigene Organisation haben; die Eltern können sich zusätzlich nur fürs Forum registrieren, und die Vertretungen bei der Stadtelternvertretung bleiben Kontakte, solange sie kein Konto brauchen. Alles lässt sich später unter Organisation bearbeiten ändern.
 
 ## Einstellungen der Organisation
 
-Unter **Organisation bearbeiten** schaltet ihr Bereiche ab, die ihr nicht braucht, etwa Umfragen oder das Handbuch. Abgeschaltete Bereiche verschwinden aus Menü, Listen und Suche; die Inhalte bleiben erhalten. Dort stellt ihr auch Beschlussfähigkeit, Ladungsfrist und die Löschfristen für den Datenschutz ein.
+Im Reiter **Einstellungen** schaltet ihr Bereiche ab, die ihr nicht braucht, etwa Umfragen oder das Handbuch. Abgeschaltete Bereiche verschwinden aus Menü, Listen und Suche; die Inhalte bleiben erhalten. Dort stellt ihr auch Beschlussfähigkeit, Ladungsfrist und die Löschfristen für den Datenschutz ein.
+
+Unter **Sicherheit** verlangt ihr die **Zwei-Faktor-Anmeldung** für Administratoren oder für alle Mitglieder. Wer betroffen ist und sie noch nicht hat, wird beim Öffnen der Organisation zur Einrichtung geleitet; Profil, Hilfe und Foren bleiben erreichbar. In der Mitgliederliste seht ihr, wer sie noch einrichten muss. Einschalten könnt ihr die Pflicht erst, wenn ihr sie selbst eingerichtet habt.

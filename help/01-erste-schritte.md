@@ -1,5 +1,5 @@
 ---
-routes: [home]
+routes: [home, tour]
 ---
 # Erste Schritte
 
@@ -17,6 +17,8 @@ Rokoso ist der gemeinsame Arbeitsplatz eures Gremiums: E-Mails, Diskussionen, Te
 
 Links steht die **Navigation**, daneben die **Liste** des gewählten Bereichs und rechts die **Ansicht** des gewählten Eintrags. Auf dem Handy siehst du immer nur eine dieser Spalten; mit dem Pfeil oben links kommst du zurück zur Liste. Am Computer kannst du die Liste (und die Kommentarspalte) am Rand mit der Maus breiter oder schmaler ziehen; jede Seite merkt sich ihre eigene Breite, ein Doppelklick auf den Rand setzt sie zurück.
 
+Die Navigation richtet sich nach eurer Nutzung: Bereiche, in denen deine Organisationen noch nichts angelegt haben (etwa Beschlüsse, Umfragen oder das Handbuch), stehen zunächst unter **Weitere Bereiche** ganz unten. Sobald dort etwas entsteht, rücken sie von selbst ins Menü. Unter **Profil → Menü** legst du für dich fest, welche Bereiche immer sichtbar sind und welche unter „Weitere Bereiche“ bleiben.
+
 Neues legst du über **Verfassen** oben in der Navigation an. Oben auf jeder Seite zum Anlegen steht, wofür der Eintrag gedacht ist und was danach passiert.
 
 ## Eingaben gehen nicht verloren
@@ -27,7 +29,7 @@ Neue Einträge, Kommentare, Antworten und Nachrichten werden erst beim Abschicke
 
 ## Heute
 
-Die Startseite **Heute** zeigt, was für dich ansteht: offene Nachrichten, die dir zugeordnet sind, fällige Aufgaben, die nächsten Termine und Sitzungen, offene Abstimmungen, Erwähnungen und neue Forenbeiträge. Am Anfang steht dort außerdem die Liste **Erste Schritte**: Wer eine Organisation einrichtet, legt sie an, lädt Mitglieder ein, verbindet ein E-Mail-Konto und legt Forum und ersten Termin an. Neue Mitglieder laden ein Profilbild hoch, abonnieren den Kalender und richten die Zwei-Faktor-Anmeldung ein. Erledigte Schritte werden automatisch abgehakt; mit **Ausblenden** verschwindet die Liste.
+Die Startseite **Heute** zeigt, was für dich ansteht: offene Nachrichten, die dir zugeordnet sind, fällige Aufgaben, die nächsten Termine und Sitzungen, offene Abstimmungen, Erwähnungen und neue Forenbeiträge. Am Anfang steht dort außerdem die Liste **Erste Schritte**: Wer eine Organisation einrichtet, legt sie an, lädt Mitglieder ein, verbindet ein E-Mail-Konto und legt Forum und ersten Termin an. Neue Mitglieder laden ein Profilbild hoch, abonnieren den Kalender und richten die Zwei-Faktor-Anmeldung ein. Erledigte Schritte werden automatisch abgehakt; mit **Ausblenden** verschwindet die Liste. Wer neu ist, sieht oben außerdem den **Rundgang**: vier kurze Seiten dazu, wo was ist und wie du auf dem Laufenden bleibst. Er verschwindet, sobald du ihn beendest oder auf **Nicht nötig** klickst.
 
 ## Hilfe finden
 

@@ -7,7 +7,10 @@ namespace App\Community;
 use App\Entity\CommunityMember;
 use App\Entity\CommunityNotification;
 use App\Entity\PublicSettings;
+use App\Enum\MailReplyKind;
 use App\Enum\NotificationEmail;
+use App\Locale\Locales;
+use App\Mail\MailReplyAddresses;
 use App\Repository\CommunityNotificationRepository;
 use App\Repository\PublicSettingsRepository;
 use App\Service\SystemMailer;
@@ -15,6 +18,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -35,6 +39,8 @@ final readonly class CommunityMailer
         private TranslatorInterface $translator,
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
+        private MailReplyAddresses $replies,
+        private LocaleSwitcher $locales,
     ) {
     }
 
@@ -74,7 +80,9 @@ final readonly class CommunityMailer
         if ([] === $pending) {
             return 0;
         }
-        $this->send($settings, $member, $pending, NotificationEmail::Daily === $member->getEmail());
+        // in the language the person last used in the forum
+        $this->locales->runWithLocale($member->getLocale() ?? Locales::APP,
+            fn () => $this->send($settings, $member, $pending, NotificationEmail::Daily === $member->getEmail()));
         foreach ($pending as $notification) {
             $notification->markEmailed();
         }
@@ -104,6 +112,7 @@ final readonly class CommunityMailer
             ];
         }
         $single = 1 === \count($items) && !$digest;
+        $replyTo = $single ? $this->replies->address($member->getUser(), MailReplyKind::CommunityPost, (int) $notifications[0]->getPost()->getId()) : null;
         $this->mailer->send($member->getUser()->getEmail(), $single ? 'community.mail.notification_subject' : 'community.mail.digest_subject', 'community_notification', [
             'subject_params' => ['%org%' => $organization, '%text%' => $single ? $items[0]['text'] : '', '%count%' => \count($items)],
             'organization' => $organization,
@@ -111,7 +120,8 @@ final readonly class CommunityMailer
             'single' => $single,
             'forum_url' => $this->urls->generate('community_index', ['slug' => $slug], UrlGeneratorInterface::ABSOLUTE_URL),
             'settings_url' => $this->urls->generate('community_preferences', ['slug' => $slug], UrlGeneratorInterface::ABSOLUTE_URL),
-        ], $member->getDisplayName(), unsubscribeUrl: $this->unsubscribeUrl($member));
+            'reply_by_mail' => null !== $replyTo,
+        ], $member->getDisplayName(), replyTo: $replyTo, unsubscribeUrl: $this->unsubscribeUrl($member));
     }
 
     public function text(CommunityNotification $notification): string

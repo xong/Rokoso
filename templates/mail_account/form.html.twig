@@ -4,7 +4,7 @@
 {% set has_detail = true %}
 
 {% block title %}{{ account ? account.name : 'mail_account.new'|trans }}{% endblock %}
-{% block back_url %}{{ path('organization_show', {id: organization.id}) }}{% endblock %}
+{% block back_url %}{{ path('organization_show', {id: organization.id, tab: 'mailbox'}) }}{% endblock %}
 {% block detail_title %}{{ account ? account.name : 'mail_account.new'|trans }}{% endblock %}
 
 {% block detail_actions %}
@@ -19,7 +19,7 @@
 {% block detail %}
     <div class="max-w-2xl p-4 lg:p-6">
         <p class="mb-4 text-sm text-slate-500">
-            <a class="link" href="{{ path('organization_show', {id: organization.id}) }}">{{ organization.name }}</a>
+            <a class="link" href="{{ path('organization_show', {id: organization.id, tab: 'mailbox'}) }}">{{ organization.name }}</a>
             {% if account and account.lastSyncAt %}
                 · {{ 'mail_account.last_sync'|trans({'%date%': account.lastSyncAt|date('d.m.Y H:i')}) }}
             {% endif %}
@@ -72,8 +72,43 @@
             {{ form_rest(form) }}
             <div class="flex gap-2">
                 <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
-                <a href="{{ path('organization_show', {id: organization.id}) }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
+                <a href="{{ path('organization_show', {id: organization.id, tab: 'mailbox'}) }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
             </div>
         {{ form_end(form) }}
+
+        {% if account %}
+            {# Plus-Adressen prüfen und Antworten per E-Mail (Entscheidung 115) #}
+            <section id="plus" class="card mt-6 space-y-3 p-4" aria-labelledby="plus-title">
+                <h2 id="plus-title" class="font-semibold">{{ 'mail_account.plus.title'|trans }}</h2>
+                <p class="text-sm text-slate-600">{{ 'mail_account.plus.intro'|trans({'%example%': account.plusAddress('r1a2b3c4')}) }}</p>
+                <p class="text-sm" role="status">
+                    {% if account.plusVerified %}
+                        {{ ux_icon('lucide:circle-check', {class: 'inline size-4 text-emerald-600', 'aria-hidden': 'true'}) }}
+                        {{ 'mail_account.plus.verified'|trans({'%date%': account.plusVerifiedAt|date('d.m.Y H:i')}) }}
+                    {% elseif account.plusTestSentAt %}
+                        {{ ux_icon('lucide:clock', {class: 'inline size-4 text-amber-600', 'aria-hidden': 'true'}) }}
+                        {{ 'mail_account.plus.sent'|trans({'%address%': account.plusAddress('t' ~ account.plusTestCode), '%date%': account.plusTestSentAt|date('d.m.Y H:i')}) }}
+                    {% else %}
+                        {{ 'mail_account.plus.untested'|trans }}
+                    {% endif %}
+                </p>
+                <p class="text-xs text-slate-500">{{ 'mail_account.plus.inbox_note'|trans }}</p>
+                <div class="flex flex-wrap gap-2">
+                    {% if account.plusTestSentAt and not account.plusVerified %}
+                        {{ ui.post_button(path('mail_account_plus_check', {id: account.id}), 'mail-account-plus', 'mail_account.plus.check', {class: 'btn-primary', icon: 'lucide:refresh-cw'}) }}
+                    {% endif %}
+                    {{ ui.post_button(path('mail_account_plus_test', {id: account.id}), 'mail-account-plus', account.plusTestSentAt ? 'mail_account.plus.test_again' : 'mail_account.plus.test', {icon: 'lucide:send'}) }}
+                </div>
+                {% if account.plusVerified %}
+                    {% if account.replyByMail %}
+                        <p class="rounded-md bg-emerald-50 p-3 text-sm text-emerald-800">{{ 'mail_account.plus.enabled'|trans }}</p>
+                        {{ ui.post_button(path('mail_account_reply', {id: account.id}), 'mail-account-plus', 'mail_account.plus.disable', {fields: {enabled: 0}}) }}
+                    {% else %}
+                        {% if reply_account %}<p class="text-sm text-slate-600">{{ 'mail_account.plus.other_account'|trans({'%name%': reply_account.name}) }}</p>{% endif %}
+                        {{ ui.post_button(path('mail_account_reply', {id: account.id}), 'mail-account-plus', 'mail_account.plus.enable', {class: 'btn-primary', icon: 'lucide:reply', fields: {enabled: 1}}) }}
+                    {% endif %}
+                {% endif %}
+            </section>
+        {% endif %}
     </div>
 {% endblock %}

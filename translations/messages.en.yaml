@@ -106,6 +106,7 @@ community:
         name_help: Shown next to your username. Leave empty if you only want to appear with your username.
         notify: Notify me by email about replies and mentions
         notify_help: You can turn this off at any time in your settings or via the link in every email.
+        project_help: 'Only in internal categories (for members of the organization only): the topic then appears on the project page.'
         title: Title
         username: Username
         username_help: '3–20 characters: lowercase letters, digits, dot, hyphen and underscore. It is visible to everyone and cannot be changed later.'
@@ -251,6 +252,8 @@ community:
     home_intro: 'In the forum of %name% you can ask questions and talk with others.'
     home_open: Go to the forum
     home_replies: '{0}No replies|{1}One reply|]1,Inf[%count% replies'
+    internal:
+        label: For members of the organization
     join:
         button: Join in
         closed: New sign-ups are not possible at the moment.
@@ -669,6 +672,8 @@ date:
         '5': Fri
         '6': Sat
 email:
+    footer: 'This email was sent automatically by Rokoso.'
+    link_fallback: 'If the button doesn''t work, copy this link into your browser:'
     email_change:
         subject: Please confirm your new email address
     reset:
@@ -987,6 +992,8 @@ resolution:
     progress:
         title: Implementation
 security:
+    passkey_login: 'Sign in with a passkey'
+    passkey_browser_failed: 'Signing in with a passkey did not work or was cancelled. Try again or sign in with your password.'
     back_to_login: Back to sign-in
     forgot: Forgot your password?
     login: Sign in
@@ -1023,3 +1030,7 @@ user:
         label: Color scheme
         light: Light
         system: Like the system
+
+mail_reply:
+    hint: 'You can reply directly to this email. Rokoso removes quotes and signatures.'
+    marker: '##- Reply above this line to answer directly in Rokoso -##'

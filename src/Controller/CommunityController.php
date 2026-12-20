@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Acknowledgement\Acknowledgements;
 use App\Community\CommunityMessages;
 use App\Community\Viewer;
 use App\Entity\CommunityCategory;
 use App\Entity\CommunityNotification;
 use App\Entity\CommunityPost;
 use App\Entity\CommunityTopic;
+use App\Entity\Project;
+use App\Entity\User;
 use App\Enum\CommunityAccess;
 use App\Enum\CommunityWatch;
 use App\Form\Community\FlagType;
@@ -18,6 +21,7 @@ use App\Form\Community\ReplyType;
 use App\Form\Community\TopicType;
 use App\Repository\CommunityMemberRepository;
 use App\Repository\CommunityPostRepository;
+use App\Security\Voter\CommunityTopicVoter;
 use App\Twig\CommunityExtension;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Form\FormInterface;
@@ -228,15 +232,20 @@ final class CommunityController extends AbstractCommunityController
                 $preselected = $category;
             }
         }
+        $hasInternal = [] !== array_filter($categories, static fn (CommunityCategory $c): bool => CommunityAccess::Organization === $c->getAccess());
         $form = $this->createForm(TopicType::class, ['category' => $preselected ?? (1 === \count($categories) ? $categories[0] : null)], [
             'categories' => $categories,
             'mentions' => $members->mentionNames($viewer->getOrganization(), null),
+            'projects' => $hasInternal ? $this->projectsFor($viewer) : [],
         ]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var CommunityCategory $category */
             $category = $form->get('category')->getData();
             $topic = (new CommunityTopic($category, $viewer->member))->setTitle((string) $form->get('title')->getData());
+            if ($topic->isInternal() && $form->has('project')) {
+                $topic->setProject($form->get('project')->getData());
+            }
             $post = $this->posting->createTopic($viewer, $topic, (string) $form->get('body')->getData());
             if ($post->isPending()) {
                 $this->addFlash('info', 'community.flash.pending');
@@ -627,8 +636,69 @@ final class CommunityController extends AbstractCommunityController
             'form' => $form,
             'suggested' => $suggested = $this->suggested($viewer, $topic),
             'suggested_states' => $this->topics->topicUsers($member, $suggested),
+            'internal_polls' => $this->isGranted(CommunityTopicVoter::INTERNAL, $topic) ? $this->polls->forCommunityTopic($topic) : null,
+            'internal_projects' => $this->isGranted(CommunityTopicVoter::INTERNAL, $topic) ? $this->projectsFor($viewer) : [],
             'move_categories' => $viewer->moderator && CommunityAccess::Group !== $topic->getCategory()->getAccess() ? $this->categories->findForOrganization($viewer->getOrganization(), false) : [],
         ], null !== $form ? $this->status($form) : null);
+    }
+
+    /**
+     * Projects of the organization the signed-in member can see (for internal topics).
+     *
+     * @return list<Project>
+     */
+    private function projectsFor(Viewer $viewer): array
+    {
+        $user = $this->getUser();
+        if (!$viewer->orgMember || !$user instanceof User) {
+            return [];
+        }
+
+        return array_values(array_filter($this->projects->findVisibleFor($user), static fn (Project $p): bool => $p->getOrganization() === $viewer->getOrganization()));
+    }
+
+    /**
+     * Assigns an internal topic to a project of the organization (empty = none), like topics of the former internal forum.
+     */
+    /**
+     * "Zur Kenntnis nehmen" in internal topics: request (author or moderation), confirm (members), remind the missing.
+     */
+    #[Route('/t/{id<\d+>}/kenntnis/{action<request|confirm|remind|stop>}', name: 'community_acknowledge', methods: ['POST'])]
+    public function acknowledge(Request $request, string $slug, int $id, string $action, Acknowledgements $acknowledgements): Response
+    {
+        $viewer = $this->context->viewer($slug);
+        $topic = $this->findTopic($viewer, $id);
+        $this->denyAccessUnlessGranted(CommunityTopicVoter::INTERNAL, $topic);
+        if (!$this->isCsrfTokenValid('acknowledge', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        $user = $this->getUser();
+        \assert($user instanceof User);
+        $manage = $viewer->moderator || $viewer->isAuthor($topic->getAuthor());
+        $this->addFlash('success', $acknowledgements->handle($topic, $user, $action, $manage) ?? throw $this->createAccessDeniedException());
+        $this->em->flush();
+
+        return $this->redirect($this->generateUrl('community_topic', ['slug' => $slug, 'id' => $topic->getId()]).'#acknowledge');
+    }
+
+    #[Route('/t/{id<\d+>}/projekt', name: 'community_topic_project', methods: ['POST'])]
+    public function project(Request $request, string $slug, int $id): Response
+    {
+        $viewer = $this->context->viewer($slug);
+        $topic = $this->findTopic($viewer, $id);
+        $this->denyAccessUnlessGranted(CommunityTopicVoter::INTERNAL, $topic);
+        if (!$this->isCsrfTokenValid('community', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        $project = $this->projects->find($request->getPayload()->getInt('project'));
+        if (null !== $project && !\in_array($project, $this->projectsFor($viewer), true)) {
+            throw $this->createAccessDeniedException();
+        }
+        $topic->setProject($project);
+        $this->em->flush();
+        $this->addFlash('success', 'flash.saved');
+
+        return $this->redirectToRoute('community_topic', ['slug' => $slug, 'id' => $topic->getId()]);
     }
 
     /**

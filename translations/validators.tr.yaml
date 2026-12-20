@@ -1,0 +1,18 @@
+# Türkische Fehlermeldungen für die Formulare der Elternseiten (siehe messages.tr.yaml).
+user:
+    email_taken: 'Bu e-posta adresi zaten kayıtlı.'
+    password_mismatch: 'Parolalar eşleşmiyor.'
+    wrong_password: 'Mevcut parola yanlış.'
+forum:
+    body_required: 'Lütfen bir metin girin.'
+public:
+    consent_required: 'Lütfen gizlilik bildirimini onaylayın.'
+survey:
+    answer_required: 'Lütfen bu soruyu yanıtlayın.'
+community:
+    avatar:
+        missing: 'Lütfen bir resim seçin.'
+    username_invalid: '3–20 karakter: küçük harfler, rakamlar, nokta, kısa çizgi ve alt çizgi; harf veya rakamla başlayıp bitmeli.'
+    username_taken: 'Bu kullanıcı adı zaten alınmış.'
+    field:
+        adult_required: 'Forum ebeveynler içindir: lütfen en az 16 yaşında olduğunuzu onaylayın.'

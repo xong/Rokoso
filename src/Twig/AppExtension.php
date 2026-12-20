@@ -86,4 +86,24 @@ final class AppExtension
 
         return number_format($size, 0 === $i ? 0 : 1, ',', '.').' '.$units[$i];
     }
+
+    /**
+     * Search result: the part of a long text (e.g. of a PDF) around the first hit; null when the text has no hit.
+     */
+    #[AsTwigFunction('text_snippet')]
+    public function textSnippet(?string $text, string $query, int $length = 160): ?string
+    {
+        $position = '' === trim($query) || null === $text ? false : mb_stripos($text, trim($query));
+        if (false === $position) {
+            return null;
+        }
+        $start = max(0, $position - 50);
+        if ($start > 0) {
+            // begin after a space so no word is cut
+            $space = mb_strpos($text, ' ', $start);
+            $start = false !== $space && $space < $position ? $space + 1 : $start;
+        }
+
+        return (0 < $start ? '…' : '').mb_substr($text, $start, $length).($start + $length < mb_strlen($text) ? '…' : '');
+    }
 }

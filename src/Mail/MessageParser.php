@@ -63,6 +63,7 @@ final class MessageParser
             html: $this->body($message->getHtmlPart()),
             attachments: $attachments,
             spamFlagged: $this->spamFlagged($message),
+            autoReply: $this->autoReply($message),
         );
     }
 
@@ -116,6 +117,18 @@ final class MessageParser
         $status = strtolower(trim((string) $message->getHeaderValue('x-spam-status', '')));
 
         return 'yes' === $flag || str_starts_with($status, 'yes');
+    }
+
+    /** RFC 3834 Auto-Submitted and the headers older autoresponders set. */
+    private function autoReply(IMessage $message): bool
+    {
+        $submitted = strtolower(trim((string) $message->getHeaderValue('auto-submitted', 'no')));
+        $precedence = strtolower(trim((string) $message->getHeaderValue('precedence', '')));
+
+        return 'no' !== $submitted
+            || \in_array($precedence, ['bulk', 'junk', 'list', 'auto_reply'], true)
+            || null !== $message->getHeader('x-autoreply') || null !== $message->getHeader('x-autorespond')
+            || str_starts_with($this->addresses($message, 'from')[0]['address'] ?? 'mailer-daemon@', 'mailer-daemon@');
     }
 
     private function idHeader(IMessage $message, string $header): ?string

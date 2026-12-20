@@ -15,7 +15,7 @@ Erledigte Nachrichten findest du unter **Erledigt** und **Alle E-Mails**. **Wied
 
 ## Suchen
 
-Das Suchfeld über der Liste sucht schon beim Tippen und durchsucht Betreff, Absender, Empfänger, den ganzen Text und die Namen der Anhänge. Mehrere Wörter müssen alle vorkommen, egal in welcher Reihenfolge; eine Wortgruppe setzt du in Anführungszeichen, z. B. `"Elternabend Grundschule"`. Im Eingang findet die Suche auch erledigte Nachrichten und solche auf Wiedervorlage – nur Papierkorb und Spam bleiben außen vor.
+Das Suchfeld über der Liste sucht schon beim Tippen und durchsucht Betreff, Absender, Empfänger, den ganzen Text, die Namen der Anhänge und den Inhalt angehängter PDFs. Mehrere Wörter müssen alle vorkommen, egal in welcher Reihenfolge; eine Wortgruppe setzt du in Anführungszeichen, z. B. `"Elternabend Grundschule"`. Im Eingang findet die Suche auch erledigte Nachrichten und solche auf Wiedervorlage – nur Papierkorb und Spam bleiben außen vor.
 
 ## Wer kümmert sich?
 
@@ -25,6 +25,14 @@ Das Suchfeld über der Liste sucht schon beim Tippen und durchsucht Betreff, Abs
 - **Wiedervorlage** – blendet eine Nachricht für dich bis zu einem Zeitpunkt aus. Danach steht sie wieder in deinem Eingang.
 
 Schreibt gerade jemand anderes eine Antwort auf dieselbe Nachricht, siehst du einen Hinweis.
+
+## Anfragen ohne Antwort
+
+Bleibt eine Anfrage über das Kontaktformular oder eine zugeordnete E-Mail **drei Tage** ohne Antwort und ist nicht erledigt, steht sie auf „Heute“ unter **Anfragen ohne Antwort** und es gibt einmal eine Benachrichtigung: an die Verantwortlichen, und solange niemand zuständig ist, an die Administratoren. Als beantwortet gilt eine Nachricht, sobald jemand aus Rokoso geantwortet hat oder im Ordner „Gesendet“ eine Antwort im selben Gespräch liegt. Nach 30 Tagen fällt sie aus der Liste.
+
+## Abwesenheit und Vertretung
+
+Unter **Profil → Abwesenheit** trägst du ein, bis wann du nicht da bist, und wählst je Organisation eine Vertretung. Bis dahin gehen neue Zuweisungen – von Hand, über Regeln und über Themen des Kontaktformulars – an deine Vertretung; im Verlauf steht, dass sie vertritt. Die anderen sehen in der Mitgliederliste und bei der Auswahl der Verantwortlichen, dass du abwesend bist. Mit **Ich bin wieder da** endet die Abwesenheit früher.
 
 ## Schreiben
 

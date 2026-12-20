@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Agent\AgentScope;
+use App\Entity\Acknowledgement;
 use App\Entity\AgentToken;
 use App\Entity\CalendarItem;
 use App\Entity\Comment;
@@ -20,6 +21,7 @@ use App\Entity\MeetingResponse;
 use App\Entity\Membership;
 use App\Entity\Message;
 use App\Entity\Notification;
+use App\Entity\Passkey;
 use App\Entity\PollBallot;
 use App\Entity\SecurityEvent;
 use App\Entity\User;
@@ -52,12 +54,19 @@ final readonly class AccountExport
                 'mail_digest' => $user->wantsMailDigest(),
                 'theme' => $user->getTheme()->value,
                 'start_page' => $user->getStartPage(),
+                'menu' => $user->getNavLayout(),
+                'away_until' => $user->getAwayUntil()?->format('Y-m-d'),
             ],
+            'acknowledgements' => array_map(static fn (Acknowledgement $a): array => [
+                'topic' => $a->getTopic()?->getTitle(),
+                'at' => self::date($a->getCreatedAt()),
+            ], $this->find(Acknowledgement::class, 'user', $user)),
             'memberships' => array_map(static fn (Membership $m): array => [
                 'organization' => $m->getOrganization()->getName(),
                 'role' => $m->getRole()->value,
                 'position' => $m->getPosition(),
                 'term_ends_on' => $m->getTermEndsOn()?->format('Y-m-d'),
+                'deputy' => $m->getDeputy()?->getName(),
                 'since' => self::date($m->getCreatedAt()),
             ], $this->find(Membership::class, 'user', $user)),
             'internal_messages' => array_map(static fn (Message $m): array => [
@@ -151,6 +160,11 @@ final readonly class AccountExport
                 'created_at' => self::date($t->getCreatedAt()),
                 'last_used_at' => null === $t->getLastUsedAt() ? null : self::date($t->getLastUsedAt()),
             ], $this->find(AgentToken::class, 'user', $user)),
+            'passkeys' => array_map(static fn (Passkey $p): array => [
+                'name' => $p->getName(),
+                'created_at' => self::date($p->getCreatedAt()),
+                'last_used_at' => null === $p->getLastUsedAt() ? null : self::date($p->getLastUsedAt()),
+            ], $this->find(Passkey::class, 'user', $user)),
         ];
     }
 

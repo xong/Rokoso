@@ -24,6 +24,7 @@ final readonly class CronRunner
         'app:mail:outbox' => 1,
         'app:mail:sync' => 5,
         'app:notify' => 15,
+        'app:files:index' => 5,
         'reset-password:remove-expired' => 1440,
     ];
 

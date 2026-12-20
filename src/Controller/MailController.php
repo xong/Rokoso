@@ -22,6 +22,7 @@ use App\Repository\MailAccountRepository;
 use App\Repository\MessageRepository;
 use App\Repository\ProjectRepository;
 use App\Security\Voter\MessageVoter;
+use App\Service\Absences;
 use App\Service\AttachmentStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -218,7 +219,7 @@ final class MailController extends AbstractController
     #[Route('/{id<\d+>}/assignees', name: 'mail_assignees', methods: ['POST'])]
     #[IsGranted(MessageVoter::VIEW, 'message')]
     #[IsCsrfTokenValid('mail-action')]
-    public function assignees(Request $request, Message $message, ParticipantResolver $participants, ActivityNotifier $notifier, #[CurrentUser] User $user): Response
+    public function assignees(Request $request, Message $message, ParticipantResolver $participants, ActivityNotifier $notifier, Absences $absences, #[CurrentUser] User $user): Response
     {
         $added = [];
         $ids = array_map(intval(...), $request->getPayload()->all('assignees'));
@@ -230,11 +231,12 @@ final class MailController extends AbstractController
         }
         foreach ($candidates as $candidate) {
             if (\in_array($candidate->getId(), $ids, true) && !$message->isAssignedTo($candidate)) {
-                $message->addAssignee($candidate)->log(MessageEventType::Assigned, $user, $candidate->getName());
-                $added[] = $candidate;
+                // while away, the deputy takes the assignment
+                $assigned = $absences->assign($message, $candidate, $user);
+                $added[spl_object_id($assigned)] = $assigned;
             }
         }
-        $notifier->messageAssigned($message, $added, $user);
+        $notifier->messageAssigned($message, array_values($added), $user);
         $this->em->flush();
 
         return $this->redirectBack($request, $message);

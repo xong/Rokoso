@@ -9,6 +9,7 @@ use App\Enum\PushCategory;
 use App\Enum\Theme;
 use App\Repository\UserRepository;
 use App\Util\Initials;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Scheb\TwoFactorBundle\Model\BackupCodeInterface;
 use Scheb\TwoFactorBundle\Model\Totp\TotpConfiguration;
@@ -85,6 +86,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     /** Hides the setup checklist on the start page. */
     #[ORM\Column(options: ['default' => false])]
     private bool $setupDismissed = false;
+
+    /**
+     * Personal menu layout: route of a menu item => "show" (always in the menu) or "more" (under "Weitere Bereiche");
+     * items without an entry follow their use (see NavUsage).
+     *
+     * @var array<string, string>|null
+     */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $navLayout = null;
+
+    /** The guided tour was finished or skipped (card on "Heute" until then). */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $tourDoneAt = null;
+
+    /** Away until this day (inclusive): assignments go to the deputy of the organization, others see a hint. */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $awayUntil = null;
 
     /** Release whose notes the user has read or dismissed (see Changelog). */
     #[ORM\Column(length: 40, nullable: true)]
@@ -272,6 +290,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
         $this->platformAdmin = false;
         $this->notificationEmail = NotificationEmail::Off;
         $this->mailDigest = false;
+        $this->awayUntil = null;
         $this->renewSessionStamp();
 
         return $this;
@@ -458,6 +477,50 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
         $this->setupDismissed = $setupDismissed;
 
         return $this;
+    }
+
+    /** @return array<string, string> */
+    public function getNavLayout(): array
+    {
+        return $this->navLayout ?? [];
+    }
+
+    /** @param array<string, string> $navLayout */
+    public function setNavLayout(array $navLayout): static
+    {
+        $this->navLayout = [] === $navLayout ? null : $navLayout;
+
+        return $this;
+    }
+
+    public function getTourDoneAt(): ?\DateTimeImmutable
+    {
+        return $this->tourDoneAt;
+    }
+
+    public function setTourDoneAt(?\DateTimeImmutable $tourDoneAt): static
+    {
+        $this->tourDoneAt = $tourDoneAt;
+
+        return $this;
+    }
+
+    public function getAwayUntil(): ?\DateTimeImmutable
+    {
+        return $this->awayUntil;
+    }
+
+    public function setAwayUntil(?\DateTimeImmutable $awayUntil): static
+    {
+        $this->awayUntil = $awayUntil;
+
+        return $this;
+    }
+
+    /** Away today (the day in awayUntil counts as away). */
+    public function isAway(?\DateTimeImmutable $today = null): bool
+    {
+        return null !== $this->awayUntil && $this->awayUntil->format('Y-m-d') >= ($today ?? new \DateTimeImmutable())->format('Y-m-d');
     }
 
     public function getSeenVersion(): ?string

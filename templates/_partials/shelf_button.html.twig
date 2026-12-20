@@ -1,5 +1,11 @@
-{# Merken an/aus; Variablen: target (Datei, Nachricht oder Forenthema), url (Umschalt-Route) #}
+{# Merken an/aus; Variablen: target (Datei, Nachricht oder Forenthema), url (Umschalt-Route), menu (im „…“-Menü) #}
 {% import '_partials/ui.html.twig' as ui %}
 {% set shelved = in_shelf(target) %}
-{{ ui.post_button(url, 'shelf', shelved ? 'shelf.remove' : 'shelf.add',
-    {class: 'btn-icon' ~ (shelved ? ' text-indigo-600' : ''), icon: shelved ? 'lucide:bookmark-check' : 'lucide:bookmark-plus', icon_only: true}) }}
+{% if menu|default(false) %}
+    {# im „…“-Menü mit Text #}
+    {{ ui.post_button(url, 'shelf', shelved ? 'shelf.remove' : 'shelf.add',
+        {class: 'menu-item', form_class: 'block', icon: shelved ? 'lucide:bookmark-check' : 'lucide:bookmark-plus'}) }}
+{% else %}
+    {{ ui.post_button(url, 'shelf', shelved ? 'shelf.remove' : 'shelf.add',
+        {class: 'btn-icon' ~ (shelved ? ' text-indigo-600' : ''), icon: shelved ? 'lucide:bookmark-check' : 'lucide:bookmark-plus', icon_only: true}) }}
+{% endif %}

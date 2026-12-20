@@ -15,6 +15,7 @@
         "minishlink/web-push": "^11.0",
         "phpdocumentor/reflection-docblock": "^6.0",
         "phpstan/phpdoc-parser": "^2.3",
+        "prinsfrank/pdfparser": "^4.11",
         "rlanvin/php-rrule": "^3.0",
         "scheb/2fa-backup-code": "^8.6",
         "scheb/2fa-bundle": "^8.6",
@@ -58,6 +59,7 @@
         "symfonycasts/verify-email-bundle": "^1.18",
         "twig/extra-bundle": "^2.12|^3.0",
         "twig/twig": "^2.12|^3.0",
+        "web-auth/webauthn-lib": "^5.3",
         "webklex/php-imap": "^6.2",
         "zbateson/mail-mime-parser": "^4.0"
     },

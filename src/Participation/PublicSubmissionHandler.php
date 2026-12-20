@@ -17,6 +17,7 @@ use App\Enum\MessageFolder;
 use App\Enum\PublicRequestKind;
 use App\Locale\Locales;
 use App\Notification\ActivityNotifier;
+use App\Service\Absences;
 use App\Service\AttachmentStorage;
 use App\Service\SystemMailer;
 use Doctrine\ORM\EntityManagerInterface;
@@ -39,6 +40,7 @@ final readonly class PublicSubmissionHandler
         private UrlGeneratorInterface $urls,
         private UriSigner $signer,
         private TranslatorInterface $translator,
+        private Absences $absences,
     ) {
     }
 
@@ -226,7 +228,7 @@ final readonly class PublicSubmissionHandler
         $message = (new Message())
             ->setMailAccount($account)
             ->setFolder(MessageFolder::Inbox)
-            ->setMessageIdHeader('<public-'.bin2hex(random_bytes(12)).'@'.$domain.'>')
+            ->setMessageIdHeader(Message::PUBLIC_ID_PREFIX.bin2hex(random_bytes(12)).'@'.$domain.'>')
             ->setFrom($email, $name)
             ->setToRecipients([['name' => $account->getName(), 'address' => $account->getEmailAddress()]])
             ->setSubject((string) $payload['subject'])
@@ -237,7 +239,7 @@ final readonly class PublicSubmissionHandler
                 $message->addProject($topic->getProject());
             }
             if (null !== $topic->getAssignee()) {
-                $message->addAssignee($topic->getAssignee());
+                $this->absences->assign($message, $topic->getAssignee(), null, false);
             }
         }
         foreach (\is_array($payload['attachments'] ?? null) ? $payload['attachments'] : [] as $file) {

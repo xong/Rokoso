@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\AgendaItem;
+use App\Entity\CommunityTopic;
 use App\Entity\ForumTopic;
 use App\Entity\Meeting;
 use App\Entity\Poll;
@@ -18,6 +19,7 @@ use App\Poll\PollService;
 use App\Repository\OrganizationRepository;
 use App\Repository\PollRepository;
 use App\Repository\ProjectRepository;
+use App\Security\Voter\CommunityTopicVoter;
 use App\Security\Voter\ForumVoter;
 use App\Security\Voter\MeetingVoter;
 use App\Security\Voter\PollVoter;
@@ -76,7 +78,12 @@ final class PollController extends AbstractController
         $agendaItem = $this->em->find(AgendaItem::class, $request->query->getInt('agenda'));
         $meeting = $this->em->find(Meeting::class, $request->query->getInt('meeting'));
         $project = $projects->find($request->query->getInt('project'));
-        if (null !== $topic && $this->isGranted(ForumVoter::VIEW, $topic)) {
+        $communityTopic = $this->em->find(CommunityTopic::class, $request->query->getInt('community_topic'));
+        if (null !== $communityTopic && $this->isGranted(CommunityTopicVoter::INTERNAL, $communityTopic)) {
+            $poll->setCommunityTopic($communityTopic)->setOrganization($communityTopic->getOrganization())
+                ->setProject($communityTopic->getProject())->setTitle($communityTopic->getTitle());
+            $lock = true;
+        } elseif (null !== $topic && $this->isGranted(ForumVoter::VIEW, $topic)) {
             $poll->setTopic($topic)->setOrganization($topic->getOrganization())->setProject($topic->getProject())->setTitle($topic->getTitle());
             $lock = true;
         } elseif (null !== $agendaItem && $this->isGranted(MeetingVoter::VIEW, $agendaItem->getMeeting())) {
@@ -102,8 +109,10 @@ final class PollController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             [$labels, $slots] = $this->readOptions($form, $poll);
-            if (\in_array($poll->getKind(), [PollKind::Choice, PollKind::Ranking], true) && \count($labels) < 2) {
+            if (\in_array($poll->getKind(), [PollKind::Choice, PollKind::Ranking, PollKind::Points], true) && \count($labels) < 2) {
                 $form->get('options')->addError(new FormError($this->translator->trans('poll.options_min')));
+            } elseif (PollKind::Signup === $poll->getKind() && [] === $labels) {
+                $form->get('options')->addError(new FormError($this->translator->trans('poll.signup.options_min')));
             } elseif (PollKind::Election === $poll->getKind() && [] === $labels) {
                 $form->get('options')->addError(new FormError($this->translator->trans('poll.election.candidates_min')));
             } elseif (PollKind::Schedule === $poll->getKind() && [] === $slots) {
@@ -133,7 +142,8 @@ final class PollController extends AbstractController
             'poll' => $poll,
             'can_vote' => $this->isGranted(PollVoter::VOTE, $poll),
             'can_manage' => $canManage,
-            'show_results' => $poll->isEnded() || (!$poll->isSecret() && ($canManage || $poll->hasVoted($user))),
+            // sign-ups: everybody sees who is in before signing up
+            'show_results' => $poll->isEnded() || PollKind::Signup === $poll->getKind() || (!$poll->isSecret() && ($canManage || $poll->hasVoted($user))),
             'statement' => $this->em->getRepository(WikiPage::class)->findOneBy(['statementPoll' => $poll]),
         ] + $this->listContext($request, $user, $poll));
     }
@@ -151,6 +161,12 @@ final class PollController extends AbstractController
         if (PollKind::Schedule === $poll->getKind()) {
             foreach ($payload->all('slot') as $id => $value) {
                 $answers[(int) $id] = is_numeric($value) ? (int) $value : 0;
+            }
+        } elseif (PollKind::Points === $poll->getKind()) {
+            foreach ($payload->all('points') as $id => $points) {
+                if (is_numeric($points)) {
+                    $answers[(int) $id] = (int) $points;
+                }
             }
         } elseif (PollKind::Ranking === $poll->getKind()) {
             foreach ($payload->all('rank') as $id => $place) {
@@ -171,6 +187,8 @@ final class PollController extends AbstractController
         } else {
             $this->addFlash('error', match (true) {
                 PollKind::Ranking === $poll->getKind() => 'poll.ranking.invalid',
+                PollKind::Points === $poll->getKind() => $this->translator->trans('poll.points.invalid', ['%count%' => $poll->getPoints()]),
+                PollKind::Signup === $poll->getKind() => 'poll.signup.full',
                 PollKind::Election === $poll->getKind() => $this->translator->trans('poll.election.invalid', ['%count%' => $poll->getSeats()]),
                 $poll->isMultiple() => 'poll.vote_invalid',
                 default => 'poll.vote_invalid_single',
@@ -220,7 +238,8 @@ final class PollController extends AbstractController
     #[IsCsrfTokenValid('poll-reopen')]
     public function reopen(Poll $poll): Response
     {
-        if (null === $poll->getResolution() && null === $poll->getCalendarItem()) {
+        // a lot or a run-off builds on the result: no reopening afterwards
+        if (null === $poll->getResolution() && null === $poll->getCalendarItem() && null === $poll->getLotDrawnAt() && null === $poll->getRunoff()) {
             $poll->reopen();
             if (null !== $poll->getDeadline() && $poll->getDeadline() <= new \DateTimeImmutable()) {
                 $poll->setDeadline(null);
@@ -228,6 +247,84 @@ final class PollController extends AbstractController
             $this->em->flush();
             $this->addFlash('success', 'poll.reopened_flash');
         }
+
+        return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
+    }
+
+    /** Elections: a run-off among the candidates tied for the last seat. */
+    #[Route('/{id<\d+>}/runoff', name: 'poll_runoff', methods: ['POST'])]
+    #[IsGranted(PollVoter::MANAGE, 'poll')]
+    #[IsCsrfTokenValid('poll-tie')]
+    public function runoff(Poll $poll, #[CurrentUser] User $user): Response
+    {
+        if (!$poll->isEnded() || !$poll->hasTieForLastSeat() || null !== $poll->getRunoff()) {
+            return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
+        }
+        $runoff = $this->service->runoff($poll, $user);
+        $this->em->flush();
+        $this->addFlash('success', 'poll.election.runoff_flash');
+
+        return $this->redirectToRoute('poll_show', ['id' => $runoff->getId()]);
+    }
+
+    /** Elections: the lot decides the seats left open by a tie (when the rules allow it). */
+    #[Route('/{id<\d+>}/lot', name: 'poll_lot', methods: ['POST'])]
+    #[IsGranted(PollVoter::MANAGE, 'poll')]
+    #[IsCsrfTokenValid('poll-tie')]
+    public function lot(Poll $poll, #[CurrentUser] User $user): Response
+    {
+        if ($poll->isEnded() && $poll->hasTieForLastSeat() && null === $poll->getRunoff()) {
+            $this->service->drawLot($poll, $user);
+            $this->em->flush();
+            $this->addFlash('success', 'poll.election.lot_flash');
+        }
+
+        return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
+    }
+
+    /**
+     * Protocol of an ended poll for the files: eligible, present (in a meeting), votes cast, abstentions, result per
+     * option, tie-break (run-off or lot) – the details the statutes ask for (Satzung Halle § 6).
+     */
+    #[Route('/{id<\d+>}/protocol', name: 'poll_protocol', methods: ['GET'])]
+    #[IsGranted(PollVoter::VIEW, 'poll')]
+    public function protocol(Poll $poll): Response
+    {
+        if (!$poll->isEnded() || PollKind::Schedule === $poll->getKind()) {
+            return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
+        }
+
+        return $this->render('poll/protocol.html.twig', ['poll' => $poll]);
+    }
+
+    /**
+     * Elections: enter the result as function ("position") in the memberships of the elected – each elected candidate
+     * is matched to a member (preselected by name).
+     */
+    #[Route('/{id<\d+>}/positions', name: 'poll_positions', methods: ['POST'])]
+    #[IsGranted(PollVoter::MANAGE, 'poll')]
+    #[IsCsrfTokenValid('poll-positions')]
+    public function positions(Request $request, Poll $poll, #[CurrentUser] User $user): Response
+    {
+        $organization = $poll->getOrganization();
+        if (!$poll->isEnded() || !$organization->isAdmin($user)) {
+            throw $this->createAccessDeniedException();
+        }
+        $members = $request->getPayload()->all('member');
+        $positions = $request->getPayload()->all('position');
+        $count = 0;
+        foreach ($poll->getElected() as $option) {
+            $memberId = (int) ($members[(string) $option->getId()] ?? 0);
+            $position = mb_substr(trim((string) ($positions[(string) $option->getId()] ?? '')), 0, 80);
+            foreach ($organization->getMemberships() as $membership) {
+                if ($membership->getUser()->getId() === $memberId && '' !== $position) {
+                    $membership->setPosition($position);
+                    ++$count;
+                }
+            }
+        }
+        $this->em->flush();
+        $this->addFlash('success', $this->translator->trans('poll.election.positions_flash', ['%count%' => $count]));
 
         return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
     }
@@ -253,7 +350,7 @@ final class PollController extends AbstractController
     {
         $labels = [];
         $slots = [];
-        if (\in_array($poll->getKind(), [PollKind::Choice, PollKind::Election, PollKind::Ranking], true)) {
+        if (\in_array($poll->getKind(), [PollKind::Choice, PollKind::Election, PollKind::Ranking, PollKind::Signup, PollKind::Points], true)) {
             $text = $form->get('options')->getData();
             $lines = preg_split('/\R/', \is_string($text) ? $text : '') ?: [];
             $labels = array_values(array_unique(array_filter(array_map('trim', $lines), static fn (string $l): bool => '' !== $l)));

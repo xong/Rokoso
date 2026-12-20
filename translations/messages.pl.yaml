@@ -1,0 +1,1032 @@
+# Polnische Texte für die Seiten, die Eltern sehen (öffentliche Seite, Forum, Formulare, Anmeldung) – Entscheidung 116.
+# Gleiche Schlüssel wie messages.en.yaml; Fehlendes fällt auf Deutsch zurück.
+action:
+    cancel: Anuluj
+    close: Zamknij
+    delete: Usuń
+    edit: Edytuj
+    save: Zapisz
+    search: Szukaj
+    undo: Cofnij
+app:
+    name: Rokoso
+community:
+    access:
+        group: Grupa zamknięta – tylko członkowie grupy
+        members: Tylko zalogowani członkowie forum
+        organization: Wewnętrzne – tylko członkowie organizacji
+        public: Publiczne – każdy może czytać
+    avatar:
+        file: Prześlij zdjęcie
+        gravatar: Użyj zdjęcia z Gravatara
+        gravatar_help: Gravatar to usługa, która udostępnia zdjęcia dla adresów e-mail. Rokoso pyta tam tylko po naciśnięciu przycisku i wysyła sumę kontrolną (hash) twojego adresu, a nie sam adres. Zdjęcie jest zapisywane tutaj; odwiedzający niczego nie pobierają z Gravatara.
+        gravatar_none: Gravatar nie ma zdjęcia dla twojego adresu e-mail – albo Gravatar jest teraz nieosiągalny.
+        missing: Wybierz zdjęcie.
+        remove: Usuń zdjęcie
+        removed: Zdjęcie usunięte.
+        saved: Zdjęcie zapisane.
+        title: Zdjęcie profilowe
+        upload: Prześlij
+    back: Wróć do forum
+    badge:
+        moderator: Moderacja
+        team: Zespół
+    bookmark:
+        do: Dodaj zakładkę
+        label: Zakładka
+        undo: Usuń zakładkę
+    bookmarks:
+        empty: Nie masz jeszcze zakładek. Ikoną zakładki pod wpisem zachowasz go tutaj.
+        title: Zakładki
+    category:
+        access: Kto może czytać?
+        all: Wszystkie kategorie
+        choose: Wybierz kategorię
+        color: Kolor
+        default_name: Ogólne
+        delete_confirm: Na pewno usunąć kategorię?
+        deleted: Kategoria usunięta.
+        description: Opis
+        down: Przesuń w dół
+        edit: Edytuj kategorię
+        empty: Brak tematów.
+        latest: 'Najnowsze tematy w %name%'
+        moderators_only: Tylko moderatorzy mogą zakładać tematy
+        moderators_only_help: 'Dobre na ogłoszenia: wszyscy mogą odpowiadać, tylko moderatorzy zakładają nowe tematy.'
+        moderators_only_short: Tylko moderatorzy
+        name: Nazwa
+        new: Nowa kategoria
+        none: Nie ma jeszcze kategorii.
+        not_empty: Kategoria zawiera jeszcze tematy. Najpierw przenieś je do innej kategorii.
+        slug: Adres
+        slug_help: Część adresu, np. „events”. Tylko małe litery, cyfry i myślniki.
+        slug_taken: Inna kategoria używa już tego adresu.
+        solutions: Zezwalaj na rozwiązania
+        solutions_help: Autor tematu może oznaczyć odpowiedź jako rozwiązanie – dobre przy pytaniach.
+        solutions_short: Rozwiązania
+        topics: '{0} Brak tematów|%count% temat|%count% tematy|%count% tematów'
+        up: Przesuń w górę
+    composer:
+        cancel_edit: Anuluj edycję
+        close: Zamknij – szkic zostanie zachowany
+        discard: Odrzuć szkic
+        discard_confirm: Na pewno odrzucić szkic?
+        draft: Szkic zapisany
+        edit_discard_confirm: Odrzucić zmiany we wpisie?
+        edit_title: 'Edytuj wpis #%number%'
+        edited: Wpis został zaktualizowany.
+        error: Nie udało się wysłać odpowiedzi. Spróbuj ponownie.
+        maximize: Powiększ edytor
+        minimize: Zmniejsz edytor
+        posted: Twoja odpowiedź została opublikowana.
+        preview: Podgląd
+        preview_empty: Nie ma jeszcze nic do pokazania – najpierw coś napisz.
+        reply_topic: 'Odpowiedź na „%title%”'
+        restore: Otwórz ponownie edytor
+        save_edit: Zapisz zmiany
+        sending: Wysyłanie …
+        shortcut: Ctrl + Enter, aby wysłać
+        write: Edycja
+    deleted_user: Usunięty profil
+    email:
+        daily: Zbiorczo raz dziennie
+        instant: Od razu
+        'off': Bez e-maili
+    field:
+        adult: Mam co najmniej 16 lat.
+        allow_messages: Odbieraj wiadomości prywatne od innych członków
+        allow_messages_help: Po wyłączeniu nikt nie może rozpocząć z tobą nowej rozmowy. Trwające rozmowy zostają, a do moderatorów nadal możesz pisać.
+        bio: O mnie
+        body: Tekst
+        body_help: 'Formatuj paskiem narzędzi lub w Markdown (**pogrubienie**, *kursywa*, listy). Wspomnij kogoś przez @nazwa_użytkownika.'
+        category: Kategoria
+        category_choose: Wybierz kategorię …
+        email: Powiadomienia e-mail
+        name: Imię (opcjonalnie)
+        name_help: Wyświetlane obok nazwy użytkownika. Zostaw puste, jeśli chcesz występować tylko pod nazwą użytkownika.
+        notify: Powiadamiaj mnie e-mailem o odpowiedziach i wzmiankach
+        notify_help: Możesz to w każdej chwili wyłączyć w ustawieniach lub przez link w każdym e-mailu.
+        project_help: 'Tylko w kategoriach wewnętrznych (tylko dla członków organizacji): temat pojawi się wtedy na stronie projektu.'
+        title: Tytuł
+        username: Nazwa użytkownika
+        username_help: '3–20 znaków: małe litery, cyfry, kropka, myślnik i podkreślenie. Widoczna dla wszystkich i nie można jej później zmienić.'
+    flag:
+        intro: Dlaczego zgłaszasz ten wpis? Moderatorzy go obejrzą. Autor nie dowie się, kto go zgłosił.
+        message: Uwaga dla moderatorów (opcjonalnie)
+        reason:
+            inappropriate: Nieodpowiedni
+            inappropriate_help: Obraźliwy, raniący lub niezgodny z zasadami forum.
+            off_topic: Nie na temat
+            off_topic_help: Wpis nie pasuje do tematu lub kategorii.
+            other: Coś innego
+            other_help: Opisz krótko, o co chodzi.
+            spam: Spam
+            spam_help: Reklama lub treści niezwiązane z forum.
+        reason_label: Powód
+        submit: Zgłoś wpis
+        title: Zgłoś wpis
+    flash:
+        already_flagged: Ten wpis został już przez ciebie zgłoszony.
+        flagged: Dziękujemy! Moderatorzy obejrzą wpis.
+        joined: Witaj na forum!
+        left: Opuściłeś(-aś) forum. Twoje wpisy zostają bez twojego imienia.
+        pending: Dziękujemy! Twój wpis zostanie krótko sprawdzony, a potem pojawi się dla wszystkich.
+        post_deleted: Wpis usunięty.
+        suspended: Profil jest zablokowany.
+        topic_deleted: Temat usunięty.
+        topic_moved: Temat przeniesiony.
+        topic_restored: Temat przywrócony.
+    group:
+        admin_help: Nie jesteś członkiem, ale zarządzasz forum. Nie widzisz treści grupy.
+        all: Wszystkie grupy tego forum
+        all_help: Jako administrator widzisz nazwę, wielkość i prowadzących każdej grupy, ale nie treści. Możesz archiwizować lub usuwać grupy.
+        archive: Archiwizuj
+        archive_confirm: Zarchiwizować grupę? Potem nikt nie będzie mógł pisać.
+        archive_help: Zarchiwizowana grupa jest tylko do odczytu i zostaje automatycznie usunięta po dwunastu miesiącach.
+        archived: Zarchiwizowana
+        archived_notice: Zarchiwizowana – tylko do odczytu
+        confirm: Przyjmij
+        create: Utwórz grupę
+        created: Utworzono
+        decline: Odrzuć
+        delete: Usuń na stałe
+        delete_help: Usuwa grupę ze wszystkimi tematami i wpisami. Tego nie można cofnąć.
+        delete_label: 'Aby usunąć, wpisz nazwę grupy: %name%'
+        description: Opis
+        details: Grupa i członkowie
+        edit: Edytuj grupę
+        flash:
+            archive: Grupa jest zarchiwizowana.
+            confirm: Członek został przyjęty.
+            confirm_name: Wpisana nazwa się nie zgadza. Grupa nie została usunięta.
+            created: Grupa została utworzona. Teraz zaproś członków linkiem.
+            decline: Prośba została odrzucona.
+            deleted: Grupa została usunięta.
+            invite_invalid: Nie udało się utworzyć linku. Sprawdź dane.
+            joined: Witaj w grupie!
+            last_owner: Grupa potrzebuje co najmniej jednej osoby prowadzącej. Najpierw wyznacz kogoś innego.
+            left: Opuściłeś(-aś) grupę.
+            owner: Członek prowadzi teraz grupę.
+            remove: Członek został usunięty.
+            requested: Twoja prośba została wysłana do prowadzących grupę.
+            revoked: Link został unieważniony.
+            unarchive: Grupa jest znowu otwarta.
+            unowner: Członek nie prowadzi już grupy.
+        intro: Grupy zamknięte to obszary forum, które mogą czytać tylko ich członkowie – np. dla klasy, rocznika lub projektu. Dzięki temu nie potrzebujesz komunikatora.
+        invite:
+            accept: Dołącz do grupy
+            approval: Potwierdzaj nowych członków
+            approval_help: Osoby z linku zostają członkami dopiero po zatwierdzeniu przez prowadzącego.
+            approval_member: Osoby z twojego linku potwierdzają prowadzący grupę.
+            by: 'utworzony przez %name%'
+            copied: Link skopiowany
+            copy: Kopiuj
+            create: Utwórz link
+            created: Nowy link z zaproszeniem
+            days: Ważny przez
+            days_1: 1 dzień
+            days_14: 14 dni
+            days_30: 30 dni
+            days_7: 7 dni
+            days_90: 90 dni
+            heading: Zaproś
+            intro: Utwórz link i wyślij go, np. e-mailem lub w liście do rodziców. Kto go otworzy, zaloguje się na forum i dołączy do grupy.
+            invalid: Ten link z zaproszeniem wygasł, został unieważniony lub wykorzystany. Poproś o nowy link.
+            kept: 'Link zostaje zachowany: po zalogowaniu wrócisz tutaj.'
+            link: Link z zaproszeniem
+            max_uses: Maksymalna liczba użyć
+            max_uses_help: Zostaw puste, aby nie ograniczać.
+            needs_approval: Po dołączeniu prowadzący grupę potwierdzą twoje przyjęcie.
+            once: Link jest pokazywany tylko teraz. Skopiuj go, zanim opuścisz stronę.
+            revoke: Unieważnij
+            title: Zaproszenie do grupy
+            until: 'ważny do %date%'
+            uses: 'wykorzystano %uses% z %max%'
+            uses_unlimited: 'użyty %uses% razy'
+            valid: Ważne linki
+            with_approval: z potwierdzeniem
+        invited_by: 'zaproszony(-a) przez %name%'
+        leave: Opuść grupę
+        leave_confirm: Na pewno opuścić grupę?
+        leave_help: Twoje wpisy zostają w grupie. Powiadomienia i stan przeczytania dla tej grupy zostaną usunięte.
+        listed: Inne grupy
+        login_hint: Zaloguj się, aby zobaczyć swoje grupy.
+        make_owner: Uczyń prowadzącym
+        manage: Zarządzaj grupą
+        members: Członkowie
+        members_count: '%count% członek|%count% członków|%count% członków'
+        members_invite: Członkowie mogą zapraszać
+        members_invite_help: Osoby z linku członka muszą zostać potwierdzone przez prowadzących.
+        mine: Moje grupy
+        mine_empty: Nie jesteś jeszcze w żadnej grupie. Do grupy dołączasz przez link z zaproszeniem.
+        name: Nazwa
+        name_help: Na przykład „Klasa 5b” lub „Bal maturalny 2027”.
+        new: Nowa grupa
+        new_intro: Prowadzisz grupę i zapraszasz członków linkiem. Moderatorzy forum nie czytają; widzą tylko zgłoszone wpisy.
+        notice: '{1} Grupa zamknięta: czyta tu tylko 1 członek.|Grupa zamknięta: czyta tu tylko %count% członek.|Grupa zamknięta: czyta tu tylko %count% członków.|Grupa zamknięta: czyta tu tylko %count% członków.'
+        notifications: Powiadomienia dla tej grupy
+        only_members: Tylko dla członków grupy
+        open: Do grupy
+        pending: Prośba wysłana
+        pending_text: Twoja prośba czeka. Prowadzący grupę muszą ją jeszcze potwierdzić.
+        privacy_rules: Wpisy widzą tylko członkowie grupy. Moderatorzy forum nie czytają; sprawdzają zgłoszone wpisy. Prowadzący grupę mogą ukrywać wpisy i usuwać członków. Zarchiwizowane grupy są usuwane po dwunastu miesiącach.
+        privacy_short: Wpisy czytają tylko członkowie grupy. Po dołączeniu inni zobaczą twoją nazwę użytkownika.
+        remove: Usuń
+        remove_confirm: Usunąć tego członka z grupy?
+        request: Poproś o dołączenie
+        requests_open: Otwarte prośby
+        role:
+            member: Członek
+            owner: Prowadzący
+        title: Grupy
+        unarchive: Otwórz ponownie
+        unowner: Odbierz prowadzenie
+        visibility:
+            hidden: Ukryta
+            hidden_help: O grupie wiedzą tylko członkowie. Dołączenie tylko przez link z zaproszeniem.
+            label: Widoczność
+            listed: Widoczna
+            listed_help: Członkowie forum widzą nazwę i opis i mogą poprosić o dołączenie.
+        withdraw: Wycofaj prośbę
+    home_empty: Brak tematów – rozpocznij pierwszą rozmowę.
+    home_intro: 'Na forum %name% możesz zadawać pytania i rozmawiać z innymi.'
+    home_open: Do forum
+    home_replies: '{0}Brak odpowiedzi|{1}Jedna odpowiedź|%count% odpowiedź|%count% odpowiedzi|%count% odpowiedzi'
+    internal:
+        label: Dla członków organizacji
+    join:
+        button: Dołącz
+        closed: Nowe rejestracje są obecnie niemożliwe.
+        intro: 'Jesteś zalogowany(-a) jako %email%. Utwórz profil na forum %name%, aby zakładać tematy i odpowiadać.'
+        privacy: Nazwa użytkownika, imię (jeśli podane) i wpisy są widoczne na forum. Twój adres e-mail widzą tylko administratorzy organizacji.
+        submit: Utwórz profil
+        title: Dołącz do forum
+    keys:
+        bookmark: Dodaj zakładkę
+        escape: Zamknij wybór lub okno
+        general: Ogólne
+        goto: Przejdź do
+        help: Ten przegląd
+        like: Polub
+        login_hint: Po zalogowaniu możesz też odpowiadać, cytować, polubić i dodawać zakładki.
+        quote: Cytuj wybrany wpis
+        reply_post: Odpowiedz na wybrany wpis
+        reply_topic: Odpowiedz w temacie
+        search: Szukaj
+        select: Następny / poprzedni wpis
+        send: Wyślij odpowiedź
+        timeline: 'Na osi czasu: początek / koniec tematu'
+        title: Skróty klawiszowe
+        topic: W temacie
+    leave:
+        confirm: Na pewno opuścić forum? Twój profil zostanie usunięty; wpisy zostaną bez imienia.
+        submit: Opuść forum
+        text: Twój profil, zakładki i powiadomienia zostaną usunięte. Wpisy zostaną jako „Usunięty profil”, aby rozmowy pozostały zrozumiałe. Twoje konto Rokoso zostaje.
+        title: Opuść forum
+    like:
+        count: '{0} Nikt jeszcze tego nie polubił|{1} Polubiła to jedna osoba|Polubiła to %count% osoba|Polubiły to %count% osoby|Polubiło to %count% osób'
+        do: Polub
+        label: '{0} Polub|]0,Inf[ Polub (%count%)'
+        others: '{1} i jeszcze jedna osoba|i jeszcze %count% osoba|i jeszcze %count% osoby|i jeszcze %count% osób'
+        undo: Cofnij polubienie
+        who: '{1} Kto to polubił? (1 osoba)|Kto to polubił? (%count% osoba)|Kto to polubił? (%count% osoby)|Kto to polubił? (%count% osób)'
+    link:
+        invalid: Ten link wygasł lub został już użyty. Po prostu poproś o nowy.
+        signup_submit: Dokończ rejestrację
+        signup_text: 'Kliknij przycisk, aby utworzyć profil na forum %name%.'
+        signup_title: Potwierdź rejestrację
+        submit: Zaloguj się teraz
+        text: 'Kliknij przycisk, aby zalogować się na forum %name%.'
+        title: Logowanie
+    list:
+        categories: Kategorie
+        empty_latest: Nie ma tu jeszcze tematów.
+        empty_new: Brak nowych tematów.
+        empty_top: W tym okresie nie było tematów.
+        empty_unread: Wszystko przeczytane.
+        label: Listy tematów
+        latest: Najnowsze
+        login_hint: Zaloguj się, aby zobaczyć tę listę.
+        new: Nowe
+        top: Popularne
+        topics: Tematy
+        unread: Nieprzeczytane
+    live:
+        new_many: 'Nowe odpowiedzi: %count%'
+        new_one: 1 nowa odpowiedź
+    login:
+        button: Zaloguj się
+        check_mail: Jeśli istnieje konto dla tego adresu, wysłaliśmy ci link do logowania. Jest ważny przez godzinę.
+        link_intro: Wyślemy ci link do logowania bez hasła.
+        link_submit: Wyślij link
+        link_title: Linkiem z e-maila
+        new_here: Jesteś tu nowy(-a)?
+        password_intro: Kontem Rokoso i hasłem.
+        password_title: Hasłem
+        title: Logowanie do forum
+    mail:
+        digest_intro: '{1} Na forum %org% jest dla ciebie jedna nowość:|Na forum %org% jest dla ciebie %count% nowość:|Na forum %org% są dla ciebie %count% nowości:|Na forum %org% jest dla ciebie %count% nowości:'
+        digest_subject: '{1} %org%: 1 nowość na forum|%org%: %count% nowość na forum|%org%: %count% nowości na forum|%org%: %count% nowości na forum'
+        link_button: Zaloguj się
+        link_expires: Link jest ważny przez godzinę i tylko raz. Jeśli o niego nie prosiłeś(-aś), po prostu zignoruj tę wiadomość.
+        link_subject: 'Twój link do logowania na forum %org%'
+        link_text: 'Tym linkiem zalogujesz się na forum %org%:'
+        notification_subject: '%org%: %text%'
+        open_button: Zobacz wpis
+        open_link: Zobacz
+        settings: 'Otrzymujesz tę wiadomość, ponieważ włączyłeś(-aś) powiadomienia e-mail na forum %org%.'
+        settings_link: Zmień ustawienia
+        signup_button: Potwierdź rejestrację
+        signup_subject: 'Potwierdź rejestrację na forum %org%'
+        signup_text: 'Potwierdź rejestrację na forum %org%:'
+    members:
+        empty: Nie znaleziono członków.
+        moderator: Uczyń moderatorem
+        new: Nowy
+        search: Nazwa użytkownika, imię lub e-mail
+        stats: 'Wpisy: %posts% · członek od %date%'
+        suspended: Zablokowany
+        trust: Zaufaj
+        trusted: Zaufany
+        unmoderator: Odbierz moderację
+        untrust: Odbierz zaufanie
+    menu:
+        forums: Moje fora
+        groups: Grupy
+        label: 'Menu %name%'
+        messages: Wiadomości
+        new_organization: Utwórz własną organizację
+        other_forum: 'Forum: %name%'
+        overview: Do aplikacji („Dziś”)
+        profile: Mój profil
+        signed_in_as: 'Zalogowano jako %email%'
+        to_app: Do aplikacji
+    messages:
+        alone: Wszyscy pozostali opuścili rozmowę – odpowiedź nie jest już możliwa.
+        body: Wiadomość
+        body_help: Formatuj paskiem narzędzi lub w Markdown (**pogrubienie**, *kursywa*, listy).
+        cannot_reply: Nie możesz tu teraz odpowiedzieć.
+        deleted: Usunięte przez moderatorów.
+        empty: Brak wiadomości. Rozpocznij rozmowę przyciskiem „Napisz wiadomość” w profilu członka lub „Nowa wiadomość”.
+        intro: Rozmowy między tobą a innymi członkami tego forum. Mogą je czytać tylko uczestnicy – nawet moderatorzy nie, chyba że ktoś zgłosi wiadomość.
+        leave: Opuść rozmowę
+        leave_confirm: Opuścić rozmowę? Zniknie z twojej listy i nie będziesz już otrzymywać z niej wiadomości.
+        left: Opuściłeś(-aś) rozmowę.
+        left_badge: opuścił(a) rozmowę
+        new: Nowa wiadomość
+        new_line: Nowe
+        no_subject: 'Rozmowa z %names%'
+        notification: '%actor% wysłał(a) ci prywatną wiadomość'
+        open_button: Przeczytaj wiadomość
+        participants: Uczestnicy
+        recipients: Do
+        recipients_help: 'Nazwy użytkowników, kilka oddzielonych przecinkami, np. @anna, @bert (maksymalnie 10).'
+        refused:
+            new: 'Nowe rozmowy możesz zaczynać, gdy twoje pierwsze wpisy zostaną zatwierdzone. Do tego czasu możesz pisać do moderatorów i członków swoich grup zamkniętych – %name% do nich nie należy.'
+            'off': '%name% nie chce otrzymywać wiadomości prywatnych.'
+            self: Nie możesz wysłać wiadomości do siebie.
+            suspended: Twój profil jest zablokowany – nie możesz teraz pisać wiadomości.
+            too_many: 'Maksymalnie %max% odbiorców naraz.'
+            unknown: 'Na forum nie ma członka %name%.'
+        report: Zgłoś
+        report_intro: Moderatorzy zobaczą wtedy tylko tę jedną wiadomość, nie resztę rozmowy. Autor nie dowie się, kto ją zgłosił.
+        report_reason: Powód (opcjonalnie)
+        report_title: Zgłoś wiadomość moderatorom
+        reported: Dziękujemy! Moderatorzy obejrzą wiadomość.
+        reported_badge: Zgłoszona
+        send: Wyślij
+        subject: Temat (opcjonalnie)
+        title: Wiadomości prywatne
+        unread: '{1} 1 rozmowa z nowymi wiadomościami|%count% rozmowa z nowymi wiadomościami|%count% rozmowy z nowymi wiadomościami|%count% rozmów z nowymi wiadomościami'
+        with: 'Z %names%'
+        write: Napisz wiadomość
+        you: Ty
+    moderation:
+        categories: Kategorie
+        members: Członkowie
+        open: '%count% otwarta|%count% otwarte|%count% otwartych'
+        review: Sprawdzanie
+        short: Moderacja
+        title: Moderacja
+    new_topic: Nowy temat
+    next: Dalej
+    no_category: Nie ma jeszcze kategorii, w której możesz założyć temat.
+    notification:
+        approved: 'Twój wpis w „%topic%” został zatwierdzony'
+        like: '%actor% lubi twój wpis w „%topic%”'
+        mention: '%actor% wspomniał(a) o tobie w „%topic%”'
+        posted: 'Nowy wpis od %actor% w „%topic%”'
+        quote: '%actor% zacytował(a) cię w „%topic%”'
+        reply: '%actor% odpowiedział(a) w „%topic%”'
+        solution: 'Twoja odpowiedź w „%topic%” została oznaczona jako rozwiązanie'
+    notifications:
+        all: Wszystkie powiadomienia
+        empty: Brak powiadomień.
+        mark_read: Oznacz wszystkie jako przeczytane
+        new: Nowe
+        title: Powiadomienia
+        unread: '%count% nieprzeczytane|%count% nieprzeczytane|%count% nieprzeczytanych'
+    pagination: Strony
+    password:
+        change: Zmień hasło
+        changed: Twoje hasło zostało zmienione.
+        intro_change: Hasłem logujesz się na forum i w aplikacji. Link do logowania e-mailem nadal działa.
+        intro_set: Na razie logujesz się linkiem z e-maila. Z hasłem zalogujesz się bezpośrednio – na forum i w aplikacji, na każdym urządzeniu. Logowanie linkiem pozostaje możliwe.
+        none: Nie masz jeszcze hasła i logujesz się linkiem z e-maila.
+        saved: Twoje hasło zostało zapisane. Możesz się teraz także nim logować.
+        set: Ustaw hasło
+        title: Hasło
+    period:
+        alle: Wszystko
+        jahr: Rok
+        label: Okres
+        monat: Miesiąc
+        woche: Tydzień
+    post:
+        copied: Link skopiowany
+        copy_link: Kopiuj link do tego wpisu
+        delete: Usuń
+        delete_confirm: Na pewno usunąć wpis?
+        deleted: Usunięty – widoczny tylko dla moderatorów.
+        edit: Edytuj wpis
+        edited: 'edytowano %date%'
+        hidden: Ukryty po zgłoszeniach – rozwiń, aby pokazać
+        hide: Ukryj
+        in_reply_to: 'Odpowiedź dla %name%'
+        label: 'Wpis %number% od %name%'
+        more: Więcej działań
+        parent_jump: Przejdź do wpisu
+        pending: Czeka na zatwierdzenie
+        pending_own: Czeka na zatwierdzenie – ten wpis widzisz tylko ty i moderatorzy.
+        permalink: Link do tego wpisu
+        quote: Cytuj
+        reply: Odpowiedz
+        restore: Przywróć
+        unhide: Pokaż ponownie
+    preferences:
+        email: 'Zalogowano jako: %email% (widoczne tylko dla ciebie).'
+        email_change: Zmień adres
+        title: Ustawienia
+        username: 'Twoja nazwa użytkownika: @%username%'
+    preview_notice: 'Podgląd: forum nie jest jeszcze otwarte. Widzą je tylko administratorzy organizacji.'
+    previous: Wstecz
+    profile:
+        activity: Aktywność
+        joined: Członek od
+        last_seen: Ostatnio widziany
+        likes: Otrzymane polubienia
+        no_posts: Brak wpisów.
+        no_topics: Brak tematów.
+        posts: Wpisy
+        tab_posts: Wpisy
+        tab_topics: Tematy
+    push:
+        group:
+            approved: Twój wpis został zatwierdzony
+            like: '%actor% lubi twój wpis'
+            mention: '%actor% wspomniał(a) o tobie'
+            posted: 'Nowy wpis od %actor%'
+            quote: '%actor% zacytował(a) cię'
+            reply: '%actor% odpowiedział(a)'
+            solution: Twoja odpowiedź została oznaczona jako rozwiązanie
+        group_request: '%actor% chce dołączyć do grupy'
+    replies:
+        hidden: Ta odpowiedź jest ukryta.
+        jump: 'Przejdź do #%number%'
+        label: 'Odpowiedzi na wpis #%number%'
+        none: Brak widocznych odpowiedzi.
+        toggle: '%count% odpowiedź|%count% odpowiedzi|%count% odpowiedzi'
+    reply:
+        clear: Usuń odniesienie
+        login_hint: Zaloguj się, aby odpowiedzieć.
+        review_hint: Moderatorzy sprawdzają twoje pierwsze wpisy, zanim zobaczą je wszyscy.
+        submit: Odpowiedz
+        title: Twoja odpowiedź
+        to: 'Odpowiedź dla %name%'
+        to_number: 'Odpowiedź na wpis %number%'
+    review:
+        agree: Potwierdź zgłoszenie
+        approve: Zatwierdź
+        disagree: Odrzuć zgłoszenie
+        flagged: Zgłoszone wpisy
+        flagged_empty: Brak otwartych zgłoszeń.
+        flags: '%count% zgłoszenie|%count% zgłoszenia|%count% zgłoszeń'
+        message_delete: Usuń wiadomość
+        message_delete_confirm: Usunąć wiadomość? W rozmowie zostanie tylko informacja, że usunęli ją moderatorzy.
+        message_deleted: Wiadomość została usunięta.
+        message_keep: Zostaw
+        message_kept: Wiadomość zostaje.
+        message_reported_by: 'Zgłoszone przez %name%, %date%'
+        message_suspend: Zablokuj profil
+        messages: Zgłoszone wiadomości prywatne
+        messages_intro: Widzisz tylko zgłoszoną wiadomość, nie resztę rozmowy.
+        new_topic: Nowy temat
+        pending: Czeka na zatwierdzenie
+        pending_empty: Nic do sprawdzenia.
+        reject: Odrzuć
+        reject_confirm: Odrzucić i usunąć wpis?
+        trust: Zatwierdź i zaufaj
+    search:
+        all_categories: Wszystkie kategorie
+        category: Kategoria
+        count: '{0} Brak wyników|%count% wynik|%count% wyniki|%count% wyników'
+        filter: Zawęź wyszukiwanie
+        hint: Przeszukuje tytuły i wpisy.
+        label: Szukaj na forum
+        none: Nic nie znaleziono.
+        period_alle: Cały czas
+        period_jahr: W ostatnim roku
+        period_monat: W ostatnim miesiącu
+        period_woche: W ostatnim tygodniu
+        placeholder: Szukaj na forum …
+        results: 'Wyniki dla „%query%”'
+        submit: Szukaj
+        title: Wyszukiwanie
+        topics_only: Tylko tytuły tematów i pierwsze wpisy
+    signup:
+        button: Zarejestruj się
+        check_mail: Prawie gotowe! Wysłaliśmy ci e-mail z linkiem potwierdzającym. Jest ważny przez godzinę.
+        closed: Nowe rejestracje są obecnie niemożliwe.
+        has_account: Jesteś już członkiem?
+        intro: 'Zarejestruj się adresem e-mail, aby dołączyć do rozmów na forum %name%.'
+        mail_hint: Wyślemy ci link do potwierdzenia. Hasło nie jest potrzebne.
+        submit: Zarejestruj się
+        title: Rejestracja
+    solution:
+        badge: Rozwiązanie
+        by: 'Rozwiązanie od %name%'
+        jump: Przejdź do rozwiązania
+        mark: Oznacz jako rozwiązanie
+        solved: Rozwiązane
+        unmark: Cofnij rozwiązanie
+    someone: Ktoś
+    suggested:
+        title: Więcej tematów
+    suspend:
+        days: Czas trwania
+        days_1: 1 dzień
+        days_30: 30 dni
+        days_365: 1 rok
+        days_7: 1 tydzień
+        forever: Zablokowany
+        heading: 'Zablokuj %name%'
+        intro: Zablokowane profile mogą czytać, ale nie mogą pisać, polubić ani zgłaszać. Osoba widzi powód.
+        lift: Zdejmij blokadę
+        reason: Powód
+        submit: Zablokuj
+        title: Zablokuj
+        until: 'Zablokowany do %date%'
+    suspended: Twój profil jest zablokowany. Możesz czytać, ale nie pisać.
+    suspended_until: 'Twój profil jest zablokowany do %date%. Do tego czasu możesz czytać, ale nie pisać.'
+    timeline:
+        earlier: Wczytaj wcześniejsze wpisy
+        end: Koniec
+        jump: Przejdź do wpisu
+        label: Pozycja w temacie
+        later: Wczytaj kolejne wpisy
+        loading: Wczytywanie wpisów …
+        position: '%current% / %total%'
+        progress: Pozycja w temacie – otwórz, aby przejść
+        start: Początek
+        valuetext: 'Wpis %current% z %total%'
+    title: Forum
+    topic:
+        close: Zamknij
+        closed: Zamknięty
+        closed_moderator: Temat jest zamknięty. Jako moderator nadal możesz odpowiadać.
+        closed_notice: Ten temat jest zamknięty. Nowe odpowiedzi nie są możliwe.
+        column: Temat
+        column_activity: Aktywność
+        column_posters: Uczestnicy
+        column_replies: Odpowiedzi
+        column_views: Wyświetlenia
+        create: Rozpocznij temat
+        created: Utworzono
+        delete: Usuń temat
+        delete_confirm: Usunąć temat ze wszystkimi odpowiedziami?
+        deleted: Usunięty
+        last_post: 'Ostatni wpis od %name%'
+        likes: Polubienia
+        move: Przenieś
+        move_to: Przenieś do kategorii
+        new: Nowy
+        open: Otwórz ponownie
+        pending: Czeka na zatwierdzenie
+        pin: Przypnij
+        pinned: Przypięty
+        posters: 'Uczestnicy: %names%'
+        replies: '{0} Brak odpowiedzi|%count% odpowiedź|%count% odpowiedzi|%count% odpowiedzi'
+        restore: Przywróć
+        unpin: Odepnij
+        unread: '%count% nieprzeczytany wpis|%count% nieprzeczytane wpisy|%count% nieprzeczytanych wpisów'
+        views: '{0} Brak wyświetleń|%count% wyświetlenie|%count% wyświetlenia|%count% wyświetleń'
+    unsubscribe:
+        done: Gotowe – nie będziesz już otrzymywać e-maili z forum.
+        submit: Wypisz się z e-maili
+        text: 'Czy chcesz przestać otrzymywać e-maile z forum dla profilu @%username%?'
+        title: Wypisz się z e-maili
+    username_invalid: '3–20 znaków: małe litery, cyfry, kropka, myślnik i podkreślenie; na początku i na końcu litera lub cyfra.'
+    username_taken: Ta nazwa użytkownika jest już zajęta.
+    watch:
+        label: Powiadomienia
+        muted: Wyciszony
+        muted_help: Nie otrzymujesz powiadomień o tym temacie.
+        normal: Normalnie
+        normal_help: Powiadomienie tylko, gdy ktoś ci odpowie lub o tobie wspomni.
+        tracking: Śledzenie
+        tracking_help: Nowe odpowiedzi pojawiają się w „Nieprzeczytane”; powiadomienie, gdy ktoś ci odpowie lub o tobie wspomni.
+        watching: Obserwowanie
+        watching_help: Powiadomienie o każdej nowej odpowiedzi.
+compose:
+    format:
+        bold: Pogrubienie (Ctrl+B)
+        italic: Kursywa (Ctrl+I)
+        link: Link
+        link_prompt: Adres linku (zostaw puste, aby usunąć link)
+        list: Lista punktowana
+        ordered: Lista numerowana
+        quote: Cytat
+        to_plain: Markdown
+        to_plain_title: Edytuj jako tekst Markdown
+        to_rich: Sformatowany
+        to_rich_title: Edytuj z formatowaniem (tak, jak będzie wyglądać)
+    queued: '{1} E-mail zostanie wysłany za sekundę.|E-mail zostanie wysłany za %count% sekundę.|E-mail zostanie wysłany za %count% sekundy.|E-mail zostanie wysłany za %count% sekund.'
+    toolbar: Formatowanie
+contact:
+    email: E-mail
+    first_name: Imię
+    last_name: Nazwisko
+    phone: Telefon
+date:
+    tomorrow: Jutro
+    weekday:
+        '0': Nd
+        '1': Pn
+        '2': Wt
+        '3': Śr
+        '4': Cz
+        '5': Pt
+        '6': So
+email:
+    footer: 'Ta wiadomość została wysłana automatycznie przez Rokoso.'
+    link_fallback: 'Jeśli przycisk nie działa, skopiuj ten link do przeglądarki:'
+    email_change:
+        subject: Potwierdź nowy adres e-mail
+    reset:
+        subject: Nowe hasło do Rokoso
+    verify:
+        subject: Potwierdź swój adres e-mail
+facility:
+    role:
+        deputy: Zastępca
+        representative: Przedstawiciel
+flash:
+    link_invalid: Link jest nieprawidłowy lub wygasł. Poproś o nowy.
+    saved: Zapisano.
+form:
+    autosave:
+        failed: Automatyczne zapisywanie nie powiodło się – wybierz „Zapisz”.
+        invalid: Jeszcze nie zapisano – sprawdź zaznaczone pola i wybierz „Zapisz”.
+        saved: 'Zapisano automatycznie o %time%'
+    backup:
+        discard: Odrzuć
+        restored: Przywrócono niewysłane dane.
+    image_help: JPG, PNG, GIF lub WebP, maksymalnie 2 MB.
+forum:
+    merge:
+        blocked_done: Wewnętrzne forum zostało już przeniesione.
+        blocked_slug: Organizacja potrzebuje do tego strony publicznej z krótką nazwą. Najpierw ją utwórz – forum nie musi tam być publiczne.
+invitation:
+    accept: Przyjmij zaproszenie
+    already_member: Jesteś już członkiem.
+    joined: Witaj! Jesteś teraz członkiem.
+    login: Mam już konto
+    open: Otwórz organizację
+    register: Utwórz nowe konto
+    registered: Twoje konto zostało utworzone i dołączono cię do organizacji. Zaloguj się.
+join:
+    accept: Przyjmij
+    accepted: Ta osoba jest teraz członkiem.
+    ask: Poproś o dołączenie
+    ask_help: 'Administratorzy organizacji zobaczą twoje imię i %email% i zdecydują o prośbie.'
+    decline: Odrzuć
+    declined: Prośba została odrzucona.
+    invalid: Ten link do dołączenia nie jest już ważny. Poproś organizację o nowy link.
+    invited: 'Dla %email% jest zaproszenie – możesz od razu dołączyć.'
+    link:
+        help: Jeden link dla wszystkich, np. w wiadomości okólnej. Osoby z zaproszonym adresem dołączają od razu; pozostałe proszą, a ty zatwierdzasz.
+        'off': Wyłącz
+        'on': Włącz link do dołączenia
+        renew: Utwórz nowy link
+        renew_confirm: Obecny link przestanie działać. Kontynuować?
+        title: Link do dołączenia
+    note: Kim jesteś? (opcjonalnie)
+    note_help: Na przykład „Przedstawicielka rodziców, przedszkole Słoneczko”. Pomaga administratorom w zatwierdzeniu.
+    pending: Twoja prośba czeka na administratorów.
+    requested: Twoja prośba została wysłana. Otrzymasz powiadomienie, gdy tylko zostanie zatwierdzona.
+    requests: Prośby o dołączenie
+    text: 'Chcesz dołączyć do organizacji „%organization%” w Rokoso.'
+    title: Dołącz
+landing:
+    features:
+        app:
+            text: Działa w przeglądarce i można ją zainstalować na telefonie i komputerze, z powiadomieniami push i subskrypcją kalendarza.
+            title: Także jako aplikacja
+        calendar:
+            text: Wydarzenia z powtórzeniami, zadania z osobami odpowiedzialnymi i terminami, projekty łączące wszystko, co dotyczy jednego przedsięwzięcia.
+            title: Kalendarz i zadania
+        contacts:
+            text: Osoby kontaktowe, listy mailingowe i przedstawiciele szkół i przedszkoli – aktualne i dla całego zespołu.
+            title: Kontakty i placówki
+        files:
+            text: Magazyn plików z wersjami i linkami do udostępniania; podręcznik opisuje, jak przebiega wasza praca.
+            title: Pliki i podręcznik
+        forum:
+            text: 'Dyskusje według tematów zamiast niekończących się czatów, z @wzmiankami i powiadomieniami.'
+            title: Forum i wiadomości bezpośrednie
+        mail:
+            text: 'Adres e-mail rady rodziców dla całego zespołu: wspólnie przydzielajcie, komentujcie, zamykajcie wiadomości i na nie odpowiadajcie. Wiadomości okólne do list mailingowych wychodzą z waszej własnej skrzynki.'
+            title: Wspólna skrzynka pocztowa
+        meetings:
+            text: Porządek obrad z wnioskami, zaproszenie z wpisem do kalendarza, obecność, protokół z zatwierdzeniem i lista uchwał.
+            title: Posiedzenia
+        polls:
+            text: Jawne lub tajne, uchwały w trybie obiegowym i ustalanie terminów – ankiety także dla rodziców spoza rady.
+            title: Głosowania i ankiety
+        public:
+            text: Formularz kontaktowy, wydarzenia, uchwały, zapis na listę mailingową i poufny kontakt – bez własnej strony internetowej.
+            title: Strona publiczna
+        title: Co potrafi Rokoso
+    footer_source: Rokoso to otwarte oprogramowanie – kod źródłowy na GitHubie
+    forum_hint:
+        text: Zaloguj się tutaj adresem e-mail i hasłem, a trafisz prosto na swoje forum. Nie masz jeszcze hasła? Poproś o link do logowania na stronie swojego forum albo użyj „Nie pamiętasz hasła?”.
+        title: Jesteś tylko na forum swojej szkoły lub przedszkola?
+    handover:
+        text: 'Rady rodziców zmieniają się co roku. W Rokoso skrzynka pocztowa, dokumenty, uchwały i kontakty należą do organizacji, a nie do pojedynczych osób: nowi członkowie znajdują wszystko na miejscu, a odchodzący tracą dostęp z końcem kadencji.'
+        title: Wiedza zostaje przy zmianie składu
+    lead: Rokoso łączy to, czego wolontariackie rady rodziców potrzebują do pracy – skrzynkę pocztową, posiedzenia, głosowania, wydarzenia, zadania i pliki w jednym miejscu, zamiast rozproszonych po prywatnych adresach e-mail i grupach w komunikatorach.
+    more: Więcej o Rokoso
+    start:
+        account:
+            text: adresem e-mail – albo otrzymasz zaproszenie od swojej rady rodziców.
+            title: Utwórz konto
+        mailbox:
+            text: podłącz istniejącą skrzynkę rady rodziców; Rokoso pobiera e-maile i wysyła przez nią.
+            title: Podłącz konto e-mail
+        organization:
+            text: dla swojej rady rodziców, zaproś członków e-mailem i przydziel role.
+            title: Utwórz organizację
+        title: Jak zacząć
+    title: Wspólna praca w radzie rodziców
+    trust:
+        access: Treści widzą tylko członkowie danej organizacji, zależnie od roli; goście widzą tylko udostępnione projekty.
+        account: Logowanie dwuskładnikowe, eksport danych i usunięcie konta w każdej chwili w profilu.
+        open_source: 'Otwarte oprogramowanie na licencji MIT:'
+        source: Kod źródłowy na GitHubie
+        title: Prywatność i otwartość
+        tracking: Bez reklam, bez śledzenia i bez osadzonych treści stron trzecich.
+legal:
+    imprint:
+        title: Nota prawna
+    nav: Informacje prawne
+    privacy:
+        title: Polityka prywatności
+    updated: 'Stan na: %date%'
+    welcome:
+        title: Tekst powitalny na stronie logowania
+locale:
+    label: Język
+nav:
+    logout: Wyloguj
+    skip_to_content: Przejdź do treści
+notification:
+    mention:
+        count: 'Propozycje: %count%, wybierz klawiszami strzałek'
+        list: Wspomnij osoby
+password:
+    show: Pokaż hasło
+profile:
+    start:
+        auto: Automatycznie („Dziś”, bez organizacji – twoje forum)
+        forums: Moje fora
+public:
+    back_home: Wróć do strony głównej
+    confidential:
+        back: Wróć do poufnego kontaktu
+        case_hint: 'Zamknij to okno, gdy skończysz. Rozmowa zostanie automatycznie usunięta %months% mies. po ostatniej wiadomości.'
+        closed: oznaczone przez nas jako zakończone
+        code: Kod dostępu
+        code_help: Kod otrzymany po wysłaniu, np. ABCD-EFGH-JKMN-PQRS.
+        code_next: Z tym kodem otworzysz rozmowę na tej stronie w sekcji „Kontynuuj rozmowę”.
+        code_unknown: Dla tego kodu dostępu nie ma rozmowy. Może literówka – albo rozmowa została w międzyczasie usunięta.
+        code_warning: Zapisz kod teraz albo przechowuj go w bezpiecznym miejscu. Nie znamy go i nie możemy go odtworzyć – bez niego nie wrócisz do rozmowy.
+        email: Adres e-mail do powiadomień (opcjonalnie)
+        email_help: Wyślemy ci tylko informację, że odpowiedzieliśmy – bez treści. Adres jest przechowywany w postaci zaszyfrowanej i nikomu nie jest pokazywany, nawet osobom zaufanym.
+        from_confidant: Osoba zaufana
+        from_you: Ty
+        how_anonymous: Nie musisz podawać imienia ani adresu e-mail. Nie zapisujemy adresu IP ani godziny, tylko datę.
+        how_code: Po wysłaniu otrzymasz kod dostępu. Tylko z nim możesz ponownie otworzyć rozmowę, przeczytać nasze odpowiedzi i pisać dalej.
+        how_device: Jeśli chcesz mieć pełną pewność, użyj prywatnego urządzenia, a nie sieci szkoły lub pracodawcy.
+        how_readers: Mogą to przeczytać tylko nasze osoby zaufane. Treść jest przechowywana w postaci zaszyfrowanej.
+        how_retention: 'Rozmowa zostanie automatycznie usunięta %months% mies. po ostatniej wiadomości.'
+        how_title: Jak to działa
+        intro: 'Tutaj możesz anonimowo przekazać %name% coś, co nie powinno stać się publiczne – i później przeczytać naszą odpowiedź.'
+        messages: Przebieg
+        nav: Poufnie
+        new_answer: Jest nowa odpowiedź.
+        new_title: Nowa poufna wiadomość
+        open_submit: Otwórz rozmowę
+        open_title: Kontynuuj rozmowę
+        opened_on: 'Rozpoczęta %date%'
+        reply: Twoja wiadomość
+        reply_sent: Twoja wiadomość została wysłana.
+        reply_submit: Wyślij
+        sent_text: Nasze osoby zaufane odpowiedzą tutaj. Zajrzyj za kilka dni.
+        sent_title: Twoja wiadomość dotarła
+        subject_help: Krótkie hasło, np. „Zdarzenie w klasie 4b”. Bez nazwisk, jeśli chcesz pozostać anonimowy.
+        submit: Wyślij poufnie
+        title: Poufny kontakt
+        your_code: Twój kod dostępu
+    confirm:
+        done_contact: Twoja wiadomość dotarła. Odezwiemy się.
+        done_signup: Jesteś zapisany(-a).
+        done_subscribe: Subskrypcja aktywna.
+        failed: Niestety się nie udało – np. dlatego, że na wydarzenie nie ma już miejsc.
+        invalid: Link potwierdzający jest nieprawidłowy lub wygasł.
+        question_contact: 'Wysłać teraz wiadomość od %email%?'
+        question_signup: 'Potwierdzić teraz zgłoszenie %email%?'
+        question_subscribe: 'Dodać teraz %email% do list mailingowych?'
+        submit: Potwierdź
+        title: Potwierdzenie
+    contact:
+        institution: Placówka
+        intro: 'Napisz wiadomość do %name%. Odpowiemy e-mailem.'
+        sent: Twoja wiadomość dotarła. Odezwiemy się.
+        submit: Wyślij wiadomość
+        title: Kontakt
+        topic: Temat
+    email:
+        confirm_button: Potwierdź teraz
+        confirm_hint: Link jest ważny przez siedem dni. Jeśli to nie ty, po prostu zignoruj tę wiadomość.
+        confirm_subject: 'Prosimy o potwierdzenie – %organization%'
+        confirm_text_contact: 'Napisałeś(-aś) wiadomość do %organization% przez formularz kontaktowy. Potwierdź, że pochodzi od ciebie.'
+        confirm_text_signup: 'Zapisałeś(-aś) się na wydarzenie %organization%. Potwierdź zgłoszenie.'
+        confirm_text_subscribe: 'Chcesz zasubskrybować listy mailingowe %organization%. Potwierdź.'
+        copy_subject: 'Kopia twojej wiadomości do %organization%'
+        copy_text: 'Oto, co napisałeś(-aś) do %organization%:'
+        subscribed_hint: Możesz w każdej chwili zrezygnować przez linki.
+        subscribed_subject: 'Subskrypcja aktywna – %organization%'
+        subscribed_text: 'Subskrybujesz teraz następujące listy mailingowe %organization%:'
+        unsubscribe: wypisz się
+    error:
+        expired: Formularz wygasł. Wczytaj stronę ponownie i spróbuj jeszcze raz.
+        rejected: Nie udało się przetworzyć danych.
+        throttled: Zbyt wiele żądań w krótkim czasie. Spróbuj później.
+        too_fast: To było bardzo szybko. Sprawdź dane i wyślij formularz ponownie.
+    event:
+        free: 'Wolne %free% z %limit%'
+        full: Niestety nie ma już wystarczającej liczby miejsc.
+        location: Miejsce
+        places: Miejsca
+        signed_up: Jesteś zapisany(-a).
+        signup: Zgłoszenie
+        signup_closed: Zgłoszenie nie jest (lub już nie jest) możliwe.
+        signup_open: Zapisy otwarte
+        submit: Zapisz się
+        url: Link
+        when: Kiedy
+    field:
+        attachments: Załączniki
+        attachments_help: Do 3 plików (PDF, obrazy, Office), każdy maksymalnie 5 MB.
+        consent: 'Przeczytałem(-am) <a href="%url%" class="link" target="_blank">informację o ochronie danych</a> i zgadzam się na przetwarzanie moich danych.'
+        copy: Wyślij mi kopię
+        email: Adres e-mail
+        groups: Listy mailingowe
+        institution: Szkoła/przedszkole/placówka
+        institution_help: Opcjonalnie
+        message: Wiadomość
+        name: Imię i nazwisko
+        persons: Liczba osób
+        subject: Temat
+        topic: Temat
+        topic_none: – wybierz –
+    home:
+        confidential_start: Napisz poufnie
+        events: Wydarzenia
+        resolutions: Uchwały
+        surveys: Ankiety
+        title: Start
+    honeypot: Zostaw puste
+    nav: Strony publiczne
+    pages: Strony
+    privacy:
+        default: '%name% przetwarza twoje dane wyłącznie w celu obsługi twojej sprawy. Prośby o potwierdzenie są usuwane po siedmiu dniach.'
+        title: Ochrona danych
+    report:
+        consent: Zgłoszone osoby zgadzają się na przekazanie swoich danych kontaktowych. Są one wykorzystywane wyłącznie do pracy rady.
+        done: Dziękujemy! Zgłoszenie dotarło i zostanie sprawdzone.
+        elected_on: Data wyboru
+        facility: Placówka
+        facility_choose: – wybierz placówkę –
+        intro: 'Twoja placówka wybrała przedstawicielstwo rodziców? Zgłoś je tutaj do %name% – aby wybrani otrzymywali zaproszenia i informacje.'
+        nav: Zgłoś wynik wyborów
+        note: Uwaga
+        optional: opcjonalnie
+        reporter: Kto zgłasza?
+        reporter_help: np. dyrekcja placówki lub wybrany przedstawiciel
+        reporter_name: Twoje imię i nazwisko
+        start: Przejdź do formularza zgłoszenia
+        submit: Wyślij wynik wyborów
+        title: Zgłoś wynik wyborów
+    sent_confirm: Wysłaliśmy ci e-mail. Potwierdź tam swoje dane – dopiero wtedy sprawa pójdzie dalej.
+    subscribe:
+        intro: Zasubskrybuj nasze listy mailingowe, aby otrzymywać informacje e-mailem. Najpierw dostaniesz e-mail z potwierdzeniem.
+        nav: Listy mailingowe
+        submit: Subskrybuj
+        title: Subskrybuj listy mailingowe
+    survey:
+        anonymous_hint: Ta ankieta jest anonimowa.
+        closed: Ta ankieta została zakończona.
+        named_hint: Ta ankieta zapisuje twoje imię i adres e-mail.
+        submit: Wyślij odpowiedzi
+        thanks: Dziękujemy za udział!
+    thanks: Bardzo dziękujemy!
+    unsubscribe:
+        done: Zostałeś(-aś) wypisany(-a).
+        question: 'Usunąć %email% z listy mailingowej „%group%”?'
+        submit: Wypisz się
+        title: Wypisz się z listy mailingowej
+pwa:
+    description: Wspólna skrzynka pocztowa, projekty, kalendarz i kontakty dla rad rodziców.
+    install:
+        button: Zainstaluj
+        ios: 'Na iPhonie i iPadzie: w Safari stuknij na dole „Udostępnij” i wybierz „Do ekranu początkowego”. Potem otwórz Rokoso z ekranu początkowego i włącz powiadomienia push.'
+        push: Włącz powiadomienia push
+        text: 'Zainstaluj forum jak aplikację: otwiera się jednym stuknięciem z ekranu początkowego, a dzięki powiadomieniom push nie przegapisz żadnej odpowiedzi – bez komunikatora.'
+        title: Jako aplikacja na telefonie
+registration:
+    check_hint: Nie dotarł e-mail?
+    check_text: 'Wysłaliśmy link potwierdzający na %email%. Otwórz go, aby aktywować konto.'
+    check_title: Potwierdź swój e-mail
+    have_account: Masz już konto?
+    resend_link: Wyślij ponownie link potwierdzający
+    resend_submit: Wyślij link
+    resend_title: Poproś o link potwierdzający
+    submit: Utwórz konto
+    title: Rejestracja
+    verified: Twój adres e-mail został potwierdzony. Możesz się teraz zalogować.
+reset:
+    check_text: Jeśli istnieje konto z tym adresem, wysłaliśmy ci link. Jest ważny przez godzinę.
+    check_title: E-mail jest w drodze
+    done: Twoje hasło zostało zmienione. Możesz się teraz zalogować.
+    intro: Podaj swój adres e-mail. Wyślemy ci link do ustawienia nowego hasła.
+    new_title: Ustaw nowe hasło
+    save: Zapisz hasło
+    submit: Poproś o link
+    title: Nie pamiętam hasła
+resolution:
+    progress:
+        title: Realizacja
+security:
+    passkey_login: 'Zaloguj się kluczem dostępu'
+    passkey_browser_failed: 'Logowanie kluczem dostępu nie powiodło się lub zostało przerwane. Spróbuj ponownie albo zaloguj się hasłem.'
+    back_to_login: Wróć do logowania
+    forgot: Nie pamiętasz hasła?
+    login: Zaloguj się
+    no_account: Nie masz jeszcze konta?
+    remember_me: Nie wylogowuj mnie
+    two_factor_cancel: Anuluj i wyloguj
+    two_factor_code: Kod
+    two_factor_intro: Wpisz sześciocyfrowy kod z aplikacji uwierzytelniającej – albo jeden z kodów zapasowych.
+    two_factor_submit: Potwierdź
+    two_factor_title: Kod potwierdzający
+share:
+    as_mail: Wyślij e-mailem
+    discard: Odrzuć
+    discarded: Udostępnione elementy odrzucono.
+    empty: Nic nie udostępniono. Udostępnij pliki lub linki z innej aplikacji do Rokoso przez menu udostępniania (Rokoso musi być w tym celu zainstalowane jako aplikacja).
+    files: '{1} Jeden udostępniony plik|%count% udostępniony plik|%count% udostępnione pliki|%count% udostępnionych plików'
+    folder: Zapisz w folderze
+    folder_choose: Wybierz folder …
+    folder_required: Wybierz folder, do którego możesz przesyłać pliki.
+    no_folder: Nie masz folderu, do którego możesz przesyłać pliki.
+    save: Zapisz
+    text: Udostępniony tekst
+    title: Udostępnione
+user:
+    current_password: Obecne hasło
+    email: Adres e-mail
+    name: Imię i nazwisko
+    new_password: Nowe hasło
+    password: Hasło
+    password_help: Co najmniej 10 znaków.
+    repeat_password: Powtórz hasło
+    theme:
+        dark: Ciemny
+        label: Schemat kolorów
+        light: Jasny
+        system: Jak w systemie
+
+mail_reply:
+    hint: 'Możesz odpowiedzieć bezpośrednio na tę wiadomość. Rokoso usuwa cytaty i podpisy.'
+    marker: '##- Odpowiedz powyżej tej linii, aby odpowiedzieć bezpośrednio w Rokoso -##'

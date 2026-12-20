@@ -7,21 +7,21 @@
 {% block detail_title %}{{ contact.displayName }}{% endblock %}
 
 {% block detail_actions %}
-    {% if contact.email %}
-        {% if route_available('mail_compose') %}
-            <a href="{{ path('mail_compose') }}?to={{ contact.email|url_encode }}" class="btn-icon" aria-label="{{ 'contact.write_mail'|trans }}" title="{{ 'contact.write_mail'|trans }}">
-                {{ ux_icon('lucide:mail-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}
-            </a>
-        {% endif %}
+    {# Zwei Hauptaktionen mit Text, der Rest im „…“-Menü (Entscheidung 118) #}
+    {% if contact.email and route_available('mail_compose') %}
+        <a href="{{ path('mail_compose') }}?to={{ contact.email|url_encode }}" class="btn-secondary max-sm:px-2.5">{{ ux_icon('lucide:mail-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'contact.write_mail'|trans }}</span></a>
     {% endif %}
-    <a href="{{ path('contact_vcard', {id: contact.id}) }}" class="btn-icon" data-turbo="false" aria-label="{{ 'contact.vcard'|trans }}" title="{{ 'contact.vcard'|trans }}">
-        {{ ux_icon('lucide:download', {class: 'size-4', 'aria-hidden': 'true'}) }}
-    </a>
-    <a href="{{ path('contact_edit', {id: contact.id}) }}" class="btn-icon" aria-label="{{ 'action.edit'|trans }}" title="{{ 'action.edit'|trans }}">
-        {{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}
-    </a>
-    {{ ui.post_button(path('contact_delete', {id: contact.id}), 'delete-contact-' ~ contact.id, 'contact.delete',
-        {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'contact.delete_confirm'}) }}
+    <a href="{{ path('contact_edit', {id: contact.id}) }}" class="btn-secondary max-sm:px-2.5">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'action.edit'|trans }}</span></a>
+    {% embed '_partials/more_menu.html.twig' with {menu_id: 'contact-more'} %}
+        {% block items %}
+            {% import '_partials/ui.html.twig' as ui %}
+            <a href="{{ path('contact_vcard', {id: contact.id}) }}" class="menu-item" data-turbo="false">{{ ux_icon('lucide:download', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'contact.vcard'|trans }}</a>
+            <div class="border-t border-slate-100 pt-0.5">
+                {{ ui.post_button(path('contact_delete', {id: contact.id}), 'delete-contact-' ~ contact.id, 'contact.delete',
+                    {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'contact.delete_confirm'}) }}
+            </div>
+        {% endblock %}
+    {% endembed %}
 {% endblock %}
 
 {% macro field(label, value, href = null) %}

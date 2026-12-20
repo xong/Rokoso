@@ -7,15 +7,21 @@
 {% block detail_title %}{{ project.name }}{% endblock %}
 
 {% block detail_actions %}
+    {# Beobachten bleibt als Schalter, Bearbeiten mit Text, der Rest im „…“-Menü (Entscheidung 118) #}
     {{ include('_partials/watch_button.html.twig', {target: project, kind: 'project'}) }}
     {% if is_granted('PROJECT_MANAGE', project) %}
-        <a href="{{ path('project_edit', {id: project.id}) }}" class="btn-icon" aria-label="{{ 'action.edit'|trans }}" title="{{ 'action.edit'|trans }}">
-            {{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}
-        </a>
-        {{ ui.post_button(path('project_archive', {id: project.id}), 'project-archive', project.archived ? 'project.unarchive' : 'project.archive',
-            {class: 'btn-icon', icon: project.archived ? 'lucide:archive-restore' : 'lucide:archive', icon_only: true}) }}
-        {{ ui.post_button(path('project_delete', {id: project.id}), 'delete-project-' ~ project.id, 'project.delete',
-            {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'project.delete_confirm'}) }}
+        <a href="{{ path('project_edit', {id: project.id}) }}" class="btn-secondary max-sm:px-2.5">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'action.edit'|trans }}</span></a>
+        {% embed '_partials/more_menu.html.twig' with {menu_id: 'project-more'} %}
+            {% block items %}
+                {% import '_partials/ui.html.twig' as ui %}
+                {{ ui.post_button(path('project_archive', {id: project.id}), 'project-archive', project.archived ? 'project.unarchive' : 'project.archive',
+                    {class: 'menu-item', form_class: 'block', icon: project.archived ? 'lucide:archive-restore' : 'lucide:archive'}) }}
+                <div class="border-t border-slate-100 pt-0.5">
+                    {{ ui.post_button(path('project_delete', {id: project.id}), 'delete-project-' ~ project.id, 'project.delete',
+                        {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'project.delete_confirm'}) }}
+                </div>
+            {% endblock %}
+        {% endembed %}
     {% endif %}
 {% endblock %}
 
@@ -146,18 +152,29 @@
                 </section>
             {% endif %}
 
-            {% if uses.forum %}
+            {% if uses.forum or community_topics is not empty %}
                 <section aria-labelledby="project-forum-heading">
                     <div class="mb-2 flex items-center justify-between gap-2">
                         <h2 id="project-forum-heading" class="text-sm font-semibold">{{ 'project.forum'|trans }}</h2>
-                        {% if project.organization %}
+                        {% if project.organization and not project.organization.forumMergedAt %}
                             <a class="link text-sm" href="{{ path('forum_board_new', {project: project.id}) }}">{{ 'forum.board_new_for_project'|trans }}</a>
                         {% endif %}
                     </div>
-                    {% if topics is empty %}
+                    {% if topics is empty and community_topics is empty %}
                         <p class="text-sm text-slate-500">{{ 'project.no_topics'|trans }}</p>
-                    {% else %}
+                    {% elseif topics is not empty %}
                         {{ include('forum/_topics.html.twig', {show_board: true}) }}
+                    {% endif %}
+                    {% if community_topics is not empty %}
+                        <ul role="list" class="card mt-2 divide-y divide-slate-100">
+                            {% for t in community_topics %}
+                                <li class="flex flex-wrap items-center gap-2 px-4 py-2 text-sm">
+                                    {{ ux_icon('lucide:messages-square', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}
+                                    <a class="link min-w-0 flex-1" href="{{ community_topic_url(t) }}">{{ t.title }}</a>
+                                    <span class="text-xs text-slate-500">{{ t.category.name }} · {{ t.lastPostAt|short_date }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
                     {% endif %}
                 </section>
             {% endif %}

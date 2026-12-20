@@ -17,6 +17,7 @@ use App\Entity\StoredFile;
 use App\Entity\User;
 use App\Entity\WikiPage;
 use App\Entity\WikiRevision;
+use App\Enum\MailReplyKind;
 use App\Enum\NotificationType;
 use App\Enum\PushCategory;
 use App\Mail\ParticipantResolver;
@@ -92,8 +93,15 @@ final readonly class ActivityNotifier
             ],
         };
 
-        $this->center->notify(NotificationCenter::mentions($comment->getBody(), $candidates), NotificationType::Mentioned, $subject, $url, $actor, $access);
-        $this->center->notify($interested, NotificationType::Comment, $subject, $url, $actor, $access);
+        $reply = [match (true) {
+            $target instanceof Message => MailReplyKind::MessageComment,
+            $target instanceof Project => MailReplyKind::ProjectComment,
+            $target instanceof StoredFile => MailReplyKind::FileComment,
+            $target instanceof Contact => MailReplyKind::ContactComment,
+            $target instanceof WikiPage => MailReplyKind::WikiComment,
+        }, (int) $target->getId()];
+        $this->center->notify(NotificationCenter::mentions($comment->getBody(), $candidates), NotificationType::Mentioned, $subject, $url, $actor, $access, reply: $reply);
+        $this->center->notify($interested, NotificationType::Comment, $subject, $url, $actor, $access, reply: $reply);
     }
 
     public function topicCreated(ForumTopic $topic, ForumPost $first, User $actor): void
@@ -101,13 +109,14 @@ final readonly class ActivityNotifier
         $this->watches->watch($actor, $topic);
         $url = $this->topicUrl($topic);
         $access = [ForumVoter::VIEW, $topic->getBoard()];
-        $this->center->notify(NotificationCenter::mentions($first->getBody(), $topic->getOrganization()->getMembers()), NotificationType::Mentioned, $topic->getTitle(), $url, $actor, $access);
+        $reply = [MailReplyKind::ForumTopic, (int) $topic->getId()];
+        $this->center->notify(NotificationCenter::mentions($first->getBody(), $topic->getOrganization()->getMembers()), NotificationType::Mentioned, $topic->getTitle(), $url, $actor, $access, reply: $reply);
 
         $watchers = $this->watches->watchersOf($topic->getBoard());
         foreach (array_filter([$topic->getBoard()->getProject(), $topic->getProject()]) as $project) {
             $watchers = [...$watchers, ...$this->watches->watchersOf($project)];
         }
-        $this->center->notify($watchers, NotificationType::Topic, $topic->getTitle(), $url, $actor, $access);
+        $this->center->notify($watchers, NotificationType::Topic, $topic->getTitle(), $url, $actor, $access, reply: $reply);
     }
 
     public function postAdded(ForumPost $post, User $actor): void
@@ -115,8 +124,9 @@ final readonly class ActivityNotifier
         $topic = $post->getTopic();
         $url = $this->topicUrl($topic);
         $access = [ForumVoter::VIEW, $topic->getBoard()];
-        $this->center->notify(NotificationCenter::mentions($post->getBody(), $topic->getOrganization()->getMembers()), NotificationType::Mentioned, $topic->getTitle(), $url, $actor, $access);
-        $this->center->notify($this->watches->watchersOf($topic), NotificationType::Post, $topic->getTitle(), $url, $actor, $access);
+        $reply = [MailReplyKind::ForumTopic, (int) $topic->getId()];
+        $this->center->notify(NotificationCenter::mentions($post->getBody(), $topic->getOrganization()->getMembers()), NotificationType::Mentioned, $topic->getTitle(), $url, $actor, $access, reply: $reply);
+        $this->center->notify($this->watches->watchersOf($topic), NotificationType::Post, $topic->getTitle(), $url, $actor, $access, reply: $reply);
         $this->watches->watch($actor, $topic);
     }
 
@@ -144,7 +154,7 @@ final readonly class ActivityNotifier
     public function directMessage(Message $message, User $actor): void
     {
         $this->center->notify($message->getRecipientUsers(), NotificationType::Message, $message->getSubject(),
-            $this->messageUrl($message), $actor, [MessageVoter::VIEW, $message]);
+            $this->messageUrl($message), $actor, [MessageVoter::VIEW, $message], reply: [MailReplyKind::DirectMessage, (int) $message->getId()]);
     }
 
     /**

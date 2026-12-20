@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\CommunityTopic;
 use App\Entity\ForumTopic;
 use App\Entity\Meeting;
 use App\Entity\Membership;
@@ -60,6 +61,12 @@ class PollRepository extends ServiceEntityRepository
     public function forTopic(ForumTopic $topic): array
     {
         return $this->enabled($this->findBy(['topic' => $topic], ['createdAt' => 'ASC']));
+    }
+
+    /** @return list<Poll> */
+    public function forCommunityTopic(CommunityTopic $topic): array
+    {
+        return $this->enabled($this->findBy(['communityTopic' => $topic], ['createdAt' => 'ASC']));
     }
 
     /** @return list<Poll> */

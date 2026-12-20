@@ -16,11 +16,13 @@ use App\Entity\TextSnippet;
 use App\Entity\User;
 use App\Enum\Feature;
 use App\Enum\OrganizationRole;
+use App\Enum\TwoFactorPolicy;
 use App\Form\InvitationFormType;
 use App\Form\MembershipFormType;
 use App\Form\OrganizationFormType;
 use App\Mail\OrganizationMailer;
 use App\Organization\HandoverService;
+use App\Organization\OrganizationArchive;
 use App\Organization\OrganizationKind;
 use App\Repository\BlockedSenderRepository;
 use App\Repository\ContactGroupRepository;
@@ -39,14 +41,18 @@ use App\Service\InvitationManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/organizations')]
@@ -104,10 +110,14 @@ final class OrganizationController extends AbstractController
         ]);
     }
 
-    #[Route('/{id<\d+>}', name: 'organization_show')]
+    /** Administration page in tabs: overview, members, mailbox, projects (Entscheidung 117). */
+    #[Route('/{id<\d+>}/{tab<members|mailbox|projects>?overview}', name: 'organization_show')]
     #[IsGranted(OrganizationVoter::VIEW, 'organization')]
-    public function show(Organization $organization, #[CurrentUser] User $user, InvitationRepository $invitations, MailAccountRepository $mailAccounts, MailRuleRepository $mailRules, BlockedSenderRepository $blockedSenders, ProjectRepository $projects): Response
+    public function show(Organization $organization, #[CurrentUser] User $user, InvitationRepository $invitations, MailAccountRepository $mailAccounts, MailRuleRepository $mailRules, BlockedSenderRepository $blockedSenders, ProjectRepository $projects, PublicSettingsRepository $publicSettings, string $tab = 'overview'): Response
     {
+        if (('mailbox' === $tab && !$organization->hasFeature(Feature::Mail)) || ('projects' === $tab && !$organization->hasFeature(Feature::Projects))) {
+            return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+        }
         $inviteForm = $this->createForm(InvitationFormType::class, null, [
             'action' => $this->generateUrl('organization_invite', ['id' => $organization->getId()]),
         ]);
@@ -123,17 +133,27 @@ final class OrganizationController extends AbstractController
             'org_projects' => $projects->findBy(['organization' => $organization], ['name' => 'ASC']),
             'snippets' => $this->em->getRepository(TextSnippet::class)->findBy(['organization' => $organization], ['title' => 'ASC']),
             'join_requests' => $this->em->getRepository(JoinRequest::class)->findBy(['organization' => $organization], ['createdAt' => 'ASC']),
+            'public_settings' => $publicSettings->findOneBy(['organization' => $organization]),
+            'tab' => $tab,
         ]);
     }
 
     #[Route('/{id<\d+>}/edit', name: 'organization_edit')]
     #[IsGranted(OrganizationVoter::MANAGE, 'organization')]
-    public function edit(Request $request, Organization $organization, #[CurrentUser] User $user): Response
+    public function edit(Request $request, Organization $organization, #[CurrentUser] User $user, TranslatorInterface $translator): Response
     {
         $form = $this->createForm(OrganizationFormType::class, $organization);
+        $policy = $organization->getTwoFactorPolicy();
         $form->handleRequest($request);
+        // whoever requires two-factor login has it already – otherwise they would lock themselves out
+        if ($form->isSubmitted() && TwoFactorPolicy::Off !== $organization->getTwoFactorPolicy() && !$user->isTotpAuthenticationEnabled()) {
+            $form->get('twoFactorPolicy')->addError(new FormError($translator->trans('organization.two_factor.own_first')));
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
+            if ($policy !== $organization->getTwoFactorPolicy()) {
+                $this->log->record('two_factor_policy', $user, $organization->getName().': '.$organization->getTwoFactorPolicy()->value);
+            }
             $this->storeLogo($form, $organization);
             $this->em->flush();
             $this->addFlash('success', 'flash.saved');
@@ -185,7 +205,7 @@ final class OrganizationController extends AbstractController
                 $this->em->refresh($membership);
                 $this->addFlash('error', 'organization.last_admin');
 
-                return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+                return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
             }
             if (!$membership->isGuest()) {
                 $membership->getGuestProjects()->clear();
@@ -197,7 +217,7 @@ final class OrganizationController extends AbstractController
             }
             $this->addFlash('success', 'flash.saved');
 
-            return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+            return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
         }
 
         return $this->render('organization/member.html.twig', [
@@ -238,6 +258,26 @@ final class OrganizationController extends AbstractController
     }
 
     /**
+     * Archive of the organization as ZIP (members, resolutions, minutes, polls, handbook, files, contacts).
+     */
+    #[Route('/{id<\d+>}/archive', name: 'organization_archive')]
+    #[IsGranted(OrganizationVoter::MANAGE, 'organization')]
+    public function archive(Organization $organization, OrganizationArchive $archive, #[CurrentUser] User $user): Response
+    {
+        set_time_limit(300);
+        $path = $archive->build($organization);
+        $this->log->record('organization_archived', $user, $organization->getName());
+        $this->em->flush();
+
+        $response = new BinaryFileResponse($path);
+        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT,
+            (new AsciiSlugger('de'))->slug($organization->getName())->lower().'-archiv-'.date('Y-m-d').'.zip');
+        $response->headers->set('Content-Type', 'application/zip');
+
+        return $response->deleteFileAfterSend();
+    }
+
+    /**
      * Change of office: hands over assignments, tasks, rules, projects and minute taking of one person to another.
      */
     #[Route('/{id<\d+>}/handover', name: 'organization_handover')]
@@ -267,7 +307,7 @@ final class OrganizationController extends AbstractController
                     '%count%' => array_sum($counts),
                 ]));
 
-                return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+                return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
             }
         }
 
@@ -295,7 +335,7 @@ final class OrganizationController extends AbstractController
         if ($membership->isAdmin() && 1 === $organization->countAdmins()) {
             $this->addFlash('error', 'organization.last_admin');
 
-            return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+            return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
         }
 
         $organization->getMemberships()->removeElement($membership);
@@ -305,7 +345,7 @@ final class OrganizationController extends AbstractController
 
         return $self
             ? $this->redirectToRoute('organization_index')
-            : $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+            : $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
     }
 
     #[Route('/{id<\d+>}/invite', name: 'organization_invite', methods: ['POST'])]
@@ -334,7 +374,7 @@ final class OrganizationController extends AbstractController
             $this->addFlash('error', 'organization.invite_invalid');
         }
 
-        return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
     }
 
     /**
@@ -432,7 +472,7 @@ final class OrganizationController extends AbstractController
         $invitations->revoke($invitation);
         $this->addFlash('success', 'organization.invitation_revoked');
 
-        return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
     }
 
     /**

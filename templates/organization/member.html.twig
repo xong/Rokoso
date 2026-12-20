@@ -44,7 +44,7 @@
             {{ form_rest(form) }}
             <div class="flex flex-wrap gap-2">
                 <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
-                <a href="{{ path('organization_show', {id: organization.id}) }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
+                <a href="{{ path('organization_show', {id: organization.id, tab: 'members'}) }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
                 <a href="{{ path('organization_handover', {id: organization.id, from: membership.id}) }}" class="btn-secondary">
                     {{ ux_icon('lucide:arrow-right-left', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'handover.title'|trans }}
                 </a>

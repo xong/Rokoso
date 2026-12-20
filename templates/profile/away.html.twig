@@ -1,0 +1,42 @@
+{% extends 'profile/_layout.html.twig' %}
+
+{% block detail_title %}{{ 'profile.section_away'|trans }}{% endblock %}
+
+{% block form %}
+    <form method="post" class="space-y-5" data-backup="off">
+        <input type="hidden" name="_token" value="{{ csrf_token('profile-away') }}">
+        <p class="text-slate-600">{{ 'profile.away.intro'|trans }}</p>
+        {% if away %}
+            <p class="flex flex-wrap items-center gap-2 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+                {{ ux_icon('lucide:tree-palm', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                {{ 'profile.away.active'|trans({'%date%': app.user.awayUntil|date('d.m.Y')}) }}
+                <button type="submit" name="back" value="1" class="btn-secondary ml-auto py-1 text-xs">{{ 'profile.away.back'|trans }}</button>
+            </p>
+        {% endif %}
+        <div class="space-y-1">
+            <label for="away-until" class="block text-sm font-medium">{{ 'profile.away.until'|trans }}</label>
+            <input type="date" id="away-until" name="until" required class="input max-w-48"
+                   min="{{ today|date('Y-m-d') }}" max="{{ today|date_modify('+1 year')|date('Y-m-d') }}"
+                   value="{{ away ? app.user.awayUntil|date('Y-m-d') : '' }}">
+        </div>
+        {% if rows is not empty %}
+            <fieldset class="space-y-3">
+                <legend class="text-sm font-medium">{{ 'profile.away.deputies'|trans }}</legend>
+                <p class="text-sm text-slate-600">{{ 'profile.away.deputies_help'|trans }}</p>
+                {% for row in rows %}
+                    {% set org = row.membership.organization %}
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label for="deputy-{{ org.id }}" class="w-48 text-sm">{{ org.name }}</label>
+                        <select id="deputy-{{ org.id }}" name="deputy[{{ org.id }}]" class="input max-w-64">
+                            <option value="">{{ 'profile.away.no_deputy'|trans }}</option>
+                            {% for candidate in row.candidates %}
+                                <option value="{{ candidate.id }}" {% if row.membership.deputy == candidate %}selected{% endif %}>{{ candidate.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endfor %}
+            </fieldset>
+        {% endif %}
+        <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
+    </form>
+{% endblock %}

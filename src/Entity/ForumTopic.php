@@ -16,8 +16,10 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  */
 #[ORM\Entity(repositoryClass: ForumTopicRepository::class)]
 #[ORM\Index(name: 'forum_topic_last_post', columns: ['last_post_at'])]
-class ForumTopic
+class ForumTopic implements Acknowledgeable
 {
+    use AcknowledgeableTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

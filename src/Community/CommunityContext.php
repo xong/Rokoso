@@ -9,11 +9,13 @@ use App\Entity\Organization;
 use App\Entity\PublicSettings;
 use App\Entity\User;
 use App\Enum\Feature;
+use App\Locale\Locales;
 use App\Repository\CommunityGroupRepository;
 use App\Repository\CommunityMemberRepository;
 use App\Repository\PublicSettingsRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -27,6 +29,7 @@ final readonly class CommunityContext
         private CommunityMemberRepository $members,
         private CommunityGroupRepository $groups,
         private Security $security,
+        private RequestStack $requests,
         private EntityManagerInterface $em,
     ) {
     }
@@ -49,9 +52,21 @@ final readonly class CommunityContext
         }
         $viewer = $this->viewerFor($settings, $user);
         $member = $viewer->member;
-        if (null !== $member && (null === $member->getLastSeenAt() || $member->getLastSeenAt() < new \DateTimeImmutable('-5 minutes'))) {
-            $member->touch();
-            $this->em->flush();
+        if (null !== $member) {
+            $changed = false;
+            if (null === $member->getLastSeenAt() || $member->getLastSeenAt() < new \DateTimeImmutable('-5 minutes')) {
+                $member->touch();
+                $changed = true;
+            }
+            // notifications in the language the person reads the forum in
+            $locale = $this->requests->getCurrentRequest()?->getLocale();
+            if (null !== $locale && Locales::isSupported($locale) && $locale !== ($member->getLocale() ?? Locales::APP)) {
+                $member->setLocale(Locales::APP === $locale ? null : $locale);
+                $changed = true;
+            }
+            if ($changed) {
+                $this->em->flush();
+            }
         }
 
         return $viewer;

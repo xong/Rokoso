@@ -1,0 +1,1032 @@
+# Rumänische Texte für die Seiten, die Eltern sehen (öffentliche Seite, Forum, Formulare, Anmeldung) – Entscheidung 116.
+# Gleiche Schlüssel wie messages.en.yaml; Fehlendes fällt auf Deutsch zurück.
+action:
+    cancel: Anulează
+    close: Închide
+    delete: Șterge
+    edit: Editează
+    save: Salvează
+    search: Caută
+    undo: Anulează acțiunea
+app:
+    name: Rokoso
+community:
+    access:
+        group: Grup închis – doar membrii grupului
+        members: Doar membrii conectați ai forumului
+        organization: Intern – doar membrii organizației
+        public: Public – toată lumea poate citi
+    avatar:
+        file: Încarcă o imagine
+        gravatar: Folosește imaginea de pe Gravatar
+        gravatar_help: Gravatar este un serviciu care oferă imagini pentru adresele de e-mail. Rokoso întreabă acolo doar când apeși butonul și trimite o sumă de control (hash) a adresei tale, nu adresa însăși. Imaginea este stocată aici; vizitatorii nu încarcă nimic de pe Gravatar.
+        gravatar_none: Gravatar nu are nicio imagine pentru adresa ta de e-mail – sau Gravatar nu a putut fi accesat acum.
+        missing: Te rugăm să alegi o imagine.
+        remove: Elimină imaginea
+        removed: Imagine eliminată.
+        saved: Imagine salvată.
+        title: Imagine de profil
+        upload: Încarcă
+    back: Înapoi la forum
+    badge:
+        moderator: Moderare
+        team: Echipă
+    bookmark:
+        do: Adaugă semn de carte
+        label: Semn de carte
+        undo: Elimină semnul de carte
+    bookmarks:
+        empty: Nu ai încă semne de carte. Cu pictograma de semn de carte de sub o postare o păstrezi aici.
+        title: Semne de carte
+    category:
+        access: Cine are voie să citească?
+        all: Toate categoriile
+        choose: Alege categoria
+        color: Culoare
+        default_name: General
+        delete_confirm: Sigur ștergi categoria?
+        deleted: Categorie ștearsă.
+        description: Descriere
+        down: Mută în jos
+        edit: Editează categoria
+        empty: Încă nu există subiecte.
+        latest: 'Cele mai noi subiecte în %name%'
+        moderators_only: Doar moderatorii pot începe subiecte
+        moderators_only_help: 'Bun pentru anunțuri: toți pot răspunde, doar moderatorii încep subiecte noi.'
+        moderators_only_short: Doar moderatori
+        name: Nume
+        new: Categorie nouă
+        none: Încă nu există categorii.
+        not_empty: Categoria mai conține subiecte. Mută-le mai întâi în altă categorie.
+        slug: Adresă
+        slug_help: Parte din adresă, de ex. „events”. Doar litere mici, cifre și cratime.
+        slug_taken: O altă categorie folosește deja această adresă.
+        solutions: Permite soluții
+        solutions_help: Cine a început un subiect poate marca un răspuns ca soluție – bun pentru întrebări.
+        solutions_short: Soluții
+        topics: '{0} Niciun subiect|%count% subiect|%count% subiecte|%count% de subiecte'
+        up: Mută în sus
+    composer:
+        cancel_edit: Anulează editarea
+        close: Închide – ciorna se păstrează
+        discard: Renunță la ciornă
+        discard_confirm: Sigur renunți la ciornă?
+        draft: Ciornă salvată
+        edit_discard_confirm: Renunți la modificările postării?
+        edit_title: 'Editează postarea #%number%'
+        edited: Postarea a fost actualizată.
+        error: Răspunsul nu a putut fi trimis. Te rugăm să încerci din nou.
+        maximize: Mărește editorul
+        minimize: Micșorează editorul
+        posted: Răspunsul tău a fost publicat.
+        preview: Previzualizare
+        preview_empty: Încă nu e nimic de văzut – scrie mai întâi ceva.
+        reply_topic: 'Răspuns la „%title%”'
+        restore: Redeschide editorul
+        save_edit: Salvează modificările
+        sending: Se trimite …
+        shortcut: Ctrl + Enter pentru a trimite
+        write: Editare
+    deleted_user: Profil șters
+    email:
+        daily: Adunate o dată pe zi
+        instant: Imediat
+        'off': Fără e-mailuri
+    field:
+        adult: Am cel puțin 16 ani.
+        allow_messages: Primește mesaje private de la alți membri
+        allow_messages_help: Dacă e dezactivat, nimeni nu poate începe o conversație nouă cu tine. Conversațiile în curs rămân, iar moderatorilor le poți scrie în continuare.
+        bio: Despre mine
+        body: Text
+        body_help: 'Formatează cu bara de instrumente sau cu Markdown (**aldin**, *cursiv*, liste). Menționează pe cineva cu @numeutilizator.'
+        category: Categorie
+        category_choose: Alege categoria …
+        email: Notificări prin e-mail
+        name: Nume (opțional)
+        name_help: Afișat lângă numele de utilizator. Lasă gol dacă vrei să apari doar cu numele de utilizator.
+        notify: Anunță-mă prin e-mail despre răspunsuri și mențiuni
+        notify_help: Poți dezactiva oricând în setări sau prin linkul din fiecare e-mail.
+        project_help: 'Doar în categoriile interne (doar pentru membrii organizației): subiectul apare atunci pe pagina proiectului.'
+        title: Titlu
+        username: Nume de utilizator
+        username_help: '3–20 caractere: litere mici, cifre, punct, cratimă și liniuță de subliniere. Este vizibil pentru toți și nu mai poate fi schimbat ulterior.'
+    flag:
+        intro: De ce raportezi această postare? Moderatorii o vor examina. Autorul nu va afla cine a raportat.
+        message: Notă pentru moderatori (opțional)
+        reason:
+            inappropriate: Nepotrivit
+            inappropriate_help: Ofensator, jignitor sau împotriva regulilor forumului.
+            off_topic: În afara subiectului
+            off_topic_help: Postarea nu se potrivește cu subiectul sau categoria.
+            other: Altceva
+            other_help: Te rugăm să descrii pe scurt despre ce este vorba.
+            spam: Spam
+            spam_help: Reclamă sau conținut fără legătură cu forumul.
+        reason_label: Motiv
+        submit: Raportează postarea
+        title: Raportează postarea
+    flash:
+        already_flagged: Ai raportat deja această postare.
+        flagged: Mulțumim! Moderatorii vor examina postarea.
+        joined: Bine ai venit pe forum!
+        left: Ai părăsit forumul. Postările tale rămân fără numele tău.
+        pending: Mulțumim! Postarea ta va fi verificată pe scurt și apoi va apărea pentru toți.
+        post_deleted: Postare ștearsă.
+        suspended: Profilul este suspendat.
+        topic_deleted: Subiect șters.
+        topic_moved: Subiect mutat.
+        topic_restored: Subiect restaurat.
+    group:
+        admin_help: Nu ești membru, dar administrezi forumul. Nu vezi conținutul grupului.
+        all: Toate grupurile acestui forum
+        all_help: Ca administrator vezi numele, mărimea și conducătorii fiecărui grup, dar nu și conținutul. Poți arhiva sau șterge grupuri.
+        archive: Arhivează
+        archive_confirm: Arhivezi grupul? După aceea nimeni nu mai poate scrie.
+        archive_help: Un grup arhivat poate fi doar citit și se șterge automat după douăsprezece luni.
+        archived: Arhivat
+        archived_notice: Arhivat – doar citire
+        confirm: Acceptă
+        create: Creează grupul
+        created: Creat
+        decline: Respinge
+        delete: Șterge definitiv
+        delete_help: Șterge grupul cu toate subiectele și postările. Acțiunea nu poate fi anulată.
+        delete_label: 'Pentru ștergere, introdu numele grupului: %name%'
+        description: Descriere
+        details: Grup și membri
+        edit: Editează grupul
+        flash:
+            archive: Grupul este arhivat.
+            confirm: Membrul a fost acceptat.
+            confirm_name: Numele introdus nu se potrivește. Grupul nu a fost șters.
+            created: Grupul a fost creat. Acum invită membri cu un link.
+            decline: Cererea a fost respinsă.
+            deleted: Grupul a fost șters.
+            invite_invalid: Linkul nu a putut fi creat. Te rugăm să verifici datele.
+            joined: Bine ai venit în grup!
+            last_owner: Un grup are nevoie de cel puțin un conducător. Numește mai întâi pe altcineva conducător.
+            left: Ai părăsit grupul.
+            owner: Membrul este acum conducător.
+            remove: Membrul a fost eliminat.
+            requested: Cererea ta a fost trimisă conducătorilor grupului.
+            revoked: Linkul a fost revocat.
+            unarchive: Grupul este din nou deschis.
+            unowner: Membrul nu mai este conducător.
+        intro: Grupurile închise sunt zone ale forumului pe care doar membrii lor le pot citi – de exemplu pentru o clasă, un an de studiu sau un proiect. Așa nu ai nevoie de messenger.
+        invite:
+            accept: Alătură-te grupului
+            approval: Confirmă membrii noi
+            approval_help: Persoanele venite prin link devin membri doar după aprobarea unui conducător.
+            approval_member: Persoanele venite prin linkul tău sunt confirmate de conducătorii grupului.
+            by: 'creat de %name%'
+            copied: Link copiat
+            copy: Copiază
+            create: Creează linkul
+            created: Link de invitație nou
+            days: Valabil
+            days_1: 1 zi
+            days_14: 14 zile
+            days_30: 30 de zile
+            days_7: 7 zile
+            days_90: 90 de zile
+            heading: Invită
+            intro: Creează un link și trimite-l, de exemplu prin e-mail sau într-o scrisoare către părinți. Cine îl deschide se conectează la forum și se alătură grupului.
+            invalid: Acest link de invitație a expirat, a fost revocat sau epuizat. Te rugăm să ceri un link nou.
+            kept: 'Linkul se păstrează: după conectare continui aici.'
+            link: Link de invitație
+            max_uses: Număr maxim de utilizări
+            max_uses_help: Lasă gol pentru nelimitat.
+            needs_approval: După aderare, conducătorii grupului îți confirmă admiterea.
+            once: Linkul este afișat doar acum. Copiază-l înainte să părăsești pagina.
+            revoke: Revocă
+            title: Invitație într-un grup
+            until: 'valabil până la %date%'
+            uses: 'folosit %uses% din %max%'
+            uses_unlimited: 'folosit de %uses% ori'
+            valid: Linkuri valabile
+            with_approval: cu confirmare
+        invited_by: 'invitat de %name%'
+        leave: Părăsește grupul
+        leave_confirm: Sigur părăsești grupul?
+        leave_help: Postările tale rămân în grup. Notificările și starea de citire pentru acest grup se șterg.
+        listed: Alte grupuri
+        login_hint: Conectează-te pentru a-ți vedea grupurile.
+        make_owner: Numește conducător
+        manage: Administrează grupul
+        members: Membri
+        members_count: '%count% membru|%count% membri|%count% de membri'
+        members_invite: Membrii pot invita
+        members_invite_help: Persoanele venite prin linkul unui membru trebuie confirmate de conducători.
+        mine: Grupurile mele
+        mine_empty: Nu ești încă în niciun grup. Te alături unui grup cu un link de invitație.
+        name: Nume
+        name_help: De exemplu „Clasa a 5-a B” sau „Balul de absolvire 2027”.
+        new: Grup nou
+        new_intro: Tu conduci grupul și inviți membri cu un link. Moderatorii forumului nu citesc; văd doar postările raportate.
+        notice: '{1} Grup închis: aici citește doar 1 membru.|Grup închis: aici citește doar %count% membru.|Grup închis: aici citesc doar cei %count% membri.|Grup închis: aici citesc doar cei %count% de membri.'
+        notifications: Notificări pentru acest grup
+        only_members: Doar pentru membrii grupului
+        open: Mergi la grup
+        pending: Cerere în așteptare
+        pending_text: Cererea ta este în așteptare. Conducătorii grupului trebuie încă să o confirme.
+        privacy_rules: Doar membrii grupului văd postările. Moderatorii forumului nu citesc; ei verifică postările raportate. Conducătorii grupului pot ascunde postări și elimina membri. Grupurile arhivate se șterg după douăsprezece luni.
+        privacy_short: Doar membrii grupului citesc postările. Când te alături, ceilalți îți văd numele de utilizator.
+        remove: Elimină
+        remove_confirm: Elimini acest membru din grup?
+        request: Cere să te alături
+        requests_open: Cereri deschise
+        role:
+            member: Membru
+            owner: Conducător
+        title: Grupuri
+        unarchive: Redeschide
+        unowner: Retrage conducerea
+        visibility:
+            hidden: Ascuns
+            hidden_help: Doar membrii știu de grup. Aderare doar cu link de invitație.
+            label: Vizibilitate
+            listed: Vizibil
+            listed_help: Membrii forumului văd numele și descrierea și pot cere să se alăture.
+        withdraw: Retrage cererea
+    home_empty: Încă nu există subiecte – începe prima conversație.
+    home_intro: 'Pe forumul %name% poți pune întrebări și discuta cu alții.'
+    home_open: Mergi la forum
+    home_replies: '{0}Niciun răspuns|{1}Un răspuns|%count% răspuns|%count% răspunsuri|%count% de răspunsuri'
+    internal:
+        label: Pentru membrii organizației
+    join:
+        button: Participă
+        closed: Înregistrările noi nu sunt posibile momentan.
+        intro: 'Ești conectat ca %email%. Creează un profil pe forumul %name% pentru a începe subiecte și a răspunde.'
+        privacy: Numele de utilizator, numele (dacă e completat) și postările sunt vizibile pe forum. Adresa ta de e-mail o văd doar administratorii organizației.
+        submit: Creează profilul
+        title: Alătură-te forumului
+    keys:
+        bookmark: Adaugă semn de carte
+        escape: Închide selecția sau dialogul
+        general: General
+        goto: Mergi la
+        help: Această prezentare
+        like: Apreciază
+        login_hint: Conectat poți și să răspunzi, să citezi, să apreciezi și să adaugi semne de carte.
+        quote: Citează postarea selectată
+        reply_post: Răspunde la postarea selectată
+        reply_topic: Răspunde la subiect
+        search: Caută
+        select: Postarea următoare / anterioară
+        send: Trimite răspunsul
+        timeline: 'În cronologie: începutul / sfârșitul subiectului'
+        title: Comenzi rapide de la tastatură
+        topic: Într-un subiect
+    leave:
+        confirm: Sigur părăsești forumul? Profilul tău va fi șters; postările rămân fără nume.
+        submit: Părăsește forumul
+        text: Profilul, semnele de carte și notificările tale vor fi șterse. Postările rămân ca „Profil șters”, ca discuțiile să rămână ușor de urmărit. Contul tău Rokoso rămâne.
+        title: Părăsește forumul
+    like:
+        count: '{0} Încă nu a apreciat nimeni|{1} Apreciat de o persoană|Apreciat de %count% persoană|Apreciat de %count% persoane|Apreciat de %count% de persoane'
+        do: Apreciază
+        label: '{0} Apreciază|]0,Inf[ Apreciază (%count%)'
+        others: '{1} și încă o persoană|și încă %count% persoană|și încă %count% persoane|și încă %count% de persoane'
+        undo: Retrage aprecierea
+        who: '{1} Cine apreciază? (1 persoană)|Cine apreciază? (%count% persoană)|Cine apreciază? (%count% persoane)|Cine apreciază? (%count% de persoane)'
+    link:
+        invalid: Acest link a expirat sau a fost deja folosit. Solicită pur și simplu unul nou.
+        signup_submit: Finalizează înregistrarea
+        signup_text: 'Apasă butonul pentru a-ți crea profilul pe forumul %name%.'
+        signup_title: Confirmă înregistrarea
+        submit: Conectează-te acum
+        text: 'Apasă butonul pentru a te conecta la forumul %name%.'
+        title: Conectare
+    list:
+        categories: Categorii
+        empty_latest: Aici nu există încă subiecte.
+        empty_new: Niciun subiect nou.
+        empty_top: Nu au existat subiecte în această perioadă.
+        empty_unread: Ai citit tot.
+        label: Liste de subiecte
+        latest: Cele mai noi
+        login_hint: Conectează-te pentru a vedea această listă.
+        new: Noi
+        top: Populare
+        topics: Subiecte
+        unread: Necitite
+    live:
+        new_many: 'Răspunsuri noi: %count%'
+        new_one: 1 răspuns nou
+    login:
+        button: Conectare
+        check_mail: Dacă există un cont pentru această adresă, ți-am trimis un link de conectare. Este valabil o oră.
+        link_intro: Îți trimitem un link pentru a te conecta fără parolă.
+        link_submit: Trimite linkul
+        link_title: Cu un link prin e-mail
+        new_here: Ești nou aici?
+        password_intro: Cu contul Rokoso și parola.
+        password_title: Cu parolă
+        title: Conectare la forum
+    mail:
+        digest_intro: '{1} Pe forumul %org% există o noutate pentru tine:|Pe forumul %org% există %count% noutate pentru tine:|Pe forumul %org% există %count% noutăți pentru tine:|Pe forumul %org% există %count% de noutăți pentru tine:'
+        digest_subject: '{1} %org%: 1 noutate pe forum|%org%: %count% noutate pe forum|%org%: %count% noutăți pe forum|%org%: %count% de noutăți pe forum'
+        link_button: Conectare
+        link_expires: Linkul este valabil o oră și o singură dată. Dacă nu l-ai solicitat, ignoră pur și simplu acest e-mail.
+        link_subject: 'Linkul tău de conectare la forumul %org%'
+        link_text: 'Cu acest link te conectezi la forumul %org%:'
+        notification_subject: '%org%: %text%'
+        open_button: Vezi postarea
+        open_link: Vezi
+        settings: 'Primești acest e-mail pentru că ai activat notificările prin e-mail pe forumul %org%.'
+        settings_link: Schimbă setările
+        signup_button: Confirmă înregistrarea
+        signup_subject: 'Confirmă înregistrarea pe forumul %org%'
+        signup_text: 'Te rugăm să confirmi înregistrarea pe forumul %org%:'
+    members:
+        empty: Nu s-au găsit membri.
+        moderator: Numește moderator
+        new: Nou
+        search: Nume de utilizator, nume sau e-mail
+        stats: 'Postări: %posts% · membru din %date%'
+        suspended: Suspendat
+        trust: Acordă încredere
+        trusted: De încredere
+        unmoderator: Retrage moderarea
+        untrust: Retrage încrederea
+    menu:
+        forums: Forumurile mele
+        groups: Grupuri
+        label: 'Meniul %name%'
+        messages: Mesaje
+        new_organization: Creează propria organizație
+        other_forum: 'Forum: %name%'
+        overview: La aplicație („Azi”)
+        profile: Profilul meu
+        signed_in_as: 'Conectat ca %email%'
+        to_app: La aplicație
+    messages:
+        alone: Toți ceilalți au părăsit conversația – nu mai este posibil să răspunzi.
+        body: Mesaj
+        body_help: Formatează cu bara de instrumente sau cu Markdown (**aldin**, *cursiv*, liste).
+        cannot_reply: Momentan nu poți răspunde aici.
+        deleted: Eliminat de moderatori.
+        empty: Încă nu există mesaje. Începe o conversație cu „Scrie un mesaj” în profilul unui membru sau cu „Mesaj nou”.
+        intro: Conversații între tine și alți membri ai acestui forum. Doar participanții le pot citi – nici măcar moderatorii, decât dacă cineva raportează un mesaj.
+        leave: Părăsește conversația
+        leave_confirm: Părăsești conversația? Dispare din lista ta și nu mai primești mesaje din ea.
+        left: Ai părăsit conversația.
+        left_badge: a părăsit conversația
+        new: Mesaj nou
+        new_line: Nou
+        no_subject: 'Conversație cu %names%'
+        notification: '%actor% ți-a trimis un mesaj privat'
+        open_button: Citește mesajul
+        participants: Participanți
+        recipients: Către
+        recipients_help: 'Nume de utilizator, mai multe separate prin virgulă, de ex. @anna, @bert (maximum 10).'
+        refused:
+            new: 'Poți începe conversații noi după ce primele tale postări au fost aprobate. Până atunci poți scrie moderatorilor și membrilor grupurilor tale închise – %name% nu face parte dintre ei.'
+            'off': '%name% nu dorește să primească mesaje private.'
+            self: Nu îți poți trimite un mesaj ție însuți.
+            suspended: Profilul tău este suspendat – momentan nu poți scrie mesaje.
+            too_many: 'Maximum %max% destinatari odată.'
+            unknown: 'Nu există niciun membru %name% pe forum.'
+        report: Raportează
+        report_intro: Moderatorii văd atunci doar acest mesaj, nu restul conversației. Autorul nu va afla cine a raportat.
+        report_reason: Motiv (opțional)
+        report_title: Raportează mesajul moderatorilor
+        reported: Mulțumim! Moderatorii vor examina mesajul.
+        reported_badge: Raportat
+        send: Trimite
+        subject: Subiect (opțional)
+        title: Mesaje private
+        unread: '{1} 1 conversație cu mesaje noi|%count% conversație cu mesaje noi|%count% conversații cu mesaje noi|%count% de conversații cu mesaje noi'
+        with: 'Cu %names%'
+        write: Scrie un mesaj
+        you: Tu
+    moderation:
+        categories: Categorii
+        members: Membri
+        open: '%count% deschisă|%count% deschise|%count% de deschise'
+        review: Verificare
+        short: Moderare
+        title: Moderare
+    new_topic: Subiect nou
+    next: Înainte
+    no_category: Încă nu există o categorie în care poți începe un subiect.
+    notification:
+        approved: 'Postarea ta din „%topic%” a fost aprobată'
+        like: 'Lui %actor% îi place postarea ta din „%topic%”'
+        mention: '%actor% te-a menționat în „%topic%”'
+        posted: 'Postare nouă de la %actor% în „%topic%”'
+        quote: '%actor% te-a citat în „%topic%”'
+        reply: '%actor% a răspuns la „%topic%”'
+        solution: 'Răspunsul tău din „%topic%” a fost marcat ca soluție'
+    notifications:
+        all: Toate notificările
+        empty: Nicio notificare.
+        mark_read: Marchează toate ca citite
+        new: Noi
+        title: Notificări
+        unread: '%count% necitită|%count% necitite|%count% de necitite'
+    pagination: Pagini
+    password:
+        change: Schimbă parola
+        changed: Parola ta a fost schimbată.
+        intro_change: Cu parola te conectezi la forum și la aplicație. Linkul de conectare prin e-mail îl poți folosi în continuare.
+        intro_set: Până acum te conectezi cu un link dintr-un e-mail. Cu o parolă te poți conecta direct – pe forum și în aplicație, pe orice dispozitiv. Conectarea cu link rămâne posibilă.
+        none: Nu ai încă o parolă și te conectezi cu un link dintr-un e-mail.
+        saved: Parola ta a fost salvată. Acum te poți conecta și cu ea.
+        set: Setează parola
+        title: Parolă
+    period:
+        alle: Toate
+        jahr: An
+        label: Perioadă
+        monat: Lună
+        woche: Săptămână
+    post:
+        copied: Link copiat
+        copy_link: Copiază linkul către această postare
+        delete: Șterge
+        delete_confirm: Sigur ștergi postarea?
+        deleted: Ștearsă – vizibilă doar pentru moderatori.
+        edit: Editează postarea
+        edited: 'editată pe %date%'
+        hidden: Ascunsă după raportări – extinde pentru a afișa
+        hide: Ascunde
+        in_reply_to: 'Răspuns pentru %name%'
+        label: 'Postarea %number% de %name%'
+        more: Mai multe acțiuni
+        parent_jump: Salt la postare
+        pending: Așteaptă aprobarea
+        pending_own: Așteaptă aprobarea – doar tu și moderatorii vedeți această postare.
+        permalink: Link către această postare
+        quote: Citează
+        reply: Răspunde
+        restore: Restaurează
+        unhide: Afișează din nou
+    preferences:
+        email: 'Conectat cu: %email% (vizibil doar pentru tine).'
+        email_change: Schimbă adresa
+        title: Setări
+        username: 'Numele tău de utilizator: @%username%'
+    preview_notice: 'Previzualizare: forumul nu este încă deschis. Îl văd doar administratorii organizației.'
+    previous: Înapoi
+    profile:
+        activity: Activitate
+        joined: Membru din
+        last_seen: Văzut ultima dată
+        likes: Aprecieri primite
+        no_posts: Nicio postare încă.
+        no_topics: Niciun subiect încă.
+        posts: Postări
+        tab_posts: Postări
+        tab_topics: Subiecte
+    push:
+        group:
+            approved: Postarea ta a fost aprobată
+            like: 'Lui %actor% îi place postarea ta'
+            mention: '%actor% te-a menționat'
+            posted: 'Postare nouă de la %actor%'
+            quote: '%actor% te-a citat'
+            reply: '%actor% a răspuns'
+            solution: Răspunsul tău a fost marcat ca soluție
+        group_request: '%actor% dorește să se alăture grupului'
+    replies:
+        hidden: Acest răspuns este ascuns.
+        jump: 'Mergi la #%number%'
+        label: 'Răspunsuri la postarea #%number%'
+        none: Niciun răspuns vizibil.
+        toggle: '%count% răspuns|%count% răspunsuri|%count% de răspunsuri'
+    reply:
+        clear: Elimină referința
+        login_hint: Conectează-te pentru a răspunde.
+        review_hint: Moderatorii verifică primele tale postări înainte să le vadă toată lumea.
+        submit: Răspunde
+        title: Răspunsul tău
+        to: 'Răspuns pentru %name%'
+        to_number: 'Răspuns la postarea %number%'
+    review:
+        agree: Confirmă raportarea
+        approve: Aprobă
+        disagree: Respinge raportarea
+        flagged: Postări raportate
+        flagged_empty: Nicio raportare deschisă.
+        flags: '%count% raportare|%count% raportări|%count% de raportări'
+        message_delete: Elimină mesajul
+        message_delete_confirm: Elimini mesajul? În conversație va rămâne doar mențiunea că moderatorii l-au eliminat.
+        message_deleted: Mesajul a fost eliminat.
+        message_keep: Păstrează
+        message_kept: Mesajul rămâne.
+        message_reported_by: 'Raportat de %name% pe %date%'
+        message_suspend: Suspendă profilul
+        messages: Mesaje private raportate
+        messages_intro: Vezi doar mesajul raportat, nu restul conversației.
+        new_topic: Subiect nou
+        pending: Așteaptă aprobarea
+        pending_empty: Nimic de verificat.
+        reject: Respinge
+        reject_confirm: Respingi și ștergi postarea?
+        trust: Aprobă și acordă încredere
+    search:
+        all_categories: Toate categoriile
+        category: Categorie
+        count: '{0} Niciun rezultat|%count% rezultat|%count% rezultate|%count% de rezultate'
+        filter: Restrânge căutarea
+        hint: Caută în titluri și postări.
+        label: Caută în forum
+        none: Nu s-a găsit nimic.
+        period_alle: Oricând
+        period_jahr: În ultimul an
+        period_monat: În ultima lună
+        period_woche: În ultima săptămână
+        placeholder: Caută în forum …
+        results: 'Rezultate pentru „%query%”'
+        submit: Caută
+        title: Căutare
+        topics_only: Doar titlurile subiectelor și primele postări
+    signup:
+        button: Înregistrează-te
+        check_mail: Aproape gata! Ți-am trimis un e-mail cu un link de confirmare. Este valabil o oră.
+        closed: Înregistrările noi nu sunt posibile momentan.
+        has_account: Ești deja membru?
+        intro: 'Înregistrează-te cu adresa de e-mail pentru a participa la discuțiile din forumul %name%.'
+        mail_hint: Îți trimitem un link de confirmare. Nu ai nevoie de parolă.
+        submit: Înregistrează-te
+        title: Înregistrare
+    solution:
+        badge: Soluție
+        by: 'Soluție de la %name%'
+        jump: Mergi la soluție
+        mark: Marchează ca soluție
+        solved: Rezolvat
+        unmark: Anulează soluția
+    someone: Cineva
+    suggested:
+        title: Alte subiecte
+    suspend:
+        days: Durată
+        days_1: 1 zi
+        days_30: 30 de zile
+        days_365: 1 an
+        days_7: 1 săptămână
+        forever: Suspendat
+        heading: 'Suspendă pe %name%'
+        intro: Profilurile suspendate pot citi, dar nu pot scrie, aprecia sau raporta nimic. Persoana vede motivul.
+        lift: Ridică suspendarea
+        reason: Motiv
+        submit: Suspendă
+        title: Suspendă
+        until: 'Suspendat până la %date%'
+    suspended: Profilul tău este suspendat. Poți citi, dar nu poți scrie.
+    suspended_until: 'Profilul tău este suspendat până la %date%. Până atunci poți citi, dar nu poți scrie.'
+    timeline:
+        earlier: Încarcă postările anterioare
+        end: Sfârșit
+        jump: Salt la postare
+        label: Poziția în subiect
+        later: Încarcă mai multe postări
+        loading: Se încarcă postările …
+        position: '%current% / %total%'
+        progress: Poziția în subiect – deschide pentru a sări
+        start: Început
+        valuetext: 'Postarea %current% din %total%'
+    title: Forum
+    topic:
+        close: Închide
+        closed: Închis
+        closed_moderator: Subiectul este închis. Ca moderator poți răspunde în continuare.
+        closed_notice: Acest subiect este închis. Nu se mai pot adăuga răspunsuri.
+        column: Subiect
+        column_activity: Activitate
+        column_posters: Participanți
+        column_replies: Răspunsuri
+        column_views: Vizualizări
+        create: Începe subiectul
+        created: Creat
+        delete: Șterge subiectul
+        delete_confirm: Ștergi subiectul cu toate răspunsurile?
+        deleted: Șters
+        last_post: 'Ultima postare de %name%'
+        likes: Aprecieri
+        move: Mută
+        move_to: Mută în categoria
+        new: Nou
+        open: Redeschide
+        pending: Așteaptă aprobarea
+        pin: Fixează
+        pinned: Fixat
+        posters: 'Participanți: %names%'
+        replies: '{0} Niciun răspuns|%count% răspuns|%count% răspunsuri|%count% de răspunsuri'
+        restore: Restaurează
+        unpin: Anulează fixarea
+        unread: '%count% postare necitită|%count% postări necitite|%count% de postări necitite'
+        views: '{0} Nicio vizualizare|%count% vizualizare|%count% vizualizări|%count% de vizualizări'
+    unsubscribe:
+        done: Gata – nu vei mai primi e-mailuri de la forum.
+        submit: Dezabonează-te de la e-mailuri
+        text: 'Nu mai vrei să primești e-mailuri de la forum pentru profilul @%username%?'
+        title: Dezabonare de la e-mailuri
+    username_invalid: '3–20 caractere: litere mici, cifre, punct, cratimă și liniuță de subliniere; la început și la sfârșit o literă sau o cifră.'
+    username_taken: Acest nume de utilizator este deja folosit.
+    watch:
+        label: Notificări
+        muted: Fără sunet
+        muted_help: Nu primești notificări despre acest subiect.
+        normal: Normal
+        normal_help: Primești notificare doar când cineva îți răspunde sau te menționează.
+        tracking: Urmărire
+        tracking_help: Răspunsurile noi apar la „Necitite”; primești notificare când cineva îți răspunde sau te menționează.
+        watching: Supraveghere
+        watching_help: Primești notificare pentru fiecare răspuns nou.
+compose:
+    format:
+        bold: Aldin (Ctrl+B)
+        italic: Cursiv (Ctrl+I)
+        link: Link
+        link_prompt: Adresa linkului (lasă gol pentru a elimina linkul)
+        list: Listă cu marcatori
+        ordered: Listă numerotată
+        quote: Citat
+        to_plain: Markdown
+        to_plain_title: Editează ca text Markdown
+        to_rich: Formatat
+        to_rich_title: Editează formatat (cum va arăta)
+    queued: '{1} E-mailul va fi trimis într-o secundă.|E-mailul va fi trimis în %count% secundă.|E-mailul va fi trimis în %count% secunde.|E-mailul va fi trimis în %count% de secunde.'
+    toolbar: Formatare
+contact:
+    email: E-mail
+    first_name: Prenume
+    last_name: Nume
+    phone: Telefon
+date:
+    tomorrow: Mâine
+    weekday:
+        '0': Dum
+        '1': Lun
+        '2': Mar
+        '3': Mie
+        '4': Joi
+        '5': Vin
+        '6': Sâm
+email:
+    footer: 'Acest e-mail a fost trimis automat de Rokoso.'
+    link_fallback: 'Dacă butonul nu funcționează, copiază acest link în browser:'
+    email_change:
+        subject: Te rugăm să confirmi noua adresă de e-mail
+    reset:
+        subject: Parolă nouă pentru Rokoso
+    verify:
+        subject: Te rugăm să confirmi adresa de e-mail
+facility:
+    role:
+        deputy: Supleant
+        representative: Reprezentant
+flash:
+    link_invalid: Linkul nu este valid sau a expirat. Te rugăm să soliciți unul nou.
+    saved: Salvat.
+form:
+    autosave:
+        failed: Salvarea automată a eșuat – te rugăm să alegi „Salvează”.
+        invalid: Încă nesalvat – verifică câmpurile marcate și alege „Salvează”.
+        saved: 'Salvat automat la %time%'
+    backup:
+        discard: Renunță
+        restored: Datele netrimise au fost restaurate.
+    image_help: JPG, PNG, GIF sau WebP, maximum 2 MB.
+forum:
+    merge:
+        blocked_done: Forumul intern a fost deja preluat.
+        blocked_slug: Pentru aceasta, organizația are nevoie de o pagină publică cu un nume scurt. Creeaz-o mai întâi – forumul nu trebuie să fie public acolo.
+invitation:
+    accept: Acceptă invitația
+    already_member: Ești deja membru.
+    joined: Bine ai venit! Acum ești membru.
+    login: Am deja un cont
+    open: Deschide organizația
+    register: Creează un cont nou
+    registered: Contul tău a fost creat și te-ai alăturat organizației. Te rugăm să te conectezi.
+join:
+    accept: Acceptă
+    accepted: Persoana este acum membră.
+    ask: Cere să te alături
+    ask_help: 'Administratorii organizației îți văd numele și %email% și decid asupra cererii.'
+    decline: Respinge
+    declined: Cererea a fost respinsă.
+    invalid: Acest link de aderare nu mai este valid. Cere organizației un link nou.
+    invited: 'Există o invitație pentru %email% – te poți alătura imediat.'
+    link:
+        help: Un singur link pentru toți, de ex. într-un e-mail circular. Cine vine cu o adresă invitată se alătură imediat; ceilalți cer, iar tu aprobi.
+        'off': Dezactivează
+        'on': Activează linkul de aderare
+        renew: Creează un link nou
+        renew_confirm: Linkul actual nu va mai funcționa. Continui?
+        title: Link de aderare
+    note: Cine ești? (opțional)
+    note_help: De exemplu „Reprezentantă a părinților, grădinița Raza de Soare”. Îi ajută pe administratori să aprobe.
+    pending: Cererea ta așteaptă administratorii.
+    requested: Cererea ta a fost trimisă. Vei primi o notificare imediat ce este aprobată.
+    requests: Cereri de aderare
+    text: 'Vrei să te alături organizației „%organization%” în Rokoso.'
+    title: Alătură-te
+landing:
+    features:
+        app:
+            text: Funcționează în browser și se poate instala pe telefon și calculator, cu notificări push și abonament la calendar.
+            title: Și ca aplicație
+        calendar:
+            text: Evenimente recurente, sarcini cu responsabili și termene, proiecte care adună tot ce ține de o inițiativă.
+            title: Calendar și sarcini
+        contacts:
+            text: Persoane de contact, liste de distribuție și reprezentanții școlilor și grădinițelor – actualizate și pentru toată echipa.
+            title: Contacte și instituții
+        files:
+            text: Stocare de fișiere cu versiuni și linkuri de partajare; manualul descrie cum se desfășoară munca voastră.
+            title: Fișiere și manual
+        forum:
+            text: 'Discuții pe subiecte în loc de conversații de chat nesfârșite, cu @mențiuni și notificări.'
+            title: Forum și mesaje directe
+        mail:
+            text: 'Adresa de e-mail a consiliului părinților pentru toată echipa: împărțiți, comentați, finalizați și răspundeți împreună la mesaje. E-mailurile circulare către listele de distribuție pleacă din propria voastră căsuță.'
+            title: Căsuță de e-mail comună
+        meetings:
+            text: Ordine de zi cu propuneri, invitație cu intrare în calendar, prezență, proces-verbal cu aprobare și listă de hotărâri.
+            title: Ședințe
+        polls:
+            text: Deschise sau secrete, hotărâri prin vot circular și stabilirea datelor – sondaje și pentru părinții din afara consiliului.
+            title: Voturi și sondaje
+        public:
+            text: Formular de contact, evenimente, hotărâri, abonare la liste de distribuție și un contact confidențial – fără site propriu.
+            title: Pagină publică
+        title: Ce poate face Rokoso
+    footer_source: Rokoso este open source – codul sursă pe GitHub
+    forum_hint:
+        text: Conectează-te aici cu adresa de e-mail și parola și ajungi direct pe forumul tău. Nu ai încă parolă? Solicită un link de conectare pe pagina forumului tău sau folosește „Ai uitat parola?”.
+        title: Ești doar pe forumul școlii sau grădiniței tale?
+    handover:
+        text: 'Consiliile părinților se schimbă în fiecare an. În Rokoso, căsuța de e-mail, documentele, hotărârile și contactele aparțin organizației, nu persoanelor: membrii noi găsesc totul la locul lui, iar cei care pleacă pierd accesul la sfârșitul mandatului.'
+        title: Cunoștințele rămân la schimbarea mandatului
+    lead: Rokoso adună ce le trebuie consiliilor de părinți voluntare pentru munca lor – căsuță de e-mail, ședințe, voturi, evenimente, sarcini și fișiere într-un singur loc, în loc să fie împrăștiate prin adrese private și grupuri de messenger.
+    more: Mai multe despre Rokoso
+    start:
+        account:
+            text: cu adresa de e-mail – sau primești o invitație de la consiliul părinților.
+            title: Creează un cont
+        mailbox:
+            text: conectează căsuța existentă a consiliului părinților; Rokoso preia e-mailurile și trimite prin ea.
+            title: Conectează un cont de e-mail
+        organization:
+            text: pentru consiliul părinților, invită membri prin e-mail și atribuie roluri.
+            title: Creează o organizație
+        title: Cum începi
+    title: Împreună în consiliul părinților
+    trust:
+        access: Conținutul îl văd doar membrii organizației respective, în funcție de rol; invitații văd doar proiectele partajate.
+        account: Conectare în doi pași, export de date și ștergerea contului oricând în profil.
+        open_source: 'Open source sub licența MIT:'
+        source: Codul sursă pe GitHub
+        title: Confidențialitate și transparență
+        tracking: Fără reclame, fără urmărire și fără conținut încorporat de la terți.
+legal:
+    imprint:
+        title: Informații legale
+    nav: Mențiuni legale
+    privacy:
+        title: Politica de confidențialitate
+    updated: 'Actualizat: %date%'
+    welcome:
+        title: Text de bun venit pe pagina de conectare
+locale:
+    label: Limbă
+nav:
+    logout: Deconectare
+    skip_to_content: Sari la conținut
+notification:
+    mention:
+        count: 'Sugestii: %count%, alege cu tastele săgeți'
+        list: Menționează persoane
+password:
+    show: Afișează parola
+profile:
+    start:
+        auto: Automat („Azi”, fără organizație – forumul tău)
+        forums: Forumurile mele
+public:
+    back_home: Înapoi la pagina de start
+    confidential:
+        back: Înapoi la contactul confidențial
+        case_hint: 'Închide această fereastră când ai terminat. Conversația se șterge automat la %months% luni după ultimul mesaj.'
+        closed: marcat de noi ca finalizat
+        code: Cod de acces
+        code_help: Codul primit după trimitere, de ex. ABCD-EFGH-JKMN-PQRS.
+        code_next: Cu acest cod poți deschide conversația pe această pagină, la „Continuă conversația”.
+        code_unknown: Nu există nicio conversație pentru acest cod de acces. Poate o greșeală de scriere – sau conversația a fost ștearsă între timp.
+        code_warning: Notează codul acum sau păstrează-l într-un loc sigur. Noi nu îl cunoaștem și nu îl putem recupera – fără el nu mai ajungi la conversație.
+        email: Adresă de e-mail pentru notificări (opțional)
+        email_help: Te anunțăm doar că am răspuns – fără conținut. Adresa este stocată criptat și nu este arătată nimănui, nici măcar persoanelor de încredere.
+        from_confidant: Persoană de încredere
+        from_you: Tu
+        how_anonymous: Nu trebuie să îți dai numele sau adresa de e-mail. Nu stocăm adresa IP și nici ora, doar data.
+        how_code: După trimitere primești un cod de acces. Doar cu el poți redeschide conversația, citi răspunsurile noastre și scrie mai departe.
+        how_device: Dacă vrei să fii complet sigur, folosește un dispozitiv privat și nu rețeaua școlii sau a angajatorului.
+        how_readers: Doar persoanele noastre de încredere pot citi. Conținutul este stocat criptat.
+        how_retention: 'Conversația se șterge automat la %months% luni după ultimul mesaj.'
+        how_title: Cum funcționează
+        intro: 'Aici îi poți spune anonim lui %name% ceva ce nu ar trebui să devină public – și poți citi mai târziu răspunsul nostru.'
+        messages: Istoric
+        nav: Confidențial
+        new_answer: Există un răspuns nou.
+        new_title: Mesaj confidențial nou
+        open_submit: Deschide conversația
+        open_title: Continuă conversația
+        opened_on: 'Începută pe %date%'
+        reply: Mesajul tău
+        reply_sent: Mesajul tău a fost trimis.
+        reply_submit: Trimite
+        sent_text: Persoanele noastre de încredere vor răspunde aici. Revino peste câteva zile.
+        sent_title: Mesajul tău a ajuns
+        subject_help: Un cuvânt-cheie scurt, de ex. „Incident în clasa a 4-a B”. Te rugăm fără nume, dacă vrei să rămâi anonim.
+        submit: Trimite confidențial
+        title: Contact confidențial
+        your_code: Codul tău de acces
+    confirm:
+        done_contact: Mesajul tău a ajuns. Revenim la tine.
+        done_signup: Ești înscris.
+        done_subscribe: Ești abonat.
+        failed: Din păcate nu a funcționat – de exemplu pentru că evenimentul s-a ocupat între timp.
+        invalid: Linkul de confirmare nu este valid sau a expirat.
+        question_contact: 'Trimiți acum mesajul de la %email%?'
+        question_signup: 'Confirmi acum înscrierea lui %email%?'
+        question_subscribe: 'Adaugi acum %email% în listele de distribuție?'
+        submit: Confirmă
+        title: Confirmare
+    contact:
+        institution: Instituție
+        intro: 'Scrie un mesaj către %name%. Răspundem prin e-mail.'
+        sent: Mesajul tău a ajuns. Revenim la tine.
+        submit: Trimite mesajul
+        title: Contact
+        topic: Subiect
+    email:
+        confirm_button: Confirmă acum
+        confirm_hint: Linkul este valabil șapte zile. Dacă nu ai fost tu, ignoră pur și simplu acest e-mail.
+        confirm_subject: 'Te rugăm să confirmi – %organization%'
+        confirm_text_contact: 'Ai scris un mesaj către %organization% prin formularul de contact. Te rugăm să confirmi că este de la tine.'
+        confirm_text_signup: 'Te-ai înscris la un eveniment al %organization%. Te rugăm să confirmi înscrierea.'
+        confirm_text_subscribe: 'Vrei să te abonezi la listele de distribuție ale %organization%. Te rugăm să confirmi.'
+        copy_subject: 'Copia mesajului tău către %organization%'
+        copy_text: 'Iată ce ai scris către %organization%:'
+        subscribed_hint: Te poți dezabona oricând prin linkuri.
+        subscribed_subject: 'Abonat – %organization%'
+        subscribed_text: 'Acum ești abonat la următoarele liste de distribuție ale %organization%:'
+        unsubscribe: dezabonare
+    error:
+        expired: Formularul a expirat. Reîncarcă pagina și încearcă din nou.
+        rejected: Datele introduse nu au putut fi procesate.
+        throttled: Prea multe cereri într-un timp scurt. Încearcă mai târziu.
+        too_fast: A fost foarte rapid. Verifică datele și trimite formularul din nou.
+    event:
+        free: '%free% din %limit% disponibile'
+        full: Din păcate nu mai sunt suficiente locuri.
+        location: Locație
+        places: Locuri
+        signed_up: Ești înscris.
+        signup: Înscriere
+        signup_closed: Înscrierea nu este (sau nu mai este) posibilă.
+        signup_open: Înscrieri deschise
+        submit: Înscrie-te
+        url: Link
+        when: Când
+    field:
+        attachments: Atașamente
+        attachments_help: Până la 3 fișiere (PDF, imagini, Office), fiecare maximum 5 MB.
+        consent: 'Am citit <a href="%url%" class="link" target="_blank">nota de informare privind protecția datelor</a> și sunt de acord cu prelucrarea datelor mele.'
+        copy: Trimite-mi o copie
+        email: Adresă de e-mail
+        groups: Liste de distribuție
+        institution: Școală/grădiniță/instituție
+        institution_help: Opțional
+        message: Mesaj
+        name: Nume
+        persons: Număr de persoane
+        subject: Subiect
+        topic: Subiect
+        topic_none: – te rugăm să alegi –
+    home:
+        confidential_start: Scrie confidențial
+        events: Evenimente
+        resolutions: Hotărâri
+        surveys: Sondaje
+        title: Start
+    honeypot: Te rugăm să lași gol
+    nav: Pagini publice
+    pages: Pagini
+    privacy:
+        default: '%name% prelucrează datele tale doar pentru a soluționa solicitarea ta. Cererile de confirmare se șterg după șapte zile.'
+        title: Protecția datelor
+    report:
+        consent: Persoanele raportate sunt de acord cu transmiterea datelor lor de contact. Acestea sunt folosite doar pentru activitatea consiliului.
+        done: Mulțumim! Raportarea a ajuns și va fi verificată.
+        elected_on: Ales pe
+        facility: Instituție
+        facility_choose: – alege instituția –
+        intro: 'Instituția ta a ales o reprezentanță a părinților? Raporteaz-o aici către %name% – ca cei aleși să primească invitații și informații.'
+        nav: Raportează rezultatul alegerilor
+        note: Observație
+        optional: opțional
+        reporter: Cine raportează?
+        reporter_help: de ex. conducerea instituției sau reprezentantul ales
+        reporter_name: Numele tău
+        start: Mergi la formularul de raportare
+        submit: Trimite rezultatul alegerilor
+        title: Raportează rezultatul alegerilor
+    sent_confirm: Ți-am trimis un e-mail. Te rugăm să îți confirmi acolo datele – abia apoi mergem mai departe.
+    subscribe:
+        intro: Abonează-te la listele noastre de distribuție pentru a primi informații prin e-mail. Mai întâi primești un e-mail de confirmare.
+        nav: Liste de distribuție
+        submit: Abonează-te
+        title: Abonare la listele de distribuție
+    survey:
+        anonymous_hint: Acest sondaj este anonim.
+        closed: Acest sondaj s-a încheiat.
+        named_hint: Acest sondaj îți salvează numele și adresa de e-mail.
+        submit: Trimite răspunsurile
+        thanks: Mulțumim pentru participare!
+    thanks: Mulțumim mult!
+    unsubscribe:
+        done: Ai fost dezabonat.
+        question: 'Elimini %email% din lista de distribuție „%group%”?'
+        submit: Dezabonează-te
+        title: Dezabonare de la lista de distribuție
+pwa:
+    description: Căsuță de e-mail comună, proiecte, calendar și contacte pentru consiliile părinților.
+    install:
+        button: Instalează
+        ios: 'Pe iPhone și iPad: în Safari atinge jos „Partajează” și alege „Adaugă pe ecranul principal”. Apoi deschide Rokoso de pe ecranul principal și activează notificările push.'
+        push: Activează notificările push
+        text: 'Instalează forumul ca o aplicație: se deschide cu o atingere de pe ecranul principal, iar cu notificările push nu ratezi niciun răspuns – fără messenger.'
+        title: Ca aplicație pe telefon
+registration:
+    check_hint: Nu ai primit e-mailul?
+    check_text: 'Am trimis un link de confirmare la %email%. Deschide-l pentru a-ți activa contul.'
+    check_title: Te rugăm să confirmi e-mailul
+    have_account: Ești deja înregistrat?
+    resend_link: Trimite din nou linkul de confirmare
+    resend_submit: Trimite linkul
+    resend_title: Solicită un link de confirmare
+    submit: Creează contul
+    title: Înregistrare
+    verified: Adresa ta de e-mail este confirmată. Acum te poți conecta.
+reset:
+    check_text: Dacă există un cont cu această adresă, ți-am trimis un link. Este valabil o oră.
+    check_title: E-mailul este pe drum
+    done: Parola ta a fost schimbată. Acum te poți conecta.
+    intro: Introdu adresa de e-mail. Îți trimitem un link pentru a seta o parolă nouă.
+    new_title: Setează o parolă nouă
+    save: Salvează parola
+    submit: Solicită linkul
+    title: Ai uitat parola
+resolution:
+    progress:
+        title: Implementare
+security:
+    passkey_login: 'Conectează-te cu o cheie de acces'
+    passkey_browser_failed: 'Conectarea cu cheia de acces nu a reușit sau a fost anulată. Încearcă din nou sau conectează-te cu parola.'
+    back_to_login: Înapoi la conectare
+    forgot: Ai uitat parola?
+    login: Conectare
+    no_account: Nu ai încă un cont?
+    remember_me: Rămâi conectat
+    two_factor_cancel: Anulează și deconectează-te
+    two_factor_code: Cod
+    two_factor_intro: Introdu codul de șase cifre din aplicația de autentificare – sau unul dintre codurile de rezervă.
+    two_factor_submit: Confirmă
+    two_factor_title: Cod de confirmare
+share:
+    as_mail: Trimite ca e-mail
+    discard: Renunță
+    discarded: Elementele partajate au fost eliminate.
+    empty: Nu s-a partajat nimic. Partajează fișiere sau linkuri din altă aplicație către Rokoso prin meniul de partajare (pentru aceasta Rokoso trebuie instalat ca aplicație).
+    files: '{1} Un fișier partajat|%count% fișier partajat|%count% fișiere partajate|%count% de fișiere partajate'
+    folder: Salvează în dosar
+    folder_choose: Alege dosarul …
+    folder_required: Te rugăm să alegi un dosar în care ai voie să încarci fișiere.
+    no_folder: Nu ai niciun dosar în care ai voie să încarci fișiere.
+    save: Salvează
+    text: Text partajat
+    title: Partajat
+user:
+    current_password: Parola actuală
+    email: Adresă de e-mail
+    name: Nume
+    new_password: Parolă nouă
+    password: Parolă
+    password_help: Cel puțin 10 caractere.
+    repeat_password: Repetă parola
+    theme:
+        dark: Întunecat
+        label: Schemă de culori
+        light: Luminos
+        system: Ca sistemul
+
+mail_reply:
+    hint: 'Poți răspunde direct la acest e-mail. Rokoso elimină citatele și semnăturile.'
+    marker: '##- Scrie deasupra acestui rând pentru a răspunde direct în Rokoso -##'
