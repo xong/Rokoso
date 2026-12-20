@@ -1,0 +1,50 @@
+{% extends 'profile/_layout.html.twig' %}
+
+{% block detail_title %}{{ 'profile.section_navigation'|trans }}{% endblock %}
+
+{% block form %}
+    <form method="post" class="space-y-4" data-backup="off">
+        <input type="hidden" name="_token" value="{{ csrf_token('profile-navigation') }}">
+        <p class="text-slate-600">{{ 'profile.navigation.intro'|trans }}</p>
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-slate-200 text-left text-xs text-slate-500">
+                    <th scope="col" class="py-2 font-medium">{{ 'profile.navigation.item'|trans }}</th>
+                    <th scope="col" class="px-1 py-2 text-center font-medium">{{ 'profile.navigation.auto'|trans }}</th>
+                    <th scope="col" class="px-1 py-2 text-center font-medium">{{ 'profile.navigation.show'|trans }}</th>
+                    <th scope="col" class="px-1 py-2 text-center font-medium">{{ 'profile.navigation.more'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    {% set name = 'layout[' ~ item.route ~ ']' %}
+                    <tr class="border-b border-slate-100">
+                        <th scope="row" class="py-2 text-left font-normal">
+                            <span class="flex items-center gap-2">
+                                {{ ux_icon(item.icon, {class: 'size-4 shrink-0 text-slate-500', 'aria-hidden': 'true'}) }}
+                                <span>
+                                    {{ item.label|trans }}
+                                    {% if item.automatic %}
+                                        <span class="block text-xs text-slate-500">{{ (item.unused ? 'profile.navigation.unused' : 'profile.navigation.used')|trans }}</span>
+                                    {% endif %}
+                                </span>
+                            </span>
+                        </th>
+                        {% for value in ['auto', 'show', 'more'] %}
+                            <td class="px-1 py-2 text-center">
+                                {% if value != 'auto' or item.automatic %}
+                                    <input type="radio" name="{{ name }}" value="{{ value }}" {% if item.choice == value %}checked{% endif %}
+                                           class="size-4" aria-label="{{ item.label|trans }}: {{ ('profile.navigation.' ~ value)|trans }}">
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="flex flex-wrap gap-2">
+            <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
+            <button type="submit" name="reset" value="1" class="btn-secondary">{{ 'profile.navigation.reset'|trans }}</button>
+        </div>
+    </form>
+{% endblock %}
