@@ -44,6 +44,10 @@ class Poll
     #[ORM\Column(options: ['default' => 1])]
     private int $seats = 1;
 
+    /** Points: budget per person to distribute across the options */
+    #[ORM\Column(options: ['default' => 10])]
+    private int $points = 10;
+
     #[ORM\Column]
     private bool $secret = false;
 
@@ -212,7 +216,7 @@ class Poll
 
     public function isMultiple(): bool
     {
-        return (PollKind::Choice === $this->kind && $this->multiple) || (PollKind::Election === $this->kind && $this->seats > 1);
+        return (PollKind::Choice === $this->kind && $this->multiple) || (PollKind::Election === $this->kind && $this->seats > 1) || PollKind::Signup === $this->kind;
     }
 
     public function getSeats(): int
@@ -227,6 +231,18 @@ class Poll
         return $this;
     }
 
+    public function getPoints(): int
+    {
+        return $this->points;
+    }
+
+    public function setPoints(int $points): static
+    {
+        $this->points = max(1, min(100, $points));
+
+        return $this;
+    }
+
     public function setMultiple(bool $multiple): static
     {
         $this->multiple = $multiple;
@@ -236,7 +252,8 @@ class Poll
 
     public function isSecret(): bool
     {
-        return PollKind::Schedule !== $this->kind && $this->secret;
+        // date finding and sign-ups are about who: always open
+        return !\in_array($this->kind, [PollKind::Schedule, PollKind::Signup], true) && $this->secret;
     }
 
     public function setSecret(bool $secret): static

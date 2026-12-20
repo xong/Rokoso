@@ -2120,7 +2120,7 @@ poll:
         label: Begründung (optional)
         help: Für alle sichtbar, die das Ergebnis sehen. Hilft, die Entscheidung nachzuvollziehen.
         title: Begründungen
-    new_intro: Mit einer Abstimmung entscheiden die Mitglieder eurer Organisation – als Entscheidung (Ja, Nein, Enthaltung), als Auswahl aus eigenen Antworten, als Wahl von Personen, als Rangfolge oder als Terminfindung, offen oder geheim. Als Umlaufbeschluss wird das Ergebnis beim Beenden in die Beschlusssammlung eingetragen. Fragen an Außenstehende stellt ihr mit einer Umfrage.
+    new_intro: Mit einer Abstimmung entscheiden die Mitglieder eurer Organisation – als Entscheidung (Ja, Nein, Enthaltung), als Auswahl aus eigenen Antworten, als Wahl von Personen, als Rangfolge, mit verteilten Punkten oder als Terminfindung, offen oder geheim. Mit „Wer macht mit?“ sammelt ihr Freiwillige für Aufgaben und Schichten. Als Umlaufbeschluss wird das Ergebnis beim Beenden in die Beschlusssammlung eingetragen. Fragen an Außenstehende stellt ihr mit einer Umfrage.
     single: Abstimmung
     new: Neue Abstimmung
     start: Abstimmung starten
@@ -2148,6 +2148,8 @@ poll:
         schedule: Terminfindung
         election: Wahl
         ranking: Rangfolge
+        signup: Wer macht mit?
+        points: Punkte verteilen
     election:
         start: Wahl durchführen
         abstain: Enthaltung
@@ -2218,11 +2220,27 @@ poll:
         invalid: Bitte vergib jeden Platz genau einmal.
         points: '{0}0 Punkte|{1}1 Punkt|]1,Inf[%count% Punkte'
         average: 'durchschnittlich Platz %rank%'
+    signup:
+        options_help: 'Eine Aufgabe oder Schicht pro Zeile. Höchstzahl in eckigen Klammern am Ende, z. B. „Kuchen backen [3]“ – ohne Klammern dürfen beliebig viele mitmachen.'
+        options_min: Bitte gib mindestens eine Aufgabe an.
+        your_choice: Wo machst du mit?
+        help: Kreuze alles an, wobei du mitmachst. Ohne Kreuz trägst du dich überall aus. Die Liste ist für alle sichtbar.
+        free: '{0}voll|{1}noch ein Platz frei|]1,Inf[noch %count% Plätze frei'
+        full_short: voll
+        full: Leider ist eine der Aufgaben inzwischen voll. Bitte wähle eine andere.
+        count: '{0}noch niemand|{1}1 Person|]1,Inf[%count% Personen'
+        count_of: '%count% von %capacity%'
+    points:
+        budget: Punkte pro Person
+        budget_help: So viele Punkte darf jede Person auf die Möglichkeiten verteilen – auch mehrere auf eine.
+        your_points: 'Verteile deine %count% Punkte'
+        help: 'Gib den Möglichkeiten, die dir wichtig sind, Punkte – zusammen höchstens %count%. Du kannst auch alle Punkte auf eine Möglichkeit setzen.'
+        invalid: 'Bitte verteile mindestens einen und höchstens %count% Punkte.'
     title: Frage bzw. Titel
     description: Erläuterung
     organization: Organisation
     options: Antwortmöglichkeiten
-    options_help: Eine Möglichkeit (bei Wahlen eine Person) pro Zeile – bei Auswahl und Rangfolge mindestens zwei.
+    options_help: Eine Möglichkeit (bei Wahlen eine Person) pro Zeile – bei Auswahl, Rangfolge und Punkten mindestens zwei.
     options_legend: Möglichkeiten bzw. Kandidierende
     options_min: Bitte gib mindestens zwei Antwortmöglichkeiten an.
     multiple: Mehrfachwahl erlauben

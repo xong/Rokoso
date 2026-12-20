@@ -109,8 +109,10 @@ final class PollController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             [$labels, $slots] = $this->readOptions($form, $poll);
-            if (\in_array($poll->getKind(), [PollKind::Choice, PollKind::Ranking], true) && \count($labels) < 2) {
+            if (\in_array($poll->getKind(), [PollKind::Choice, PollKind::Ranking, PollKind::Points], true) && \count($labels) < 2) {
                 $form->get('options')->addError(new FormError($this->translator->trans('poll.options_min')));
+            } elseif (PollKind::Signup === $poll->getKind() && [] === $labels) {
+                $form->get('options')->addError(new FormError($this->translator->trans('poll.signup.options_min')));
             } elseif (PollKind::Election === $poll->getKind() && [] === $labels) {
                 $form->get('options')->addError(new FormError($this->translator->trans('poll.election.candidates_min')));
             } elseif (PollKind::Schedule === $poll->getKind() && [] === $slots) {
@@ -140,7 +142,8 @@ final class PollController extends AbstractController
             'poll' => $poll,
             'can_vote' => $this->isGranted(PollVoter::VOTE, $poll),
             'can_manage' => $canManage,
-            'show_results' => $poll->isEnded() || (!$poll->isSecret() && ($canManage || $poll->hasVoted($user))),
+            // sign-ups: everybody sees who is in before signing up
+            'show_results' => $poll->isEnded() || PollKind::Signup === $poll->getKind() || (!$poll->isSecret() && ($canManage || $poll->hasVoted($user))),
             'statement' => $this->em->getRepository(WikiPage::class)->findOneBy(['statementPoll' => $poll]),
         ] + $this->listContext($request, $user, $poll));
     }
@@ -158,6 +161,12 @@ final class PollController extends AbstractController
         if (PollKind::Schedule === $poll->getKind()) {
             foreach ($payload->all('slot') as $id => $value) {
                 $answers[(int) $id] = is_numeric($value) ? (int) $value : 0;
+            }
+        } elseif (PollKind::Points === $poll->getKind()) {
+            foreach ($payload->all('points') as $id => $points) {
+                if (is_numeric($points)) {
+                    $answers[(int) $id] = (int) $points;
+                }
             }
         } elseif (PollKind::Ranking === $poll->getKind()) {
             foreach ($payload->all('rank') as $id => $place) {
@@ -178,6 +187,8 @@ final class PollController extends AbstractController
         } else {
             $this->addFlash('error', match (true) {
                 PollKind::Ranking === $poll->getKind() => 'poll.ranking.invalid',
+                PollKind::Points === $poll->getKind() => $this->translator->trans('poll.points.invalid', ['%count%' => $poll->getPoints()]),
+                PollKind::Signup === $poll->getKind() => 'poll.signup.full',
                 PollKind::Election === $poll->getKind() => $this->translator->trans('poll.election.invalid', ['%count%' => $poll->getSeats()]),
                 $poll->isMultiple() => 'poll.vote_invalid',
                 default => 'poll.vote_invalid_single',
@@ -339,7 +350,7 @@ final class PollController extends AbstractController
     {
         $labels = [];
         $slots = [];
-        if (\in_array($poll->getKind(), [PollKind::Choice, PollKind::Election, PollKind::Ranking], true)) {
+        if (\in_array($poll->getKind(), [PollKind::Choice, PollKind::Election, PollKind::Ranking, PollKind::Signup, PollKind::Points], true)) {
             $text = $form->get('options')->getData();
             $lines = preg_split('/\R/', \is_string($text) ? $text : '') ?: [];
             $labels = array_values(array_unique(array_filter(array_map('trim', $lines), static fn (string $l): bool => '' !== $l)));
