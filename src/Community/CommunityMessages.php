@@ -103,10 +103,10 @@ final readonly class CommunityMessages
         return $message;
     }
 
-    /** Push and mail in the app's language: the recipient's language is not known. */
+    /** Push and mail in the language the recipient last used in the forum. */
     private function notify(CommunityConversationMember $participant, CommunityMember $author, bool $alreadyUnread): void
     {
-        $this->locales->runWithLocale(Locales::APP, fn () => $this->sendNotice($participant, $author, $alreadyUnread));
+        $this->locales->runWithLocale($participant->getMember()->getLocale() ?? Locales::APP, fn () => $this->sendNotice($participant, $author, $alreadyUnread));
     }
 
     private function sendNotice(CommunityConversationMember $participant, CommunityMember $author, bool $alreadyUnread): void

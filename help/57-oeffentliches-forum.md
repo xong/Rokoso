@@ -63,7 +63,7 @@ Das Suchfeld oben durchsucht Titel und Beiträge. In den Treffern sind die Suchw
 
 ## Hell oder dunkel, Sprache
 
-Unten auf der Seite wählst du **Hell**, **Dunkel** oder **wie dein Gerät** und die Sprache: Deutsch, English, Українська, العربية, Türkçe, Русский, Polski, Română oder فارسی. Das gilt für die ganze öffentliche Seite und wird im Browser gemerkt – auch ohne Anmeldung. Beiträge werden nicht übersetzt; Benachrichtigungen per E-Mail und Push kommen vorerst auf Deutsch.
+Unten auf der Seite wählst du **Hell**, **Dunkel** oder **wie dein Gerät** und die Sprache: Deutsch, English, Українська, العربية, Türkçe, Русский, Polski, Română oder فارسی. Das gilt für die ganze öffentliche Seite und wird im Browser gemerkt – auch ohne Anmeldung. Beiträge werden nicht übersetzt. Benachrichtigungen per E-Mail und Push aus dem Forum kommen in der Sprache, in der du das Forum zuletzt gelesen hast.
 
 ## Internes Forum übernehmen
 

@@ -668,6 +668,8 @@ date:
         '5': Cum
         '6': Cmt
 email:
+    footer: 'Bu e-posta Rokoso tarafından otomatik olarak gönderildi.'
+    link_fallback: 'Düğme çalışmazsa bu bağlantıyı kopyalayıp tarayıcınıza yapıştırın:'
     email_change:
         subject: Lütfen yeni e-posta adresinizi onaylayın
     reset:
@@ -1022,3 +1024,7 @@ user:
         label: Renk düzeni
         light: Açık
         system: Sistem gibi
+
+mail_reply:
+    hint: 'Bu e-postayı doğrudan yanıtlayabilirsiniz. Rokoso alıntıları ve imzaları kaldırır.'
+    marker: '##- Doğrudan Rokoso''da yanıtlamak için bu satırın üstüne yazın -##'

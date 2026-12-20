@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.49.0 – 2026-12-20
+
+### Verbessert
+
+- **Benachrichtigungen aus dem Forum in deiner Sprache:** E-Mails und Push-Nachrichten aus dem Forum kommen in der Sprache, in der du das Forum zuletzt gelesen hast – etwa auf Ukrainisch oder Arabisch.
+
 ## 0.48.0 – 2026-12-20
 
 ### Neu

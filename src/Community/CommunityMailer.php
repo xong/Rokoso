@@ -9,6 +9,7 @@ use App\Entity\CommunityNotification;
 use App\Entity\PublicSettings;
 use App\Enum\MailReplyKind;
 use App\Enum\NotificationEmail;
+use App\Locale\Locales;
 use App\Mail\MailReplyAddresses;
 use App\Repository\CommunityNotificationRepository;
 use App\Repository\PublicSettingsRepository;
@@ -17,6 +18,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -38,6 +40,7 @@ final readonly class CommunityMailer
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
         private MailReplyAddresses $replies,
+        private LocaleSwitcher $locales,
     ) {
     }
 
@@ -77,7 +80,9 @@ final readonly class CommunityMailer
         if ([] === $pending) {
             return 0;
         }
-        $this->send($settings, $member, $pending, NotificationEmail::Daily === $member->getEmail());
+        // in the language the person last used in the forum
+        $this->locales->runWithLocale($member->getLocale() ?? Locales::APP,
+            fn () => $this->send($settings, $member, $pending, NotificationEmail::Daily === $member->getEmail()));
         foreach ($pending as $notification) {
             $notification->markEmailed();
         }

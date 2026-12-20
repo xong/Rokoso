@@ -133,7 +133,7 @@ final readonly class CommunityNotifier
                     $group->getName(),
                     $this->urls->generate('community_group', ['slug' => $slug, 'id' => $group->getId()], UrlGeneratorInterface::ABSOLUTE_URL),
                     'community-group-'.$group->getId(),
-                    $this->translator->trans('community.push.group_request', ['%actor%' => '@'.$member->getUsername()], locale: Locales::APP),
+                    $this->translator->trans('community.push.group_request', ['%actor%' => '@'.$member->getUsername()], locale: $membership->getMember()->getLocale() ?? Locales::APP),
                 ));
             }
         }
@@ -201,13 +201,15 @@ final readonly class CommunityNotifier
         $actor = $notification->getActor();
         $slug = $this->settings->forOrganization($topic->getOrganization())->getSlug();
         $url = $this->urls->generate('community_topic', ['slug' => $slug, 'id' => $topic->getId(), 'number' => $post->getNumber()], UrlGeneratorInterface::ABSOLUTE_URL).'#post-'.$post->getNumber();
-        $actorName = null === $actor ? $this->translator->trans('community.someone', locale: Locales::APP) : '@'.$actor->getUsername();
+        // in the language the recipient last used in the forum
+        $locale = $notification->getMember()->getLocale() ?? Locales::APP;
+        $actorName = null === $actor ? $this->translator->trans('community.someone', locale: $locale) : '@'.$actor->getUsername();
         if (null !== $group) {
             $title = $group->getName();
-            $body = $this->translator->trans('community.push.group.'.$notification->getType()->value, ['%actor%' => $actorName], locale: Locales::APP);
+            $body = $this->translator->trans('community.push.group.'.$notification->getType()->value, ['%actor%' => $actorName], locale: $locale);
         } else {
             $title = $topic->getOrganization()->getName();
-            $body = $this->translator->trans('community.notification.'.$notification->getType()->value, ['%actor%' => $actorName, '%topic%' => $topic->getTitle()], locale: Locales::APP);
+            $body = $this->translator->trans('community.notification.'.$notification->getType()->value, ['%actor%' => $actorName, '%topic%' => $topic->getTitle()], locale: $locale);
         }
         // one message per topic on the device: new posts replace the previous one
         $this->center->push($notification->getMember()->getUser(), PushCategory::Community, new PushMessage($title, $url, 'community-topic-'.$topic->getId(), $body));
