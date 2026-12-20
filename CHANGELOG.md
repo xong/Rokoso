@@ -8,8 +8,8 @@ Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nut
 
 ### Verbessert
 
-- **Ausgeblendete Beiträge im Forum:** Sie tragen jetzt ein Schild „Ausgeblendet“ und stehen in einem gestrichelten gelben Rahmen mit „Trotzdem anzeigen“. Die Moderation sieht den Text weiterhin offen, aber blasser und mit dem Hinweis, dass alle anderen ihn nur zugeklappt sehen.
-- **Antworten schreiben:** Zwischen Textfeld und den Knöpfen „Antworten“ und „Vorschau“ ist wieder Abstand.
+- **Ausgeblendete Beiträge im Forum:** Sie tragen jetzt ein orangefarbenes Schild „Ausgeblendet“, links einen farbigen Balken und stehen in einem gestrichelten Rahmen mit „Trotzdem anzeigen“. Die Moderation sieht den Text weiterhin offen, aber blasser und mit dem Hinweis, dass alle anderen ihn nur zugeklappt sehen.
+- **Antworten schreiben:** Zwischen Textfeld, Hinweis unter dem Feld und den Knöpfen „Antworten“ und „Vorschau“ ist jetzt deutlich mehr Abstand.
 ## 0.51.0 – 2026-12-20
 
 ### Neu

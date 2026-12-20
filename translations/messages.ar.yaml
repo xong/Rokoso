@@ -450,7 +450,11 @@ community:
         deleted: محذوفة – لا يراها إلا المشرفون.
         edit: تعديل المشاركة
         edited: 'عُدِّلت في %date%'
-        hidden: مخفية بعد بلاغات – وسّع لعرضها
+        hidden: 'مخفية بعد بلاغات أو من قِبل الإشراف'
+        hidden_badge: 'مخفية'
+        hidden_collapse: 'طيّ'
+        hidden_moderator: 'مخفية – يرى الآخرون هذه المشاركة مطويّة فقط'
+        hidden_show: 'عرض على أي حال'
         hide: إخفاء
         in_reply_to: 'ردًا على %name%'
         label: 'المشاركة %number% من %name%'

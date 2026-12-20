@@ -450,7 +450,11 @@ community:
         deleted: Silindi – yalnızca moderatörler görebilir.
         edit: Gönderiyi düzenle
         edited: '%date% tarihinde düzenlendi'
-        hidden: Bildirimler sonrası gizlendi – göstermek için genişletin
+        hidden: 'Bildirimler sonrası veya moderasyon tarafından gizlendi'
+        hidden_badge: 'Gizlendi'
+        hidden_collapse: 'Daralt'
+        hidden_moderator: 'Gizlendi – diğer herkes bu gönderiyi yalnızca daraltılmış görür'
+        hidden_show: 'Yine de göster'
         hide: Gizle
         in_reply_to: '%name% kişisine yanıt'
         label: '%name% tarafından %number% numaralı gönderi'

@@ -16,7 +16,7 @@
 {% set menu_item = 'flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900' %}
 {% set replies = reply_counts[n]|default(0) %}
 
-<li id="post-{{ n }}" class="community-post scroll-mt-4 py-5 first:pt-2 {{ post.deleted ? 'opacity-60' }}" data-number="{{ n }}" data-date="{{ post.createdAt|date('U') }}" data-community-topic-target="post" data-controller="community-expand">
+<li id="post-{{ n }}" class="community-post scroll-mt-4 py-5 first:pt-2 {{ post.deleted ? 'opacity-60' }} {{ post.hidden ? 'community-post-hidden' }}" data-number="{{ n }}" data-date="{{ post.createdAt|date('U') }}" data-community-topic-target="post" data-controller="community-expand">
     <article class="flex gap-3" aria-labelledby="post-{{ n }}-label">
         <div class="shrink-0 {{ post.hidden ? 'opacity-50 grayscale' }}">
             {% if author and not author.deleted %}
@@ -36,7 +36,7 @@
                     {% endif %}
                 {% endif %}
                 {% if post.hidden %}
-                    <span class="badge bg-amber-100 text-amber-900 ring-1 ring-amber-300">{{ ux_icon('lucide:eye-off', {class: 'size-3', 'aria-hidden': 'true'}) }} {{ 'community.post.hidden_badge'|trans }}</span>
+                    <span class="badge bg-amber-500 text-black">{{ ux_icon('lucide:eye-off', {class: 'size-3', 'aria-hidden': 'true'}) }} {{ 'community.post.hidden_badge'|trans }}</span>
                 {% endif %}
                 <a href="{{ url }}" class="ml-auto text-xs text-slate-500 hover:underline" title="{{ 'community.post.permalink'|trans }}">{{ forum_ui.time(post.createdAt) }}</a>
             </header>
@@ -82,7 +82,7 @@
 
             {% if post.hidden %}
                 {# Ausgeblendet (nach Meldungen oder von der Moderation): zugeklappt, gestrichelt umrandet; die Moderation sieht ihn offen, aber gedämpft #}
-                <details class="group mt-2 rounded-md border-2 border-dashed border-amber-300 bg-amber-50 px-3 py-2" {{ viewer.moderator ? 'open' }}>
+                <details class="group mt-2 rounded-md border-2 border-dashed border-amber-500 bg-amber-50 px-3 py-2" {{ viewer.moderator ? 'open' }}>
                     <summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-amber-900 [&::-webkit-details-marker]:hidden">
                         {{ ux_icon('lucide:eye-off', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
                         <span class="flex-1">{{ (viewer.moderator ? 'community.post.hidden_moderator' : 'community.post.hidden')|trans }}</span>

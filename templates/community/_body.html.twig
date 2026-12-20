@@ -1,6 +1,6 @@
 {# Textfeld eines Beitrags (BodyField) mit Markdown-Werkzeugleiste und @-Erwähnungen. Variable: field = form.body #}
 {% set attr = field.vars.attr %}
-<div data-controller="markdown-toolbar mention rich-text" class="mb-4"
+<div data-controller="markdown-toolbar mention rich-text" class="mb-6"
      {{ include('_partials/rich_text_values.html.twig') }}
      data-mention-names-value="{{ attr['data-mention-names-value']|default('[]') }}"
      data-mention-count-value="{{ 'notification.mention.count'|trans }}">

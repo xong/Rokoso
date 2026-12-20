@@ -450,7 +450,11 @@ community:
         deleted: Usunięty – widoczny tylko dla moderatorów.
         edit: Edytuj wpis
         edited: 'edytowano %date%'
-        hidden: Ukryty po zgłoszeniach – rozwiń, aby pokazać
+        hidden: 'Ukryty po zgłoszeniach lub przez moderację'
+        hidden_badge: 'Ukryty'
+        hidden_collapse: 'Zwiń'
+        hidden_moderator: 'Ukryty – wszyscy inni widzą ten wpis tylko zwinięty'
+        hidden_show: 'Pokaż mimo to'
         hide: Ukryj
         in_reply_to: 'Odpowiedź dla %name%'
         label: 'Wpis %number% od %name%'

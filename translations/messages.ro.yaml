@@ -450,7 +450,11 @@ community:
         deleted: Ștearsă – vizibilă doar pentru moderatori.
         edit: Editează postarea
         edited: 'editată pe %date%'
-        hidden: Ascunsă după raportări – extinde pentru a afișa
+        hidden: 'Ascunsă după raportări sau de moderare'
+        hidden_badge: 'Ascunsă'
+        hidden_collapse: 'Restrânge'
+        hidden_moderator: 'Ascunsă – toți ceilalți văd această postare doar restrânsă'
+        hidden_show: 'Afișează oricum'
         hide: Ascunde
         in_reply_to: 'Răspuns pentru %name%'
         label: 'Postarea %number% de %name%'

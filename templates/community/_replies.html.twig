@@ -21,7 +21,7 @@
                     {% if reply.deleted %}
                         <p class="mt-1 text-sm italic text-slate-500">{{ 'community.post.deleted'|trans }}</p>
                     {% elseif reply.hidden %}
-                        <p class="mt-1 inline-flex items-center gap-1.5 rounded-md border border-dashed border-amber-300 bg-amber-50 px-2 py-1 text-sm text-amber-900">
+                        <p class="mt-1 inline-flex items-center gap-1.5 rounded-md border-2 border-dashed border-amber-500 bg-amber-50 px-2 py-1 text-sm text-amber-900">
                             {{ ux_icon('lucide:eye-off', {class: 'size-3.5 shrink-0', 'aria-hidden': 'true'}) }} {{ 'community.replies.hidden'|trans }}
                         </p>
                     {% else %}
