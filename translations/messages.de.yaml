@@ -258,6 +258,7 @@ empty:
 
 action:
     save: Speichern
+    more: Weitere Aktionen
     cancel: Abbrechen
     close: Schließen
     delete: Löschen
@@ -1517,6 +1518,7 @@ folder:
     new: Neuer Ordner
     new_root: Neuer Ordner
     new_sub: 'Unterordner in „%name%“ anlegen'
+    new_sub_short: Unterordner
     new_for_project: Ordner für dieses Projekt anlegen
     created: Ordner angelegt.
     edit: Ordner bearbeiten

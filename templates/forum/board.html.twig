@@ -6,16 +6,22 @@
 {% block detail_title %}{{ board.name }}{% endblock %}
 
 {% block detail_actions %}
+    {# Beobachten bleibt als Schalter, eine Hauptaktion mit Text, der Rest im „…“-Menü (Entscheidung 118) #}
     {{ include('_partials/watch_button.html.twig', {target: board, kind: 'board'}) }}
-    <a href="{{ path('forum_board_new', {parent: board.id}) }}" class="btn-icon" aria-label="{{ 'forum.board_new_sub'|trans({'%name%': board.name}) }}" title="{{ 'forum.board_new_sub'|trans({'%name%': board.name}) }}">
-        {{ ux_icon('lucide:folder-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}
-    </a>
     {% if is_granted('FORUM_MANAGE', board) %}
-        <a href="{{ path('forum_board_edit', {id: board.id}) }}" class="btn-icon" aria-label="{{ 'forum.board_edit'|trans }}" title="{{ 'forum.board_edit'|trans }}">
-            {{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}
-        </a>
-        {{ ui.post_button(path('forum_board_delete', {id: board.id}), 'delete-board-' ~ board.id, 'forum.board_delete',
-            {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'forum.board_delete_confirm'}) }}
+        {% embed '_partials/more_menu.html.twig' with {menu_id: 'board-more'} %}
+            {% block items %}
+                {% import '_partials/ui.html.twig' as ui %}
+                <a href="{{ path('forum_board_new', {parent: board.id}) }}" class="menu-item">{{ ux_icon('lucide:folder-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'forum.board_new_sub'|trans({'%name%': board.name}) }}</a>
+                <a href="{{ path('forum_board_edit', {id: board.id}) }}" class="menu-item">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'forum.board_edit'|trans }}</a>
+                <div class="border-t border-slate-100 pt-0.5">
+                    {{ ui.post_button(path('forum_board_delete', {id: board.id}), 'delete-board-' ~ board.id, 'forum.board_delete',
+                        {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'forum.board_delete_confirm'}) }}
+                </div>
+            {% endblock %}
+        {% endembed %}
+    {% else %}
+        <a href="{{ path('forum_board_new', {parent: board.id}) }}" class="btn-icon" aria-label="{{ 'forum.board_new_sub'|trans({'%name%': board.name}) }}" title="{{ 'forum.board_new_sub'|trans({'%name%': board.name}) }}">{{ ux_icon('lucide:folder-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
     {% endif %}
 {% endblock %}
 

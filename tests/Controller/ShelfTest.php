@@ -106,7 +106,7 @@ final class ShelfTest extends AppTestCase
 
         // Toggling again forgets the entry
         $crawler = $this->client->request('GET', '/forum/topic/'.$topic->getId());
-        self::assertSelectorExists('form[action$="/shelf/topic/'.$topic->getId().'"] button[aria-label="Nicht mehr merken"]');
+        self::assertSelectorTextContains('form[action$="/shelf/topic/'.$topic->getId().'"] button.menu-item', 'Nicht mehr merken');
         $this->client->submit($crawler->filter('form[action$="/shelf/topic/'.$topic->getId().'"]')->form());
         $this->client->request('GET', '/shelf');
         self::assertSelectorTextNotContains('main', 'Schulwegsicherheit');

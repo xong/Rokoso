@@ -16,7 +16,7 @@ Löschen dürfen die Person, die hochgeladen hat, und Administratoren.
 
 ## Gemerkt
 
-Mit dem Lesezeichen-Symbol merkst du dir Dateien, E-Mail-Anhänge, Nachrichten und Forenthemen. Unter **Gemerkt** findest du sie schnell wieder und kannst Dateien direkt per E-Mail versenden. Es werden keine Kopien angelegt; die Liste sieht nur du.
+Mit **Merken** (bei Dateien und Forenthemen im Menü „…“) merkst du dir Dateien, E-Mail-Anhänge, Nachrichten und Forenthemen. Unter **Gemerkt** findest du sie schnell wieder und kannst Dateien direkt per E-Mail versenden. Es werden keine Kopien angelegt; die Liste sieht nur du.
 
 ## Aus anderen Apps teilen
 

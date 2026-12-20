@@ -6,19 +6,23 @@
 {% block detail_title %}{{ file.filename }}{% endblock %}
 
 {% block detail_actions %}
-    <a href="{{ path('file_download', {id: file.id}) }}" class="btn-icon" data-turbo="false" aria-label="{{ 'file.download'|trans }}" title="{{ 'file.download'|trans }}">
-        {{ ux_icon('lucide:download', {class: 'size-4', 'aria-hidden': 'true'}) }}
-    </a>
-    {{ include('_partials/shelf_button.html.twig', {target: file, url: path('shelf_toggle_file', {id: file.id})}) }}
-    {% if route_available('mail_compose') %}
-        <a href="{{ path('mail_compose', {'file[]': file.id}) }}" class="btn-icon" aria-label="{{ 'file.send_mail'|trans }}" title="{{ 'file.send_mail'|trans }}">
-            {{ ux_icon('lucide:mail-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}
-        </a>
-    {% endif %}
-    {% if is_granted('FOLDER_DELETE', file) %}
-        {{ ui.post_button(path('file_delete', {id: file.id}), 'delete-file-' ~ file.id, 'file.delete',
-            {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'file.delete_confirm'}) }}
-    {% endif %}
+    {# Zwei Hauptaktionen mit Text, der Rest im „…“-Menü (Entscheidung 118) #}
+    <a href="{{ path('file_download', {id: file.id}) }}" class="btn-secondary max-sm:px-2.5" data-turbo="false">{{ ux_icon('lucide:download', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'file.download'|trans }}</span></a>
+    {% embed '_partials/more_menu.html.twig' with {menu_id: 'file-more'} %}
+        {% block items %}
+            {% import '_partials/ui.html.twig' as ui %}
+            {% if route_available('mail_compose') %}
+                <a href="{{ path('mail_compose', {'file[]': file.id}) }}" class="menu-item">{{ ux_icon('lucide:mail-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'file.send_mail'|trans }}</a>
+            {% endif %}
+            {{ include('_partials/shelf_button.html.twig', {target: file, url: path('shelf_toggle_file', {id: file.id}), menu: true}) }}
+            {% if is_granted('FOLDER_DELETE', file) %}
+                <div class="border-t border-slate-100 pt-0.5">
+                    {{ ui.post_button(path('file_delete', {id: file.id}), 'delete-file-' ~ file.id, 'file.delete',
+                        {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'file.delete_confirm'}) }}
+                </div>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}
 
 {% block detail %}

@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.41.0 – 2026-12-20
+
+### Verbessert
+
+- **Weniger Symbole, mehr Klartext:** Detailansichten (E-Mail, Sitzung, Handbuch, Projekt, Kontakt, Verteiler, Datei, Ordner, Forenthema und -bereich) zeigen oben höchstens zwei Hauptaktionen mit Beschriftung, z. B. „Antworten“ und „Erledigt“. Alles Weitere steht im Menü „…“ – mit Text statt nur mit Symbol, Löschen und Sperren rot und unten abgesetzt. Am Handy bleiben die beiden Hauptaktionen als Symbol mit Beschriftung für Bildschirmleser.
+
 ## 0.40.0 – 2026-12-20
 
 ### Verbessert

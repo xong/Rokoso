@@ -125,7 +125,7 @@ final class TaskTest extends AppTestCase
 
         $this->login($this->member);
         $crawler = $this->client->request('GET', '/forum/topic/'.$topic->getId());
-        $this->client->click($crawler->filter('a[aria-label="Aufgabe daraus erstellen"]')->link());
+        $this->client->click($crawler->selectLink('Aufgabe daraus erstellen')->link());
         self::assertSelectorTextContains('main', 'Aufgabe zu „Schulweg sicherer machen“');
         self::assertInputValueSame('calendar_item_form[title]', 'Schulweg sicherer machen');
         $this->client->submitForm('Speichern');
