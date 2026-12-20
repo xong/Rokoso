@@ -4,6 +4,13 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.42.0 – 2026-12-20
+
+### Neu
+
+- **Menü nach Nutzung:** Bereiche, in denen eure Organisation noch nichts angelegt hat – etwa Beschlüsse, Umfragen oder das Handbuch –, stehen jetzt ganz unten unter „Weitere Bereiche“. Sobald dort jemand etwas anlegt, rücken sie von selbst ins Menü. Unter **Profil → Menü** legst du für dich fest, was immer sichtbar ist und was unter „Weitere Bereiche“ bleibt.
+- **Rundgang für Neue:** Auf „Heute“ lädt ein Rundgang in vier kurzen Schritten ein: deine Organisationen, was in welchem Bereich steckt, wie du auf dem Laufenden bleibst und wie du loslegst. Mit „Nicht nötig“ verschwindet er.
+
 ## 0.41.0 – 2026-12-20
 
 ### Verbessert

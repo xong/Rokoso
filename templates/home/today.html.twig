@@ -68,6 +68,21 @@
             </section>
         {% endif %}
 
+        {% if app.user.tourDoneAt is null %}
+            {# Geführte Einführung, bis beendet oder übersprungen (TourController) #}
+            <section aria-labelledby="tour-card-heading" class="card mb-4 flex flex-wrap items-center gap-3 p-4">
+                {{ ux_icon('lucide:compass', {class: 'size-8 shrink-0 text-brand-700', 'aria-hidden': 'true'}) }}
+                <div class="min-w-0 flex-1">
+                    <h2 id="tour-card-heading" class="font-semibold">{{ 'tour.card.title'|trans }}</h2>
+                    <p class="text-sm text-slate-600">{{ 'tour.card.text'|trans }}</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ path('tour') }}" class="btn-primary">{{ 'tour.card.start'|trans }}</a>
+                    {{ ui.post_button(path('tour_done'), 'tour', 'tour.card.dismiss', {class: 'btn-ghost text-sm'}) }}
+                </div>
+            </section>
+        {% endif %}
+
         {% if setup %}
             {% set steps = setup.steps %}
             {% set done = steps|filter(s => s.done)|length %}

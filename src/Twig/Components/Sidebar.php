@@ -14,6 +14,7 @@ use App\Repository\ForumTopicRepository;
 use App\Repository\MessageRepository;
 use App\Repository\NotificationRepository;
 use App\Service\Features;
+use App\Service\NavUsage;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -125,6 +126,7 @@ final class Sidebar
         private readonly CommunityForums $forums,
         private readonly CommunityNotificationRepository $communityNotifications,
         private readonly UrlGeneratorInterface $urls,
+        private readonly NavUsage $usage,
     ) {
     }
 
@@ -309,6 +311,9 @@ final class Sidebar
                     continue;
                 }
                 $item['active'] = $item['route'] === $best;
+                // menu by use: areas without content (or moved by the person) under "Weitere Bereiche"; the current
+                // area stays in its place, so people see where they are
+                $item['more'] = !$item['active'] && $user instanceof User && !$forumOnly && $this->usage->isInMore($user, $item['route']);
                 $item['children'] = 'home_forums' === $item['route'] ? $forums : $this->markActiveChild($item['children'] ?? [], $route, $nav);
                 $item['badge'] = match ($item['route']) {
                     'forum_index' => $this->getUnreadTopicCount(),
@@ -338,5 +343,24 @@ final class Sidebar
         }
 
         return $groups;
+    }
+
+    /**
+     * Items the person can move between the menu and "Weitere Bereiche" (page "Profil → Menü").
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getMovableItems(): array
+    {
+        $items = [];
+        foreach ($this->getGroups() as $group) {
+            foreach ($group['items'] as $item) {
+                if (!\in_array($item['route'], NavUsage::FIXED, true)) {
+                    $items[] = $item;
+                }
+            }
+        }
+
+        return $items;
     }
 }

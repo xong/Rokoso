@@ -5,6 +5,8 @@ app:
 
 nav:
     label: Hauptnavigation
+    more_areas: Weitere Bereiche
+    customize: Menü anpassen
     forums: Öffentliche Foren
     platform: Plattform
     today: Heute
@@ -345,6 +347,15 @@ reset:
     done: Dein Passwort wurde geändert. Du kannst dich jetzt anmelden.
 
 profile:
+    navigation:
+        intro: 'Bereiche, in denen deine Organisationen noch nichts angelegt haben, stehen unter „Weitere Bereiche“ – sobald dort etwas entsteht, rücken sie automatisch ins Menü. Hier legst du für dich fest, was immer sichtbar ist und was unter „Weitere Bereiche“ bleibt.'
+        item: Bereich
+        auto: Automatisch
+        show: Im Menü
+        more: Unter „Weitere Bereiche“
+        used: In Benutzung
+        unused: Noch nichts angelegt
+        reset: Zurücksetzen
     title: Mein Profil
     choose_section: Wähle links einen Bereich.
     section_profile: Name und Bild
@@ -352,6 +363,7 @@ profile:
     section_email: E-Mail-Adresse
     section_notifications: Benachrichtigungen
     section_calendar: Kalender-Abo
+    section_navigation: Menü
     section_security: Sicherheit
     section_account: Konto und Daten
     signed_in_as: 'Angemeldet mit %email%.'
@@ -3351,3 +3363,62 @@ community:
 
 locale:
     label: Sprache
+tour:
+    title: Rundgang
+    progress: 'Schritt %step% von %steps%'
+    back: Zurück
+    next: Weiter
+    skip: Rundgang beenden
+    finish: Fertig – los geht’s
+    card:
+        title: Neu bei Rokoso?
+        text: Der Rundgang zeigt in vier kurzen Schritten, wo was ist und wie du auf dem Laufenden bleibst.
+        start: Rundgang starten
+        dismiss: Nicht nötig
+    step1:
+        title: Willkommen bei Rokoso
+        text: 'Rokoso bündelt, was eure Elternvertretung für die gemeinsame Arbeit braucht: ein gemeinsames Postfach, das Forum, Kalender, Sitzungen, Abstimmungen und Dateien. Alles gehört zu einer Organisation – sie sieht nur, wer Mitglied ist.'
+        no_organization: Du bist noch in keiner Organisation. Lass dich von deiner Elternvertretung einladen oder lege über „Verwaltung“ eine eigene Organisation an.
+        role_admin: Administrator:in
+        role_member: Mitglied
+    step2:
+        title: Das Menü
+        text: Links (am Handy über „Mehr“) findest du alle Bereiche. Das sind deine im Moment.
+        more: 'Ganz unten unter „Weitere Bereiche“ stehen außerdem: %areas%. Bereiche ohne Inhalt warten dort, bis jemand in deinen Organisationen etwas anlegt – dann rücken sie ins Menü.'
+    step3:
+        title: Auf dem Laufenden bleiben
+        text: Du musst nicht jeden Tag hereinschauen. Rokoso meldet sich, wenn dich etwas betrifft.
+        bell: Die Glocke sammelt Erwähnungen, Einladungen, Zuweisungen und Antworten in beobachteten Themen.
+        mail: Per E-Mail kommen Benachrichtigungen sofort, einmal täglich als Zusammenfassung oder gar nicht – dazu auf Wunsch eine Wochenübersicht.
+        push: Auf dem Handy und am Rechner gehen auch Push-Mitteilungen, für jede Art einzeln wählbar.
+        install: 'Am Handy lässt sich Rokoso wie eine App installieren: im Browser-Menü „Zum Startbildschirm hinzufügen“.'
+        settings: Benachrichtigungen einstellen
+    step4:
+        title: Los geht’s
+        text: Drei Wege, die du immer wieder brauchst.
+        compose: '„Verfassen“ oben im Menü legt alles Neue an: E-Mail, Thema, Termin, Aufgabe, Sitzung, Abstimmung oder Umfrage.'
+        search: 'Die Suche (Strg+K) findet E-Mails, Themen, Dateien, Kontakte und Seiten – und springt direkt dorthin.'
+        help: 'Das „?“ oben rechts öffnet die Hilfe zum Bereich, in dem du gerade bist.'
+        setup_admin: 'Auf „Heute“ zeigen dir die „Ersten Schritte“, was zum Start noch fehlt – etwa Postfach verbinden und Mitglieder einladen.'
+        setup_member: 'Auf „Heute“ siehst du jeden Tag, was ansteht: neue E-Mails, Termine, Aufgaben und offene Abstimmungen.'
+    area:
+        home: was heute ansteht – E-Mails, Termine, Aufgaben, Abstimmungen
+        notification_index: alles, was dich direkt betrifft
+        mail_inbox: das gemeinsame Postfach eurer Organisation und Direktnachrichten
+        forum_index: Diskussionen im Team, nach Themen sortiert
+        home_forums: die öffentlichen Foren mit Eltern
+        confidential_index: vertrauliche Anfragen, nur für Vertrauenspersonen
+        calendar_month: Termine eurer Organisation, abonnierbar im eigenen Kalender
+        task_index: wer was bis wann erledigt
+        meeting_index: Einladung, Tagesordnung, Anwesenheit und Protokoll
+        resolution_index: alle Beschlüsse und ihr Stand
+        poll_index: Abstimmungen, Wahlen und Terminfindung
+        survey_index: Umfragen, auch öffentlich für Eltern
+        project_index: Arbeitsgruppen mit eigenen Terminen, Aufgaben und Dateien
+        file_index: gemeinsame Ablage für Unterlagen
+        shelf_index: was du dir gemerkt hast, nur für dich
+        wiki_index: das Handbuch eurer Organisation – wie ihr arbeitet
+        contact_index: Kontakte, Verteiler und Einrichtungen
+        organization_index: Mitglieder, Postfach, öffentliche Seite und Einstellungen
+        help_index: Anleitungen zu allen Bereichen
+        platform_users: Verwaltung der ganzen Installation

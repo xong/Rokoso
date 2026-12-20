@@ -17,7 +17,7 @@
 ## Layout
 - Seiten mit 3-Spalten-Ansicht erweitern `templates/layout/app.html.twig` (Blöcke `list_title`, `list`, `detail_title`, `detail`; `has_detail` + `back_url` für Mobil).
 - Dunkelmodus über umgedrehte Farbvariablen (`assets/styles/app.css`): Flächen mit `bg-surface` statt `bg-white`; `bg-white` nur, wo es immer weiß bleiben soll.
-- Menüpunkte in `src/Twig/Components/Sidebar.php` (`GROUPS`, aktiv = längstes `match`-Präfix, auch bei Unterpunkten; Neues anlegen über `COMPOSE` = Menü „Verfassen“). Tailwind-Varianten `collapsed:` und `nav-open:` hängen am `shell`-Stimulus-Controller. Flyouts der eingeklappten Navigation sind `fixed` (Liste bleibt scrollbar) und werden von `nav_flyout_controller.js` positioniert.
+- Menüpunkte in `src/Twig/Components/Sidebar.php` (`GROUPS`, aktiv = längstes `match`-Präfix, auch bei Unterpunkten; Neues anlegen über `COMPOSE` = Menü „Verfassen“). Menü nach Nutzung: Bereiche in `NavUsage::CHECKS` (neuer Bereich mit eigener Tabelle dort ergänzen) stehen ohne Inhalt unter „Weitere Bereiche“, persönlich überschreibbar (`User::$navLayout`, Profil → Menü). Tailwind-Varianten `collapsed:` und `nav-open:` hängen am `shell`-Stimulus-Controller. Flyouts der eingeklappten Navigation sind `fixed` (Liste bleibt scrollbar) und werden von `nav_flyout_controller.js` positioniert.
 
 ## Architektur-Notizen
 - E-Mails und interne Nachrichten: eine Entity `Message` (Typ email/internal). Sichtbarkeit zentral in `MessageRepository::visibleQuery()`, Voter `MessageVoter` nutzt sie. Persönlicher Status (Erledigt für mich, Wiedervorlage) in `MessageUserState`, „Für alle erledigt“ = `Message::markDone()`; Eingang in `applyInbox()`, Status für Listen gebündelt über `userStates()`.
