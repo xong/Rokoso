@@ -4,6 +4,13 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.38.0 – 2026-12-20
+
+### Neu
+
+- **Antworten per E-Mail:** Auf Benachrichtigungen zu Kommentaren, Forenbeiträgen und Direktnachrichten antwortet ihr einfach per E-Mail – die Antwort erscheint an der richtigen Stelle in Rokoso, ohne Zitat und Signatur. Administratoren schalten das beim E-Mail-Konto ein.
+- **Plus-Adressen prüfen:** Ein Test beim E-Mail-Konto schickt eine Testmail an eine Plus-Adresse (z. B. info+test@…) und erkennt beim Abruf, ob euer Mailanbieter sie zustellt. Der Link in der Testmail bestätigt den Empfang auch von Hand.
+
 ## 0.37.0 – 2026-12-20
 
 ### Verbessert

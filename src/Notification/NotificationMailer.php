@@ -7,6 +7,7 @@ namespace App\Notification;
 use App\Entity\Message;
 use App\Entity\Notification;
 use App\Entity\User;
+use App\Mail\MailReplyAddresses;
 use App\Service\SystemMailer;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -21,6 +22,7 @@ final readonly class NotificationMailer
         private NotificationText $text,
         private UrlGeneratorInterface $urls,
         private UriSigner $signer,
+        private MailReplyAddresses $replies,
     ) {
     }
 
@@ -28,12 +30,14 @@ final readonly class NotificationMailer
     {
         $recipient = $notification->getRecipient();
         $text = $this->text->text($notification);
+        $replyTo = $this->replies->addressForNotification($notification);
         $this->mailer->send($recipient->getEmail(), 'email.notification.subject', 'notification', [
             'subject_params' => ['%text%' => $text],
             'text' => $text,
             'url' => $this->text->link($notification),
             'settings_url' => $this->settingsUrl(),
-        ], $recipient->getName(), unsubscribeUrl: $this->unsubscribeUrl($recipient));
+            'reply_by_mail' => null !== $replyTo,
+        ], $recipient->getName(), replyTo: $replyTo, unsubscribeUrl: $this->unsubscribeUrl($recipient));
     }
 
     /**

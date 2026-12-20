@@ -27,6 +27,8 @@ final readonly class ParsedMessage
         public array $attachments,
         /** The receiving server's spam filter flagged it (X-Spam-Flag / X-Spam-Status). */
         public bool $spamFlagged = false,
+        /** Sent by a program (out of office, delivery report, mailing list): never an answer by email */
+        public bool $autoReply = false,
     ) {
     }
 }

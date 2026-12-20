@@ -1,4 +1,6 @@
-{% if not single %}{{ 'community.mail.digest_intro'|trans({'%count%': items|length, '%org%': organization}) }}
+{% if reply_by_mail|default(false) %}{{ 'mail_reply.marker'|trans }}
+
+{% endif %}{% if not single %}{{ 'community.mail.digest_intro'|trans({'%count%': items|length, '%org%': organization}) }}
 
 {% endif %}
 {% for item in items %}
@@ -8,5 +10,7 @@
 {{ item.url }}
 
 {% endfor %}
-{{ 'community.mail.settings'|trans({'%org%': organization}) }} {{ settings_url }}
+{% if reply_by_mail|default(false) %}{{ 'mail_reply.hint'|trans }}
+
+{% endif %}{{ 'community.mail.settings'|trans({'%org%': organization}) }} {{ settings_url }}
 {{ include('email/_footer.txt.twig') }}

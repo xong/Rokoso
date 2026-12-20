@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\MailReplyKind;
 use App\Enum\NotificationType;
 use App\Repository\NotificationRepository;
 use Doctrine\ORM\Mapping as ORM;
@@ -30,6 +31,13 @@ class Notification
     /** Sent by email (instantly or in the daily digest). */
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $emailedAt = null;
+
+    /** What an answer to the email becomes (reply by email, Entscheidung 115) */
+    #[ORM\Column(length: 20, nullable: true, enumType: MailReplyKind::class)]
+    private ?MailReplyKind $replyKind = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $replyId = null;
 
     public function __construct(
         #[ORM\ManyToOne]
@@ -112,6 +120,24 @@ class Notification
     public function markEmailed(): static
     {
         $this->emailedAt = new \DateTimeImmutable();
+
+        return $this;
+    }
+
+    public function getReplyKind(): ?MailReplyKind
+    {
+        return $this->replyKind;
+    }
+
+    public function getReplyId(): ?int
+    {
+        return $this->replyId;
+    }
+
+    public function setReply(?MailReplyKind $kind, ?int $id): static
+    {
+        $this->replyKind = null === $id ? null : $kind;
+        $this->replyId = null === $kind ? null : $id;
 
         return $this;
     }
