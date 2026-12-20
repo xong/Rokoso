@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.44.0 – 2026-12-20
+
+### Neu
+
+- **Zur Kenntnis nehmen:** Bei wichtigen Mitteilungen im Forum bittest du alle Mitglieder um eine Bestätigung. Sie sehen das Thema auf „Heute“ und tippen auf „Gelesen und zur Kenntnis genommen“; du siehst, wer bestätigt hat und wer noch fehlt, und kannst die Fehlenden erinnern. Das geht im internen Forum und in internen Kategorien des Forums der öffentlichen Seite.
+
 ## 0.43.0 – 2026-12-20
 
 ### Neu

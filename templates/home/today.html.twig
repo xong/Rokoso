@@ -68,6 +68,18 @@
             </section>
         {% endif %}
 
+        {% if acknowledge is not empty %}
+            {# Themen, die um Kenntnisnahme bitten (Acknowledgements) #}
+            <section aria-labelledby="acknowledge-today-heading" class="card mb-4 border-amber-200 bg-amber-50 p-4">
+                <h2 id="acknowledge-today-heading" class="flex items-center gap-2 font-semibold">{{ ux_icon('lucide:book-check', {class: 'size-5 text-amber-700', 'aria-hidden': 'true'}) }}{{ 'acknowledge.today'|trans }}</h2>
+                <ul role="list" class="mt-2 space-y-1 text-sm">
+                    {% for entry in acknowledge %}
+                        <li><a href="{{ entry.url }}#acknowledge" class="link">{{ entry.topic.title }}</a> <span class="text-xs text-slate-500">· {{ entry.topic.organization.name }} · {{ entry.topic.createdAt|date('d.m.Y') }}</span></li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
         {% if app.user.tourDoneAt is null %}
             {# Geführte Einführung, bis beendet oder übersprungen (TourController) #}
             <section aria-labelledby="tour-card-heading" class="card mb-4 flex flex-wrap items-center gap-3 p-4">

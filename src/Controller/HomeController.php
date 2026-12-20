@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Acknowledgement\Acknowledgements;
 use App\Calendar\CalendarService;
 use App\Calendar\Occurrence;
 use App\Community\CommunityForums;
@@ -69,6 +70,7 @@ final class HomeController extends AbstractController
         SetupChecklist $setup,
         MailAccountRepository $mailAccounts,
         Changelog $changelog,
+        Acknowledgements $acknowledgements,
     ): Response {
         // parents without an organization: straight into their forum, with several the overview
         if ($forums->isForumOnly($user)) {
@@ -120,6 +122,7 @@ final class HomeController extends AbstractController
             'organizations' => \count($own) > 1 ? $own : [],
             'organization' => $organization,
             'setup' => $setup->stepsFor($user),
+            'acknowledge' => $acknowledgements->pendingFor($user),
             'release' => $changelog->unseenBy($user),
             'sync_problems' => $mailAccounts->findWithSyncProblems($user),
             'now' => $now,

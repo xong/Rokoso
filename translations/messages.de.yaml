@@ -1811,6 +1811,7 @@ notification:
         facility_report: 'Wahlergebnis gemeldet: „%subject%“'
         message: '%actor% hat dir eine Nachricht geschickt: „%subject%“'
         meeting: '%actor% lädt zur Sitzung „%subject%“ ein'
+        acknowledge: '%actor% bittet dich, „%subject%“ zur Kenntnis zu nehmen'
     email:
         legend: Benachrichtigungen per E-Mail
         instant: Sofort
@@ -3473,3 +3474,20 @@ tour:
         organization_index: Mitglieder, Postfach, öffentliche Seite und Einstellungen
         help_index: Anleitungen zu allen Bereichen
         platform_users: Verwaltung der ganzen Installation
+acknowledge:
+    title: Bitte zur Kenntnis nehmen
+    progress: '%done% von %total% haben bestätigt'
+    confirm: Gelesen und zur Kenntnis genommen
+    mine: 'Du hast am %date% bestätigt.'
+    missing: '{0}Alle haben bestätigt|]0,Inf[Es fehlen noch %count%'
+    nobody_missing: Niemand fehlt mehr.
+    confirmed: '{0}Noch niemand hat bestätigt|{1}Eine Person hat bestätigt|]1,Inf[%count% haben bestätigt'
+    remind: '{1}Eine Person erinnern|]1,Inf[%count% Personen erinnern'
+    stop: Anfrage beenden
+    request: Alle Mitglieder um Kenntnisnahme bitten
+    request_help: Jedes Mitglied bestätigt mit einem Klick, dass es das Thema gelesen hat – du siehst, wer noch fehlt.
+    requested_flash: Alle Mitglieder wurden gebeten, das Thema zur Kenntnis zu nehmen.
+    reminded_flash: Wer noch nicht bestätigt hat, wurde erinnert.
+    stopped_flash: Die Bitte um Kenntnisnahme ist beendet.
+    confirmed_flash: Danke – deine Kenntnisnahme ist vermerkt.
+    today: Bitte zur Kenntnis nehmen

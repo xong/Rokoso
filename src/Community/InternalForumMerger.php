@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Community;
 
+use App\Entity\Acknowledgement;
 use App\Entity\CalendarItem;
 use App\Entity\CommunityBookmark;
 use App\Entity\CommunityCategory;
@@ -204,6 +205,16 @@ final readonly class InternalForumMerger
             foreach ($this->em->getRepository(Poll::class)->findBy(['topic' => $old, 'communityTopic' => null]) as $poll) {
                 $poll->setCommunityTopic($topic);
                 ++$moved;
+            }
+            // "zur Kenntnis nehmen": request and confirmations move along
+            if ($old->isAcknowledgeRequired()) {
+                $topic->setAcknowledgeRequired(true);
+            }
+            foreach ($this->em->getRepository(Acknowledgement::class)->findBy(['forumTopic' => $old]) as $acknowledgement) {
+                if (null === $this->em->getRepository(Acknowledgement::class)->findOneBy(['user' => $acknowledgement->getUser(), 'communityTopic' => $topic])) {
+                    $this->em->persist(new Acknowledgement($acknowledgement->getUser(), $topic));
+                    ++$moved;
+                }
             }
             foreach ($this->em->getRepository(CalendarItem::class)->findBy(['sourceTopic' => $old, 'sourceCommunityTopic' => null]) as $task) {
                 $task->setSourceCommunityTopic($topic);
