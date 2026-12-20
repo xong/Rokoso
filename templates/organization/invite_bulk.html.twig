@@ -6,7 +6,7 @@
 
 {% block title %}{{ 'invitation.bulk.title'|trans }}{% endblock %}
 {% block detail_title %}{{ 'invitation.bulk.title'|trans }}{% endblock %}
-{% block back_url %}{{ path('organization_show', {id: organization.id}) }}{% endblock %}
+{% block back_url %}{{ path('organization_show', {id: organization.id, tab: 'members'}) }}{% endblock %}
 
 {% block detail %}
     <div class="max-w-2xl space-y-6 p-4 lg:p-6">
@@ -70,6 +70,6 @@
             <button type="submit" class="btn-primary">{{ ux_icon('lucide:user-plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'invitation.bulk.submit'|trans }}</button>
         </form>
 
-        <p><a href="{{ path('organization_show', {id: organization.id}) }}" class="link">{{ 'invitation.send.back'|trans({'%organization%': organization.name}) }}</a></p>
+        <p><a href="{{ path('organization_show', {id: organization.id, tab: 'members'}) }}" class="link">{{ 'invitation.send.back'|trans({'%organization%': organization.name}) }}</a></p>
     </div>
 {% endblock %}

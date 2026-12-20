@@ -93,7 +93,7 @@ final readonly class SetupChecklist
     private function adminSteps(User $user, array $admin): array
     {
         $first = $admin[0] ?? null;
-        $show = null !== $first ? $this->urls->generate('organization_show', ['id' => $first->getId()]) : null;
+        $show = null !== $first ? $this->urls->generate('organization_show', ['id' => $first->getId(), 'tab' => 'members']) : null;
 
         return [
             [

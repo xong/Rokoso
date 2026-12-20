@@ -84,7 +84,7 @@ final class JoinController extends AbstractController
             $note = trim($request->getPayload()->getString('note'));
             $this->em->persist(new JoinRequest($organization, $user, '' === $note ? null : mb_substr($note, 0, 300)));
             $this->notifications->notify($organization->getAdmins(), NotificationType::JoinRequest, $organization->getName(),
-                $this->generateUrl('organization_show', ['id' => $organization->getId(), '_fragment' => 'join-requests']), $user);
+                $this->generateUrl('organization_show', ['id' => $organization->getId(), 'tab' => 'members', '_fragment' => 'join-requests']), $user);
             $this->em->flush();
         }
         $this->addFlash('success', 'join.requested');
@@ -117,7 +117,7 @@ final class JoinController extends AbstractController
         $this->em->remove($joinRequest);
         $this->em->flush();
 
-        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), '_fragment' => 'join-requests']);
+        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members', '_fragment' => 'join-requests']);
     }
 
     /** Admin: switch the join link on (new link) or off. */
@@ -134,7 +134,7 @@ final class JoinController extends AbstractController
         $this->em->flush();
         $this->addFlash('success', 'flash.saved');
 
-        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), '_fragment' => 'join-link']);
+        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members', '_fragment' => 'join-link']);
     }
 
     private function invitationFor(Organization $organization, User $user): ?Invitation

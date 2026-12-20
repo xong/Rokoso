@@ -3,7 +3,7 @@ routes: [organization_]
 ---
 # Organisation und Mitglieder
 
-Unter **Verwaltung** richten Administratoren die Organisation ein: Mitglieder, E-Mail-Konten, Regeln, Textbausteine, die öffentliche Seite und die genutzten Bereiche.
+Unter **Verwaltung** richten Administratoren die Organisation ein. Die Seite einer Organisation hat Reiter: **Überblick** (das Wichtigste auf einen Blick, z. B. wartende Beitrittsanfragen oder ein E-Mail-Konto mit Abrufproblem), **Mitglieder** (einladen, Beitrittslink, Anfragen, Amtswechsel), **Postfach** (E-Mail-Konten, Regeln, gesperrte Absender, Textbausteine), **Projekte**, **Öffentliche Seite** und **Einstellungen** (Name, Bereiche, Fristen).
 
 ## Rollen
 
@@ -17,7 +17,7 @@ Eine Organisation braucht immer mindestens einen Administrator.
 
 ## Mitglieder einladen
 
-Bei der Organisation unter **Mitglied einladen** die E-Mail-Adresse und die Rolle eingeben. Rokoso legt einen Link an, der 14 Tage gilt und nur für diese Adresse funktioniert. Den Link gibst du selbst weiter – per E-Mail aus dem Postfach der Organisation (Text ist vorbereitet) oder per Messenger. Unter **Offene Einladungen** kannst du ihn erneut **verschicken** oder die Einladung zurückziehen. Schritt für Schritt: [Jemanden einladen](/help/jemanden-einladen).
+Bei der Organisation im Reiter **Mitglieder** unter **Mitglied einladen** (oder direkt über den Knopf im Überblick) die E-Mail-Adresse und die Rolle eingeben. Rokoso legt einen Link an, der 14 Tage gilt und nur für diese Adresse funktioniert. Den Link gibst du selbst weiter – per E-Mail aus dem Postfach der Organisation (Text ist vorbereitet) oder per Messenger. Unter **Offene Einladungen** kannst du ihn erneut **verschicken** oder die Einladung zurückziehen. Schritt für Schritt: [Jemanden einladen](/help/jemanden-einladen).
 
 ### Viele auf einmal einladen
 
@@ -51,4 +51,4 @@ Beim Anlegen wählst du eine **Vorlage** – Stadtelternvertretung, Elternvertre
 
 ## Einstellungen der Organisation
 
-Unter **Organisation bearbeiten** schaltet ihr Bereiche ab, die ihr nicht braucht, etwa Umfragen oder das Handbuch. Abgeschaltete Bereiche verschwinden aus Menü, Listen und Suche; die Inhalte bleiben erhalten. Dort stellt ihr auch Beschlussfähigkeit, Ladungsfrist und die Löschfristen für den Datenschutz ein.
+Im Reiter **Einstellungen** schaltet ihr Bereiche ab, die ihr nicht braucht, etwa Umfragen oder das Handbuch. Abgeschaltete Bereiche verschwinden aus Menü, Listen und Suche; die Inhalte bleiben erhalten. Dort stellt ihr auch Beschlussfähigkeit, Ladungsfrist und die Löschfristen für den Datenschutz ein.

@@ -117,7 +117,7 @@ final class MembershipTest extends AppTestCase
         self::assertResponseStatusCodeSame(403);
 
         $this->login($this->admin);
-        $this->client->request('GET', '/organizations/'.$this->org->getId());
+        $this->client->request('GET', '/organizations/'.$this->org->getId().'/members');
         self::assertSelectorTextContains('main', 'ehemalig seit');
     }
 

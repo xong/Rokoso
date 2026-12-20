@@ -201,7 +201,7 @@ final class DraftTest extends AppTestCase
         $organization = $this->account->getOrganization();
         $this->client->request('GET', '/organizations/'.$organization->getId().'/snippets/new');
         $this->client->submitForm('Speichern', ['text_snippet_form[title]' => 'Gruß', 'text_snippet_form[body]' => 'Viele Grüße aus dem Vorstand']);
-        self::assertResponseRedirects('/organizations/'.$organization->getId());
+        self::assertResponseRedirects('/organizations/'.$organization->getId().'/mailbox');
         $this->client->followRedirect();
         self::assertSelectorTextContains('main', 'Viele Grüße aus dem Vorstand');
 

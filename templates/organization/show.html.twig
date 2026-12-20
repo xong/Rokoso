@@ -19,15 +19,12 @@
 
 {% block detail %}
     <div class="max-w-3xl space-y-8 p-4 lg:p-6">
-        <div class="flex items-start gap-4">
-            {{ ui.tile(organization.name, organization.logo, organization.color, 'size-16 text-lg') }}
-            <div class="min-w-0">
-                <p class="text-lg font-semibold">{{ organization.name }}</p>
-                {% if organization.description %}<p class="mt-1 whitespace-pre-line text-slate-600">{{ organization.description }}</p>{% endif %}
-            </div>
-        </div>
-
         {% set mail = organization.hasFeature('mail') %}
+        {{ include('organization/_tabs.html.twig', {current: tab}) }}
+
+        {% if tab == 'overview' %}
+            {{ include('organization/_overview.html.twig') }}
+        {% elseif tab == 'mailbox' %}
         {% if mail %}
         <section aria-labelledby="accounts-heading">
             <div class="mb-3 flex items-center justify-between gap-2">
@@ -133,16 +130,6 @@
             </section>
         {% endif %}
 
-        {% if is_admin and organization.hasFeature('public_page') %}
-            <section aria-labelledby="public-heading">
-                <div class="mb-3 flex items-center justify-between gap-2">
-                    <h3 id="public-heading" class="font-semibold">{{ 'public.settings.title'|trans }}</h3>
-                    <a href="{{ path('public_settings', {id: organization.id}) }}" class="btn-secondary">{{ ux_icon('lucide:globe', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'public.settings.configure'|trans }}</a>
-                </div>
-                <p class="text-slate-500">{{ 'public.settings.teaser'|trans }}</p>
-            </section>
-        {% endif %}
-
         {% if mail %}
         <section aria-labelledby="snippets-heading">
             <div class="mb-3 flex items-center justify-between gap-2">
@@ -170,6 +157,7 @@
         </section>
         {% endif %}
 
+        {% elseif tab == 'projects' %}
         {% if organization.hasFeature('projects') %}
         <section aria-labelledby="projects-heading">
             <div class="mb-3 flex items-center justify-between gap-2">
@@ -196,6 +184,7 @@
         </section>
         {% endif %}
 
+        {% elseif tab == 'members' %}
         <section aria-labelledby="members-heading">
             <div class="mb-3 flex items-center justify-between gap-2">
                 <h3 id="members-heading" class="font-semibold">{{ 'organization.members'|trans }} <span class="font-normal text-slate-500">({{ organization.members|length }})</span></h3>
@@ -325,6 +314,7 @@
                     </ul>
                 {% endif %}
             </section>
+        {% endif %}
         {% endif %}
     </div>
 {% endblock %}

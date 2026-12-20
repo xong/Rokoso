@@ -16,7 +16,7 @@
             {{ form_rest(form) }}
             <div class="flex flex-wrap gap-2">
                 <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
-                <a href="{{ path('organization_show', {id: organization.id}) }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
+                <a href="{{ path('organization_show', {id: organization.id, tab: 'mailbox'}) }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
             </div>
         {{ form_end(form) }}
         {% if snippet.id %}

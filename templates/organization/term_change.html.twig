@@ -54,7 +54,7 @@
             {% set n = n + 1 %}
             {{ t.step(n, ending is empty and without_term == 0, 'term_change.terms.title'|trans,
                 ending is empty ? 'term_change.terms.none'|trans({'%count%': without_term}) : 'term_change.terms.ending'|trans({'%names%': ending|map(m => m.user.name)|join(', ')}),
-                [{url: path('organization_show', {id: organization.id}) ~ '#members-heading', label: 'term_change.terms.action'|trans}]) }}
+                [{url: path('organization_show', {id: organization.id, tab: 'members'}) ~ '#members-heading', label: 'term_change.terms.action'|trans}]) }}
             {% set n = n + 1 %}
             {{ t.step(n, false, 'handover.title'|trans, 'term_change.handover'|trans,
                 [{url: path('organization_handover', {id: organization.id}), label: 'handover.title'|trans}]) }}

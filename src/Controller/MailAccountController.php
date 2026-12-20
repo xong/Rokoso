@@ -203,7 +203,7 @@ final class MailAccountController extends AbstractController
         $this->em->flush();
         $this->addFlash('success', 'flash.deleted');
 
-        return $this->redirectToRoute('organization_show', ['id' => $organization->getId()]);
+        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'mailbox']);
     }
 
     /**

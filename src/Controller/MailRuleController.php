@@ -55,7 +55,7 @@ final class MailRuleController extends AbstractController
         $this->em->flush();
         $this->addFlash('success', 'flash.deleted');
 
-        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), '_fragment' => 'rules-heading']);
+        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'mailbox', '_fragment' => 'rules-heading']);
     }
 
     private function form(Request $request, MailRule $rule, User $user): Response
@@ -69,7 +69,7 @@ final class MailRuleController extends AbstractController
             $this->em->flush();
             $this->addFlash('success', 'flash.saved');
 
-            return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), '_fragment' => 'rules-heading']);
+            return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'mailbox', '_fragment' => 'rules-heading']);
         }
 
         return $this->render('mail_rule/form.html.twig', [

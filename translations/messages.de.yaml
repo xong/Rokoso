@@ -436,6 +436,20 @@ email:
 
 organization:
     new: Organisation anlegen
+    tab:
+        label: Bereiche der Organisation
+        overview: Überblick
+        members: Mitglieder
+        mailbox: Postfach
+        projects: Projekte
+        public: Öffentliche Seite
+        settings: Einstellungen
+    overview:
+        open: Öffnen
+        join_requests: '{1}1 Beitrittsanfrage wartet|]1,Inf[%count% Beitrittsanfragen warten'
+        invitations: '{1}1 offene Einladung|]1,Inf[%count% offene Einladungen'
+        sync_problem: '{1}Ein E-Mail-Konto hat ein Abrufproblem.|]1,Inf[%count% E-Mail-Konten haben ein Abrufproblem.'
+        term_change: 'Neue Amtszeit vorbereiten: Wahlmeldungen, Einladungen und Übergabe an die Nachfolger.'
     new_another: Weitere Organisation anlegen
     edit: Organisation bearbeiten
     delete: Organisation löschen
@@ -2435,6 +2449,8 @@ public:
         teaser: Infoseite, Kontaktformular, Umfragen, Veranstaltungsanmeldungen und Verteiler-Abos für Externe.
         configure: Einrichten
         intro_text: Hier legst du fest, was Externe ohne Anmeldung sehen und tun können.
+        preview: Vorschau der Seite
+        blocks_help: Schalte die Bausteine ein, die eure Seite zeigen soll. Die Einstellungen eines Bausteins erscheinen, sobald er an ist.
         url: Adresse
         embed_hint: 'Zum Einbinden in eine andere Website ?embed=1 anhängen, z. B.:'
         features: Bausteine
