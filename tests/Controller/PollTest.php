@@ -266,6 +266,66 @@ final class PollTest extends AppTestCase
         self::assertSame(2, $poll->getOptions()[1]->getAnswerOf($this->admin));
     }
 
+    public function testSignupWithMaximumPerTask(): void
+    {
+        $this->login($this->admin);
+        $this->client->request('GET', '/polls/new');
+        $this->client->submitForm('Abstimmung starten', [
+            'poll_form[title]' => 'Helfer Sommerfest',
+            'poll_form[kind]' => 'signup',
+            'poll_form[organization]' => (string) $this->org->getId(),
+            'poll_form[options]' => "Kuchen backen [1]\nAufbau",
+        ]);
+        $poll = $this->em()->getRepository(Poll::class)->findOneBy(['title' => 'Helfer Sommerfest']);
+        self::assertNotNull($poll);
+        [$cake, $setup] = $poll->getOptions();
+        self::assertSame(['Kuchen backen', 1], [$cake->getLabel(), $cake->getCapacity()]);
+        self::assertNull($setup->getCapacity());
+
+        $this->vote($poll, ['choice' => [(string) $cake->getId()]]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('main', '1 von 1');
+        self::assertSelectorTextContains('main', 'Eva Owner');
+
+        // the member sees who is in before signing up; a full task is closed
+        $this->login($this->member);
+        $this->client->request('GET', '/polls/'.$poll->getId());
+        self::assertSelectorTextContains('main', 'Eva Owner');
+        self::assertSelectorExists('input[name="choice[]"][value="'.$cake->getId().'"][disabled]');
+        $this->vote($poll, ['choice' => [(string) $cake->getId(), (string) $setup->getId()]]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('body', 'inzwischen voll');
+        $this->vote($poll, ['choice' => [(string) $setup->getId()]]);
+
+        // the admin signs off from the cake, then it is free again
+        $this->login($this->admin);
+        $this->vote($poll, []);
+        $poll = $this->reload($poll);
+        self::assertSame([0, 1], array_map(static fn ($o) => $o->getScore(), $poll->getOptions()));
+        self::assertFalse($poll->isSecret());
+    }
+
+    public function testPointsAreDistributedWithinTheBudget(): void
+    {
+        $poll = $this->poll(new Poll($this->org, $this->admin)->setTitle('Prioritäten')->setKind(PollKind::Points)->setPoints(5), ['Schulweg', 'Ganztag', 'Digitales']);
+        [$way, $day, $digital] = $poll->getOptions();
+
+        $this->login($this->member);
+        $this->vote($poll, ['points' => [(int) $way->getId() => '4', (int) $day->getId() => '3']]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('body', 'höchstens 5 Punkte');
+        $this->vote($poll, ['points' => [(int) $way->getId() => '4', (int) $day->getId() => '1', (int) $digital->getId() => '0']]);
+        $this->login($this->admin);
+        $this->vote($poll, ['points' => [(int) $day->getId() => '5']]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('main', '6 Punkte');
+        self::assertSelectorTextContains('main', 'Anna Schulz (4)');
+
+        $poll = $this->reload($poll);
+        self::assertSame([4, 6, 0], array_map(static fn ($o) => $o->getScore(), $poll->getOptions()));
+        self::assertSame(['Ganztag', 'Schulweg', 'Digitales'], array_map(static fn ($o) => $o->getLabel(), $poll->getRanked()));
+    }
+
     public function testSecretVoteKeepsNoLinkAndCannotBeChanged(): void
     {
         $poll = $this->poll(new Poll($this->org, $this->admin)->setTitle('Vorsitz')->setSecret(true));

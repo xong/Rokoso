@@ -59,9 +59,9 @@
 
         <h2>{{ 'poll.protocol.result'|trans }}</h2>
         <table>
-            <thead><tr><th>{{ (election ? 'poll.protocol.candidate' : 'poll.protocol.option')|trans }}</th><th class="num">{{ (poll.kind.value == 'ranking' ? 'poll.protocol.points' : 'poll.protocol.votes')|trans }}</th></tr></thead>
+            <thead><tr><th>{{ (election ? 'poll.protocol.candidate' : 'poll.protocol.option')|trans }}</th><th class="num">{{ (poll.kind.value in ['ranking', 'points'] ? 'poll.protocol.points' : 'poll.protocol.votes')|trans }}</th></tr></thead>
             <tbody>
-                {% for option in (election or poll.kind.value == 'ranking' ? poll.ranked : poll.options) %}
+                {% for option in (election or poll.kind.value in ['ranking', 'points'] ? poll.ranked : poll.options) %}
                     {% if not option.abstention %}
                         <tr><td>{{ option.label }}{% if option in poll.elected %} – <strong>{{ 'poll.protocol.elected'|trans }}</strong>{% endif %}</td><td class="num">{{ option.score }}</td></tr>
                     {% endif %}

@@ -6,6 +6,8 @@
 {% set schedule = poll.kind.value == 'schedule' %}
 {% set election = poll.kind.value == 'election' %}
 {% set ranking = poll.kind.value == 'ranking' %}
+{% set signup = poll.kind.value == 'signup' %}
+{% set points = poll.kind.value == 'points' %}
 {% set ballots = poll.ballots|length %}
 {% set eligible = poll.eligible %}
 {% set top = poll.topScore %}
@@ -81,6 +83,32 @@
                             </li>
                         {% endfor %}
                     </ul>
+                {% elseif points %}
+                    {# Punkte verteilen: Zahlenfelder, Summe höchstens das Budget (prüft der Server) #}
+                    <fieldset class="space-y-2">
+                        <legend class="mb-1 font-semibold">{{ 'poll.points.your_points'|trans({'%count%': poll.points}) }}</legend>
+                        <p class="mb-2 text-sm text-slate-600">{{ 'poll.points.help'|trans({'%count%': poll.points}) }}</p>
+                        {% for option in poll.options %}
+                            <div class="flex items-center gap-3">
+                                <input type="number" id="points-{{ option.id }}" name="points[{{ option.id }}]" min="0" max="{{ poll.points }}" step="1" inputmode="numeric"
+                                       value="{{ option.answerOf(app.user) ?? 0 }}" class="input w-20 py-1 tabular-nums">
+                                <label for="points-{{ option.id }}">{{ option.label }}</label>
+                            </div>
+                        {% endfor %}
+                    </fieldset>
+                {% elseif signup %}
+                    {# Wer macht mit? Volle Aufgaben nur noch für die, die schon dabei sind #}
+                    <fieldset class="space-y-2">
+                        <legend class="mb-1 font-semibold">{{ 'poll.signup.your_choice'|trans }}</legend>
+                        <p class="mb-2 text-sm text-slate-600">{{ 'poll.signup.help'|trans }}</p>
+                        {% for option in poll.options %}
+                            {% set mine = option.answerOf(app.user) %}
+                            <label class="flex items-center gap-2 {{ option.full and not mine ? 'text-slate-400' : '' }}">
+                                <input type="checkbox" name="choice[]" value="{{ option.id }}" {% if mine %}checked{% endif %} {% if option.full and not mine %}disabled{% endif %}>
+                                <span>{{ option.label }}{% if option.capacity %} <span class="text-xs text-slate-500">· {{ (option.full ? 'poll.signup.full_short' : 'poll.signup.free')|trans({'%count%': option.capacity - option.score}) }}</span>{% endif %}</span>
+                            </label>
+                        {% endfor %}
+                    </fieldset>
                 {% elseif ranking %}
                     {# Rangfolge ohne JavaScript: je Möglichkeit ein Platz, jeder Platz nur einmal (prüft der Server) #}
                     <fieldset class="space-y-2">
@@ -199,18 +227,22 @@
                 </div>
             {% endif %}
             {% if show_results %}
-                {% set ordered = election or ranking ? poll.ranked|merge(poll.abstentionOption ? [poll.abstentionOption] : []) : poll.options %}
-                {% set top_points = ranking ? max(1, ballots * (poll.options|length)) : 0 %}
+                {% set ordered = election or ranking or points ? poll.ranked|merge(poll.abstentionOption ? [poll.abstentionOption] : []) : poll.options %}
+                {% set top_points = ranking ? max(1, ballots * (poll.options|length)) : (points ? max(1, ballots * poll.points) : 0) %}
                 <ul role="list" class="space-y-3">
                     {% for option in ordered %}
                         {% set score = option.score %}
-                        {% set percent = ranking ? (score * 100 / top_points)|round : (ballots > 0 ? (score * 100 / ballots)|round : 0) %}
-                        {% set leading = score > 0 and score == top and not option.abstention %}
+                        {% set percent = ranking or points ? (score * 100 / top_points)|round : (signup and option.capacity ? min(100, (score * 100 / option.capacity)|round) : (ballots > 0 ? (score * 100 / ballots)|round : 0)) %}
+                        {% set leading = score > 0 and score == top and not option.abstention and not signup %}
                         <li class="card p-3 {{ leading ? 'ring-1 ring-brand-300' : '' }}">
                             <div class="flex flex-wrap items-baseline gap-2">
                                 <span class="min-w-0 flex-1 font-medium">{{ _self.when(option) }}{% if leading %} <span class="badge bg-brand-50 text-brand-700">{{ 'poll.leading'|trans }}</span>{% endif %}</span>
                                 <span class="text-sm tabular-nums">
-                                    {% if ranking %}
+                                    {% if signup %}
+                                        {{ (option.capacity ? 'poll.signup.count_of' : 'poll.signup.count')|trans({'%count%': score, '%capacity%': option.capacity}) }}
+                                    {% elseif points %}
+                                        {{ 'poll.ranking.points'|trans({'%count%': score}) }}
+                                    {% elseif ranking %}
                                         {{ 'poll.ranking.points'|trans({'%count%': score}) }}{% if option.averageRank %} · {{ 'poll.ranking.average'|trans({'%rank%': option.averageRank|number_format(1, ',')}) }}{% endif %}
                                     {% else %}
                                     {{ 'poll.score'|trans({'%count%': score, '%percent%': percent}) }}
@@ -221,7 +253,10 @@
                             <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
                                 <div class="h-full rounded-full bg-brand-500" style="width: {{ percent }}%"></div>
                             </div>
-                            {% if not poll.secret and not ranking %}
+                            {% if points and not poll.secret %}
+                                {% set givers = poll.ballots|filter(b => option.answerOf(b.user))|map(b => b.user.name ~ ' (' ~ option.answerOf(b.user) ~ ')') %}
+                                {% if givers is not empty %}<p class="mt-2 text-sm text-slate-600">{{ givers|join(', ') }}</p>{% endif %}
+                            {% elseif not poll.secret and not ranking %}
                                 {% set yes = option.voterNames %}
                                 {% set maybe = schedule ? option.voterNames(2) : [] %}
                                 {% if yes is not empty or maybe is not empty %}

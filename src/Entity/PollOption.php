@@ -36,6 +36,10 @@ class PollOption
     #[ORM\Column(options: ['default' => false])]
     private bool $abstention = false;
 
+    /** Sign-ups: maximum number of people (null = any) */
+    #[ORM\Column(nullable: true)]
+    private ?int $capacity = null;
+
     /** @var Collection<int, PollAnswer> */
     #[ORM\OneToMany(targetEntity: PollAnswer::class, mappedBy: 'option', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $answers;
@@ -134,12 +138,33 @@ class PollOption
         return $this;
     }
 
+    public function getCapacity(): ?int
+    {
+        return $this->capacity;
+    }
+
+    public function setCapacity(?int $capacity): static
+    {
+        $this->capacity = null === $capacity ? null : max(1, min(999, $capacity));
+
+        return $this;
+    }
+
+    /** Sign-ups: the maximum is reached. */
+    public function isFull(): bool
+    {
+        return null !== $this->capacity && $this->getScore() >= $this->capacity;
+    }
+
     /**
      * Number of "yes" (or selected) answers; for rankings the points: first place of n options gives n points,
-     * the last one 1 (Borda count).
+     * the last one 1 (Borda count); for points polls the points given.
      */
     public function getScore(): int
     {
+        if (PollKind::Points === $this->poll->getKind()) {
+            return array_sum($this->answers->map(static fn (PollAnswer $a): int => max(0, $a->getValue()))->toArray());
+        }
         if (PollKind::Ranking === $this->poll->getKind()) {
             $count = \count($this->poll->getOptions());
 

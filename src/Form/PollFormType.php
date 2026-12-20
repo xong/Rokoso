@@ -64,6 +64,13 @@ final class PollFormType extends AbstractType
                 'attr' => ['min' => 1, 'max' => 50],
                 'constraints' => [new Assert\Range(min: 1, max: 50)],
             ])
+            ->add('points', IntegerType::class, [
+                'label' => 'poll.points.budget',
+                'help' => 'poll.points.budget_help',
+                'empty_data' => '10',
+                'attr' => ['min' => 1, 'max' => 100],
+                'constraints' => [new Assert\Range(min: 1, max: 100)],
+            ])
             ->add('slotMinutes', IntegerType::class, [
                 'label' => 'poll.slot_minutes',
                 'mapped' => false,

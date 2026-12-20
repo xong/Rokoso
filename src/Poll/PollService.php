@@ -56,7 +56,12 @@ final readonly class PollService
             }
         } else {
             foreach ($labels as $label) {
-                $poll->addOption(new PollOption($poll)->setLabel($label));
+                $option = new PollOption($poll);
+                // sign-ups: "Kuchen backen [3]" = at most three people
+                if (PollKind::Signup === $poll->getKind() && 1 === preg_match('/^(.+?)\s*\[(\d{1,3})\]$/u', $label, $m)) {
+                    [$label, $option] = [$m[1], $option->setCapacity((int) $m[2])];
+                }
+                $poll->addOption($option->setLabel($label));
             }
             if (PollKind::Election === $poll->getKind()) {
                 $poll->addOption(new PollOption($poll)->setLabel($this->translator->trans('poll.election.abstain'))->setAbstention(true));
@@ -88,7 +93,7 @@ final readonly class PollService
      */
     public function vote(Poll $poll, User $user, array $answers, ?string $reason = null): bool
     {
-        if (!$this->isValid($poll, $answers)) {
+        if (!$this->isValid($poll, $answers, $user)) {
             return false;
         }
 
@@ -125,8 +130,27 @@ final readonly class PollService
     /**
      * @param array<int, int> $answers
      */
-    private function isValid(Poll $poll, array &$answers): bool
+    private function isValid(Poll $poll, array &$answers, User $user): bool
     {
+        if (PollKind::Points === $poll->getKind()) {
+            // whole points, at least one and at most the budget in total
+            $answers = array_filter($answers, static fn (int $points, int $id): bool => null !== $poll->getOption($id) && $points > 0, \ARRAY_FILTER_USE_BOTH);
+            $total = array_sum($answers);
+
+            return $total >= 1 && $total <= $poll->getPoints();
+        }
+        if (PollKind::Signup === $poll->getKind()) {
+            // nothing = sign off everywhere; a full option only for who is already in
+            $answers = array_filter($answers, static fn (int $value, int $id): bool => null !== $poll->getOption($id) && PollAnswer::YES === $value, \ARRAY_FILTER_USE_BOTH);
+            foreach (array_keys($answers) as $id) {
+                $option = $poll->getOption($id);
+                if (null !== $option && $option->isFull() && PollAnswer::YES !== $option->getAnswerOf($user)) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
         if (PollKind::Ranking === $poll->getKind()) {
             // every option exactly one place, each place once
             $count = \count($poll->getOptions());

@@ -31,6 +31,8 @@ Nach dem Ende jeder Abstimmung (außer Terminfindung) gibt es oben das **Protoko
 
 Administratoren tragen über **Funktion bei den Gewählten eintragen** das Ergebnis direkt als Funktion in die Mitgliedschaft ein (z. B. „Vorsitzende“); Rokoso schlägt dafür das Mitglied mit gleichem Namen vor.
 - **Rangfolge** – alle bringen die Möglichkeiten in eine Reihenfolge (Platz 1, 2, …). Gezählt wird nach Punkten (Borda): Platz 1 bekommt so viele Punkte, wie es Möglichkeiten gibt, der letzte Platz einen. Gut für Prioritätenlisten.
+- **Punkte verteilen** – jede Person verteilt eine feste Zahl Punkte (z. B. 10) auf die Möglichkeiten, gern auch mehrere auf eine. So zeigt sich, was wie wichtig ist. Offen seht ihr, wer wie viele Punkte vergeben hat.
+- **Wer macht mit?** – sammelt Freiwillige für Aufgaben oder Schichten, etwa beim Sommerfest. Eine Höchstzahl steht in eckigen Klammern hinter der Aufgabe („Kuchen backen [3]“); ist sie erreicht, kann sich niemand mehr eintragen. Alle sehen von Anfang an, wer wobei dabei ist, und können sich jederzeit wieder austragen. Diese Art ist immer offen.
 - **Terminfindung** – Terminvorschläge, auf die alle mit Ja, Vielleicht oder Nein antworten.
 
 Einstellungen:

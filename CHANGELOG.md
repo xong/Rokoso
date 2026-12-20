@@ -4,6 +4,13 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.47.0 – 2026-12-20
+
+### Neu
+
+- **Wer macht mit?** Eine neue Abstimmungsart sammelt Freiwillige für Aufgaben und Schichten – auf Wunsch mit Höchstzahl je Aufgabe („Kuchen backen [3]“). Alle sehen, wer wobei dabei ist.
+- **Punkte verteilen:** Jede Person verteilt eine feste Zahl Punkte auf die Möglichkeiten. Gut, um Prioritäten im Gremium zu finden.
+
 ## 0.46.0 – 2026-12-20
 
 ### Neu
