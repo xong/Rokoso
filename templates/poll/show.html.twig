@@ -14,6 +14,9 @@
 {% block detail_title %}{{ poll.title }}{% endblock %}
 
 {% block detail_actions %}
+    {% if poll.ended and poll.kind.value != 'schedule' %}
+        <a href="{{ path('poll_protocol', {id: poll.id}) }}" class="btn-secondary max-sm:px-2.5" data-turbo="false">{{ ux_icon('lucide:scroll-text', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'poll.protocol.title'|trans }}</span></a>
+    {% endif %}
     {% if can_manage %}
         {{ ui.post_button(path('poll_delete', {id: poll.id}), 'poll-delete', 'poll.delete',
             {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'poll.delete_confirm'}) }}
@@ -139,12 +142,60 @@
             </div>
             {% if show_results and election and ended_poll %}
                 {% set elected = poll.elected %}
-                <div id="election-result" class="card space-y-1 p-4 {{ elected is not empty ? 'border-brand-200 bg-brand-50' : '' }}">
+                <div id="election-result" class="card space-y-2 p-4 {{ elected is not empty ? 'border-brand-200 bg-brand-50' : '' }}">
                     {% if elected is not empty %}
                         <p class="font-semibold text-brand-700">{{ 'poll.election.elected'|trans({'%count%': elected|length, '%names%': elected|map(o => o.label)|join(', ')}) }}</p>
                     {% endif %}
-                    {% if poll.tieForLastSeat %}<p class="text-sm text-amber-800">{{ 'poll.election.tie'|trans }}</p>{% endif %}
-                    {% if elected is empty and not poll.tieForLastSeat %}<p class="text-sm text-slate-600">{{ 'poll.election.nobody'|trans }}</p>{% endif %}
+                    {% if poll.lotDrawnAt %}
+                        <p class="text-sm text-slate-700">{{ 'poll.election.lot_result'|trans({'%names%': poll.lotWinners|map(id => poll.option(id).label ?? '')|join(', '), '%date%': poll.lotDrawnAt|date('d.m.Y H:i'), '%name%': poll.lotDrawnBy.name ?? '–'}) }}</p>
+                    {% elseif poll.runoff %}
+                        <p class="text-sm text-slate-700">
+                            {{ (poll.tieForLastSeat ? 'poll.election.runoff_running' : 'poll.election.runoff_decided')|trans }}
+                            <a href="{{ path('poll_show', {id: poll.runoff.id}) }}" class="link">{{ poll.runoff.title }}</a>
+                        </p>
+                    {% elseif poll.tieForLastSeat %}
+                        <p class="text-sm text-amber-800">{{ 'poll.election.tie_names'|trans({'%names%': poll.tied|map(o => o.label)|join(', '), '%count%': poll.openSeats}) }}</p>
+                        {% if can_manage %}
+                            <div class="flex flex-wrap gap-2">
+                                {{ ui.post_button(path('poll_runoff', {id: poll.id}), 'poll-tie', 'poll.election.runoff', {class: 'btn-primary', icon: 'lucide:refresh-cw'}) }}
+                                {{ ui.post_button(path('poll_lot', {id: poll.id}), 'poll-tie', 'poll.election.lot', {class: 'btn-secondary', icon: 'lucide:dices', confirm: 'poll.election.lot_confirm'}) }}
+                            </div>
+                            <p class="text-xs text-slate-500">{{ 'poll.election.tie_help'|trans }}</p>
+                        {% endif %}
+                    {% endif %}
+                    {% if elected is empty and not poll.tied %}<p class="text-sm text-slate-600">{{ 'poll.election.nobody'|trans }}</p>{% endif %}
+                    {% if poll.runoffOf %}
+                        <p class="text-sm text-slate-600">{{ 'poll.election.runoff_of'|trans }} <a href="{{ path('poll_show', {id: poll.runoffOf.id}) }}" class="link">{{ poll.runoffOf.title }}</a></p>
+                    {% endif %}
+                    {% if elected is not empty and not poll.runoffOf and poll.organization.isAdmin(app.user) %}
+                        {# Funktion für Gewählte: Ergebnis in die Mitgliedschaft übernehmen #}
+                        <details id="election-positions" class="border-t border-brand-200 pt-2">
+                            <summary class="cursor-pointer text-sm font-medium text-brand-700">{{ 'poll.election.positions'|trans }}</summary>
+                            <form method="post" action="{{ path('poll_positions', {id: poll.id}) }}" class="mt-2 space-y-2" data-backup="off">
+                                <input type="hidden" name="_token" value="{{ csrf_token('poll-positions') }}">
+                                <p class="text-xs text-slate-600">{{ 'poll.election.positions_help'|trans }}</p>
+                                {% for option in elected %}
+                                    {% set match = poll.organization.members|filter(m => m.name|lower == option.label|lower)|first %}
+                                    <div class="grid gap-2 sm:grid-cols-2">
+                                        <label class="text-sm">
+                                            <span class="label">{{ 'poll.election.positions_member'|trans({'%name%': option.label}) }}</span>
+                                            <select name="member[{{ option.id }}]" class="input">
+                                                <option value="">{{ 'poll.election.positions_none'|trans }}</option>
+                                                {% for member in poll.organization.members %}
+                                                    <option value="{{ member.id }}" {% if match and match.id == member.id %}selected{% endif %}>{{ member.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </label>
+                                        <label class="text-sm">
+                                            <span class="label">{{ 'poll.election.positions_function'|trans }}</span>
+                                            <input type="text" name="position[{{ option.id }}]" class="input" value="{{ poll.title }}" maxlength="80">
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                                <button type="submit" class="btn-primary">{{ 'poll.election.positions_save'|trans }}</button>
+                            </form>
+                        </details>
+                    {% endif %}
                 </div>
             {% endif %}
             {% if show_results %}
@@ -239,7 +290,7 @@
                             {class: 'btn-primary', icon: 'lucide:lock', confirm: poll.circular ? 'poll.close_circular_confirm' : 'poll.close_confirm'}) }}
                         {% if poll.circular %}<p class="text-sm text-slate-600">{{ 'poll.close_circular_hint'|trans }}</p>{% endif %}
                     {% endif %}
-                {% elseif not poll.resolution and not poll.calendarItem %}
+                {% elseif not poll.resolution and not poll.calendarItem and not poll.lotDrawnAt and not poll.runoff %}
                     {{ ui.post_button(path('poll_reopen', {id: poll.id}), 'poll-reopen', 'poll.reopen', {icon: 'lucide:lock-open'}) }}
                 {% else %}
                     <p class="text-sm text-slate-600">{{ 'poll.closed_final'|trans }}</p>

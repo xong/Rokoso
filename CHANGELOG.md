@@ -4,6 +4,14 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.43.0 – 2026-12-20
+
+### Neu
+
+- **Stichwahl und Losentscheid:** Endet eine Wahl mit Stimmengleichheit um den letzten Platz, startet ihr mit einem Klick eine Stichwahl unter den Stimmengleichen – oder lasst, wenn eure Satzung es vorsieht, das Los entscheiden. Das Ergebnis der Stichwahl bzw. des Loses vervollständigt die ursprüngliche Wahl.
+- **Wahlprotokoll:** Jede beendete Abstimmung und Wahl hat ein Protokoll zum Drucken oder als PDF – mit Stimmberechtigten, Anwesenden in der Sitzung, abgegebenen Stimmen, Enthaltungen, Ergebnis und Unterschriftszeilen.
+- **Funktion für Gewählte:** Nach einer Wahl tragen Administratoren das Ergebnis direkt als Funktion in die Mitgliedschaft ein, etwa „Vorsitzende“ oder „Delegierter Landeselternrat“.
+
 ## 0.42.0 – 2026-12-20
 
 ### Neu

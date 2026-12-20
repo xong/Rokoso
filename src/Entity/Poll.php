@@ -99,6 +99,33 @@ class Poll
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $chosenStartsAt = null;
 
+    /** Elections: run-off for a tie at the last seat (a new election among the tied candidates). */
+    #[ORM\OneToOne(targetEntity: self::class, inversedBy: 'runoffOf')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?Poll $runoff = null;
+
+    #[ORM\OneToOne(targetEntity: self::class, mappedBy: 'runoff')]
+    private ?Poll $runoffOf = null;
+
+    /**
+     * Elections: options that won the remaining seats by lot after a tie (ids of PollOption).
+     *
+     * @var list<int>|null
+     */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $lotWinners = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $lotDrawnAt = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?User $lotDrawnBy = null;
+
+    /** People who were allowed to vote when the poll was closed (for the protocol). */
+    #[ORM\Column(nullable: true)]
+    private ?int $eligibleCount = null;
+
     /** @var Collection<int, PollOption> */
     #[ORM\OneToMany(targetEntity: PollOption::class, mappedBy: 'poll', cascade: ['persist', 'remove'], orphanRemoval: true)]
     #[ORM\OrderBy(['position' => \SortDirection::Ascending, 'id' => \SortDirection::Ascending])]
@@ -291,6 +318,7 @@ class Poll
     public function close(): static
     {
         $this->closedAt ??= new \DateTimeImmutable();
+        $this->eligibleCount ??= \count($this->getEligible());
 
         return $this;
     }
@@ -504,8 +532,8 @@ class Poll
     }
 
     /**
-     * Elections: the candidates on the seats – the most votes, at least one. A tie at the last seat leaves it open
-     * ({@see self::hasTieForLastSeat()}).
+     * Elections: the candidates on the seats – the most votes, at least one. A tie at the last seat leaves the tied
+     * seats open ({@see self::hasTieForLastSeat()}) until a run-off or the lot decides.
      *
      * @return list<PollOption>
      */
@@ -514,9 +542,38 @@ class Poll
         if (PollKind::Election !== $this->kind) {
             return [];
         }
+        $elected = $this->getClearlyElected();
+        if (null !== $this->lotWinners) {
+            foreach ($this->lotWinners as $id) {
+                $option = $this->getOption($id);
+                if (null !== $option) {
+                    $elected[] = $option;
+                }
+            }
+        } elseif (null !== $this->runoff && $this->runoff->isEnded() && !$this->runoff->hasTieForLastSeat()) {
+            // winners of the run-off by label (the run-off has its own options)
+            foreach ($this->runoff->getElected() as $winner) {
+                foreach ($this->getTied() as $option) {
+                    if ($option->getLabel() === $winner->getLabel()) {
+                        $elected[] = $option;
+                    }
+                }
+            }
+        }
+
+        return $elected;
+    }
+
+    /**
+     * Elections: candidates elected without any tie – everybody with more votes than the tied candidates.
+     *
+     * @return list<PollOption>
+     */
+    public function getClearlyElected(): array
+    {
         $ranked = array_values(array_filter($this->getRanked(), static fn (PollOption $o): bool => $o->getScore() > 0));
         $elected = \array_slice($ranked, 0, $this->seats);
-        if ($this->hasTieForLastSeat()) {
+        if ($this->isTied()) {
             $last = end($elected);
             $elected = array_values(array_filter($elected, static fn (PollOption $o): bool => false !== $last && $o->getScore() > $last->getScore()));
         }
@@ -524,8 +581,36 @@ class Poll
         return $elected;
     }
 
-    /** Elections: the last seat is tied between candidates (a run-off or lot decides). */
+    /**
+     * Elections: the candidates tied for the last seat(s), empty without a tie.
+     *
+     * @return list<PollOption>
+     */
+    public function getTied(): array
+    {
+        if (!$this->isTied()) {
+            return [];
+        }
+        $ranked = array_values(array_filter($this->getRanked(), static fn (PollOption $o): bool => $o->getScore() > 0));
+        $score = $ranked[$this->seats - 1]->getScore();
+
+        return array_values(array_filter($ranked, static fn (PollOption $o): bool => $o->getScore() === $score));
+    }
+
+    /** Elections: seats that the tie leaves open. */
+    public function getOpenSeats(): int
+    {
+        return $this->isTied() ? $this->seats - \count($this->getClearlyElected()) : 0;
+    }
+
+    /** Elections: the last seat is tied and neither a lot nor a finished run-off has decided it yet. */
     public function hasTieForLastSeat(): bool
+    {
+        return $this->isTied() && null === $this->lotWinners && !(null !== $this->runoff && $this->runoff->isEnded() && !$this->runoff->hasTieForLastSeat());
+    }
+
+    /** Elections: the votes are tied at the last seat (decided or not). */
+    public function isTied(): bool
     {
         if (PollKind::Election !== $this->kind) {
             return false;
@@ -533,6 +618,54 @@ class Poll
         $ranked = array_values(array_filter($this->getRanked(), static fn (PollOption $o): bool => $o->getScore() > 0));
 
         return \count($ranked) > $this->seats && $ranked[$this->seats - 1]->getScore() === $ranked[$this->seats]->getScore();
+    }
+
+    public function getRunoff(): ?Poll
+    {
+        return $this->runoff;
+    }
+
+    public function setRunoff(Poll $runoff): static
+    {
+        $this->runoff = $runoff;
+
+        return $this;
+    }
+
+    public function getRunoffOf(): ?Poll
+    {
+        return $this->runoffOf;
+    }
+
+    /** @return list<int> */
+    public function getLotWinners(): array
+    {
+        return $this->lotWinners ?? [];
+    }
+
+    public function getLotDrawnAt(): ?\DateTimeImmutable
+    {
+        return $this->lotDrawnAt;
+    }
+
+    public function getLotDrawnBy(): ?User
+    {
+        return $this->lotDrawnBy;
+    }
+
+    /** @param list<int> $winners */
+    public function drawLot(array $winners, User $by): static
+    {
+        $this->lotWinners = $winners;
+        $this->lotDrawnAt = new \DateTimeImmutable();
+        $this->lotDrawnBy = $by;
+
+        return $this;
+    }
+
+    public function getEligibleCount(): int
+    {
+        return $this->eligibleCount ?? \count($this->getEligible());
     }
 
     public function getAbstentionOption(): ?PollOption
