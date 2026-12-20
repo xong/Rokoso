@@ -1,0 +1,4 @@
+# Polnische Anmelde-Fehlermeldungen (siehe messages.pl.yaml).
+security:
+    not_verified: 'Najpierw potwierdź swój adres e-mail linkiem, który ci wysłaliśmy.'
+    blocked: 'To konto jest zablokowane lub usunięte.'

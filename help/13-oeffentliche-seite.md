@@ -30,7 +30,7 @@ Unter **Aussehen** legt ihr fest, wie die Seite wirkt:
 
 ## Sprache
 
-Eltern können die öffentliche Seite, das Forum, die Formulare und die Anmeldung auf **Englisch** lesen: unten auf der Seite (und auf der Anmeldeseite) wählen sie **Deutsch** oder **English**. Ohne Wahl richtet sich die Sprache nach dem Browser. Übersetzt werden nur die Texte von Rokoso – eure eigenen Texte, Themen und Beiträge bleiben, wie ihr sie geschrieben habt. Was an euch geht (Nachrichten aus dem Kontaktformular, Benachrichtigungen), kommt immer auf Deutsch an; die Bestätigungsmails an Eltern sind in ihrer Sprache.
+Eltern können die öffentliche Seite, das Forum, die Formulare und die Anmeldung in **neun Sprachen** lesen: Deutsch, Englisch, Ukrainisch, Arabisch, Türkisch, Russisch, Polnisch, Rumänisch und Persisch (Arabisch und Persisch von rechts nach links). Unten auf der Seite (und auf der Anmeldeseite) wählen sie die Sprache über das Sprachmenü. Ohne Wahl richtet sich die Sprache nach dem Browser. Übersetzt werden nur die Texte von Rokoso – eure eigenen Texte, Themen und Beiträge bleiben, wie ihr sie geschrieben habt. Was an euch geht (Nachrichten aus dem Kontaktformular, Benachrichtigungen), kommt immer auf Deutsch an; die Bestätigungsmails an Eltern sind in ihrer Sprache.
 
 ## Vertraulicher Kontakt
 

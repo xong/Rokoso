@@ -1,0 +1,4 @@
+# Türkische Anmelde-Fehlermeldungen (siehe messages.tr.yaml).
+security:
+    not_verified: 'Lütfen önce size gönderdiğimiz bağlantıyla e-posta adresinizi onaylayın.'
+    blocked: 'Bu hesap engellenmiş veya silinmiş.'

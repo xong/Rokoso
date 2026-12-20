@@ -18,8 +18,17 @@ final class Locales
      */
     public const string APP = 'de';
 
-    /** Language code => its name in that language (shown like that in the switcher). */
-    public const array SUPPORTED = ['de' => 'Deutsch', 'en' => 'English'];
+    /**
+     * Language code => its name in that language (shown like that in the switcher). Besides English the languages
+     * most families in Germany speak at home (Entscheidung 116).
+     */
+    public const array SUPPORTED = [
+        'de' => 'Deutsch', 'en' => 'English', 'uk' => 'Українська', 'ar' => 'العربية', 'tr' => 'Türkçe',
+        'ru' => 'Русский', 'pl' => 'Polski', 'ro' => 'Română', 'fa' => 'فارسی',
+    ];
+
+    /** Written right to left: the page gets dir="rtl". */
+    public const array RTL = ['ar', 'fa'];
 
     /** Routes (name prefixes) shown in the chosen language. */
     public const array ROUTE_PREFIXES = ['public_', 'community_', 'app_login', 'app_register', 'app_verify', 'app_forgot_password',
@@ -39,5 +48,10 @@ final class Locales
         }
 
         return false;
+    }
+
+    public static function direction(string $locale): string
+    {
+        return \in_array($locale, self::RTL, true) ? 'rtl' : 'ltr';
     }
 }

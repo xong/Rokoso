@@ -22,7 +22,7 @@
                     <ul role="list" class="card mb-4 divide-y divide-slate-100">
                         {% for t in topics %}
                             <li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
-                                <a href="{{ path('community_topic', {slug: settings.slug, id: t.id}) }}" class="link min-w-0 flex-1 font-medium" {{ target|raw }}>{{ t.title }}</a>
+                                <a href="{{ path('community_topic', {slug: settings.slug, id: t.id}) }}" class="link min-w-0 flex-1 font-medium" {{ target|raw }}><bdi>{{ t.title }}</bdi></a>
                                 <span class="flex items-center gap-3 text-xs text-slate-500">
                                     <span class="inline-flex items-center gap-1.5"><span class="size-2.5 shrink-0 rounded-sm" style="background-color: {{ t.category.color }}" aria-hidden="true"></span>{{ t.category.name }}</span>
                                     <span class="inline-flex items-center gap-1" title="{{ 'community.home_replies'|trans({'%count%': t.replyCount}) }}">{{ ux_icon('lucide:message-circle', {class: 'size-3.5', 'aria-hidden': 'true'}) }}<span class="sr-only">{{ 'community.home_replies'|trans({'%count%': t.replyCount}) }}</span><span aria-hidden="true">{{ t.replyCount }}</span></span>
@@ -50,7 +50,7 @@
                     {% for o in events %}
                         <li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
                             <span class="w-36 shrink-0 text-slate-600">{{ o.start|date(o.item.allDay ? 'd.m.Y' : 'd.m.Y H:i') }}</span>
-                            <a href="{{ path('public_event', {slug: settings.slug, id: o.item.id}) }}" class="link min-w-0 flex-1">{{ o.title }}</a>
+                            <a href="{{ path('public_event', {slug: settings.slug, id: o.item.id}) }}" class="link min-w-0 flex-1"><bdi>{{ o.title }}</bdi></a>
                             {% if o.item.signupOpen %}<span class="badge bg-emerald-50 text-emerald-700">{{ 'public.event.signup_open'|trans }}</span>{% endif %}
                         </li>
                     {% endfor %}
@@ -63,7 +63,7 @@
                 <h2 id="surveys-heading" class="mb-3 text-lg font-semibold">{{ 'public.home.surveys'|trans }}</h2>
                 <ul role="list" class="card divide-y divide-slate-100">
                     {% for s in surveys %}
-                        <li class="px-4 py-3"><a href="{{ path('public_survey', {slug: settings.slug, token: s.token}) }}" class="link">{{ s.title }}</a></li>
+                        <li class="px-4 py-3"><a href="{{ path('public_survey', {slug: settings.slug, token: s.token}) }}" class="link"><bdi>{{ s.title }}</bdi></a></li>
                     {% endfor %}
                 </ul>
             </section>

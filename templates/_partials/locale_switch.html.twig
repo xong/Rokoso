@@ -1,11 +1,19 @@
-{# Sprachwahl der Seiten für Eltern (LocaleController): Sprachnamen stehen in ihrer eigenen Sprache. Parameter: class #}
-<form method="post" action="{{ path('locale_switch') }}" data-turbo="false" role="group" aria-label="{{ 'locale.label'|trans }}"
-      class="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-slate-100 p-0.5 text-xs ring-1 ring-slate-200 {{ class|default('') }}">
-    <input type="hidden" name="back" value="{{ app.request.requestUri }}">
-    {{ ux_icon('lucide:languages', {class: 'mx-1 size-4 text-slate-500', 'aria-hidden': 'true'}) }}
-    {% for code, name in locale_names() %}
-        <button type="submit" name="locale" value="{{ code }}" lang="{{ code }}"
-                aria-pressed="{{ app.request.locale == code ? 'true' : 'false' }}"
-                class="rounded-full px-2.5 py-1 text-slate-600 transition-colors hover:text-slate-900 aria-pressed:bg-surface aria-pressed:font-medium aria-pressed:text-brand-700 aria-pressed:shadow-sm aria-pressed:ring-1 aria-pressed:ring-slate-200">{{ name }}</button>
-    {% endfor %}
-</form>
+{# Sprachwahl der Seiten für Eltern (LocaleController): aufklappbare Liste ohne JavaScript, Sprachnamen in ihrer eigenen Sprache. Parameter: class #}
+{% set current = app.request.locale %}
+<details class="group relative inline-block shrink-0 text-xs {{ class|default('') }}">
+    <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-slate-700 ring-1 ring-slate-200 hover:text-slate-900 [&::-webkit-details-marker]:hidden"
+             aria-label="{{ 'locale.label'|trans }}: {{ locale_names()[current]|default(current) }}">
+        {{ ux_icon('lucide:languages', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}
+        <span lang="{{ current }}">{{ locale_names()[current]|default(current) }}</span>
+        {{ ux_icon('lucide:chevron-down', {class: 'size-3.5 text-slate-500 transition-transform group-open:rotate-180', 'aria-hidden': 'true'}) }}
+    </summary>
+    <form method="post" action="{{ path('locale_switch') }}" data-turbo="false" role="group" aria-label="{{ 'locale.label'|trans }}"
+          class="absolute bottom-full z-30 mb-2 grid min-w-40 gap-0.5 rounded-lg bg-surface p-1 shadow-lg ring-1 ring-slate-200 start-1/2 -translate-x-1/2 rtl:translate-x-1/2">
+        <input type="hidden" name="back" value="{{ app.request.requestUri }}">
+        {% for code, name in locale_names() %}
+            <button type="submit" name="locale" value="{{ code }}" lang="{{ code }}" dir="{{ locale_dir(code) }}"
+                    aria-pressed="{{ current == code ? 'true' : 'false' }}"
+                    class="rounded-md px-3 py-1.5 text-start text-slate-700 hover:bg-slate-100 aria-pressed:bg-brand-50 aria-pressed:font-medium aria-pressed:text-brand-700">{{ name }}</button>
+        {% endfor %}
+    </form>
+</details>

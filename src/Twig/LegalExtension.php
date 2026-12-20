@@ -44,6 +44,13 @@ final readonly class LegalExtension
         return Locales::SUPPORTED;
     }
 
+    /** "rtl" for Arabic and Persian, else "ltr". */
+    #[AsTwigFunction('locale_dir')]
+    public function localeDir(string $locale): string
+    {
+        return Locales::direction($locale);
+    }
+
     /** True on the pages for parents, which offer the language switcher. */
     #[AsTwigFunction('locale_switchable')]
     public function localeSwitchable(?string $route): bool

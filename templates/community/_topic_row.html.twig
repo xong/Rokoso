@@ -11,7 +11,7 @@
             {% if topic.pinned %}{{ ux_icon('lucide:pin', {class: 'size-4 shrink-0 text-slate-500', role: 'img', 'aria-label': 'community.topic.pinned'|trans}) }}{% endif %}
             {% if topic.closed %}{{ ux_icon('lucide:lock', {class: 'size-4 shrink-0 text-slate-500', role: 'img', 'aria-label': 'community.topic.closed'|trans}) }}{% endif %}
             {% if topic.solution %}{{ ux_icon('lucide:circle-check', {class: 'size-4 shrink-0 text-emerald-600', role: 'img', 'aria-label': 'community.solution.solved'|trans}) }}{% endif %}
-            <a href="{{ target }}" class="{{ state and unread == 0 ? 'text-slate-600' : 'font-medium text-slate-900' }} hover:underline">{{ topic.title }}</a>
+            <a href="{{ target }}" class="{{ state and unread == 0 ? 'text-slate-600' : 'font-medium text-slate-900' }} hover:underline"><bdi>{{ topic.title }}</bdi></a>
             {% if unread > 0 %}
                 <a href="{{ target }}" class="badge bg-brand-600 text-white" title="{{ 'community.topic.unread'|trans({'%count%': unread}) }}">{{ unread }}<span class="sr-only"> {{ 'community.topic.unread'|trans({'%count%': unread}) }}</span></a>
             {% elseif is_new %}

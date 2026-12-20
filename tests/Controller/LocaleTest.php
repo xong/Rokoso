@@ -44,6 +44,25 @@ final class LocaleTest extends AppTestCase
         self::assertSelectorTextContains('h1', 'Working together in the parent council');
     }
 
+    public function testFurtherLanguagesAndRightToLeft(): void
+    {
+        $this->client->request('GET', '/p/sev-test', server: ['HTTP_ACCEPT_LANGUAGE' => 'ar-SY,ar;q=0.9']);
+        self::assertSelectorExists('html[lang="ar"][dir="rtl"]');
+        self::assertSelectorTextContains('footer', 'حماية البيانات');
+
+        $crawler = $this->client->request('GET', '/p/sev-test', server: ['HTTP_ACCEPT_LANGUAGE' => 'uk-UA,uk;q=0.9']);
+        self::assertSelectorExists('html[lang="uk"][dir="ltr"]');
+        $form = $crawler->filter('form[action="/language"]')->selectButton('فارسی')->form();
+        $this->client->submit($form);
+        $this->client->followRedirect();
+        self::assertSelectorExists('html[lang="fa"][dir="rtl"]');
+
+        // the app itself stays German and left to right
+        $this->login($this->createUser('member@example.org'));
+        $this->client->request('GET', '/knowledge');
+        self::assertSelectorExists('html[lang="de"][dir="ltr"]');
+    }
+
     public function testAppStaysGermanAndForeignRedirectsAreIgnored(): void
     {
         $this->client->getCookieJar()->set(new Cookie(Locales::COOKIE, 'en'));

@@ -1,0 +1,18 @@
+# Persische Fehlermeldungen für die Formulare der Elternseiten (siehe messages.fa.yaml).
+user:
+    email_taken: 'این نشانی ایمیل قبلاً ثبت شده است.'
+    password_mismatch: 'گذرواژه‌ها یکسان نیستند.'
+    wrong_password: 'گذرواژهٔ کنونی نادرست است.'
+forum:
+    body_required: 'لطفاً متنی وارد کنید.'
+public:
+    consent_required: 'لطفاً اطلاعیهٔ حریم خصوصی را تأیید کنید.'
+survey:
+    answer_required: 'لطفاً به این پرسش پاسخ دهید.'
+community:
+    avatar:
+        missing: 'لطفاً یک تصویر انتخاب کنید.'
+    username_invalid: '۳ تا ۲۰ نویسه: حروف کوچک لاتین، رقم، نقطه، خط تیره و زیرخط؛ آغاز و پایان با حرف یا رقم.'
+    username_taken: 'این نام کاربری قبلاً گرفته شده است.'
+    field:
+        adult_required: 'انجمن برای والدین است: لطفاً تأیید کنید که دست‌کم ۱۶ سال دارید.'

@@ -61,9 +61,9 @@ Die ersten Beiträge neuer Mitglieder prüft die Moderation, bevor andere sie se
 
 Das Suchfeld oben durchsucht Titel und Beiträge. In den Treffern sind die Suchwörter markiert. Auf der Ergebnisseite grenzt du nach **Kategorie** und **Zeitraum** ein oder suchst **nur in Thementiteln und ersten Beiträgen**.
 
-## Hell oder dunkel, Deutsch oder Englisch
+## Hell oder dunkel, Sprache
 
-Unten auf der Seite wählst du **Hell**, **Dunkel** oder **wie dein Gerät** und die Sprache (**Deutsch** oder **English**). Das gilt für die ganze öffentliche Seite und wird im Browser gemerkt – auch ohne Anmeldung. Beiträge werden nicht übersetzt; Benachrichtigungen per E-Mail und Push kommen vorerst auf Deutsch.
+Unten auf der Seite wählst du **Hell**, **Dunkel** oder **wie dein Gerät** und die Sprache: Deutsch, English, Українська, العربية, Türkçe, Русский, Polski, Română oder فارسی. Das gilt für die ganze öffentliche Seite und wird im Browser gemerkt – auch ohne Anmeldung. Beiträge werden nicht übersetzt; Benachrichtigungen per E-Mail und Push kommen vorerst auf Deutsch.
 
 ## Internes Forum übernehmen
 

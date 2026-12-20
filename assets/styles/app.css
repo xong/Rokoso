@@ -313,4 +313,8 @@
 }
 
 /* Honigtopf-Feld öffentlicher Formulare: für Menschen unsichtbar, für Bots ein normales Feld */
-.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.hp-field { position: absolute; inset-inline-start: -10000px; /* logical: in right-to-left pages left would widen the page */ width: 1px; height: 1px; overflow: hidden; }
+
+/* Right-to-left pages (Arabic, Persian): user content keeps the direction of its own language (German posts stay left to right). */
+[dir="rtl"] .markdown, [dir="rtl"] .markdown * { unicode-bidi: plaintext; }
+[dir="rtl"] time { unicode-bidi: plaintext; }

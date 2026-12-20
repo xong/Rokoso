@@ -1,0 +1,18 @@
+# Ukrainische Fehlermeldungen für die Formulare der Elternseiten (siehe messages.uk.yaml).
+user:
+    email_taken: 'Ця адреса ел. пошти вже зареєстрована.'
+    password_mismatch: 'Паролі не збігаються.'
+    wrong_password: 'Поточний пароль неправильний.'
+forum:
+    body_required: 'Будь ласка, введіть текст.'
+public:
+    consent_required: 'Будь ласка, підтвердьте повідомлення про захист даних.'
+survey:
+    answer_required: 'Будь ласка, дайте відповідь на це запитання.'
+community:
+    avatar:
+        missing: 'Будь ласка, виберіть зображення.'
+    username_invalid: '3–20 символів: малі латинські літери, цифри, крапка, дефіс і підкреслення; на початку й у кінці – літера або цифра.'
+    username_taken: 'Це ім’я користувача вже зайняте.'
+    field:
+        adult_required: 'Форум для батьків: будь ласка, підтвердьте, що вам щонайменше 16 років.'

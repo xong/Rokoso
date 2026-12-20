@@ -1,0 +1,4 @@
+# Arabische Anmelde-Fehlermeldungen (siehe messages.ar.yaml).
+security:
+    not_verified: 'يُرجى أولًا تأكيد عنوان بريدك الإلكتروني عبر الرابط الذي أرسلناه إليك.'
+    blocked: 'هذا الحساب محظور أو محذوف.'
