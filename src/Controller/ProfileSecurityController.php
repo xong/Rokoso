@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\EventListener\TwoFactorListener;
 use App\Form\ConfirmPasswordType;
+use App\Repository\PasskeyRepository;
 use App\Repository\SecurityEventRepository;
 use App\Security\AccountDeleter;
 use App\Security\SecurityLog;
@@ -27,7 +28,7 @@ use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Profile sections "Sicherheit" (two-factor login, sessions, security log) and "Konto" (export, deletion).
+ * Profile sections "Sicherheit" (two-factor login, passkeys in ProfilePasskeyController, sessions, security log) and "Konto" (export, deletion).
  */
 #[Route('/profile')]
 final class ProfileSecurityController extends AbstractController
@@ -35,7 +36,7 @@ final class ProfileSecurityController extends AbstractController
     private const string SETUP_SECRET = 'totp_setup_secret';
     private const string NEW_CODES = 'totp_backup_codes';
 
-    public function __construct(private readonly EntityManagerInterface $em, private readonly SecurityLog $log)
+    public function __construct(private readonly EntityManagerInterface $em, private readonly SecurityLog $log, private readonly PasskeyRepository $passkeys)
     {
     }
 
@@ -50,6 +51,7 @@ final class ProfileSecurityController extends AbstractController
             // shown exactly once after enabling or renewing
             'new_codes' => $session->remove(self::NEW_CODES),
             'disable_form' => $this->createForm(ConfirmPasswordType::class, null, ['action' => $this->generateUrl('profile_2fa_disable')]),
+            'passkeys' => $this->passkeys->findForUser($user),
         ]);
     }
 
@@ -135,6 +137,7 @@ final class ProfileSecurityController extends AbstractController
             'events' => $events->findLatest($user, 30),
             'new_codes' => null,
             'disable_form' => $form,
+            'passkeys' => $this->passkeys->findForUser($user),
         ], new Response(status: 422));
     }
 

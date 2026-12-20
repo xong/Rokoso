@@ -988,6 +988,8 @@ resolution:
     progress:
         title: Uygulama durumu
 security:
+    passkey_login: 'Geçiş anahtarıyla giriş yap'
+    passkey_browser_failed: 'Geçiş anahtarıyla giriş başarısız oldu veya iptal edildi. Tekrar deneyin ya da şifrenizle giriş yapın.'
     back_to_login: Girişe geri dön
     forgot: Şifrenizi mi unuttunuz?
     login: Giriş yap

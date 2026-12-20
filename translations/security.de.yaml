@@ -1,3 +1,4 @@
 security:
+    passkey_failed: 'Dieser Passkey ist hier nicht bekannt oder konnte nicht geprüft werden. Melde dich mit Passwort an und richte den Passkey im Profil neu ein.'
     not_verified: Bitte bestätige zuerst deine E-Mail-Adresse über den Link, den wir dir geschickt haben.
     blocked: Dieses Konto ist gesperrt oder gelöscht.

@@ -988,6 +988,8 @@ resolution:
     progress:
         title: Виконання
 security:
+    passkey_login: 'Увійти за допомогою ключа доступу'
+    passkey_browser_failed: 'Вхід за допомогою ключа доступу не вдався або був скасований. Спробуйте ще раз або увійдіть за паролем.'
     back_to_login: Назад до входу
     forgot: Забули пароль?
     login: Увійти

@@ -6,6 +6,7 @@ namespace App\EventListener;
 
 use App\Entity\User;
 use App\Repository\UserRepository;
+use App\Security\PasskeyToken;
 use App\Security\SecurityLog;
 use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Event\TwoFactorAuthenticationEvent;
@@ -36,7 +37,8 @@ final readonly class SecurityLogListener
         if ($event->getAuthenticatedToken() instanceof TwoFactorTokenInterface) {
             return;
         }
-        $this->log->record('login', $user, $event->getRequest()->headers->get('User-Agent'));
+        $passkey = $event->getAuthenticatedToken() instanceof PasskeyToken ? ' (Passkey)' : '';
+        $this->log->record('login', $user, $event->getRequest()->headers->get('User-Agent').$passkey);
     }
 
     #[AsEventListener]

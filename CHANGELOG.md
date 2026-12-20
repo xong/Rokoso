@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.51.0 – 2026-12-20
+
+### Neu
+
+- **Passkeys:** Unter Profil → Sicherheit legst du einen Passkey an und meldest dich danach mit Fingerabdruck, Gesichtserkennung oder der PIN deines Geräts an – ohne Passwort und ohne Code der Zwei-Faktor-Anmeldung. Der Knopf „Mit Passkey anmelden“ steht auf der Anmeldeseite und auf der Anmeldeseite der Foren.
+
 ## 0.50.0 – 2026-12-20
 
 ### Neu
