@@ -87,7 +87,7 @@
                 <ul role="list" class="absolute right-0 z-30 mt-2 w-60 rounded-lg bg-surface py-1 text-sm shadow-lg ring-1 ring-slate-200">
                     <li class="border-b border-slate-100 px-3 pt-1 pb-2">
                         <span class="block font-medium text-slate-900">{{ me.displayName }}</span>
-                        <span class="block text-xs text-slate-500">@{{ me.username }}</span>
+                        <span class="block text-xs text-slate-500"><bdi>@{{ me.username }}</bdi></span>
                         {# nur hier sichtbar, nie im öffentlichen Profil #}
                         <span class="mt-1 block truncate text-xs text-slate-500" title="{{ app.user.userIdentifier }}">{{ 'community.menu.signed_in_as'|trans({'%email%': app.user.userIdentifier}) }}</span>
                     </li>

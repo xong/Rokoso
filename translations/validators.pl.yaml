@@ -1,0 +1,18 @@
+# Polnische Fehlermeldungen für die Formulare der Elternseiten (siehe messages.pl.yaml).
+user:
+    email_taken: 'Ten adres e-mail jest już zarejestrowany.'
+    password_mismatch: 'Hasła nie są zgodne.'
+    wrong_password: 'Obecne hasło jest nieprawidłowe.'
+forum:
+    body_required: 'Wpisz tekst.'
+public:
+    consent_required: 'Potwierdź informację o ochronie danych.'
+survey:
+    answer_required: 'Odpowiedz na to pytanie.'
+community:
+    avatar:
+        missing: 'Wybierz zdjęcie.'
+    username_invalid: '3–20 znaków: małe litery, cyfry, kropka, myślnik i podkreślenie; na początku i na końcu litera lub cyfra.'
+    username_taken: 'Ta nazwa użytkownika jest już zajęta.'
+    field:
+        adult_required: 'Forum jest dla rodziców: potwierdź, że masz co najmniej 16 lat.'

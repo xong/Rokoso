@@ -1,0 +1,4 @@
+# Persische Anmelde-Fehlermeldungen (siehe messages.fa.yaml).
+security:
+    not_verified: 'لطفاً ابتدا نشانی ایمیل خود را با پیوندی که برایتان فرستادیم تأیید کنید.'
+    blocked: 'این حساب مسدود یا حذف شده است.'

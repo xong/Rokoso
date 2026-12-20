@@ -47,7 +47,7 @@
                 {% if topic.pinned %}{{ ux_icon('lucide:pin', {class: 'size-5 text-slate-500', role: 'img', 'aria-label': 'community.topic.pinned'|trans}) }}{% endif %}
                 {% if topic.closed %}{{ ux_icon('lucide:lock', {class: 'size-5 text-slate-500', role: 'img', 'aria-label': 'community.topic.closed'|trans}) }}{% endif %}
                 {% if topic.solution %}{{ ux_icon('lucide:circle-check', {class: 'size-5 text-emerald-600', role: 'img', 'aria-label': 'community.solution.solved'|trans}) }}{% endif %}
-                <span data-community-topic-target="heading">{{ topic.title }}</span>
+                <span data-community-topic-target="heading"><bdi>{{ topic.title }}</bdi></span>
             </h1>
             <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
                 {{ forum_ui.category(topic.category, slug) }}

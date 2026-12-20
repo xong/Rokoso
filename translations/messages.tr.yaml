@@ -1,0 +1,1024 @@
+# Türkische Texte für die Seiten, die Eltern sehen (öffentliche Seite, Forum, Formulare, Anmeldung) – Entscheidung 116.
+# Gleiche Schlüssel wie messages.en.yaml; Fehlendes fällt auf Deutsch zurück.
+action:
+    cancel: İptal
+    close: Kapat
+    delete: Sil
+    edit: Düzenle
+    save: Kaydet
+    search: Ara
+    undo: Geri al
+app:
+    name: Rokoso
+community:
+    access:
+        group: Kapalı grup – yalnızca grup üyeleri
+        members: Yalnızca giriş yapmış forum üyeleri
+        organization: Dahili – yalnızca kuruluş üyeleri
+        public: Herkese açık – herkes okuyabilir
+    avatar:
+        file: Resim yükle
+        gravatar: 'Gravatar''dan resim al'
+        gravatar_help: 'Gravatar, e-posta adresleri için resim sunan bir hizmettir. Rokoso oraya yalnızca düğmeye bastığınızda sorar ve adresinizin kendisini değil, bir sağlama toplamını (hash) gönderir. Resim burada saklanır; ziyaretçiler Gravatar''dan hiçbir şey yüklemez.'
+        gravatar_none: 'Gravatar''da e-posta adresiniz için bir resim yok – ya da Gravatar şu anda erişilemez.'
+        missing: Lütfen bir resim seçin.
+        remove: Resmi kaldır
+        removed: Resim kaldırıldı.
+        saved: Resim kaydedildi.
+        title: Profil resmi
+        upload: Yükle
+    back: Foruma dön
+    badge:
+        moderator: Moderasyon
+        team: Ekip
+    bookmark:
+        do: Yer imi ekle
+        label: Yer imi
+        undo: Yer imini kaldır
+    bookmarks:
+        empty: Henüz yer iminiz yok. Bir gönderiyi burada saklamak için altındaki yer imi simgesini kullanın.
+        title: Yer imleri
+    category:
+        access: Kim okuyabilir?
+        all: Tüm kategoriler
+        choose: Kategori seçin
+        color: Renk
+        default_name: Genel
+        delete_confirm: Kategori gerçekten silinsin mi?
+        deleted: Kategori silindi.
+        description: Açıklama
+        down: Aşağı taşı
+        edit: Kategoriyi düzenle
+        empty: Henüz konu yok.
+        latest: '%name% içindeki son konular'
+        moderators_only: Yalnızca moderatörler konu açabilir
+        moderators_only_help: 'Duyurular için uygun: herkes yanıt verebilir, yalnızca moderatörler yeni konu açabilir.'
+        moderators_only_short: Yalnızca moderatörler
+        name: Ad
+        new: Yeni kategori
+        none: Henüz kategori yok.
+        not_empty: Kategoride hâlâ konular var. Önce bunları başka bir kategoriye taşıyın.
+        slug: Adres
+        slug_help: Adresin bir parçası, ör. “events”. Yalnızca küçük Latin harfleri, rakamlar ve kısa çizgi.
+        slug_taken: Bu adresi başka bir kategori kullanıyor.
+        solutions: Çözümlere izin ver
+        solutions_help: Konuyu açan kişi bir yanıtı çözüm olarak işaretleyebilir – sorular için uygundur.
+        solutions_short: Çözümler
+        topics: '{0} Konu yok|%count% konu'
+        up: Yukarı taşı
+    composer:
+        cancel_edit: Düzenlemeyi iptal et
+        close: Kapat – taslak saklanır
+        discard: Taslağı sil
+        discard_confirm: Taslak gerçekten silinsin mi?
+        draft: Taslak kaydedildi
+        edit_discard_confirm: Gönderideki değişiklikler silinsin mi?
+        edit_title: '%number% numaralı gönderiyi düzenle'
+        edited: Gönderi güncellendi.
+        error: Yanıt gönderilemedi. Lütfen tekrar deneyin.
+        maximize: Düzenleyiciyi büyüt
+        minimize: Düzenleyiciyi küçült
+        posted: Yanıtınız yayımlandı.
+        preview: Önizleme
+        preview_empty: Henüz görülecek bir şey yok – önce bir şeyler yazın.
+        reply_topic: '“%title%” konusuna yanıt'
+        restore: Düzenleyiciyi tekrar aç
+        save_edit: Değişiklikleri kaydet
+        sending: Gönderiliyor …
+        shortcut: Göndermek için Ctrl + Enter
+        write: Düzenle
+    deleted_user: Silinmiş profil
+    email:
+        daily: Günde bir kez toplu
+        instant: Hemen
+        'off': E-posta yok
+    field:
+        adult: En az 16 yaşındayım.
+        allow_messages: Diğer üyelerden özel mesaj al
+        allow_messages_help: Kapalıyken kimse sizinle yeni bir konuşma başlatamaz. Süren konuşmalar devam eder ve moderatörlere her zaman yazabilirsiniz.
+        bio: Hakkımda
+        body: Metin
+        body_help: 'Araç çubuğuyla veya Markdown ile biçimlendirin (**kalın**, *italik*, listeler). Birinden @kullanıcıadı ile bahsedin.'
+        category: Kategori
+        category_choose: Kategori seçin …
+        email: E-posta bildirimleri
+        name: Ad (isteğe bağlı)
+        name_help: Kullanıcı adınızın yanında gösterilir. Yalnızca kullanıcı adınızla görünmek istiyorsanız boş bırakın.
+        notify: Yanıtlar ve bahsetmeler için bana e-posta gönder
+        notify_help: Bunu ayarlardan veya her e-postadaki bağlantıdan istediğiniz zaman kapatabilirsiniz.
+        project_help: 'Yalnızca dahili kategorilerde (sadece kuruluş üyeleri için): konu bu durumda proje sayfasında görünür.'
+        title: Başlık
+        username: Kullanıcı adı
+        username_help: '3–20 karakter: küçük Latin harfleri, rakamlar, nokta, kısa çizgi ve alt çizgi. Herkes tarafından görülür ve sonradan değiştirilemez.'
+    flag:
+        intro: Bu gönderiyi neden bildiriyorsunuz? Moderatörler inceleyecek. Yazar kimin bildirdiğini öğrenmez.
+        message: Moderatörlere not (isteğe bağlı)
+        reason:
+            inappropriate: Uygunsuz
+            inappropriate_help: Saldırgan, incitici veya forum kurallarına aykırı.
+            off_topic: Konu dışı
+            off_topic_help: Gönderi konuya veya kategoriye uymuyor.
+            other: Başka bir şey
+            other_help: Lütfen ne olduğunu kısaca açıklayın.
+            spam: Spam
+            spam_help: Reklam veya forumla ilgisi olmayan içerik.
+        reason_label: Neden
+        submit: Gönderiyi bildir
+        title: Gönderiyi bildir
+    flash:
+        already_flagged: Bu gönderiyi zaten bildirdiniz.
+        flagged: Teşekkürler! Moderatörler gönderiyi inceleyecek.
+        joined: Foruma hoş geldiniz!
+        left: Forumdan ayrıldınız. Gönderileriniz adınız olmadan kalır.
+        pending: Teşekkürler! Gönderiniz kısaca kontrol edilecek ve ardından herkese görünecek.
+        post_deleted: Gönderi silindi.
+        suspended: Profil askıya alındı.
+        topic_deleted: Konu silindi.
+        topic_moved: Konu taşındı.
+        topic_restored: Konu geri yüklendi.
+    group:
+        admin_help: Üye değilsiniz ama forumu yönetiyorsunuz. Grubun içeriğini göremezsiniz.
+        all: Bu forumun tüm grupları
+        all_help: Yönetici olarak her grubun adını, büyüklüğünü ve yöneticilerini görürsünüz, ama içeriğini görmezsiniz. Grupları arşivleyebilir veya silebilirsiniz.
+        archive: Arşivle
+        archive_confirm: Grup arşivlensin mi? Ardından kimse yazamaz.
+        archive_help: Arşivlenmiş bir grup yalnızca okunabilir ve on iki ay sonra otomatik olarak silinir.
+        archived: Arşivlendi
+        archived_notice: Arşivlendi – yalnızca okunabilir
+        confirm: Kabul et
+        create: Grup oluştur
+        created: Oluşturulma
+        decline: Reddet
+        delete: Kalıcı olarak sil
+        delete_help: Grubu tüm konuları ve gönderileriyle siler. Bu işlem geri alınamaz.
+        delete_label: 'Silmek için grubun adını girin: %name%'
+        description: Açıklama
+        details: Grup ve üyeler
+        edit: Grubu düzenle
+        flash:
+            archive: Grup arşivlendi.
+            confirm: Üye kabul edildi.
+            confirm_name: Girilen ad eşleşmiyor. Grup silinmedi.
+            created: Grup oluşturuldu. Şimdi üyeleri bir bağlantıyla davet edin.
+            decline: Başvuru reddedildi.
+            deleted: Grup silindi.
+            invite_invalid: Bağlantı oluşturulamadı. Lütfen bilgileri kontrol edin.
+            joined: Gruba hoş geldiniz!
+            last_owner: Bir grubun en az bir yöneticisi olmalıdır. Önce başka birini yönetici yapın.
+            left: Gruptan ayrıldınız.
+            owner: Üye artık yönetici.
+            remove: Üye çıkarıldı.
+            requested: Başvurunuz grubun yöneticilerine gönderildi.
+            revoked: Bağlantı iptal edildi.
+            unarchive: Grup yeniden açıldı.
+            unowner: Üye artık yönetici değil.
+        intro: Kapalı gruplar, forumun yalnızca üyelerinin okuyabildiği alanlarıdır – örneğin bir sınıf, bir sınıf seviyesi veya bir proje için. Böylece mesajlaşma uygulamasına gerek kalmaz.
+        invite:
+            accept: Gruba katıl
+            approval: Yeni üyeleri onayla
+            approval_help: Bağlantıyla gelenler ancak bir yönetici onayladıktan sonra üye olur.
+            approval_member: Sizin bağlantınızla gelenleri grubun yöneticileri onaylar.
+            by: 'oluşturan: %name%'
+            copied: Bağlantı kopyalandı
+            copy: Kopyala
+            create: Bağlantı oluştur
+            created: Yeni davet bağlantısı
+            days: Geçerlilik
+            days_1: 1 gün
+            days_14: 14 gün
+            days_30: 30 gün
+            days_7: 7 gün
+            days_90: 90 gün
+            heading: Davet et
+            intro: Bir bağlantı oluşturun ve gönderin, örneğin e-postayla veya velilere yazılan bir mektupta. Açan kişi foruma giriş yapar ve gruba katılır.
+            invalid: Bu davet bağlantısının süresi dolmuş, iptal edilmiş veya kullanım hakkı bitmiş. Lütfen yeni bir bağlantı isteyin.
+            kept: 'Bağlantı saklandı: giriş yaptıktan sonra buradan devam edersiniz.'
+            link: Davet bağlantısı
+            max_uses: En fazla kullanım sayısı
+            max_uses_help: Sınırsız için boş bırakın.
+            needs_approval: Katıldıktan sonra grubun yöneticileri kabulünüzü onaylar.
+            once: Bağlantı yalnızca şimdi gösterilir. Sayfadan ayrılmadan önce kopyalayın.
+            revoke: İptal et
+            title: Bir gruba davet
+            until: '%date% tarihine kadar geçerli'
+            uses: '%max% kullanımdan %uses% kullanıldı'
+            uses_unlimited: '%uses% kez kullanıldı'
+            valid: Geçerli bağlantılar
+            with_approval: onaylı
+        invited_by: 'davet eden: %name%'
+        leave: Gruptan ayrıl
+        leave_confirm: Gruptan gerçekten ayrılmak istiyor musunuz?
+        leave_help: Gönderileriniz grupta kalır. Bu grup için bildirimler ve okunma durumu silinir.
+        listed: Diğer gruplar
+        login_hint: Gruplarınızı görmek için giriş yapın.
+        make_owner: Yönetici yap
+        manage: Grubu yönet
+        members: Üyeler
+        members_count: '%count% üye'
+        members_invite: Üyeler davet edebilir
+        members_invite_help: Bir üyenin bağlantısıyla gelenleri yöneticilerin onaylaması gerekir.
+        mine: Gruplarım
+        mine_empty: Henüz hiçbir grupta değilsiniz. Bir gruba davet bağlantısıyla katılırsınız.
+        name: Ad
+        name_help: Örneğin “5b sınıfı” veya “Mezuniyet 2027”.
+        new: Yeni grup
+        new_intro: Grubu siz yönetir ve üyeleri bir bağlantıyla davet edersiniz. Forumun moderatörleri grubu okumaz; yalnızca bildirilen gönderileri görür.
+        notice: '{1} Kapalı grup: burada yalnızca 1 üye okuyor.|Kapalı grup: burada yalnızca %count% üye okuyor.'
+        notifications: Bu grup için bildirimler
+        only_members: Yalnızca grup üyeleri için
+        open: Gruba git
+        pending: Başvuru beklemede
+        pending_text: Başvurunuz beklemede. Grubun yöneticilerinin henüz onaylaması gerekiyor.
+        privacy_rules: Gönderileri yalnızca grubun üyeleri görür. Forumun moderatörleri grubu okumaz; bildirilen gönderileri kontrol eder. Grubun yöneticileri gönderileri gizleyebilir ve üyeleri çıkarabilir. Arşivlenmiş gruplar on iki ay sonra silinir.
+        privacy_short: Gönderileri yalnızca grubun üyeleri okur. Katıldığınızda diğerleri kullanıcı adınızı görür.
+        remove: Çıkar
+        remove_confirm: Bu üye gruptan çıkarılsın mı?
+        request: Katılmak için başvur
+        requests_open: Açık başvurular
+        role:
+            member: Üye
+            owner: Yönetici
+        title: Gruplar
+        unarchive: Yeniden aç
+        unowner: Yöneticilikten çıkar
+        visibility:
+            hidden: Gizli
+            hidden_help: Grubu yalnızca üyeler bilir. Katılım yalnızca davet bağlantısıyla.
+            label: Görünürlük
+            listed: Görünür
+            listed_help: Forum üyeleri adı ve açıklamayı görür ve katılmak için başvurabilir.
+        withdraw: Başvuruyu geri çek
+    home_empty: Henüz konu yok – ilk konuşmayı siz başlatın.
+    home_intro: '%name% forumunda soru sorabilir ve başkalarıyla konuşabilirsiniz.'
+    home_open: Foruma git
+    home_replies: '{0}Yanıt yok|{1}Bir yanıt|%count% yanıt'
+    internal:
+        label: Kuruluş üyeleri için
+    join:
+        button: Katıl
+        closed: Şu anda yeni kayıt mümkün değil.
+        intro: '%email% olarak giriş yaptınız. Konu açmak ve yanıt vermek için %name% forumunda bir profil oluşturun.'
+        privacy: Kullanıcı adı, ad (girildiyse) ve gönderiler forumda görünür. E-posta adresinizi yalnızca kuruluşun yöneticileri görür.
+        submit: Profil oluştur
+        title: Foruma katıl
+    keys:
+        bookmark: Yer imi ekle
+        escape: Seçimi veya iletişim kutusunu kapat
+        general: Genel
+        goto: Git
+        help: Bu genel bakış
+        like: Beğen
+        login_hint: Giriş yaptığınızda yanıt verebilir, alıntı yapabilir, beğenebilir ve yer imi ekleyebilirsiniz.
+        quote: Seçili gönderiden alıntı yap
+        reply_post: Seçili gönderiye yanıt ver
+        reply_topic: Konuya yanıt ver
+        search: Ara
+        select: Sonraki / önceki gönderi
+        send: Yanıtı gönder
+        timeline: 'Zaman çizelgesinde: konunun başı / sonu'
+        title: Klavye kısayolları
+        topic: Konu içinde
+    leave:
+        confirm: Forumdan gerçekten ayrılmak istiyor musunuz? Profiliniz silinir; gönderileriniz isimsiz kalır.
+        submit: Forumdan ayrıl
+        text: Profiliniz, yer imleriniz ve bildirimleriniz silinir. Konuşmalar anlaşılır kalsın diye gönderileriniz “Silinmiş profil” olarak kalır. Rokoso hesabınız devam eder.
+        title: Forumdan ayrıl
+    like:
+        count: '{0} Henüz kimse beğenmedi|{1} Bir kişi beğendi|%count% kişi beğendi'
+        do: Beğen
+        label: '{0} Beğen|]0,Inf[ Beğen (%count%)'
+        others: '{1} ve bir kişi daha|ve %count% kişi daha'
+        undo: Beğeniyi geri al
+        who: '{1} Kim beğendi? (1 kişi)|Kim beğendi? (%count% kişi)'
+    link:
+        invalid: Bu bağlantının süresi dolmuş veya zaten kullanılmış. Yeni bir tane isteyin.
+        signup_submit: Kaydı tamamla
+        signup_text: '%name% forumunda profilinizi oluşturmak için düğmeye tıklayın.'
+        signup_title: Kaydı onayla
+        submit: Şimdi giriş yap
+        text: '%name% forumuna giriş yapmak için düğmeye tıklayın.'
+        title: Giriş yap
+    list:
+        categories: Kategoriler
+        empty_latest: Burada henüz konu yok.
+        empty_new: Yeni konu yok.
+        empty_top: Bu dönemde konu yoktu.
+        empty_unread: Her şeyi okudunuz.
+        label: Konu listeleri
+        latest: En son
+        login_hint: Bu listeyi görmek için giriş yapın.
+        new: Yeni
+        top: Popüler
+        topics: Konular
+        unread: Okunmamış
+    live:
+        new_many: '%count% yeni yanıt'
+        new_one: 1 yeni yanıt
+    login:
+        button: Giriş yap
+        check_mail: Bu adres için bir hesap varsa size bir giriş bağlantısı gönderdik. Bağlantı bir saat geçerlidir.
+        link_intro: Şifresiz giriş yapmanız için size bir bağlantı göndeririz.
+        link_submit: Bağlantıyı gönder
+        link_title: E-posta bağlantısıyla
+        new_here: Burada yeni misiniz?
+        password_intro: Rokoso hesabınız ve şifrenizle.
+        password_title: Şifreyle
+        title: Foruma giriş
+    mail:
+        digest_intro: '{1} %org% forumunda sizin için bir yenilik var:|%org% forumunda sizin için %count% yenilik var:'
+        digest_subject: '{1} %org%: forumda 1 yenilik|%org%: forumda %count% yenilik'
+        link_button: Giriş yap
+        link_expires: Bağlantı bir saat ve yalnızca bir kez geçerlidir. Siz istemediyseniz bu e-postayı dikkate almayın.
+        link_subject: '%org% forumu için giriş bağlantınız'
+        link_text: 'Bu bağlantıyla %org% forumuna giriş yaparsınız:'
+        notification_subject: '%org%: %text%'
+        open_button: Gönderiyi görüntüle
+        open_link: Görüntüle
+        settings: 'Bu e-postayı, %org% forumunda e-posta bildirimlerini açtığınız için alıyorsunuz.'
+        settings_link: Ayarları değiştir
+        signup_button: Kaydı onayla
+        signup_subject: '%org% forumundaki kaydınızı onaylayın'
+        signup_text: 'Lütfen %org% forumundaki kaydınızı onaylayın:'
+    members:
+        empty: Üye bulunamadı.
+        moderator: Moderatör yap
+        new: Yeni
+        search: Kullanıcı adı, ad veya e-posta
+        stats: '%posts% gönderi · %date% tarihinden beri üye'
+        suspended: Askıya alındı
+        trust: Güven
+        trusted: Güvenilir
+        unmoderator: Moderatörlükten çıkar
+        untrust: Güveni kaldır
+    menu:
+        forums: Forumlarım
+        groups: Gruplar
+        label: '%name% menüsü'
+        messages: Mesajlar
+        new_organization: Kendi kuruluşunu oluştur
+        other_forum: 'Forum: %name%'
+        overview: Uygulamaya (“Bugün”)
+        profile: Profilim
+        signed_in_as: '%email% olarak giriş yapıldı'
+        to_app: Uygulamaya
+    messages:
+        alone: Diğer herkes konuşmadan ayrıldı – artık yanıt vermek mümkün değil.
+        body: Mesaj
+        body_help: Araç çubuğuyla veya Markdown ile biçimlendirin (**kalın**, *italik*, listeler).
+        cannot_reply: Şu anda burada yanıt veremezsiniz.
+        deleted: Moderatörler tarafından kaldırıldı.
+        empty: Henüz mesaj yok. Bir üyenin profilindeki “Mesaj yaz” veya “Yeni mesaj” ile bir konuşma başlatın.
+        intro: Sizinle bu forumun diğer üyeleri arasındaki konuşmalar. Yalnızca katılımcılar okuyabilir – biri bir mesajı bildirmedikçe moderatörler bile okuyamaz.
+        leave: Konuşmadan ayrıl
+        leave_confirm: Konuşmadan ayrılmak istiyor musunuz? Konuşma listenizden kaybolur ve artık mesaj almazsınız.
+        left: Konuşmadan ayrıldınız.
+        left_badge: konuşmadan ayrıldı
+        new: Yeni mesaj
+        new_line: Yeni
+        no_subject: '%names% ile konuşma'
+        notification: '%actor% size özel bir mesaj gönderdi'
+        open_button: Mesajı oku
+        participants: Katılımcılar
+        recipients: Alıcı
+        recipients_help: 'Kullanıcı adları, birden fazlaysa virgülle ayrılmış, ör. @anna, @bert (en fazla 10).'
+        refused:
+            new: 'İlk gönderileriniz onaylandıktan sonra yeni konuşmalar başlatabilirsiniz. O zamana kadar moderatörlere ve kapalı gruplarınızın üyelerine yazabilirsiniz – %name% bunlardan biri değil.'
+            'off': '%name% özel mesaj almak istemiyor.'
+            self: Kendinize mesaj gönderemezsiniz.
+            suspended: Profiliniz askıya alındı – şu anda mesaj yazamazsınız.
+            too_many: 'Bir seferde en fazla %max% alıcı.'
+            unknown: 'Forumda %name% adlı bir üye yok.'
+        report: Bildir
+        report_intro: Moderatörler konuşmanın geri kalanını değil, yalnızca bu mesajı görür. Yazar kimin bildirdiğini öğrenmez.
+        report_reason: Neden (isteğe bağlı)
+        report_title: Mesajı moderatörlere bildir
+        reported: Teşekkürler! Moderatörler mesajı inceleyecek.
+        reported_badge: Bildirildi
+        send: Gönder
+        subject: Konu (isteğe bağlı)
+        title: Özel mesajlar
+        unread: '{1} Yeni mesajı olan 1 konuşma|Yeni mesajı olan %count% konuşma'
+        with: '%names% ile'
+        write: Mesaj yaz
+        you: Siz
+    moderation:
+        categories: Kategoriler
+        members: Üyeler
+        open: '%count% açık'
+        review: İnceleme
+        short: Moderasyon
+        title: Moderasyon
+    new_topic: Yeni konu
+    next: İleri
+    no_category: Henüz konu açabileceğiniz bir kategori yok.
+    notification:
+        approved: '“%topic%” içindeki gönderiniz onaylandı'
+        like: '%actor%, “%topic%” içindeki gönderinizi beğendi'
+        mention: '%actor%, “%topic%” içinde sizden bahsetti'
+        posted: '“%topic%” içinde %actor% tarafından yeni gönderi'
+        quote: '%actor%, “%topic%” içinde sizden alıntı yaptı'
+        reply: '%actor%, “%topic%” konusuna yanıt verdi'
+        solution: '“%topic%” içindeki yanıtınız çözüm olarak işaretlendi'
+    notifications:
+        all: Tüm bildirimler
+        empty: Bildirim yok.
+        mark_read: Tümünü okundu olarak işaretle
+        new: Yeni
+        title: Bildirimler
+        unread: '%count% okunmamış'
+    pagination: Sayfalar
+    password:
+        change: Şifreyi değiştir
+        changed: Şifreniz değiştirildi.
+        intro_change: Foruma ve uygulamaya şifrenizle giriş yaparsınız. E-postayla giriş bağlantısını kullanmaya devam edebilirsiniz.
+        intro_set: Şimdiye kadar bir e-postadaki bağlantıyla giriş yapıyorsunuz. Şifreyle doğrudan giriş yapabilirsiniz – forumda ve uygulamada, her cihazda. Giriş bağlantısı mümkün olmaya devam eder.
+        none: Henüz şifreniz yok ve bir e-postadaki bağlantıyla giriş yapıyorsunuz.
+        saved: Şifreniz kaydedildi. Artık onunla da giriş yapabilirsiniz.
+        set: Şifre belirle
+        title: Şifre
+    period:
+        alle: Tümü
+        jahr: Yıl
+        label: Dönem
+        monat: Ay
+        woche: Hafta
+    post:
+        copied: Bağlantı kopyalandı
+        copy_link: Bu gönderinin bağlantısını kopyala
+        delete: Sil
+        delete_confirm: Gönderi gerçekten silinsin mi?
+        deleted: Silindi – yalnızca moderatörler görebilir.
+        edit: Gönderiyi düzenle
+        edited: '%date% tarihinde düzenlendi'
+        hidden: Bildirimler sonrası gizlendi – göstermek için genişletin
+        hide: Gizle
+        in_reply_to: '%name% kişisine yanıt'
+        label: '%name% tarafından %number% numaralı gönderi'
+        more: Diğer işlemler
+        parent_jump: Gönderiye git
+        pending: Onay bekliyor
+        pending_own: Onay bekliyor – bu gönderiyi yalnızca siz ve moderatörler görür.
+        permalink: Bu gönderinin bağlantısı
+        quote: Alıntı yap
+        reply: Yanıtla
+        restore: Geri yükle
+        unhide: Tekrar göster
+    preferences:
+        email: 'Giriş yapılan adres: %email% (yalnızca siz görürsünüz).'
+        email_change: Adresi değiştir
+        title: Ayarlar
+        username: 'Kullanıcı adınız: @%username%'
+    preview_notice: 'Önizleme: forum henüz açık değil. Yalnızca kuruluşun yöneticileri görebilir.'
+    previous: Geri
+    profile:
+        activity: Etkinlik
+        joined: Üyelik başlangıcı
+        last_seen: Son görülme
+        likes: Alınan beğeniler
+        no_posts: Henüz gönderi yok.
+        no_topics: Henüz konu yok.
+        posts: Gönderiler
+        tab_posts: Gönderiler
+        tab_topics: Konular
+    push:
+        group:
+            approved: Gönderiniz onaylandı
+            like: '%actor% gönderinizi beğendi'
+            mention: '%actor% sizden bahsetti'
+            posted: '%actor% tarafından yeni gönderi'
+            quote: '%actor% sizden alıntı yaptı'
+            reply: '%actor% yanıt verdi'
+            solution: Yanıtınız çözüm olarak işaretlendi
+        group_request: '%actor% gruba katılmak istiyor'
+    replies:
+        hidden: Bu yanıt gizli.
+        jump: '#%number% numaraya git'
+        label: '#%number% numaralı gönderiye yanıtlar'
+        none: Görünür yanıt yok.
+        toggle: '%count% yanıt'
+    reply:
+        clear: Bağlantıyı kaldır
+        login_hint: Yanıt vermek için giriş yapın.
+        review_hint: Moderatörler ilk gönderilerinizi herkes görmeden önce kontrol eder.
+        submit: Yanıtla
+        title: Yanıtınız
+        to: '%name% kişisine yanıt'
+        to_number: '%number% numaralı gönderiye yanıt'
+    review:
+        agree: Bildirimi onayla
+        approve: Onayla
+        disagree: Bildirimi reddet
+        flagged: Bildirilen gönderiler
+        flagged_empty: Açık bildirim yok.
+        flags: '%count% bildirim'
+        message_delete: Mesajı kaldır
+        message_delete_confirm: Mesaj kaldırılsın mı? Konuşmada yalnızca moderatörlerin onu kaldırdığı yazar.
+        message_deleted: Mesaj kaldırıldı.
+        message_keep: Tut
+        message_kept: Mesaj kalıyor.
+        message_reported_by: '%name% tarafından %date% tarihinde bildirildi'
+        message_suspend: Profili askıya al
+        messages: Bildirilen özel mesajlar
+        messages_intro: Konuşmanın geri kalanını değil, yalnızca bildirilen mesajı görürsünüz.
+        new_topic: Yeni konu
+        pending: Onay bekliyor
+        pending_empty: İncelenecek bir şey yok.
+        reject: Reddet
+        reject_confirm: Gönderi reddedilip silinsin mi?
+        trust: Onayla ve güven
+    search:
+        all_categories: Tüm kategoriler
+        category: Kategori
+        count: '{0} Sonuç yok|%count% sonuç'
+        filter: Aramayı daralt
+        hint: Başlıklarda ve gönderilerde arar.
+        label: Forumda ara
+        none: Hiçbir şey bulunamadı.
+        period_alle: Her zaman
+        period_jahr: Son bir yılda
+        period_monat: Son bir ayda
+        period_woche: Son bir haftada
+        placeholder: Forumda ara …
+        results: '“%query%” için sonuçlar'
+        submit: Ara
+        title: Arama
+        topics_only: Yalnızca konu başlıkları ve ilk gönderiler
+    signup:
+        button: Kayıt ol
+        check_mail: Neredeyse bitti! Size onay bağlantısı içeren bir e-posta gönderdik. Bağlantı bir saat geçerlidir.
+        closed: Şu anda yeni kayıt mümkün değil.
+        has_account: Zaten üye misiniz?
+        intro: '%name% forumundaki sohbetlere katılmak için e-posta adresinizle kayıt olun.'
+        mail_hint: Onay için size bir bağlantı göndereceğiz. Şifreye ihtiyacınız yok.
+        submit: Kayıt ol
+        title: Kayıt ol
+    solution:
+        badge: Çözüm
+        by: '%name% tarafından çözüm'
+        jump: Çözüme git
+        mark: Çözüm olarak işaretle
+        solved: Çözüldü
+        unmark: Çözümü geri al
+    someone: Biri
+    suggested:
+        title: Diğer konular
+    suspend:
+        days: Süre
+        days_1: 1 gün
+        days_30: 30 gün
+        days_365: 1 yıl
+        days_7: 1 hafta
+        forever: Askıya alındı
+        heading: '%name% kişisini askıya al'
+        intro: Askıya alınmış profiller okuyabilir ama yazamaz, beğenemez veya bildiremez. Kişi nedenini görür.
+        lift: Askıyı kaldır
+        reason: Neden
+        submit: Askıya al
+        title: Askıya al
+        until: '%date% tarihine kadar askıda'
+    suspended: Profiliniz askıya alındı. Okuyabilirsiniz ama yazamazsınız.
+    suspended_until: 'Profiliniz %date% tarihine kadar askıya alındı. O zamana kadar okuyabilir ama yazamazsınız.'
+    timeline:
+        earlier: Önceki gönderileri yükle
+        end: Son
+        jump: Gönderiye git
+        label: Konudaki konum
+        later: Daha fazla gönderi yükle
+        loading: Gönderiler yükleniyor …
+        position: '%current% / %total%'
+        progress: Konudaki konum – atlamak için açın
+        start: Baş
+        valuetext: 'Gönderi %current% / %total%'
+    title: Forum
+    topic:
+        close: Kapat
+        closed: Kapalı
+        closed_moderator: Konu kapalı. Moderatör olarak yine de yanıt verebilirsiniz.
+        closed_notice: Bu konu kapalı. Yeni yanıt verilemez.
+        column: Konu
+        column_activity: Etkinlik
+        column_posters: Katılımcılar
+        column_replies: Yanıtlar
+        column_views: Görüntülenme
+        create: Konu aç
+        created: Oluşturulma
+        delete: Konuyu sil
+        delete_confirm: Konu tüm yanıtlarıyla silinsin mi?
+        deleted: Silindi
+        last_post: 'Son gönderi: %name%'
+        likes: Beğeniler
+        move: Taşı
+        move_to: Kategoriye taşı
+        new: Yeni
+        open: Yeniden aç
+        pending: Onay bekliyor
+        pin: Sabitle
+        pinned: Sabitlendi
+        posters: 'Katılımcılar: %names%'
+        replies: '{0} Yanıt yok|%count% yanıt'
+        restore: Geri yükle
+        unpin: Sabitlemeyi kaldır
+        unread: '%count% okunmamış gönderi'
+        views: '{0} Görüntülenme yok|%count% görüntülenme'
+    unsubscribe:
+        done: Tamam – artık forumdan e-posta almayacaksınız.
+        submit: E-postalardan çık
+        text: '@%username% profili için forumdan e-posta almayı bırakmak istiyor musunuz?'
+        title: E-postalardan çık
+    username_invalid: '3–20 karakter: küçük Latin harfleri, rakamlar, nokta, kısa çizgi ve alt çizgi; harf veya rakamla başlayıp bitmeli.'
+    username_taken: Bu kullanıcı adı zaten alınmış.
+    watch:
+        label: Bildirimler
+        muted: Sessiz
+        muted_help: Bu konu hakkında bildirim almazsınız.
+        normal: Normal
+        normal_help: Yalnızca biri size yanıt verdiğinde veya sizden bahsettiğinde bildirim alırsınız.
+        tracking: Takip
+        tracking_help: Yeni yanıtlar “Okunmamış” altında görünür; biri size yanıt verdiğinde veya sizden bahsettiğinde bildirim alırsınız.
+        watching: İzle
+        watching_help: Her yeni yanıt için bildirim alırsınız.
+compose:
+    format:
+        bold: Kalın (Ctrl+B)
+        italic: İtalik (Ctrl+I)
+        link: Bağlantı
+        link_prompt: Bağlantı adresi (bağlantıyı kaldırmak için boş bırakın)
+        list: Madde işaretli liste
+        ordered: Numaralı liste
+        quote: Alıntı
+        to_plain: Markdown
+        to_plain_title: Markdown metni olarak düzenle
+        to_rich: Biçimli
+        to_rich_title: Biçimli düzenle (göründüğü gibi)
+    queued: '{1} E-posta bir saniye içinde gönderilecek.|E-posta %count% saniye içinde gönderilecek.'
+    toolbar: Biçimlendirme
+contact:
+    email: E-posta
+    first_name: Ad
+    last_name: Soyad
+    phone: Telefon
+date:
+    tomorrow: Yarın
+    weekday:
+        '0': Paz
+        '1': Pzt
+        '2': Sal
+        '3': Çar
+        '4': Per
+        '5': Cum
+        '6': Cmt
+email:
+    email_change:
+        subject: Lütfen yeni e-posta adresinizi onaylayın
+    reset:
+        subject: Rokoso için yeni şifre
+    verify:
+        subject: Lütfen e-posta adresinizi onaylayın
+facility:
+    role:
+        deputy: Yedek temsilci
+        representative: Temsilci
+flash:
+    link_invalid: Bağlantı geçersiz veya süresi dolmuş. Lütfen yeni bir bağlantı isteyin.
+    saved: Kaydedildi.
+form:
+    autosave:
+        failed: Otomatik kaydetme başarısız oldu – lütfen “Kaydet”i seçin.
+        invalid: Henüz kaydedilmedi – lütfen işaretli alanları kontrol edip “Kaydet”i seçin.
+        saved: '%time% itibarıyla otomatik kaydedildi'
+    backup:
+        discard: Vazgeç
+        restored: Gönderilmemiş girişler geri yüklendi.
+    image_help: JPG, PNG, GIF veya WebP, en fazla 2 MB.
+forum:
+    merge:
+        blocked_done: Dahili forum zaten aktarıldı.
+        blocked_slug: Bunun için kuruluşun kısa adı olan herkese açık bir sayfaya ihtiyacı var. Önce onu oluşturun – forumun orada herkese açık olması gerekmez.
+invitation:
+    accept: Daveti kabul et
+    already_member: Zaten üyesiniz.
+    joined: Hoş geldiniz! Artık üyesiniz.
+    login: Zaten bir hesabım var
+    open: Kuruluşu aç
+    register: Yeni hesap oluştur
+    registered: Hesabınız oluşturuldu ve kuruluşa katıldınız. Lütfen giriş yapın.
+join:
+    accept: Kabul et
+    accepted: Kişi artık üye.
+    ask: Katılmak için başvur
+    ask_help: 'Kuruluşun yöneticileri adınızı ve %email% adresini görür ve başvuru hakkında karar verir.'
+    decline: Reddet
+    declined: Başvuru reddedildi.
+    invalid: Bu katılım bağlantısı artık geçerli değil. Lütfen kuruluştan yeni bir bağlantı isteyin.
+    invited: '%email% için bir davet var – hemen katılabilirsiniz.'
+    link:
+        help: Herkes için tek bağlantı, örneğin toplu bir e-postada. Davet edilmiş bir adresle gelenler hemen katılır; diğer herkes başvurur ve siz onaylarsınız.
+        'off': Kapat
+        'on': Katılım bağlantısını aç
+        renew: Yeni bağlantı oluştur
+        renew_confirm: Mevcut bağlantı çalışmayı durduracak. Devam edilsin mi?
+        title: Katılım bağlantısı
+    note: Siz kimsiniz? (isteğe bağlı)
+    note_help: Örneğin “Veli temsilcisi, Güneş Kreşi”. Yöneticilerin onaylamasına yardımcı olur.
+    pending: Başvurunuz yöneticileri bekliyor.
+    requested: Başvurunuz gönderildi. Onaylanır onaylanmaz bir bildirim alacaksınız.
+    requests: Katılım başvuruları
+    text: 'Rokoso''da “%organization%” kuruluşuna katılmak istiyorsunuz.'
+    title: Katıl
+landing:
+    features:
+        app:
+            text: Tarayıcıda çalışır, telefonlara ve bilgisayarlara yüklenebilir; anlık bildirimler ve takvim aboneliği dahil.
+            title: Uygulama olarak da
+        calendar:
+            text: Tekrarlanan etkinlikler, sorumlu kişisi ve son tarihi olan görevler, bir işle ilgili her şeyi bir araya getiren projeler.
+            title: Takvim ve görevler
+        contacts:
+            text: İrtibat kişileri, e-posta listeleri ve okul ile kreşlerin temsilcileri – güncel ve tüm ekip için.
+            title: Kişiler ve kurumlar
+        files:
+            text: Sürümlü ve paylaşım bağlantılı dosya deposu; el kitabı çalışma şeklinizi anlatır.
+            title: Dosyalar ve el kitabı
+        forum:
+            text: 'Bitmeyen sohbet geçmişleri yerine konulara göre tartışmalar, @bahsetmeler ve bildirimlerle.'
+            title: Forum ve doğrudan mesajlar
+        mail:
+            text: 'Veli konseyinin e-posta adresi tüm ekip için: mesajları birlikte paylaştırın, yorumlayın, tamamlayın ve yanıtlayın. E-posta listelerine toplu mesajlar kendi posta kutunuzdan gider.'
+            title: Ortak posta kutusu
+        meetings:
+            text: Önerili gündem, takvim kayıtlı davet, katılım, onaylı tutanak ve kararlar listesi.
+            title: Toplantılar
+        polls:
+            text: Açık veya gizli, yazılı kararlar ve tarih belirleme – konsey dışındaki veliler için anketler de.
+            title: Oylamalar ve anketler
+        public:
+            text: İletişim formu, etkinlikler, kararlar, e-posta listesine kayıt ve gizli iletişim – kendi web siteniz olmadan.
+            title: Herkese açık sayfa
+        title: Rokoso neler yapabilir
+    footer_source: 'Rokoso açık kaynaklıdır – kaynak kodu GitHub''da'
+    forum_hint:
+        text: Burada e-posta adresiniz ve şifrenizle giriş yapın, doğrudan forumunuza ulaşırsınız. Henüz şifreniz yok mu? Forumunuzun sayfasında giriş bağlantısı isteyin veya “Şifrenizi mi unuttunuz?”u kullanın.
+        title: Sadece okulunuzun veya kreşinizin forumunda mısınız?
+    handover:
+        text: 'Veli konseyleri her yıl değişir. Rokoso''da posta kutusu, belgeler, kararlar ve kişiler tek tek kişilere değil kuruluşa aittir: yeni üyeler her şeyi yerinde bulur, ayrılanlar görev süreleri bitince erişimlerini kaybeder.'
+        title: Görev değişse de bilgi kalır
+    lead: Rokoso, gönüllü veli konseylerinin çalışmak için ihtiyaç duyduğu her şeyi bir araya getirir – posta, toplantılar, oylamalar, etkinlikler, görevler ve dosyalar, özel e-posta adreslerine ve mesajlaşma gruplarına dağılmak yerine tek bir yerde.
+    more: Rokoso hakkında daha fazlası
+    start:
+        account:
+            text: e-posta adresinizle – ya da veli konseyinizden bir davet alırsınız.
+            title: Hesap oluşturun
+        mailbox:
+            text: veli konseyinin mevcut posta kutusunu bağlayın; Rokoso e-postaları alır ve onun üzerinden gönderir.
+            title: E-posta hesabı bağlayın
+        organization:
+            text: veli konseyiniz için; üyeleri e-postayla davet edin ve rolleri dağıtın.
+            title: Kuruluş oluşturun
+        title: Nasıl başlanır
+    title: Veli konseyinde birlikte çalışmak
+    trust:
+        access: İçerikleri yalnızca ilgili kuruluşun üyeleri, rollerine göre görür; misafirler yalnızca kendileriyle paylaşılan projeleri görür.
+        account: İki adımlı giriş, veri dışa aktarma ve hesabı istediğiniz zaman profilinizden silme.
+        open_source: 'MIT lisansıyla açık kaynak:'
+        source: 'Kaynak kodu GitHub''da'
+        title: Veri koruma ve açıklık
+        tracking: Reklam yok, takip yok, üçüncü taraf içeriği yok.
+legal:
+    imprint:
+        title: Künye
+    nav: Yasal bilgiler
+    privacy:
+        title: Gizlilik politikası
+    updated: 'Güncelleme: %date%'
+    welcome:
+        title: Giriş sayfasındaki karşılama metni
+locale:
+    label: Dil
+nav:
+    logout: Çıkış yap
+    skip_to_content: İçeriğe geç
+notification:
+    mention:
+        count: '%count% öneri, ok tuşlarıyla seçin'
+        list: Kişilerden bahset
+password:
+    show: Şifreyi göster
+profile:
+    start:
+        auto: Otomatik (“Bugün”, kuruluş yoksa forumunuz)
+        forums: Forumlarım
+public:
+    back_home: Ana sayfaya dön
+    confidential:
+        back: Gizli iletişime dön
+        case_hint: 'İşiniz bitince bu pencereyi kapatın. Konuşma, son mesajdan %months% ay sonra otomatik olarak silinir.'
+        closed: tarafımızdan tamamlandı olarak işaretlendi
+        code: Erişim kodu
+        code_help: Gönderdikten sonra aldığınız kod, ör. ABCD-EFGH-JKMN-PQRS.
+        code_next: Bu kodla konuşmayı bu sayfada “Konuşmaya devam et” bölümünde açabilirsiniz.
+        code_unknown: Bu erişim koduna ait bir konuşma yok. Belki bir yazım hatası – ya da konuşma bu arada silindi.
+        code_warning: Kodu şimdi not edin veya güvenli bir yerde saklayın. Biz bu kodu bilmiyoruz ve geri getiremeyiz – kod olmadan konuşmaya geri dönemezsiniz.
+        email: Bildirimler için e-posta adresi (isteğe bağlı)
+        email_help: Size yalnızca yanıt verdiğimizde – içerik olmadan – bir bildirim göndeririz. Adres şifrelenmiş olarak saklanır ve kimseye, güvenilir kişilerimize bile gösterilmez.
+        from_confidant: Güvenilir kişi
+        from_you: Siz
+        how_anonymous: Adınızı veya e-posta adresinizi vermeniz gerekmez. IP adresi ve saat kaydetmeyiz, yalnızca tarihi kaydederiz.
+        how_code: Gönderdikten sonra bir erişim kodu alırsınız. Konuşmayı yeniden açmak, yanıtlarımızı okumak ve tekrar yazmak yalnızca bu kodla mümkündür.
+        how_device: Tamamen emin olmak istiyorsanız okulun veya işvereninizin ağını değil, özel bir cihaz kullanın.
+        how_readers: Yalnızca güvenilir kişilerimiz okuyabilir. İçerik şifrelenmiş olarak saklanır.
+        how_retention: 'Konuşma, son mesajdan %months% ay sonra otomatik olarak silinir.'
+        how_title: Nasıl çalışır
+        intro: 'Burada %name% ile, herkese açık olmaması gereken bir şeyi isim vermeden paylaşabilir – ve yanıtımızı daha sonra okuyabilirsiniz.'
+        messages: Geçmiş
+        nav: Gizli
+        new_answer: Yeni bir yanıt var.
+        new_title: Yeni gizli mesaj
+        open_submit: Konuşmayı aç
+        open_title: Konuşmaya devam et
+        opened_on: '%date% tarihinde başlatıldı'
+        reply: Mesajınız
+        reply_sent: Mesajınız gönderildi.
+        reply_submit: Gönder
+        sent_text: Güvenilir kişilerimiz burada yanıt verecek. Birkaç gün sonra tekrar bakın.
+        sent_title: Mesajınız ulaştı
+        subject_help: Kısa bir anahtar kelime, ör. “4b sınıfında olay”. İsimsiz kalmak istiyorsanız lütfen isim yazmayın.
+        submit: Gizli olarak gönder
+        title: Gizli iletişim
+        your_code: Erişim kodunuz
+    confirm:
+        done_contact: Mesajınız ulaştı. Size geri döneceğiz.
+        done_signup: Kaydınız yapıldı.
+        done_subscribe: Aboneliğiniz yapıldı.
+        failed: Maalesef olmadı – örneğin etkinlik bu arada dolduğu için.
+        invalid: Onay bağlantısı geçersiz veya süresi dolmuş.
+        question_contact: '%email% adresinden gelen mesaj şimdi gönderilsin mi?'
+        question_signup: '%email% kaydı şimdi onaylansın mı?'
+        question_subscribe: '%email% şimdi e-posta listelerine eklensin mi?'
+        submit: Onayla
+        title: Onay
+    contact:
+        institution: Kurum
+        intro: '%name% için bir mesaj yazın. Size e-postayla yanıt vereceğiz.'
+        sent: Mesajınız ulaştı. Size geri döneceğiz.
+        submit: Mesaj gönder
+        title: İletişim
+        topic: Konu
+    email:
+        confirm_button: Şimdi onayla
+        confirm_hint: Bağlantı yedi gün geçerlidir. Bu siz değilseniz bu e-postayı dikkate almayın.
+        confirm_subject: 'Lütfen onaylayın – %organization%'
+        confirm_text_contact: 'İletişim formu aracılığıyla %organization% için bir mesaj yazdınız. Lütfen mesajın sizden geldiğini onaylayın.'
+        confirm_text_signup: '%organization% etkinliğine kayıt oldunuz. Lütfen kaydı onaylayın.'
+        confirm_text_subscribe: '%organization% e-posta listelerine abone olmak istiyorsunuz. Lütfen onaylayın.'
+        copy_subject: '%organization% için mesajınızın kopyası'
+        copy_text: '%organization% için yazdıklarınız:'
+        subscribed_hint: Bağlantılar üzerinden istediğiniz zaman abonelikten çıkabilirsiniz.
+        subscribed_subject: 'Abone olundu – %organization%'
+        subscribed_text: 'Artık %organization% kuruluşunun şu e-posta listelerine abonesiniz:'
+        unsubscribe: abonelikten çık
+    error:
+        expired: Formun süresi doldu. Lütfen sayfayı yenileyip tekrar deneyin.
+        rejected: Girişler işlenemedi.
+        throttled: Kısa sürede çok fazla istek. Lütfen daha sonra tekrar deneyin.
+        too_fast: Bu çok hızlıydı. Lütfen bilgilerinizi kontrol edip formu tekrar gönderin.
+    event:
+        free: '%limit% yerden %free% boş'
+        full: Maalesef yeterli yer kalmadı.
+        location: Yer
+        places: Yer sayısı
+        signed_up: Kaydınız yapıldı.
+        signup: Kayıt
+        signup_closed: Kayıt mümkün değil (veya artık mümkün değil).
+        signup_open: Kayıt açık
+        submit: Kaydol
+        url: Bağlantı
+        when: Ne zaman
+    field:
+        attachments: Ekler
+        attachments_help: En fazla 3 dosya (PDF, görsel, Office), her biri en fazla 5 MB.
+        consent: '<a href="%url%" class="link" target="_blank">Veri koruma bilgilerini</a> okudum ve bilgilerimin işlenmesini kabul ediyorum.'
+        copy: Bana bir kopya gönder
+        email: E-posta adresi
+        groups: E-posta listeleri
+        institution: Okul/kreş/kurum
+        institution_help: İsteğe bağlı
+        message: Mesaj
+        name: Ad
+        persons: Kişi sayısı
+        subject: Konu
+        topic: Konu
+        topic_none: – lütfen seçin –
+    home:
+        confidential_start: Gizli yaz
+        events: Etkinlikler
+        resolutions: Kararlar
+        surveys: Anketler
+        title: Ana sayfa
+    honeypot: Lütfen boş bırakın
+    nav: Herkese açık sayfalar
+    pages: Sayfalar
+    privacy:
+        default: '%name%, bilgilerinizi yalnızca talebinizi işlemek için kullanır. Onay talepleri yedi gün sonra silinir.'
+        title: Veri koruma
+    report:
+        consent: Bildirilen kişiler iletişim bilgilerinin iletilmesini kabul eder. Bilgiler yalnızca konseyin çalışmaları için kullanılır.
+        done: Teşekkürler! Bildirim ulaştı ve kontrol edilecek.
+        elected_on: Seçim tarihi
+        facility: Kurum
+        facility_choose: – kurum seçin –
+        intro: 'Kurumunuz bir veli temsilcisi mi seçti? Burada %name% kuruluşuna bildirin – böylece seçilenler davetleri ve bilgileri alır.'
+        nav: Seçim sonucunu bildir
+        note: Not
+        optional: isteğe bağlı
+        reporter: Kim bildiriyor?
+        reporter_help: ör. kurum yönetimi veya seçilen temsilci
+        reporter_name: Adınız
+        start: Bildirim formuna git
+        submit: Seçim sonucunu gönder
+        title: Seçim sonucunu bildir
+    sent_confirm: Size bir e-posta gönderdik. Lütfen bilgilerinizi orada onaylayın – ancak bundan sonra işlem devam eder.
+    subscribe:
+        intro: Bilgileri e-postayla almak için e-posta listelerimize abone olun. Önce bir onay e-postası alırsınız.
+        nav: E-posta listeleri
+        submit: Abone ol
+        title: E-posta listelerine abone ol
+    survey:
+        anonymous_hint: Bu anket anonimdir.
+        closed: Bu anket sona erdi.
+        named_hint: Bu anket adınızı ve e-posta adresinizi kaydeder.
+        submit: Cevapları gönder
+        thanks: Katıldığınız için teşekkürler!
+    thanks: Çok teşekkürler!
+    unsubscribe:
+        done: Abonelikten çıkarıldınız.
+        question: '%email% “%group%” e-posta listesinden çıkarılsın mı?'
+        submit: Abonelikten çık
+        title: E-posta listesinden çık
+pwa:
+    description: Veli konseyleri için ortak posta kutusu, projeler, takvim ve kişiler.
+    install:
+        button: Yükle
+        ios: 'iPhone ve iPad''de: Safari''de alttaki “Paylaş”a dokunun ve “Ana Ekrana Ekle”yi seçin. Ardından Rokoso''yu ana ekrandan açın ve anlık bildirimleri açın.'
+        push: Anlık bildirimleri aç
+        text: 'Forumu bir uygulama gibi yükleyin: ana ekrandan tek dokunuşla açılır ve anlık bildirimlerle hiçbir yanıtı kaçırmazsınız – mesajlaşma uygulamasına gerek kalmadan.'
+        title: Telefonunuzda uygulama olarak
+registration:
+    check_hint: E-posta gelmedi mi?
+    check_text: '%email% adresine bir onay bağlantısı gönderdik. Hesabınızı etkinleştirmek için bağlantıyı açın.'
+    check_title: Lütfen e-postanızı onaylayın
+    have_account: Zaten kayıtlı mısınız?
+    resend_link: Onay bağlantısını tekrar gönder
+    resend_submit: Bağlantıyı gönder
+    resend_title: Onay bağlantısı iste
+    submit: Hesap oluştur
+    title: Kayıt ol
+    verified: E-posta adresiniz onaylandı. Artık giriş yapabilirsiniz.
+reset:
+    check_text: Bu adresle bir hesap varsa size bir bağlantı gönderdik. Bağlantı bir saat geçerlidir.
+    check_title: E-posta yolda
+    done: Şifreniz değiştirildi. Artık giriş yapabilirsiniz.
+    intro: E-posta adresinizi girin. Yeni bir şifre belirlemeniz için size bir bağlantı göndereceğiz.
+    new_title: Yeni şifre belirle
+    save: Şifreyi kaydet
+    submit: Bağlantı iste
+    title: Şifremi unuttum
+resolution:
+    progress:
+        title: Uygulama durumu
+security:
+    back_to_login: Girişe geri dön
+    forgot: Şifrenizi mi unuttunuz?
+    login: Giriş yap
+    no_account: Henüz hesabınız yok mu?
+    remember_me: Oturumum açık kalsın
+    two_factor_cancel: İptal et ve çıkış yap
+    two_factor_code: Kod
+    two_factor_intro: Doğrulama uygulamanızdaki altı haneli kodu – ya da yedek kodlarınızdan birini – girin.
+    two_factor_submit: Onayla
+    two_factor_title: Onay kodu
+share:
+    as_mail: E-posta olarak gönder
+    discard: Vazgeç
+    discarded: Paylaşılanlar silindi.
+    empty: 'Hiçbir şey paylaşılmadı. Başka bir uygulamadan dosya veya bağlantıları paylaşım menüsüyle Rokoso''ya gönderin (bunun için Rokoso''nun uygulama olarak yüklenmiş olması gerekir).'
+    files: '{1} Paylaşılan bir dosya|%count% paylaşılan dosya'
+    folder: Klasöre kaydet
+    folder_choose: Klasör seçin …
+    folder_required: Lütfen dosya yükleme izniniz olan bir klasör seçin.
+    no_folder: Dosya yükleme izniniz olan bir klasörünüz yok.
+    save: Kaydet
+    text: Paylaşılan metin
+    title: Paylaşılan
+user:
+    current_password: Mevcut şifre
+    email: E-posta adresi
+    name: Ad
+    new_password: Yeni şifre
+    password: Şifre
+    password_help: En az 10 karakter.
+    repeat_password: Şifreyi tekrarlayın
+    theme:
+        dark: Koyu
+        label: Renk düzeni
+        light: Açık
+        system: Sistem gibi

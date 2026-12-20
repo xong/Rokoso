@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.39.0 – 2026-12-20
+
+### Neu
+
+- **Neun Sprachen für Eltern:** Öffentliche Seite, Forum, Formulare und Anmeldung gibt es jetzt außer auf Deutsch und Englisch auch auf Ukrainisch, Arabisch, Türkisch, Russisch, Polnisch, Rumänisch und Persisch. Arabisch und Persisch werden von rechts nach links angezeigt. Die Sprache wählt man unten auf der Seite im Sprachmenü, sonst gilt die Sprache des Browsers. Eure eigenen Texte und Beiträge werden nicht übersetzt; was an euch geht, bleibt Deutsch.
+
 ## 0.38.0 – 2026-12-20
 
 ### Neu

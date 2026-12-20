@@ -1,0 +1,4 @@
+# Russische Anmelde-Fehlermeldungen (siehe messages.ru.yaml).
+security:
+    not_verified: 'Сначала подтвердите адрес эл. почты по ссылке, которую мы вам отправили.'
+    blocked: 'Этот аккаунт заблокирован или удалён.'

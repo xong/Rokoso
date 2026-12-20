@@ -1,0 +1,18 @@
+# Rumänische Fehlermeldungen für die Formulare der Elternseiten (siehe messages.ro.yaml).
+user:
+    email_taken: 'Această adresă de e-mail este deja înregistrată.'
+    password_mismatch: 'Parolele nu se potrivesc.'
+    wrong_password: 'Parola actuală este greșită.'
+forum:
+    body_required: 'Te rugăm să introduci un text.'
+public:
+    consent_required: 'Te rugăm să confirmi nota de informare privind protecția datelor.'
+survey:
+    answer_required: 'Te rugăm să răspunzi la această întrebare.'
+community:
+    avatar:
+        missing: 'Te rugăm să alegi o imagine.'
+    username_invalid: '3–20 caractere: litere mici, cifre, punct, cratimă și liniuță de subliniere; la început și la sfârșit o literă sau o cifră.'
+    username_taken: 'Acest nume de utilizator este deja folosit.'
+    field:
+        adult_required: 'Forumul este pentru părinți: te rugăm să confirmi că ai cel puțin 16 ani.'

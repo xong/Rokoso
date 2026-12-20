@@ -1,0 +1,18 @@
+# Arabische Fehlermeldungen für die Formulare der Elternseiten (siehe messages.ar.yaml).
+user:
+    email_taken: 'عنوان البريد الإلكتروني هذا مسجَّل مسبقًا.'
+    password_mismatch: 'كلمتا المرور غير متطابقتين.'
+    wrong_password: 'كلمة المرور الحالية غير صحيحة.'
+forum:
+    body_required: 'يُرجى إدخال نص.'
+public:
+    consent_required: 'يُرجى تأكيد إشعار حماية البيانات.'
+survey:
+    answer_required: 'يُرجى الإجابة عن هذا السؤال.'
+community:
+    avatar:
+        missing: 'يُرجى اختيار صورة.'
+    username_invalid: 'من 3 إلى 20 حرفًا: أحرف لاتينية صغيرة وأرقام ونقطة وشرطة وشرطة سفلية، تبدأ وتنتهي بحرف أو رقم.'
+    username_taken: 'اسم المستخدم هذا مستخدَم مسبقًا.'
+    field:
+        adult_required: 'المنتدى مخصَّص لأولياء الأمور: يُرجى تأكيد أن عمرك 16 عامًا على الأقل.'

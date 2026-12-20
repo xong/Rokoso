@@ -24,7 +24,7 @@
                     <div class="min-w-0 flex-1">
                         <p class="flex flex-wrap items-center gap-x-2">
                             {{ forum_ui.user_link(m, slug) }}
-                            <span class="text-sm text-slate-500">@{{ m.username }}</span>
+                            <span class="text-sm text-slate-500"><bdi>@{{ m.username }}</bdi></span>
                             {% if m.moderator %}<span class="badge bg-slate-100 text-slate-700">{{ 'community.badge.moderator'|trans }}</span>{% endif %}
                             {% if m.trusted and not m.moderator %}<span class="badge bg-emerald-50 text-emerald-800">{{ 'community.members.trusted'|trans }}</span>{% endif %}
                             {% if not m.trusted %}<span class="badge bg-amber-50 text-amber-900">{{ 'community.members.new'|trans }}</span>{% endif %}

@@ -1,0 +1,4 @@
+# Ukrainische Anmelde-Fehlermeldungen (siehe messages.uk.yaml).
+security:
+    not_verified: 'Спочатку підтвердьте адресу ел. пошти за посиланням, яке ми вам надіслали.'
+    blocked: 'Цей обліковий запис заблоковано або видалено.'

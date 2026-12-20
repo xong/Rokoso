@@ -1,0 +1,18 @@
+# Russische Fehlermeldungen für die Formulare der Elternseiten (siehe messages.ru.yaml).
+user:
+    email_taken: 'Этот адрес эл. почты уже зарегистрирован.'
+    password_mismatch: 'Пароли не совпадают.'
+    wrong_password: 'Текущий пароль неверен.'
+forum:
+    body_required: 'Пожалуйста, введите текст.'
+public:
+    consent_required: 'Пожалуйста, подтвердите уведомление о конфиденциальности.'
+survey:
+    answer_required: 'Пожалуйста, ответьте на этот вопрос.'
+community:
+    avatar:
+        missing: 'Пожалуйста, выберите изображение.'
+    username_invalid: '3–20 символов: строчные латинские буквы, цифры, точка, дефис и подчёркивание; начало и конец – буква или цифра.'
+    username_taken: 'Это имя пользователя уже занято.'
+    field:
+        adult_required: 'Форум для родителей: пожалуйста, подтвердите, что вам не меньше 16 лет.'
