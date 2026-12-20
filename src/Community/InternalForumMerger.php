@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Community;
 
+use App\Entity\CalendarItem;
+use App\Entity\CommunityBookmark;
 use App\Entity\CommunityCategory;
 use App\Entity\CommunityMember;
 use App\Entity\CommunityPost;
@@ -14,8 +16,12 @@ use App\Entity\ForumPost;
 use App\Entity\ForumTopic;
 use App\Entity\ForumTopicRead;
 use App\Entity\Organization;
+use App\Entity\Poll;
+use App\Entity\ShelfItem;
 use App\Entity\User;
+use App\Entity\Watch;
 use App\Enum\CommunityAccess;
+use App\Enum\CommunityWatch;
 use App\Repository\CommunityCategoryRepository;
 use App\Repository\CommunityMemberRepository;
 use App\Repository\PublicSettingsRepository;
@@ -26,7 +32,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * Takes the internal forum of an organization over into the forum of its public page (Entscheidung 113):
  * every area becomes a category only members of the organization read ({@see CommunityAccess::Organization}),
  * topics and posts keep author, times and order, every full member gets a forum profile. The old data stays
- * (attachments and inline images keep working through their old links), old addresses redirect.
+ * (attachments and inline images keep working through their old links), old addresses redirect. Polls, tasks,
+ * projects, watching and "Gemerkt" move along ({@see relink()}).
  */
 final readonly class InternalForumMerger
 {
@@ -158,6 +165,7 @@ final readonly class InternalForumMerger
                 $category->setTopicCount(\count($topics));
                 $this->em->flush();
             }
+            $this->relink($organization);
             $organization->setForumMergedAt(new \DateTimeImmutable());
             $this->em->flush();
             if ($dryRun) {
@@ -172,6 +180,61 @@ final readonly class InternalForumMerger
         }
 
         return $result;
+    }
+
+    /**
+     * Moves what pointed at topics of the internal forum to the topics they were taken over to: polls, tasks and the
+     * project (topic, else its area), watching (→ notifications for every reply) and "Gemerkt" (→ bookmark of the first
+     * post). Safe to run again, also for organizations merged before this existed.
+     *
+     * @return int links moved
+     */
+    public function relink(Organization $organization): int
+    {
+        /** @var list<CommunityTopic> $topics */
+        $topics = $this->em->createQuery('SELECT t FROM '.CommunityTopic::class.' t JOIN t.category c WHERE c.organization = :organization AND t.legacyTopicId IS NOT NULL')
+            ->setParameter('organization', $organization)->getResult();
+        $moved = 0;
+        foreach ($topics as $topic) {
+            $old = $this->em->find(ForumTopic::class, (int) $topic->getLegacyTopicId());
+            if (null === $old) {
+                continue;
+            }
+            $topic->setProject($topic->getProject() ?? $old->getProject() ?? $old->getBoard()->getProject());
+            foreach ($this->em->getRepository(Poll::class)->findBy(['topic' => $old, 'communityTopic' => null]) as $poll) {
+                $poll->setCommunityTopic($topic);
+                ++$moved;
+            }
+            foreach ($this->em->getRepository(CalendarItem::class)->findBy(['sourceTopic' => $old, 'sourceCommunityTopic' => null]) as $task) {
+                $task->setSourceCommunityTopic($topic);
+                ++$moved;
+            }
+            foreach ($this->em->getRepository(Watch::class)->findBy(['topic' => $old]) as $watch) {
+                $member = $this->members->findForUser($organization, $watch->getUser());
+                if (null !== $member) {
+                    $state = $this->em->getRepository(CommunityTopicUser::class)->findOneBy(['topic' => $topic, 'member' => $member]);
+                    if (null === $state) {
+                        $state = new CommunityTopicUser($topic, $member);
+                        $this->em->persist($state);
+                    }
+                    $state->raise(CommunityWatch::Watching);
+                    ++$moved;
+                }
+                $this->em->remove($watch);
+            }
+            $first = $this->em->getRepository(CommunityPost::class)->findOneBy(['topic' => $topic, 'number' => 1]);
+            foreach ($this->em->getRepository(ShelfItem::class)->findBy(['topic' => $old]) as $item) {
+                $member = $this->members->findForUser($organization, $item->getOwner());
+                if (null !== $member && null !== $first && null === $this->em->getRepository(CommunityBookmark::class)->findOneBy(['post' => $first, 'member' => $member])) {
+                    $this->em->persist(new CommunityBookmark($first, $member));
+                    ++$moved;
+                }
+                $this->em->remove($item);
+            }
+        }
+        $this->em->flush();
+
+        return $moved;
     }
 
     /**

@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Calendar\CalendarService;
 use App\Calendar\Occurrence;
 use App\Entity\Comment;
+use App\Entity\CommunityTopic;
 use App\Entity\Project;
 use App\Entity\User;
 use App\Form\ProjectFormType;
@@ -20,6 +21,7 @@ use App\Repository\MessageRepository;
 use App\Repository\OrganizationRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\StoredFileRepository;
+use App\Security\Voter\CommunityTopicVoter;
 use App\Security\Voter\OrganizationVoter;
 use App\Security\Voter\ProjectVoter;
 use App\Service\ImageUploader;
@@ -94,6 +96,11 @@ final class ProjectController extends AbstractController
             'open_tasks' => $items->findTasks($user, false, $project->getId(), false, 8),
             'topics' => $forumTopics,
             'unread_ids' => $topics->unreadIds($user, $forumTopics),
+            // internal topics of the forum (e.g. taken over from the internal forum)
+            'community_topics' => array_values(array_filter(
+                $this->em->getRepository(CommunityTopic::class)->findBy(['project' => $project, 'deletedAt' => null], ['lastPostAt' => 'DESC'], 20),
+                fn (CommunityTopic $t): bool => $this->isGranted(CommunityTopicVoter::INTERNAL, $t),
+            )),
             'project' => $project,
             'comments' => $comments->forTarget($project),
             'files' => $files->forProject($project),

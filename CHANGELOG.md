@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.37.0 – 2026-12-20
+
+### Verbessert
+
+- **Übernommenes Forum mit allem, was dazugehört:** Interne Themen im Forum (Kategorien nur für Mitglieder) haben wieder Abstimmungen, „Aufgabe erstellen“ und ein Projekt. Beim Übernehmen des internen Forums ziehen Abstimmungen, Aufgaben, Projekte, beobachtete Themen und „Gemerkt“ mit um – auch für Organisationen, die schon übernommen haben. Projekte zeigen ihre Forenthemen wieder.
+
 ## 0.36.0 – 2026-12-19
 
 ### Neu

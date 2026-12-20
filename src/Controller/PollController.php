@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\AgendaItem;
+use App\Entity\CommunityTopic;
 use App\Entity\ForumTopic;
 use App\Entity\Meeting;
 use App\Entity\Poll;
@@ -18,6 +19,7 @@ use App\Poll\PollService;
 use App\Repository\OrganizationRepository;
 use App\Repository\PollRepository;
 use App\Repository\ProjectRepository;
+use App\Security\Voter\CommunityTopicVoter;
 use App\Security\Voter\ForumVoter;
 use App\Security\Voter\MeetingVoter;
 use App\Security\Voter\PollVoter;
@@ -76,7 +78,12 @@ final class PollController extends AbstractController
         $agendaItem = $this->em->find(AgendaItem::class, $request->query->getInt('agenda'));
         $meeting = $this->em->find(Meeting::class, $request->query->getInt('meeting'));
         $project = $projects->find($request->query->getInt('project'));
-        if (null !== $topic && $this->isGranted(ForumVoter::VIEW, $topic)) {
+        $communityTopic = $this->em->find(CommunityTopic::class, $request->query->getInt('community_topic'));
+        if (null !== $communityTopic && $this->isGranted(CommunityTopicVoter::INTERNAL, $communityTopic)) {
+            $poll->setCommunityTopic($communityTopic)->setOrganization($communityTopic->getOrganization())
+                ->setProject($communityTopic->getProject())->setTitle($communityTopic->getTitle());
+            $lock = true;
+        } elseif (null !== $topic && $this->isGranted(ForumVoter::VIEW, $topic)) {
             $poll->setTopic($topic)->setOrganization($topic->getOrganization())->setProject($topic->getProject())->setTitle($topic->getTitle());
             $lock = true;
         } elseif (null !== $agendaItem && $this->isGranted(MeetingVoter::VIEW, $agendaItem->getMeeting())) {

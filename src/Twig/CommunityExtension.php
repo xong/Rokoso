@@ -8,9 +8,11 @@ use App\Community\CommunityNotifier;
 use App\Entity\CommunityCategory;
 use App\Entity\CommunityMessage;
 use App\Entity\CommunityPost;
+use App\Entity\CommunityTopic;
 use App\Entity\Organization;
 use App\Repository\CommunityMemberRepository;
 use App\Repository\CommunityPostRepository;
+use App\Repository\PublicSettingsRepository;
 use App\Service\MarkdownRenderer;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Attribute\AsTwigFilter;
@@ -26,7 +28,15 @@ final readonly class CommunityExtension
         private MarkdownRenderer $renderer,
         private CommunityMemberRepository $members,
         private UrlGeneratorInterface $urls,
+        private PublicSettingsRepository $settings,
     ) {
+    }
+
+    /** Address of a forum topic from outside the forum (polls, tasks, projects link to internal topics). */
+    #[AsTwigFunction('community_topic_url')]
+    public function topicUrl(CommunityTopic $topic): string
+    {
+        return $this->urls->generate('community_topic', ['slug' => (string) $this->settings->forOrganization($topic->getOrganization())->getSlug(), 'id' => $topic->getId()]);
     }
 
     #[AsTwigFilter('community_body', isSafe: ['html'])]

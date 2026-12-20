@@ -2769,6 +2769,9 @@ community:
         allow_messages_help: 'Ausgeschaltet kann dir niemand ein neues Gespräch beginnen. Laufende Gespräche bleiben, und der Moderation kannst du weiter schreiben.'
         username: 'Nutzername'
         username_help: '3–20 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Binde- und Unterstrich. Er ist für alle sichtbar und lässt sich später nicht ändern.'
+        project_help: 'Nur in internen Kategorien (nur für Mitglieder der Organisation): Das Thema erscheint dann auf der Projektseite.'
+    internal:
+        label: Für Mitglieder der Organisation
     flag:
         intro: 'Warum meldest du diesen Beitrag? Die Moderation schaut ihn sich an. Wer ihn geschrieben hat, erfährt nicht, wer gemeldet hat.'
         message: 'Hinweis an die Moderation (freiwillig)'
