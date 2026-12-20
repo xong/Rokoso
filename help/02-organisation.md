@@ -56,3 +56,5 @@ Beim Anlegen wählst du eine **Vorlage** – Stadtelternvertretung, Elternvertre
 ## Einstellungen der Organisation
 
 Im Reiter **Einstellungen** schaltet ihr Bereiche ab, die ihr nicht braucht, etwa Umfragen oder das Handbuch. Abgeschaltete Bereiche verschwinden aus Menü, Listen und Suche; die Inhalte bleiben erhalten. Dort stellt ihr auch Beschlussfähigkeit, Ladungsfrist und die Löschfristen für den Datenschutz ein.
+
+Unter **Sicherheit** verlangt ihr die **Zwei-Faktor-Anmeldung** für Administratoren oder für alle Mitglieder. Wer betroffen ist und sie noch nicht hat, wird beim Öffnen der Organisation zur Einrichtung geleitet; Profil, Hilfe und Foren bleiben erreichbar. In der Mitgliederliste seht ihr, wer sie noch einrichten muss. Einschalten könnt ihr die Pflicht erst, wenn ihr sie selbst eingerichtet habt.

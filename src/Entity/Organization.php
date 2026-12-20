@@ -6,6 +6,7 @@ namespace App\Entity;
 
 use App\Enum\Feature;
 use App\Enum\OrganizationRole;
+use App\Enum\TwoFactorPolicy;
 use App\Repository\OrganizationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -74,6 +75,10 @@ class Organization
     #[ORM\Column(options: ['default' => 6])]
     #[Assert\Range(min: 1, max: 60)]
     private int $confidentialRetentionMonths = 6;
+
+    /** Two-factor login required for admins or all members (TwoFactorListener) */
+    #[ORM\Column(length: 10, enumType: TwoFactorPolicy::class, options: ['default' => 'off'])]
+    private TwoFactorPolicy $twoFactorPolicy = TwoFactorPolicy::Off;
 
     /**
      * Switched-off areas (values of {@see Feature}); stored this way round so new areas start switched on
@@ -215,6 +220,28 @@ class Organization
         $this->trashDays = $trashDays ?? 30;
 
         return $this;
+    }
+
+    public function getTwoFactorPolicy(): TwoFactorPolicy
+    {
+        return $this->twoFactorPolicy;
+    }
+
+    public function setTwoFactorPolicy(TwoFactorPolicy $twoFactorPolicy): static
+    {
+        $this->twoFactorPolicy = $twoFactorPolicy;
+
+        return $this;
+    }
+
+    /** The member must have two-factor login to work in this organization. */
+    public function requiresTwoFactor(Membership $membership): bool
+    {
+        return match ($this->twoFactorPolicy) {
+            TwoFactorPolicy::Off => false,
+            TwoFactorPolicy::Admins => $membership->isAdmin(),
+            TwoFactorPolicy::All => true,
+        };
     }
 
     public function getMessageRetentionYears(): ?int

@@ -207,6 +207,9 @@
                                 {% if membership.position %}{{ membership.position }} · {% endif %}{{ member.email }}
                                 {% if membership.termEndsOn and not membership.former %} · {{ 'membership.term_until'|trans({'%date%': membership.termEndsOn|date('d.m.Y')}) }}{% endif %}
                             </p>
+                            {% if is_admin and organization.requiresTwoFactor(membership) and not member.totpAuthenticationEnabled %}
+                                <p class="flex items-center gap-1 text-xs text-amber-700">{{ ux_icon('lucide:shield-alert', {class: 'size-3.5', 'aria-hidden': 'true'}) }}{{ 'organization.two_factor.missing'|trans }}</p>
+                            {% endif %}
                             {% if member.away %}
                                 <p class="flex items-center gap-1 text-xs text-amber-700">{{ ux_icon('lucide:tree-palm', {class: 'size-3.5', 'aria-hidden': 'true'}) }}{{ membership.deputy ? 'away.until_deputy'|trans({'%date%': member.awayUntil|date('d.m.Y'), '%deputy%': membership.deputy.name}) : 'away.until'|trans({'%date%': member.awayUntil|date('d.m.Y')}) }}</p>
                             {% endif %}

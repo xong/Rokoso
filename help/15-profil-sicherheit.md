@@ -14,7 +14,7 @@ Unter **Mein Profil** unten in der Navigation verwaltest du dein Konto.
 
 ## Sicherheit
 
-- **Zwei-Faktor-Anmeldung** – zusätzlich zum Passwort ein Code aus einer Authenticator-App. Bewahre die **Ersatzcodes** gut auf. Jeder funktioniert einmal, falls das Handy fehlt.
+- **Zwei-Faktor-Anmeldung** – zusätzlich zum Passwort ein Code aus einer Authenticator-App. Bewahre die **Ersatzcodes** gut auf. Jeder funktioniert einmal, falls das Handy fehlt. Verlangt eine deiner Organisationen die Zwei-Faktor-Anmeldung, führt Rokoso dich zur Einrichtung, und du kannst sie dann nicht ausschalten.
 - **Überall abmelden** – meldet alle Geräte ab, z. B. nach dem Verlust eines Handys.
 - **Sicherheitsprotokoll** – zeigt Anmeldungen und Änderungen an deinem Konto.
 

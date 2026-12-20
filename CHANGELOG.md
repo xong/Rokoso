@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.48.0 – 2026-12-20
+
+### Neu
+
+- **Zwei-Faktor-Pflicht:** Administratoren können in den Einstellungen der Organisation die Zwei-Faktor-Anmeldung für Administratoren oder für alle Mitglieder verlangen. Wer sie noch nicht hat, wird zur Einrichtung geleitet; die Mitgliederliste zeigt, wer noch fehlt.
+
 ## 0.47.0 – 2026-12-20
 
 ### Neu

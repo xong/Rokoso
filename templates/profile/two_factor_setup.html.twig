@@ -4,6 +4,12 @@
 
 {% block form %}
     <div class="space-y-4">
+        {% if required is not empty %}
+            <p class="flex items-start gap-2 rounded-md bg-amber-50 p-3 text-sm text-amber-900" role="note">
+                {{ ux_icon('lucide:shield-alert', {class: 'mt-0.5 size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                {{ 'two_factor.required'|trans({'%organizations%': required|join(', ')}) }}
+            </p>
+        {% endif %}
         <ol class="list-decimal space-y-2 pl-5 text-slate-700">
             <li>{{ 'two_factor.step_app'|trans }}</li>
             <li>{{ 'two_factor.step_scan'|trans }}</li>
