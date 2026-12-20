@@ -54,6 +54,7 @@ final readonly class AccountExport
                 'theme' => $user->getTheme()->value,
                 'start_page' => $user->getStartPage(),
                 'menu' => $user->getNavLayout(),
+                'away_until' => $user->getAwayUntil()?->format('Y-m-d'),
             ],
             'acknowledgements' => array_map(static fn (Acknowledgement $a): array => [
                 'topic' => $a->getTopic()?->getTitle(),
@@ -64,6 +65,7 @@ final readonly class AccountExport
                 'role' => $m->getRole()->value,
                 'position' => $m->getPosition(),
                 'term_ends_on' => $m->getTermEndsOn()?->format('Y-m-d'),
+                'deputy' => $m->getDeputy()?->getName(),
                 'since' => self::date($m->getCreatedAt()),
             ], $this->find(Membership::class, 'user', $user)),
             'internal_messages' => array_map(static fn (Message $m): array => [

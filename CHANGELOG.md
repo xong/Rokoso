@@ -4,6 +4,13 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.45.0 – 2026-12-20
+
+### Neu
+
+- **Anfragen ohne Antwort:** Bleibt eine Anfrage über das Kontaktformular oder eine zugeordnete E-Mail drei Tage unbeantwortet, steht sie auf „Heute“ und die Verantwortlichen – ohne Verantwortliche die Administratoren – bekommen einmal eine Benachrichtigung.
+- **Abwesenheit mit Vertretung:** Unter Profil → Abwesenheit trägst du ein, bis wann du nicht da bist, und wer dich vertritt. Neue Zuweisungen gehen solange an die Vertretung, und die anderen sehen, dass du abwesend bist.
+
 ## 0.44.0 – 2026-12-20
 
 ### Neu

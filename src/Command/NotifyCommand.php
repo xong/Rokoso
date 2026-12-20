@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Enum\CalendarItemType;
 use App\Enum\NotificationEmail;
 use App\Enum\NotificationType;
+use App\Mail\WaitingRequests;
 use App\Notification\NotificationCenter;
 use App\Notification\NotificationMailer;
 use App\Notification\WeekAhead;
@@ -53,6 +54,7 @@ final readonly class NotifyCommand
         private LoggerInterface $logger,
         private CommunityMailer $community,
         private WeekAhead $weekAhead,
+        private WaitingRequests $waiting,
         private PollRepository $polls,
         private PollService $pollService,
     ) {
@@ -69,6 +71,8 @@ final readonly class NotifyCommand
         foreach ($this->polls->findClosingBetween($now, $now->modify('+24 hours')) as $poll) {
             $reminders += $this->pollService->remind($poll, refKey: 'poll-reminder:'.$poll->getId());
         }
+        // requests unanswered for three days: once to the assignees or, without any, to the admins
+        $reminders += $this->waiting->remind($now);
         $this->em->flush();
         $this->center->deliverPending();
 

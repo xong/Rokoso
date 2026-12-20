@@ -29,6 +29,7 @@ use App\Repository\DraftRepository;
 use App\Repository\MailAccountRepository;
 use App\Repository\MessageRepository;
 use App\Security\Voter\MessageVoter;
+use App\Service\Absences;
 use App\Service\AttachmentStorage;
 
 /**
@@ -54,6 +55,7 @@ final readonly class MailTools implements ToolProvider
         private ActivityNotifier $notifier,
         private ComposeAssistant $assistant,
         private AttachmentStorage $storage,
+        private Absences $absences,
     ) {
     }
 
@@ -292,11 +294,11 @@ final readonly class MailTools implements ToolProvider
         $added = [];
         foreach ($candidates as $candidate) {
             if (\in_array($candidate->getId(), $ids, true) && !$message->isAssignedTo($candidate)) {
-                $message->addAssignee($candidate)->log(MessageEventType::Assigned, $user, $candidate->getName());
-                $added[] = $candidate;
+                $assigned = $this->absences->assign($message, $candidate, $user);
+                $added[spl_object_id($assigned)] = $assigned;
             }
         }
-        $this->notifier->messageAssigned($message, $added, $user);
+        $this->notifier->messageAssigned($message, array_values($added), $user);
         $this->kit->em->flush();
 
         return $this->summary($message);

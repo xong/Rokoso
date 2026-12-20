@@ -347,6 +347,18 @@ reset:
     done: Dein Passwort wurde geändert. Du kannst dich jetzt anmelden.
 
 profile:
+    away:
+        intro: 'Bist du im Urlaub oder eine Zeit lang nicht erreichbar? Trag ein, bis wann – und wer dich in jeder Organisation vertritt. Solange gehen neue Zuweisungen von E-Mails (auch über Regeln und das Kontaktformular) an deine Vertretung, und die anderen sehen in der Mitgliederliste und bei der Auswahl der Verantwortlichen, dass du abwesend bist.'
+        until: Abwesend bis einschließlich
+        deputies: Vertretung
+        deputies_help: Ohne Vertretung bleiben Zuweisungen bei dir, die anderen sehen aber den Hinweis.
+        no_deputy: Keine Vertretung
+        active: 'Du bist bis %date% abwesend.'
+        back: Ich bin wieder da
+        change: Ändern
+        flash_saved: Deine Abwesenheit ist eingetragen.
+        flash_back: Willkommen zurück! Zuweisungen gehen wieder an dich.
+        invalid_date: Bitte gib ein Datum zwischen heute und in einem Jahr an.
     navigation:
         intro: 'Bereiche, in denen deine Organisationen noch nichts angelegt haben, stehen unter „Weitere Bereiche“ – sobald dort etwas entsteht, rücken sie automatisch ins Menü. Hier legst du für dich fest, was immer sichtbar ist und was unter „Weitere Bereiche“ bleibt.'
         item: Bereich
@@ -364,6 +376,7 @@ profile:
     section_notifications: Benachrichtigungen
     section_calendar: Kalender-Abo
     section_navigation: Menü
+    section_away: Abwesenheit
     section_security: Sicherheit
     section_account: Konto und Daten
     signed_in_as: 'Angemeldet mit %email%.'
@@ -1000,6 +1013,7 @@ mail:
         not_spam: '%user% hat die Nachricht als „kein Spam“ markiert'
         blocked: '%user% hat den Absender %detail% gesperrt'
         send_failed: 'Versand fehlgeschlagen an: %detail%'
+        deputy: '%detail% ist abwesend – die Vertretung übernimmt'
     no_accounts: Noch kein E-Mail-Konto verbunden.
     setup_account: E-Mail-Konto in einer Organisation einrichten
     no_subject: (kein Betreff)
@@ -1812,6 +1826,7 @@ notification:
         message: '%actor% hat dir eine Nachricht geschickt: „%subject%“'
         meeting: '%actor% lädt zur Sitzung „%subject%“ ein'
         acknowledge: '%actor% bittet dich, „%subject%“ zur Kenntnis zu nehmen'
+        waiting: 'Seit drei Tagen ohne Antwort: „%subject%“'
     email:
         legend: Benachrichtigungen per E-Mail
         instant: Sofort
@@ -3491,3 +3506,14 @@ acknowledge:
     stopped_flash: Die Bitte um Kenntnisnahme ist beendet.
     confirmed_flash: Danke – deine Kenntnisnahme ist vermerkt.
     today: Bitte zur Kenntnis nehmen
+
+away:
+    until: 'Abwesend bis %date%'
+    until_short: 'abwesend bis %date%'
+    until_deputy: 'Abwesend bis %date%, Vertretung: %deputy%'
+
+waiting:
+    today: Anfragen ohne Antwort
+    days: '{1} seit einem Tag|]1,Inf[ seit %count% Tagen'
+    unassigned: niemand zuständig
+    unanswered: noch nicht beantwortet
