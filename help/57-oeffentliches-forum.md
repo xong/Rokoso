@@ -72,7 +72,7 @@ Organisationen, die bisher das **interne Forum** (Menü „Internes Forum“) nu
 - Jeder Bereich wird eine Kategorie **„Intern – nur Mitglieder der Organisation“**: Nur Mitglieder lesen und schreiben dort, Eltern im Forum sehen sie nicht. Das Forum muss dafür nicht öffentlich eingeschaltet sein, die öffentliche Seite braucht nur einen Kurznamen.
 - Themen, Beiträge (mit Datum), Anhänge und der Lesestand werden übernommen; alle Mitglieder bekommen ein Forumprofil. Alte Links leiten auf das neue Thema weiter.
 - Abstimmungen, Aufgaben und Projekte der Themen ziehen mit um, ebenso beobachtete Themen (im Forum auf **Beobachten**) und **Gemerkt** (als Lesezeichen).
-- In internen Themen gibt es für Mitglieder der Organisation weiter **Aufgabe erstellen**, Abstimmungen zum Thema und die Zuordnung zu einem **Projekt**; das Projekt zeigt seine Forenthemen.
+- In internen Themen gibt es für Mitglieder der Organisation weiter **Aufgabe erstellen**, die Bitte um **Kenntnisnahme** (bestehende Anfragen und Bestätigungen ziehen mit um), Abstimmungen zum Thema und die Zuordnung zu einem **Projekt**; das Projekt zeigt seine Forenthemen.
 - Das interne Forum ist danach für die Organisation geschlossen, die alten Daten bleiben gespeichert. Der Schritt lässt sich nicht automatisch rückgängig machen. Gäste mit freigegebenen Projekten verlieren den Zugang zu den Forenbeiträgen dieser Projekte.
 
 ## Moderation

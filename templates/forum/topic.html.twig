@@ -16,6 +16,12 @@
             {% if topic.board.organization.hasFeature('tasks') %}
                 <a href="{{ path('calendar_item_new', {topic: topic.id}) }}" class="menu-item">{{ ux_icon('lucide:list-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'task.create_from'|trans }}</a>
             {% endif %}
+            {% if not topic.acknowledgeRequired and topic.organization.membership(app.user) and (is_granted('FORUM_MANAGE', topic) or topic.createdBy == app.user) %}
+                <form method="post" action="{{ path('forum_topic_acknowledge', {id: topic.id, action: 'request'}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('acknowledge') }}">
+                    <button type="submit" class="menu-item">{{ ux_icon('lucide:book-check', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'acknowledge.request'|trans }}</button>
+                </form>
+            {% endif %}
             {% if is_granted('FORUM_MANAGE', topic) %}
                 <a href="{{ path('forum_topic_edit', {id: topic.id}) }}" class="menu-item">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'forum.topic_edit'|trans }}</a>
                 <div class="border-t border-slate-100 pt-0.5">
@@ -40,6 +46,9 @@
             {% endif %}
         </div>
 
+        {% if topic.organization.membership(app.user) %}
+            {{ include('_partials/acknowledge_box.html.twig', {topic: topic, route: 'forum_topic_acknowledge', params: {id: topic.id}, can_manage: is_granted('FORUM_MANAGE', topic) or topic.createdBy == app.user, request_in_menu: true}) }}
+        {% endif %}
         <ol role="list" class="space-y-4" aria-label="{{ 'forum.posts'|trans }}">
             {% for post in topic.posts %}
                 <li id="post-{{ post.id }}" class="card scroll-mt-4">

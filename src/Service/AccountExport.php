@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Agent\AgentScope;
+use App\Entity\Acknowledgement;
 use App\Entity\AgentToken;
 use App\Entity\CalendarItem;
 use App\Entity\Comment;
@@ -54,6 +55,10 @@ final readonly class AccountExport
                 'start_page' => $user->getStartPage(),
                 'menu' => $user->getNavLayout(),
             ],
+            'acknowledgements' => array_map(static fn (Acknowledgement $a): array => [
+                'topic' => $a->getTopic()?->getTitle(),
+                'at' => self::date($a->getCreatedAt()),
+            ], $this->find(Acknowledgement::class, 'user', $user)),
             'memberships' => array_map(static fn (Membership $m): array => [
                 'organization' => $m->getOrganization()->getName(),
                 'role' => $m->getRole()->value,

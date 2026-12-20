@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Acknowledgement\Acknowledgements;
 use App\Community\InternalForumMerger;
 use App\Entity\CommunityCategory;
 use App\Entity\CommunityTopic;
@@ -281,6 +282,21 @@ final class ForumController extends AbstractController
             'form' => $form,
             'polls' => $polls->forTopic($topic),
         ]);
+    }
+
+    /** "Zur Kenntnis nehmen": request (author or managers), confirm (members), remind the missing. */
+    #[Route('/topic/{id<\d+>}/acknowledge/{action<request|confirm|remind|stop>}', name: 'forum_topic_acknowledge', methods: ['POST'])]
+    #[IsGranted(ForumVoter::VIEW, 'topic')]
+    public function acknowledge(Request $request, ForumTopic $topic, string $action, Acknowledgements $acknowledgements, #[CurrentUser] User $user): Response
+    {
+        if (!$this->isCsrfTokenValid('acknowledge', $request->getPayload()->getString('_token')) || null === $topic->getOrganization()->getMembership($user)) {
+            throw $this->createAccessDeniedException();
+        }
+        $manage = $this->isGranted(ForumVoter::MANAGE, $topic) || $topic->getCreatedBy() === $user;
+        $this->addFlash('success', $acknowledgements->handle($topic, $user, $action, $manage) ?? throw $this->createAccessDeniedException());
+        $this->em->flush();
+
+        return $this->redirect($this->generateUrl('forum_topic_show', ['id' => $topic->getId()]).'#acknowledge');
     }
 
     #[Route('/topic/{id<\d+>}/edit', name: 'forum_topic_edit')]

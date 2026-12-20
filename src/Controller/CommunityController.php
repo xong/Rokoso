@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Acknowledgement\Acknowledgements;
 use App\Community\CommunityMessages;
 use App\Community\Viewer;
 use App\Entity\CommunityCategory;
@@ -659,6 +660,27 @@ final class CommunityController extends AbstractCommunityController
     /**
      * Assigns an internal topic to a project of the organization (empty = none), like topics of the former internal forum.
      */
+    /**
+     * "Zur Kenntnis nehmen" in internal topics: request (author or moderation), confirm (members), remind the missing.
+     */
+    #[Route('/t/{id<\d+>}/kenntnis/{action<request|confirm|remind|stop>}', name: 'community_acknowledge', methods: ['POST'])]
+    public function acknowledge(Request $request, string $slug, int $id, string $action, Acknowledgements $acknowledgements): Response
+    {
+        $viewer = $this->context->viewer($slug);
+        $topic = $this->findTopic($viewer, $id);
+        $this->denyAccessUnlessGranted(CommunityTopicVoter::INTERNAL, $topic);
+        if (!$this->isCsrfTokenValid('acknowledge', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        $user = $this->getUser();
+        \assert($user instanceof User);
+        $manage = $viewer->moderator || $viewer->isAuthor($topic->getAuthor());
+        $this->addFlash('success', $acknowledgements->handle($topic, $user, $action, $manage) ?? throw $this->createAccessDeniedException());
+        $this->em->flush();
+
+        return $this->redirect($this->generateUrl('community_topic', ['slug' => $slug, 'id' => $topic->getId()]).'#acknowledge');
+    }
+
     #[Route('/t/{id<\d+>}/projekt', name: 'community_topic_project', methods: ['POST'])]
     public function project(Request $request, string $slug, int $id): Response
     {

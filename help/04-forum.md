@@ -24,6 +24,12 @@ An einem Thema kannst du eine **Abstimmung starten**, um eine Diskussion zu ents
 
 Die Zahl neben „Forum“ zählt ungelesene Themen. „Alle als gelesen markieren“ setzt sie zurück.
 
+## Zur Kenntnis nehmen
+
+Für wichtige Mitteilungen – etwa eine neue Geschäftsordnung oder eine Frist – bittest du im „…“-Menü des Themas mit **Alle Mitglieder um Kenntnisnahme bitten** alle Mitglieder der Organisation, das Thema zu bestätigen. Alle bekommen eine Benachrichtigung, und auf „Heute“ steht das Thema unter **Bitte zur Kenntnis nehmen**, bis sie im Thema auf **Gelesen und zur Kenntnis genommen** tippen.
+
+Im Thema siehst du, wie viele schon bestätigt haben, wer wann bestätigt hat und wer noch fehlt. Wer das Thema begonnen hat (und die Moderation) kann die Fehlenden **erinnern** oder die **Anfrage beenden**. Die Bestätigungen bleiben dabei gespeichert.
+
 ## In das Forum der öffentlichen Seite übernehmen
 
 Administratoren können das interne Forum in das Forum der öffentlichen Seite überführen. Die Bereiche werden dort zu Kategorien, die nur Mitglieder der Organisation lesen – mit allen Themen, Beiträgen und Anhängen. Danach gibt es nur noch ein Forum. Mehr dazu: [Forum auf der öffentlichen Seite](/help/oeffentliches-forum).

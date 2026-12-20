@@ -84,6 +84,7 @@
                         </form>
                     {% endif %}
                 </div>
+                {{ include('_partials/acknowledge_box.html.twig', {topic: topic, route: 'community_acknowledge', params: {slug: slug, id: topic.id}, can_manage: viewer.moderator or viewer.isAuthor(topic.author)}) }}
                 {% if org.hasFeature('polls') %}
                     {{ include('poll/_list.html.twig', {polls: internal_polls, heading: 'h2', new_links: {'poll.start_here': path('poll_new', {community_topic: topic.id})}}) }}
                 {% endif %}

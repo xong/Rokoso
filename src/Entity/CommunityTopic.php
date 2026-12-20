@@ -15,8 +15,10 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 #[ORM\Entity(repositoryClass: CommunityTopicRepository::class)]
 #[ORM\Index(name: 'community_topic_last_post', columns: ['last_post_at'])]
-class CommunityTopic
+class CommunityTopic implements Acknowledgeable
 {
+    use AcknowledgeableTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
