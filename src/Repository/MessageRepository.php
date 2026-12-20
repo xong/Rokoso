@@ -301,7 +301,7 @@ class MessageRepository extends ServiceEntityRepository
      * not written by the viewer. The project does not matter (Entscheidung 39, 84).
      */
     /**
-     * Every term has to appear somewhere: subject, sender, recipients, whole text or an attachment name.
+     * Every term has to appear somewhere: subject, sender, recipients, whole text, an attachment name or its text.
      *
      * @param list<string> $terms
      */
@@ -310,7 +310,7 @@ class MessageRepository extends ServiceEntityRepository
         foreach ($terms as $i => $term) {
             $fields = ['m.subject', 'm.fromName', 'm.fromAddress', 'm.toRecipients', 'm.ccRecipients', 'm.textBody', 'm.htmlBody'];
             $conditions = array_map(static fn (string $field): string => $field.' LIKE :q'.$i, $fields);
-            $conditions[] = 'EXISTS (SELECT 1 FROM '.Attachment::class.' att'.$i.' WHERE att'.$i.'.message = m AND att'.$i.'.filename LIKE :q'.$i.')';
+            $conditions[] = 'EXISTS (SELECT 1 FROM '.Attachment::class.' att'.$i.' WHERE att'.$i.'.message = m AND (att'.$i.'.filename LIKE :q'.$i.' OR att'.$i.'.textContent LIKE :q'.$i.'))';
             $qb->setParameter('q'.$i, '%'.addcslashes($term, '%_\\').'%');
             // recipients are stored as JSON with escaped umlauts (ü = ü)
             $json = substr(json_encode($term, \JSON_THROW_ON_ERROR), 1, -1);

@@ -77,7 +77,7 @@ class StoredFileRepository extends ServiceEntityRepository
     }
 
     /**
-     * Files in the given folders whose name contains the query.
+     * Files in the given folders whose name or text (PDF, see FileTextIndexer) contains the query.
      *
      * @param list<Folder> $folders
      *
@@ -92,7 +92,7 @@ class StoredFileRepository extends ServiceEntityRepository
         /* @var list<StoredFile> */
         return $this->createQueryBuilder('f')
             ->andWhere('f.folder IN (:folders)')
-            ->andWhere('f.filename LIKE :q')
+            ->andWhere('f.filename LIKE :q OR f.textContent LIKE :q')
             ->setParameter('folders', $folders)
             ->setParameter('q', '%'.addcslashes($query, '%_\\').'%')
             ->orderBy('f.createdAt', \SortDirection::Descending)
