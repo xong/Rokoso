@@ -21,6 +21,7 @@ use App\Form\MembershipFormType;
 use App\Form\OrganizationFormType;
 use App\Mail\OrganizationMailer;
 use App\Organization\HandoverService;
+use App\Organization\OrganizationArchive;
 use App\Organization\OrganizationKind;
 use App\Repository\BlockedSenderRepository;
 use App\Repository\ContactGroupRepository;
@@ -40,13 +41,16 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/organizations')]
@@ -241,6 +245,26 @@ final class OrganizationController extends AbstractController
                 && null !== $m->getTermEndsOn() && $m->getTermEndsOn() <= $soon)->getValues(),
             'without_term' => $organization->getMemberships()->filter(static fn (Membership $m): bool => $m->isFull() && null === $m->getTermEndsOn())->count(),
         ]);
+    }
+
+    /**
+     * Archive of the organization as ZIP (members, resolutions, minutes, polls, handbook, files, contacts).
+     */
+    #[Route('/{id<\d+>}/archive', name: 'organization_archive')]
+    #[IsGranted(OrganizationVoter::MANAGE, 'organization')]
+    public function archive(Organization $organization, OrganizationArchive $archive, #[CurrentUser] User $user): Response
+    {
+        set_time_limit(300);
+        $path = $archive->build($organization);
+        $this->log->record('organization_archived', $user, $organization->getName());
+        $this->em->flush();
+
+        $response = new BinaryFileResponse($path);
+        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT,
+            (new AsciiSlugger('de'))->slug($organization->getName())->lower().'-archiv-'.date('Y-m-d').'.zip');
+        $response->headers->set('Content-Type', 'application/zip');
+
+        return $response->deleteFileAfterSend();
     }
 
     /**

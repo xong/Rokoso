@@ -1,0 +1,27 @@
+{# Übersicht im Archiv-ZIP einer Organisation (OrganizationArchive) #}
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ 'archive.index_title'|trans({'%organization%': organization.name}) }}</title>
+    <style>
+        body { font: 11pt/1.45 system-ui, sans-serif; color: #111; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+        h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+        h2 { font-size: 1.15rem; margin: 1.5rem 0 .5rem; border-bottom: 1px solid #ccc; padding-bottom: .2rem; }
+        .muted { color: #555; font-size: .9em; }
+        li { margin: .25rem 0; }
+    </style>
+</head>
+<body>
+    <h1>{{ 'archive.index_title'|trans({'%organization%': organization.name}) }}</h1>
+    <p class="muted">{{ 'archive.created'|trans({'%date%': created|date('d.m.Y H:i')}) }}</p>
+    <h2>{{ 'archive.contents'|trans }}</h2>
+    <ul>
+        {% for section in sections %}
+            <li><a href="{{ section.file }}">{{ section.label|trans }}</a> <span class="muted">({{ section.count }})</span></li>
+        {% endfor %}
+    </ul>
+    <p class="muted">{{ 'archive.not_included'|trans }}</p>
+</body>
+</html>

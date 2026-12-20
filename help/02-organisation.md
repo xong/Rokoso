@@ -45,6 +45,10 @@ Die Seite **Amtswechsel** (bei den Mitgliedern) führt durch die Schritte nach d
 
 Die **Übergabe** überträgt offene Zuweisungen von einer Person auf eine andere: zugewiesene Nachrichten, offene Aufgaben, Zuweisungen in E-Mail-Regeln, Projektleitungen und die Protokollführung kommender Sitzungen. Auf Wunsch endet dabei auch die Amtszeit der bisherigen Person.
 
+### Archiv herunterladen
+
+Im **Überblick** laden Administratoren das **Archiv** der Organisation als ZIP herunter – für die Übergabe an die Nachfolger, den Jahresbericht oder einen Umzug. Es enthält die Mitgliederliste und die Beschlussliste als Tabellen (für Excel oder LibreOffice), jede Sitzung mit Tagesordnung und Protokoll, jede beendete Abstimmung und Wahl mit Protokoll, das Handbuch als Textdateien, alle Dateien in ihren Ordnern und die Kontakte als vCard. Die Datei `index.html` zeigt den Inhalt. E-Mails, Forum, Kalender, Aufgaben und Umfragen sind nicht enthalten. Jeder Download steht im Sicherheitsprotokoll.
+
 ## Neue Organisation anlegen
 
 Beim Anlegen wählst du eine **Vorlage** – Stadtelternvertretung, Elternvertretung einer Kita oder Schule oder Arbeitsgruppe. Sie schaltet die passenden Bereiche ein und legt erste Ordner an (z. B. „Protokolle“ und „Satzung und Geschäftsordnung“). Jede Kita oder Schule kann so eine eigene Organisation haben; die Eltern können sich zusätzlich nur fürs Forum registrieren, und die Vertretungen bei der Stadtelternvertretung bleiben Kontakte, solange sie kein Konto brauchen. Alles lässt sich später unter Organisation bearbeiten ändern.

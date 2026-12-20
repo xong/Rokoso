@@ -23,7 +23,9 @@
     </style>
 </head>
 <body>
-    <p class="no-print"><a href="{{ path('poll_show', {id: poll.id}) }}">{{ 'nav.back'|trans }}</a> · {{ 'poll.protocol.print_hint'|trans }}</p>
+    {% if not (pack ?? false) %}
+        <p class="no-print"><a href="{{ path('poll_show', {id: poll.id}) }}">{{ 'nav.back'|trans }}</a> · {{ 'poll.protocol.print_hint'|trans }}</p>
+    {% endif %}
     <main>
         {% set election = poll.kind.value == 'election' %}
         {% set ballots = poll.ballots|length %}

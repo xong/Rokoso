@@ -76,5 +76,12 @@
                 <a href="{{ path('organization_term_change', {id: organization.id}) }}" class="btn-secondary">{{ 'organization.overview.open'|trans }}</a>
             </div>
         </section>
+        <section class="card flex flex-col gap-2 p-4" aria-labelledby="overview-archive">
+            <h3 id="overview-archive" class="flex items-center gap-2 font-semibold">{{ ux_icon('lucide:archive', {class: 'size-4 text-slate-400', 'aria-hidden': 'true'}) }} {{ 'archive.title'|trans }}</h3>
+            <p class="text-slate-600">{{ 'archive.teaser'|trans }}</p>
+            <div class="mt-auto flex flex-wrap gap-2 pt-2">
+                <a href="{{ path('organization_archive', {id: organization.id}) }}" class="btn-secondary" data-turbo="false" download>{{ ux_icon('lucide:download', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'archive.download'|trans }}</a>
+            </div>
+        </section>
     {% endif %}
 </div>
