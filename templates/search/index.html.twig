@@ -6,10 +6,11 @@
 {% block title %}{{ query ? 'search.title_for'|trans({'%q%': query}) : 'search.title'|trans }}{% endblock %}
 {% block detail_title %}{{ 'search.title'|trans }}{% endblock %}
 
-{% macro result(url, title, subtitle) %}
+{% macro result(url, title, subtitle, snippet = null) %}
     <li><a href="{{ url }}" class="block px-4 py-2 hover:bg-slate-50">
         <span class="block truncate font-medium">{{ title }}</span>
         {% if subtitle %}<span class="block truncate text-xs text-slate-500">{{ subtitle }}</span>{% endif %}
+        {% if snippet %}<span class="mt-0.5 line-clamp-2 block text-xs text-slate-600" data-test="text-snippet">{{ snippet }}</span>{% endif %}
     </a></li>
 {% endmacro %}
 
@@ -47,7 +48,7 @@
                             {% if area == 'messages' %}
                                 {{ _self.result(path('mail_show', {folder: 'all', id: r.id}), r.subject ?: 'mail.no_subject'|trans, (r.fromName ?: r.fromAddress) ~ ' · ' ~ r.date|short_date) }}
                             {% elseif area == 'files' %}
-                                {{ _self.result(path('file_show', {id: r.id}), r.filename, r.folder.name) }}
+                                {{ _self.result(path('file_show', {id: r.id}), r.filename, r.folder.name, text_snippet(r.textContent, query)) }}
                             {% elseif area == 'topics' %}
                                 {{ _self.result(path('forum_topic_show', {id: r.id}), r.title, r.board.name ~ ' · ' ~ r.lastPostAt|short_date) }}
                             {% elseif area == 'contacts' %}

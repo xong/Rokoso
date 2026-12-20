@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.50.0 – 2026-12-20
+
+### Neu
+
+- **Suche in PDF-Dateien:** Die Suche findet jetzt auch Wörter im Inhalt von PDFs und Textdateien – im Dateibereich und in E-Mail-Anhängen. Die Trefferliste zeigt die passende Stelle. Neue Dateien sind nach wenigen Minuten durchsuchbar; eingescannte PDFs ohne Textebene bleiben nur über ihren Namen auffindbar.
+
 ## 0.49.0 – 2026-12-20
 
 ### Verbessert

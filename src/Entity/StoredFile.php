@@ -17,6 +17,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 #[ORM\Entity(repositoryClass: StoredFileRepository::class)]
 class StoredFile
 {
+    use SearchableTextTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -77,6 +79,7 @@ class StoredFile
         $this->storagePath = $storagePath;
         $this->uploadedBy = $uploadedBy;
         $this->createdAt = new \DateTimeImmutable();
+        $this->resetTextContent();
 
         return $version;
     }

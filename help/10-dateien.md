@@ -11,6 +11,7 @@ Dateien liegen in Ordnern. Jeder oberste Ordner gehört einer Organisation. Alle
 - **Freigabelink** – damit können auch Personen ohne Konto eine Datei herunterladen, bis der Link abläuft. Du kannst ihn jederzeit widerrufen.
 - **Per E-Mail senden** hängt die Datei an eine neue E-Mail.
 - Die **Vorschau** zeigt viele Dateien direkt im Browser.
+- Die **Suche** findet auch Wörter im Inhalt von PDFs und Textdateien, siehe [Suche und Tastenkürzel](/help/suche-tastenkuerzel).
 
 Löschen dürfen die Person, die hochgeladen hat, und Administratoren.
 
