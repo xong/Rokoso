@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.46.0 – 2026-12-20
+
+### Neu
+
+- **Archiv der Organisation:** Administratoren laden im Überblick der Verwaltung ein ZIP herunter – mit Mitglieder- und Beschlussliste als Tabellen, Sitzungen und Abstimmungen mit Protokoll, Handbuch, allen Dateien und den Kontakten. Praktisch für Amtsübergabe und Jahresbericht.
+
 ## 0.45.0 – 2026-12-20
 
 ### Neu

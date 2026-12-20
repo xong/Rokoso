@@ -121,6 +121,7 @@ security_log:
         account_unblocked: Konto entsperrt
         role_changed: Rolle geändert
         member_removed: Aus Organisation entfernt
+        organization_archived: Archiv der Organisation heruntergeladen
         organization_deleted: Organisation gelöscht
         platform_admin: Plattform-Admin ernannt
         agent_token_created: Token für KI-Agenten erstellt
@@ -3517,3 +3518,19 @@ waiting:
     days: '{1} seit einem Tag|]1,Inf[ seit %count% Tagen'
     unassigned: niemand zuständig
     unanswered: noch nicht beantwortet
+
+archive:
+    title: Archiv herunterladen
+    teaser: 'Alles Wichtige als ZIP für Amtsübergabe, Jahresbericht oder Umzug: Mitglieder, Beschlüsse, Sitzungen mit Protokoll, Abstimmungen, Handbuch, Dateien und Kontakte. E-Mails und Forum sind nicht enthalten.'
+    download: ZIP herunterladen
+    index_title: 'Archiv %organization%'
+    created: 'Erstellt am %date%'
+    contents: Inhalt
+    not_included: 'Nicht enthalten: E-Mails, Forum, Kalender, Aufgaben und Umfragen – sie enthalten Daten Dritter oder lassen sich in Rokoso direkt exportieren.'
+    members: Mitglieder (Tabelle)
+    resolutions: Beschlussliste (Tabelle)
+    meetings: Sitzungen mit Tagesordnung und Protokoll
+    polls: Beendete Abstimmungen und Wahlen mit Protokoll
+    wiki: Handbuch (Markdown)
+    files: Dateien
+    contacts: Kontakte (vCard)
