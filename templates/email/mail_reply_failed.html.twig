@@ -1,0 +1,5 @@
+{% extends 'email/_layout.html.twig' %}
+{% block content %}
+    <p>{{ (empty ? 'mail_reply.failed.empty' : 'mail_reply.failed.text')|trans }}</p>
+    {{ include('email/_button.html.twig', {url: url, label: 'mail_reply.failed.button'|trans}) }}
+{% endblock %}

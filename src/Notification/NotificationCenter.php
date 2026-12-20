@@ -6,6 +6,7 @@ namespace App\Notification;
 
 use App\Entity\Notification;
 use App\Entity\User;
+use App\Enum\MailReplyKind;
 use App\Enum\NotificationEmail;
 use App\Enum\NotificationType;
 use App\Enum\PushCategory;
@@ -45,13 +46,14 @@ final class NotificationCenter
      * Notifies each recipient once per target URL and request. The actor and people without
      * access (voter attribute on the subject) are skipped.
      *
-     * @param iterable<User|null>             $recipients
-     * @param array{0: string, 1: mixed}|null $access     voter attribute and subject
-     * @param bool                            $email      false when the caller already sends its own email
+     * @param iterable<User|null>                  $recipients
+     * @param array{0: string, 1: mixed}|null      $access     voter attribute and subject
+     * @param bool                                 $email      false when the caller already sends its own email
+     * @param array{0: MailReplyKind, 1: int}|null $reply      what an answer to the email becomes (reply by email)
      *
      * @return list<User> notified recipients
      */
-    public function notify(iterable $recipients, NotificationType $type, string $subject, string $url, ?User $actor = null, ?array $access = null, ?string $refKey = null, bool $email = true): array
+    public function notify(iterable $recipients, NotificationType $type, string $subject, string $url, ?User $actor = null, ?array $access = null, ?string $refKey = null, bool $email = true, ?array $reply = null): array
     {
         $done = [];
         foreach ($recipients as $recipient) {
@@ -69,6 +71,9 @@ final class NotificationCenter
                 continue;
             }
             $notification = new Notification($recipient, $type, $subject, $url, $actor, $refKey);
+            if (null !== $reply) {
+                $notification->setReply($reply[0], $reply[1]);
+            }
             if (!$email) {
                 $notification->markEmailed();
             }

@@ -836,6 +836,39 @@ mail_account:
         ssl: SSL/TLS
         starttls: STARTTLS
         none: keine
+    plus:
+        title: Antworten per E-Mail
+        intro: 'Wer eine Benachrichtigung bekommt, kann direkt auf die E-Mail antworten – die Antwort erscheint als Kommentar, Forenbeitrag oder Antwort auf die Direktnachricht. Dafür bekommt jede Benachrichtigung eine eigene Antwortadresse dieses Postfachs, z. B. %example%. Ob euer Mailanbieter solche Plus-Adressen in den Posteingang zustellt, prüft der Test.'
+        untested: Noch nicht geprüft.
+        sent: 'Testmail an %address% verschickt (%date%). Rokoso sieht beim nächsten Abruf nach, ob sie angekommen ist.'
+        verified: 'Plus-Adressen funktionieren (geprüft am %date%).'
+        test: Plus-Adressen prüfen
+        test_again: Erneut prüfen
+        check: Jetzt abrufen und nachsehen
+        test_sent: Testmail verschickt. Gleich abrufen, um zu sehen, ob sie angekommen ist.
+        test_failed: 'Die Testmail konnte nicht verschickt werden: %error%'
+        not_arrived: Die Testmail ist noch nicht im Posteingang angekommen. Kommt sie nicht an, stellt euer Anbieter Plus-Adressen nicht zu oder legt sie in einem anderen Ordner ab – dann geht „Antworten per E-Mail“ mit diesem Postfach nicht.
+        arrived: Die Testmail ist angekommen – Plus-Adressen funktionieren.
+        confirmed: Danke – die Testmail ist angekommen, Plus-Adressen funktionieren.
+        confirm_invalid: Dieser Link gehört zu einer älteren Testmail. Starte den Test neu.
+        enable: Antworten per E-Mail einschalten
+        disable: Antworten per E-Mail ausschalten
+        enabled: Antworten per E-Mail ist eingeschaltet. Benachrichtigungen zu Inhalten dieser Organisation tragen eine Antwortadresse dieses Postfachs.
+        enabled_flash: Antworten per E-Mail ist eingeschaltet.
+        disabled_flash: Antworten per E-Mail ist ausgeschaltet.
+        other_account: 'Eingeschaltet für das Postfach %name% – beim Einschalten hier wird es dort ausgeschaltet.'
+        inbox_note: Rokoso liest nur den Posteingang. Landet die Testmail in einem anderen Ordner oder im Spam, landen dort auch die Antworten – Rokoso findet sie dann nicht.
+        mail_subject: 'Rokoso: Test für Antworten per E-Mail'
+        mail_body: "Diese E-Mail hat Rokoso an %address% geschickt, um zu prüfen, ob Plus-Adressen bei eurem Mailanbieter ankommen.\n\nRokoso erkennt sie beim nächsten Abruf selbst. Du kannst den Empfang auch mit diesem Link bestätigen:\n%url%\n\nDu kannst diese E-Mail danach löschen."
+
+mail_reply:
+    marker: '##- Antworte oberhalb dieser Zeile, um direkt in Rokoso zu antworten -##'
+    hint: Du kannst direkt auf diese E-Mail antworten. Zitate und Signaturen schneidet Rokoso ab.
+    failed:
+        subject: 'Antwort nicht übernommen: %subject%'
+        text: Deine Antwort per E-Mail konnte nicht übernommen werden – zum Beispiel, weil der Inhalt gelöscht wurde, das Thema geschlossen ist oder du keinen Zugriff mehr hast. Bitte antworte direkt in Rokoso.
+        empty: In deiner Antwort per E-Mail hat Rokoso keinen neuen Text gefunden (nur Zitat oder Signatur). Bitte schreibe oberhalb der markierten Zeile oder antworte direkt in Rokoso.
+        button: Benachrichtigungen öffnen
 
 mail_rule:
     title: Postfach-Regeln

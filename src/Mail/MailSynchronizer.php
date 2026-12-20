@@ -32,6 +32,7 @@ final readonly class MailSynchronizer
         private AttachmentStorage $storage,
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
+        private MailReplies $replies,
     ) {
     }
 
@@ -87,6 +88,10 @@ final readonly class MailSynchronizer
     {
         $parsed = $this->parser->parse($raw);
         if ($this->messages->existsForAccount((int) $account->getId(), $parsed->messageId, $uid)) {
+            return null;
+        }
+        // test mail of the plus-address check and answers to notifications by email
+        if ($this->replies->intercept($account, $parsed)) {
             return null;
         }
 

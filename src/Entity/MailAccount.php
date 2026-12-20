@@ -106,6 +106,21 @@ class MailAccount
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
+    /** Code of the last test mail to "address+t<code>@…" (plus addressing, Entscheidung 115) */
+    #[ORM\Column(length: 16, nullable: true)]
+    private ?string $plusTestCode = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $plusTestSentAt = null;
+
+    /** The test mail arrived: the provider delivers "address+anything@…" to this mailbox */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $plusVerifiedAt = null;
+
+    /** Notifications about the organization get a personal reply address of this mailbox */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $replyByMail = false;
+
     public function __construct(
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
@@ -143,7 +158,15 @@ class MailAccount
 
     public function setEmailAddress(?string $emailAddress): static
     {
-        $this->emailAddress = mb_strtolower(trim((string) $emailAddress));
+        $address = mb_strtolower(trim((string) $emailAddress));
+        if ($address !== $this->emailAddress) {
+            // another address may live at another provider: test again
+            $this->plusVerifiedAt = null;
+            $this->plusTestCode = null;
+            $this->plusTestSentAt = null;
+            $this->replyByMail = false;
+        }
+        $this->emailAddress = $address;
 
         return $this;
     }
@@ -392,6 +415,86 @@ class MailAccount
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    /**
+     * The address with a tag: "info@verein.de" → "info+tag@verein.de" (an existing tag is replaced).
+     */
+    public function plusAddress(string $tag): string
+    {
+        [$local, $domain] = array_pad(explode('@', $this->emailAddress, 2), 2, '');
+
+        return explode('+', $local, 2)[0].'+'.$tag.'@'.$domain;
+    }
+
+    /**
+     * The tag of an address of this mailbox ("info+abc@verein.de" → "abc"), null for other addresses.
+     */
+    public function tagOf(string $address): ?string
+    {
+        [$local, $domain] = array_pad(explode('@', $this->emailAddress, 2), 2, '');
+        $base = explode('+', $local, 2)[0];
+        $address = mb_strtolower(trim($address));
+        $prefix = $base.'+';
+        if ('' === $base || !str_ends_with($address, '@'.$domain) || !str_starts_with($address, $prefix)) {
+            return null;
+        }
+        $tag = substr($address, \strlen($prefix), -\strlen('@'.$domain));
+
+        return '' === $tag ? null : $tag;
+    }
+
+    public function startPlusTest(): string
+    {
+        $this->plusTestCode = bin2hex(random_bytes(8));
+        $this->plusTestSentAt = new \DateTimeImmutable();
+
+        return $this->plusTestCode;
+    }
+
+    public function getPlusTestCode(): ?string
+    {
+        return $this->plusTestCode;
+    }
+
+    public function getPlusTestSentAt(): ?\DateTimeImmutable
+    {
+        return $this->plusTestSentAt;
+    }
+
+    public function getPlusVerifiedAt(): ?\DateTimeImmutable
+    {
+        return $this->plusVerifiedAt;
+    }
+
+    public function isPlusVerified(): bool
+    {
+        return null !== $this->plusVerifiedAt;
+    }
+
+    /**
+     * The test mail with this code arrived (found when fetching or the link in it was opened).
+     */
+    public function verifyPlus(string $code): bool
+    {
+        if (null === $this->plusTestCode || !hash_equals($this->plusTestCode, mb_strtolower($code))) {
+            return false;
+        }
+        $this->plusVerifiedAt ??= new \DateTimeImmutable();
+
+        return true;
+    }
+
+    public function isReplyByMail(): bool
+    {
+        return $this->replyByMail && $this->isPlusVerified() && $this->enabled;
+    }
+
+    public function setReplyByMail(bool $replyByMail): static
+    {
+        $this->replyByMail = $replyByMail && $this->isPlusVerified();
+
+        return $this;
     }
 
     public function __toString(): string
