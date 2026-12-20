@@ -71,6 +71,8 @@ compose_menu:
 
 two_factor:
     title: Zwei-Faktor-Anmeldung
+    required: 'Diese Organisation verlangt die Zwei-Faktor-Anmeldung: %organizations%. Richte sie ein, um weiterzuarbeiten – es dauert zwei Minuten.'
+    required_keep: 'Die Zwei-Faktor-Anmeldung lässt sich nicht ausschalten, solange sie verlangt wird: %organizations%.'
     intro: Zusätzlich zum Passwort fragt Rokoso bei der Anmeldung einen sechsstelligen Code aus einer Authenticator-App ab (z. B. Aegis, FreeOTP, Google Authenticator). So bleibt dein Konto geschützt, auch wenn jemand dein Passwort kennt.
     active: Die Zwei-Faktor-Anmeldung ist eingeschaltet.
     setup: Zwei-Faktor-Anmeldung einrichten
@@ -109,6 +111,7 @@ security_log:
         two_factor_failed: Falscher Bestätigungscode
         two_factor_enabled: Zwei-Faktor-Anmeldung eingeschaltet
         two_factor_disabled: Zwei-Faktor-Anmeldung ausgeschaltet
+        two_factor_policy: Zwei-Faktor-Pflicht der Organisation geändert
         backup_codes_renewed: Neue Ersatzcodes erzeugt
         logout_everywhere: Überall abgemeldet
         password_changed: Passwort geändert
@@ -540,6 +543,15 @@ organization:
     invitation_days: Ladungsfrist (Tage)
     invitation_days_help: Mindestabstand zwischen Einladung und Sitzung. 0 = keine Frist.
     retention_legend: Löschfristen (Datenschutz)
+    security_legend: Sicherheit
+    two_factor:
+        label: Zwei-Faktor-Anmeldung verlangen
+        help: 'Wer betroffen ist und sie noch nicht eingerichtet hat, wird beim Öffnen der Organisation zur Einrichtung geleitet. Empfohlen, sobald ihr Daten von Eltern oder Kindern verwaltet.'
+        'off': Nicht verlangen
+        admins: Für Administratoren
+        all: Für alle Mitglieder
+        own_first: Richte zuerst selbst die Zwei-Faktor-Anmeldung ein (Profil → Sicherheit), sonst sperrst du dich aus.
+        missing: ohne Zwei-Faktor-Anmeldung
     trash_days: Papierkorb leeren nach (Tagen)
     trash_days_help: Gelöschte Nachrichten werden danach endgültig entfernt.
     message_retention: Nachrichten löschen nach (Jahren)

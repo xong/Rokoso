@@ -6,6 +6,7 @@ namespace App\Form;
 
 use App\Entity\Organization;
 use App\Enum\Feature;
+use App\Enum\TwoFactorPolicy;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ColorType;
@@ -59,6 +60,13 @@ final class OrganizationFormType extends AbstractType
                 'label' => 'organization.invitation_days',
                 'help' => 'organization.invitation_days_help',
                 'attr' => ['min' => 0, 'max' => 90],
+            ])
+            ->add('twoFactorPolicy', EnumType::class, [
+                'label' => 'organization.two_factor.label',
+                'help' => 'organization.two_factor.help',
+                'class' => TwoFactorPolicy::class,
+                'choice_label' => static fn (TwoFactorPolicy $policy): string => $policy->label(),
+                'expanded' => true,
             ])
             ->add('trashDays', IntegerType::class, [
                 'label' => 'organization.trash_days',

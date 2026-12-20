@@ -16,6 +16,7 @@ use App\Entity\TextSnippet;
 use App\Entity\User;
 use App\Enum\Feature;
 use App\Enum\OrganizationRole;
+use App\Enum\TwoFactorPolicy;
 use App\Form\InvitationFormType;
 use App\Form\MembershipFormType;
 use App\Form\OrganizationFormType;
@@ -40,6 +41,7 @@ use App\Service\InvitationManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -138,12 +140,20 @@ final class OrganizationController extends AbstractController
 
     #[Route('/{id<\d+>}/edit', name: 'organization_edit')]
     #[IsGranted(OrganizationVoter::MANAGE, 'organization')]
-    public function edit(Request $request, Organization $organization, #[CurrentUser] User $user): Response
+    public function edit(Request $request, Organization $organization, #[CurrentUser] User $user, TranslatorInterface $translator): Response
     {
         $form = $this->createForm(OrganizationFormType::class, $organization);
+        $policy = $organization->getTwoFactorPolicy();
         $form->handleRequest($request);
+        // whoever requires two-factor login has it already – otherwise they would lock themselves out
+        if ($form->isSubmitted() && TwoFactorPolicy::Off !== $organization->getTwoFactorPolicy() && !$user->isTotpAuthenticationEnabled()) {
+            $form->get('twoFactorPolicy')->addError(new FormError($translator->trans('organization.two_factor.own_first')));
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
+            if ($policy !== $organization->getTwoFactorPolicy()) {
+                $this->log->record('two_factor_policy', $user, $organization->getName().': '.$organization->getTwoFactorPolicy()->value);
+            }
             $this->storeLogo($form, $organization);
             $this->em->flush();
             $this->addFlash('success', 'flash.saved');

@@ -58,6 +58,10 @@
                 {{ form_row(form.quorumPercent) }}
                 {{ form_row(form.invitationDays) }}
             </fieldset>
+            <fieldset class="mb-4">
+                <legend class="mb-2 text-sm font-semibold">{{ 'organization.security_legend'|trans }}</legend>
+                {{ form_row(form.twoFactorPolicy) }}
+            </fieldset>
             <fieldset class="mb-4 grid gap-x-4 sm:grid-cols-2">
                 <legend class="mb-2 text-sm font-semibold">{{ 'organization.retention_legend'|trans }}</legend>
                 {{ form_row(form.trashDays) }}

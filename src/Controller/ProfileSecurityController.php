@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\User;
+use App\EventListener\TwoFactorListener;
 use App\Form\ConfirmPasswordType;
 use App\Repository\SecurityEventRepository;
 use App\Security\AccountDeleter;
@@ -23,6 +24,7 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Profile sections "Sicherheit" (two-factor login, sessions, security log) and "Konto" (export, deletion).
@@ -52,7 +54,7 @@ final class ProfileSecurityController extends AbstractController
     }
 
     #[Route('/security/2fa', name: 'profile_2fa_setup')]
-    public function setupTwoFactor(Request $request, #[CurrentUser] User $user, TotpAuthenticatorInterface $totp): Response
+    public function setupTwoFactor(Request $request, #[CurrentUser] User $user, TotpAuthenticatorInterface $totp, TwoFactorListener $policy): Response
     {
         if ($user->isTotpAuthenticationEnabled()) {
             return $this->redirectToRoute('profile_security');
@@ -91,6 +93,7 @@ final class ProfileSecurityController extends AbstractController
             'qr' => $qr->getDataUri(),
             'secret' => trim(chunk_split($secret, 4, ' ')),
             'error' => $error,
+            'required' => $policy->requiring($user),
         ], new Response(status: $error ? 422 : 200));
     }
 
@@ -108,8 +111,14 @@ final class ProfileSecurityController extends AbstractController
     }
 
     #[Route('/security/2fa/disable', name: 'profile_2fa_disable', methods: ['POST'])]
-    public function disableTwoFactor(Request $request, #[CurrentUser] User $user, SecurityEventRepository $events): Response
+    public function disableTwoFactor(Request $request, #[CurrentUser] User $user, SecurityEventRepository $events, TwoFactorListener $policy, TranslatorInterface $translator): Response
     {
+        $required = $policy->requiring($user);
+        if ([] !== $required) {
+            $this->addFlash('error', $translator->trans('two_factor.required_keep', ['%organizations%' => implode(', ', $required)]));
+
+            return $this->redirectToRoute('profile_security');
+        }
         $form = $this->createForm(ConfirmPasswordType::class);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
