@@ -668,6 +668,8 @@ date:
         '5': Pt
         '6': So
 email:
+    footer: 'Ta wiadomość została wysłana automatycznie przez Rokoso.'
+    link_fallback: 'Jeśli przycisk nie działa, skopiuj ten link do przeglądarki:'
     email_change:
         subject: Potwierdź nowy adres e-mail
     reset:
@@ -1022,3 +1024,7 @@ user:
         label: Schemat kolorów
         light: Jasny
         system: Jak w systemie
+
+mail_reply:
+    hint: 'Możesz odpowiedzieć bezpośrednio na tę wiadomość. Rokoso usuwa cytaty i podpisy.'
+    marker: '##- Odpowiedz powyżej tej linii, aby odpowiedzieć bezpośrednio w Rokoso -##'

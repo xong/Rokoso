@@ -18,12 +18,14 @@ use App\Entity\User;
 use App\Enum\CommunityAccess;
 use App\Enum\CommunityNotificationType;
 use App\Enum\NotificationEmail;
+use App\Locale\Locales;
 use App\Participation\PublicGuard;
 use App\Repository\CommunityMemberRepository;
 use App\Security\AccountDeleter;
 use App\Tests\AppTestCase;
 use App\Tests\Fake\FakeGravatarClient;
 use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\FileFormField;
 
@@ -478,12 +480,19 @@ final class CommunityTest extends AppTestCase
         $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
         $this->client->submit($crawler->filter('form[action$="/antworten"]')->form(['reply[body]' => 'Und noch eine für @ben selbst.']));
 
+        // Anna reads the forum in Ukrainian: her notifications follow
+        $this->login($anna);
+        $this->client->getCookieJar()->set(new Cookie(Locales::COOKIE, 'uk'));
+        $this->client->request('GET', '/p/sev-test/forum');
+        self::assertSame('uk', $this->em()->getRepository(CommunityMember::class)->findOneBy(['username' => 'anna'])?->getLocale());
+
         $sent = self::getContainer()->get(CommunityMailer::class)->sendDue(new \DateTimeImmutable('+10 minutes'));
         self::assertSame(1, $sent);
         $email = self::getMailerMessage();
         self::assertNotNull($email);
         self::assertEmailAddressContains($email, 'To', 'anna-mail@example.org');
         self::assertEmailHeaderSame($email, 'List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+        self::assertEmailHeaderSame($email, 'Subject', 'SEV Musterstadt: 2 новини на форумі');
         self::assertSame(0, self::getContainer()->get(CommunityMailer::class)->sendDue(new \DateTimeImmutable('+20 minutes')));
     }
 

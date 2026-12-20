@@ -668,6 +668,8 @@ date:
         '5': Fri
         '6': Sat
 email:
+    footer: 'This email was sent automatically by Rokoso.'
+    link_fallback: 'If the button doesn''t work, copy this link into your browser:'
     email_change:
         subject: Please confirm your new email address
     reset:
@@ -1022,3 +1024,7 @@ user:
         label: Color scheme
         light: Light
         system: Like the system
+
+mail_reply:
+    hint: 'You can reply directly to this email. Rokoso removes quotes and signatures.'
+    marker: '##- Reply above this line to answer directly in Rokoso -##'

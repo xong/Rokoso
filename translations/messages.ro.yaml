@@ -668,6 +668,8 @@ date:
         '5': Vin
         '6': Sâm
 email:
+    footer: 'Acest e-mail a fost trimis automat de Rokoso.'
+    link_fallback: 'Dacă butonul nu funcționează, copiază acest link în browser:'
     email_change:
         subject: Te rugăm să confirmi noua adresă de e-mail
     reset:
@@ -1022,3 +1024,7 @@ user:
         label: Schemă de culori
         light: Luminos
         system: Ca sistemul
+
+mail_reply:
+    hint: 'Poți răspunde direct la acest e-mail. Rokoso elimină citatele și semnăturile.'
+    marker: '##- Scrie deasupra acestui rând pentru a răspunde direct în Rokoso -##'

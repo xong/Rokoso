@@ -84,6 +84,10 @@ class CommunityMember
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $lastSeenAt = null;
 
+    /** Language last used in the forum: push and email notifications follow it (null = German) */
+    #[ORM\Column(length: 5, nullable: true)]
+    private ?string $locale = null;
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
@@ -312,6 +316,18 @@ class CommunityMember
     public function getLastSeenAt(): ?\DateTimeImmutable
     {
         return $this->lastSeenAt;
+    }
+
+    public function getLocale(): ?string
+    {
+        return $this->locale;
+    }
+
+    public function setLocale(?string $locale): static
+    {
+        $this->locale = $locale;
+
+        return $this;
     }
 
     public function touch(): static
