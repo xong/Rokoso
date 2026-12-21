@@ -4,6 +4,15 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.53.0 – 2026-12-21
+
+### Verbessert
+
+- **Heller Modus mit mehr Tiefe:** Statt Weiß auf Weiß liegen Liste und Inhalt jetzt als weißes Blatt auf einer hellgrauen Arbeitsfläche, die Listenspalte ist leicht getönt und hebt sich vom Inhalt ab. Der gewählte Menüpunkt und der geöffnete Eintrag sind deutlicher grün markiert.
+- **Karten und Übersichten:** Kacheln auf „Heute“ haben eine getönte Kopfzeile und einen leichten Schatten; Rundgang und Neuigkeiten sind grün hinterlegt. Leere Bereiche zeigen ihr Symbol in einem Kreis.
+- **Farbige Initialen:** Personen ohne Profilbild bekommen eine eigene, sanfte Farbe – so lassen sich Absender in Listen schneller auseinanderhalten.
+- **Lesbarkeit:** Graue Nebentexte sind eine Spur dunkler, Kontrollkästchen und Auswahlknöpfe erscheinen in Moosgrün. Am Handy liefen die Kacheln auf „Heute“ nicht mehr über den Rand.
+
 ## 0.52.0 – 2026-12-21
 
 ### Neu

@@ -19,7 +19,7 @@
 @theme {
     /* Markenfarbe: gedecktes Moosgrün brand-600 (#417230, Logo, Buttons mit weißer Schrift 5,8:1),
        Text auf hell brand-700 (7,5:1), hellere Töne nur für Flächen und Markierungen */
-    --color-brand-50: oklch(0.975 0.02 138);
+    --color-brand-50: oklch(0.966 0.03 138);
     --color-brand-100: oklch(0.945 0.04 138);
     --color-brand-200: oklch(0.9 0.065 138);
     --color-brand-300: oklch(0.82 0.09 138);
@@ -30,13 +30,16 @@
     --color-brand-800: oklch(0.38 0.08 138);
     --color-brand-900: oklch(0.32 0.065 138);
     --color-brand-950: oklch(0.25 0.05 138);
-    /* Neutrale Töne (Tailwind-Slate-Helligkeit, aber neutral grau – Grün nur als Akzent) */
-    --color-slate-50: oklch(0.984 0 0);
-    --color-slate-100: oklch(0.968 0 0);
-    --color-slate-200: oklch(0.929 0 0);
+    /* Neutrale Töne (Tailwind-Slate-Helligkeit, aber neutral grau – Grün nur als Akzent).
+       Die hellsten Stufen etwas dunkler als bei Tailwind, damit getönte Flächen (Kopfzeilen, Hover, Seitenspalten)
+       auf Weiß sichtbar abgesetzt sind statt Weiß auf Weiß (Entscheidung 131). */
+    --color-slate-50: oklch(0.977 0 0);
+    --color-slate-100: oklch(0.958 0 0);
+    --color-slate-200: oklch(0.922 0 0);
     --color-slate-300: oklch(0.869 0 0);
     --color-slate-400: oklch(0.704 0 0);
-    --color-slate-500: oklch(0.554 0 0);
+    /* etwas dunkler als Tailwind (0,554), damit Nebentexte auch auf getönten Flächen 4,5:1 erreichen */
+    --color-slate-500: oklch(0.53 0 0);
     --color-slate-600: oklch(0.446 0 0);
     --color-slate-700: oklch(0.372 0 0);
     --color-slate-800: oklch(0.279 0 0);
@@ -44,6 +47,10 @@
     --color-slate-950: oklch(0.129 0 0);
     /* Flächen (Karten, Spalten, Eingabefelder); im Dunkelmodus dunkel – bg-white bleibt immer weiß */
     --color-surface: #fff;
+    /* Arbeitsfläche hinter dem Inhalt: Navigation und Rand um das weiße Blatt mit Liste und Detail (wie Gmail, Outlook, Linear) */
+    --color-canvas: oklch(0.955 0 0);
+    /* Zwischenstufe: Listenspalte (am großen Bildschirm), Kommentarspalte, Übersichtsseiten aus Karten */
+    --color-pane: oklch(0.977 0 0);
 }
 
 /*
@@ -56,6 +63,8 @@
         @variant dark {
         color-scheme: dark;
         --color-surface: oklch(0.2 0 0);
+        --color-canvas: oklch(0.155 0 0);
+        --color-pane: oklch(0.18 0 0);
         --color-slate-50: oklch(0.155 0 0);
         --color-slate-100: oklch(0.255 0 0);
         --color-slate-200: oklch(0.31 0 0);
@@ -147,7 +156,7 @@
 /* Wiederkehrende Bausteine – Formulare, Buttons, Karten */
 @layer components {
     .btn-primary { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50 bg-brand-600 text-white hover:bg-brand-700 dark:hover:bg-brand-500; }
-    .btn-secondary { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50 bg-surface text-slate-700 ring-1 ring-slate-300 ring-inset hover:bg-slate-50; }
+    .btn-secondary { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50 bg-surface text-slate-700 shadow-xs ring-1 ring-slate-300 ring-inset hover:bg-slate-50; }
     .btn-danger { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50 bg-red-600 text-white hover:bg-red-700 dark:hover:bg-red-500; }
     .btn-ghost { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50 text-slate-600 hover:bg-slate-100; }
     /* Waagerecht scrollende Reiter- und Filterleisten: overflow-x: auto setzt sonst auch overflow-y auf auto, und schon
@@ -168,10 +177,31 @@
     .label { @apply mb-1 block text-sm font-medium text-slate-700; }
     .help { @apply mt-1 text-xs text-slate-500; }
     .error { @apply mt-1 text-xs font-medium text-red-600; }
-    .card { @apply rounded-lg bg-surface ring-1 ring-slate-200; }
+    /* Karten heben sich mit Rahmen und leichtem Schatten vom Blatt ab; Kopfzeile getönt (.card-header) */
+    .card { @apply rounded-lg bg-surface shadow-xs ring-1 ring-slate-200; }
+    .card-header { @apply flex items-center gap-2 rounded-t-lg border-b border-slate-200 bg-slate-50 px-4 py-2.5; }
+    /* Initialen mit sanfter Tönung je Name (--avatar-hue aus avatar_hue()); doppelte Klasse schlägt .avatar */
+    .avatar.avatar-tint {
+        background-color: oklch(0.91 0.05 var(--avatar-hue, 138));
+        color: oklch(0.4 0.09 var(--avatar-hue, 138));
+        @variant dark {
+            background-color: oklch(0.36 0.06 var(--avatar-hue, 138));
+            color: oklch(0.9 0.05 var(--avatar-hue, 138));
+        }
+    }
     .link { @apply font-medium text-brand-700 underline-offset-2 hover:underline; }
     .avatar { @apply grid shrink-0 place-items-center overflow-hidden rounded-full bg-slate-200 font-semibold text-slate-600; }
     .badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
+}
+
+/*
+ * Abstufung von links nach rechts: Navigation auf der Arbeitsfläche (canvas), Listenspalte leicht getönt (pane),
+ * Detail weiß (surface). In der getönten Liste rückt slate-50 (Hover, Gruppenköpfe) eine Stufe dunkler, damit es sichtbar bleibt.
+ */
+@layer components {
+    @media (width >= 64rem) {
+        .list-pane { background-color: var(--color-pane); --color-slate-50: var(--color-slate-100); }
+    }
 }
 
 /* Gerenderter Markdown-Text (Forum) */
@@ -225,6 +255,9 @@
         outline: 2px solid var(--color-brand-600);
         outline-offset: 2px;
     }
+
+    /* Kontrollkästchen, Optionsfelder, Regler in der Markenfarbe statt Browser-Blau */
+    :root { accent-color: var(--color-brand-600); }
 
     /* Tailwind 4 resets the cursor of buttons; everything clickable gets the hand */
     summary,
