@@ -24,7 +24,7 @@
         </div>
     {% endif %}
 
-    <nav aria-label="{{ 'community.list.label'|trans }}" class="-mx-1 flex min-w-0 flex-1 overflow-x-auto max-sm:[mask-image:linear-gradient(to_right,#000_80%,transparent)] max-sm:pr-6">
+    <nav aria-label="{{ 'community.list.label'|trans }}" class="tabs-scroll -mx-1 flex min-w-0 flex-1 max-sm:[mask-image:linear-gradient(to_right,#000_80%,transparent)] max-sm:pr-6">
         <ul role="list" class="flex gap-1 px-1">
             {% for tab in tabs %}
                 {% set url = category

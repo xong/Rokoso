@@ -1,4 +1,5 @@
-{# Reiter der Verwaltung einer Organisation: Überblick, Mitglieder, Postfach, Projekte, öffentliche Seite, Einstellungen (Entscheidung 117) #}
+{# Reiter der Verwaltung einer Organisation: Überblick, Mitglieder, Postfach, Projekte, öffentliche Seite, Einstellungen (Entscheidung 117).
+   Grundlinie als innerer Schatten, die Unterstreichung liegt darüber, ohne über den Rand zu ragen (tabs-scroll). #}
 {% set manage = is_granted('ORG_MANAGE', organization) %}
 {% set tabs = [
     {key: 'overview', url: path('organization_show', {id: organization.id}), icon: 'lucide:layout-dashboard'},
@@ -16,13 +17,13 @@
 {% if manage %}
     {% set tabs = tabs|merge([{key: 'settings', url: path('organization_edit', {id: organization.id}), icon: 'lucide:settings'}]) %}
 {% endif %}
-<nav aria-label="{{ 'organization.tab.label'|trans }}" class="-mx-4 overflow-x-auto border-b border-slate-200 px-4 lg:-mx-6 lg:px-6">
+<nav aria-label="{{ 'organization.tab.label'|trans }}" class="tabs-scroll -mx-4 px-4 shadow-[inset_0_-1px_0_var(--color-slate-200)] lg:-mx-6 lg:px-6">
     <ul role="list" class="flex gap-1">
         {% for t in tabs %}
             {% set active = t.key == current %}
             <li>
                 <a href="{{ t.url }}" id="org-tab-{{ t.key }}" {% if active %}aria-current="page"{% endif %}
-                   class="-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap {{ active ? 'border-brand-600 font-medium text-slate-900' : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900' }}">
+                   class="flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap {{ active ? 'border-brand-600 font-medium text-slate-900' : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900' }}">
                     {{ ux_icon(t.icon, {class: 'size-4', 'aria-hidden': 'true'}) }}
                     {{ ('organization.tab.' ~ t.key)|trans }}
                     {% if t.count is defined and t.count > 0 %}<span class="badge bg-amber-100 text-amber-800">{{ t.count }}</span>{% endif %}

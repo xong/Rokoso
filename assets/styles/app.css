@@ -150,6 +150,11 @@
     .btn-secondary { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50 bg-surface text-slate-700 ring-1 ring-slate-300 ring-inset hover:bg-slate-50; }
     .btn-danger { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50 bg-red-600 text-white hover:bg-red-700 dark:hover:bg-red-500; }
     .btn-ghost { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50 text-slate-600 hover:bg-slate-100; }
+    /* Waagerecht scrollende Reiter- und Filterleisten: overflow-x: auto setzt sonst auch overflow-y auf auto, und schon
+       ein Pixel Überstand (Unterstreichung des Reiters, Fokusrahmen) ergibt einen unnötigen senkrechten Scrollbalken.
+       Fokusrahmen nach innen, damit overflow-y: hidden ihn nicht abschneidet. TemplateLintTest prüft die Verwendung. */
+    .tabs-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+    .tabs-scroll :focus-visible { outline-offset: -2px; }
     .btn-icon { @apply grid size-9 shrink-0 place-items-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900; }
     /* „…“-Menü der Detailansichten (_partials/more_menu.html.twig): Aktionen mit Text statt Symbolreihe */
     .menu-panel { @apply absolute end-0 z-30 mt-1 w-max max-w-[calc(100vw-1rem)] min-w-56 space-y-0.5 rounded-lg bg-surface p-1 text-sm shadow-lg ring-1 ring-slate-200; }

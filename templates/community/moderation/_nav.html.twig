@@ -1,13 +1,13 @@
 {# Unterseiten der Moderation. Variable: section
    Grundlinie als innerer Schatten statt Rahmen: Die Reiter-Unterstreichung liegt darüber, ohne über den Rand zu ragen
-   (sonst entsteht bei overflow-x-auto ein senkrechter Scrollbalken). #}
+   (sonst entsteht beim waagerechten Scrollen ein senkrechter Scrollbalken, siehe tabs-scroll). #}
 {% set slug = settings.slug %}
 {% set items = [{key: 'review', route: 'community_review', label: 'community.moderation.review', count: forum.review}, {key: 'members', route: 'community_members', label: 'community.moderation.members'}] %}
 {% if viewer.admin %}
     {% set items = items|merge([{key: 'categories', route: 'community_categories', label: 'community.moderation.categories'}]) %}
 {% endif %}
 <h1 class="mb-3 text-2xl font-semibold text-slate-900">{{ 'community.moderation.title'|trans }}</h1>
-<nav aria-label="{{ 'community.moderation.title'|trans }}" class="mb-6 flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-slate-200)]">
+<nav aria-label="{{ 'community.moderation.title'|trans }}" class="tabs-scroll mb-6 flex gap-1 shadow-[inset_0_-1px_0_var(--color-slate-200)]">
     {% for item in items %}
         <a href="{{ path(item.route, {slug: slug}) }}" class="flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap {{ section == item.key ? 'border-brand-600 font-medium text-slate-900' : 'border-transparent text-slate-600 hover:text-slate-900' }}" {% if section == item.key %}aria-current="page"{% endif %}>
             {{ item.label|trans }}
