@@ -4,12 +4,20 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.51.2 – 2026-12-21
+
+### Behoben
+
+- **Antworten im Forum:** Bei wenig Platz (etwa mit „Antwort an …“ über dem Feld) rutschte das Textfeld über die Knöpfe. Es wird jetzt kleiner statt darüber zu hängen.
+- **Antwortfenster schließen:** Das X schließt das Fenster jetzt wie „Entwurf verwerfen“ – mit Rückfrage, wenn schon Text da ist. Nur verkleinern geht weiter über den Pfeil oder die Escape-Taste.
+
 ## 0.51.1 – 2026-12-20
 
 ### Verbessert
 
 - **Ausgeblendete Beiträge im Forum:** Sie tragen jetzt ein orangefarbenes Schild „Ausgeblendet“, links einen farbigen Balken und stehen in einem gestrichelten Rahmen mit „Trotzdem anzeigen“. Die Moderation sieht den Text weiterhin offen, aber blasser und mit dem Hinweis, dass alle anderen ihn nur zugeklappt sehen.
 - **Antworten schreiben:** Zwischen Textfeld, Hinweis unter dem Feld und den Knöpfen „Antworten“ und „Vorschau“ ist jetzt deutlich mehr Abstand.
+
 ## 0.51.0 – 2026-12-20
 
 ### Neu

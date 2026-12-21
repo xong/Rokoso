@@ -210,7 +210,8 @@
     [data-rich-format][aria-pressed="true"] { @apply bg-brand-50 text-brand-700; }
     .rich-text-content img.ProseMirror-selectednode { @apply outline-2 outline-brand-600; }
     .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write .rich-text { height: 100%; }
-    .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write .rich-text-content { height: 100%; max-height: none; }
+    /* im angedockten Editor bestimmt die Höhe des Docks die Feldhöhe – keine Mindesthöhe, sonst rutscht das Feld bei wenig Platz (z. B. mit „Antwort an …“) über die Knöpfe */
+    .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write .rich-text-content { height: 100%; max-height: none; min-height: 3rem !important; }
 }
 
 @layer base {
