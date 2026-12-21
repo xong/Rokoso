@@ -23,11 +23,13 @@ use App\Entity\User;
 use App\Entity\Watch;
 use App\Enum\CommunityAccess;
 use App\Enum\CommunityWatch;
+use App\Locale\Locales;
 use App\Repository\CommunityCategoryRepository;
 use App\Repository\CommunityMemberRepository;
 use App\Repository\PublicSettingsRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Takes the internal forum of an organization over into the forum of its public page (Entscheidung 113):
@@ -45,6 +47,7 @@ final readonly class InternalForumMerger
         private CommunityCategoryRepository $categories,
         private CommunityContext $context,
         private UrlGeneratorInterface $urls,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -71,7 +74,8 @@ final readonly class InternalForumMerger
         $count = fn (string $dql): int => [] === $boards ? 0 : (int) $this->em->createQuery($dql)->setParameter('boards', $boards)->getSingleScalarResult();
 
         return [
-            'categories' => \count($boards),
+            // without areas there is still one internal category ({@see merge()})
+            'categories' => max(1, \count($boards)),
             'topics' => $count('SELECT COUNT(t.id) FROM '.ForumTopic::class.' t WHERE t.board IN (:boards)'),
             'posts' => $count('SELECT COUNT(p.id) FROM '.ForumPost::class.' p JOIN p.topic t WHERE t.board IN (:boards)'),
             'profiles' => \count(array_filter($organization->getMembers(), fn (User $u): bool => null === $this->members->findForUser($organization, $u))),
@@ -117,7 +121,7 @@ final readonly class InternalForumMerger
             foreach ($this->boards($organization) as $board) {
                 $names = array_map(static fn (ForumBoard $b): string => $b->getName(), $board->getPath());
                 $category = (new CommunityCategory($organization))
-                    ->setName(mb_substr(implode(' – ', $names), 0, 120))
+                    ->setName(mb_substr(implode(' – ', $names), 0, 80))
                     ->setSlug($this->slug($organization, implode('-', $names)))
                     ->setDescription($board->getDescription())
                     ->setAccess(CommunityAccess::Organization)
@@ -165,6 +169,11 @@ final readonly class InternalForumMerger
                 }
                 $category->setTopicCount(\count($topics));
                 $this->em->flush();
+            }
+            // an internal forum without areas still needs a place for internal topics
+            if (0 === $result['categories']) {
+                $this->em->persist($this->internalCategory($organization, $position));
+                ++$result['categories'];
             }
             $this->relink($organization);
             $organization->setForumMergedAt(new \DateTimeImmutable());
@@ -286,6 +295,18 @@ final readonly class InternalForumMerger
         }
 
         return $username;
+    }
+
+    private function internalCategory(Organization $organization, int $position): CommunityCategory
+    {
+        $name = $this->translator->trans('community.category.internal_name', locale: Locales::APP);
+
+        return (new CommunityCategory($organization))
+            ->setName($name)
+            ->setSlug($this->slug($organization, $name))
+            ->setDescription($this->translator->trans('community.category.internal_description', locale: Locales::APP))
+            ->setAccess(CommunityAccess::Organization)
+            ->setPosition($position);
     }
 
     private function slug(Organization $organization, string $name): string

@@ -113,7 +113,8 @@ final readonly class SetupChecklist
             ],
             [
                 'key' => 'board',
-                'done' => [] !== $this->boards->findVisibleFor($user),
+                // a forum taken over into the forum of the public page counts as set up
+                'done' => [] !== $this->boards->findVisibleFor($user) || [] !== array_filter($admin, static fn (Organization $o): bool => null !== $o->getForumMergedAt()),
                 'url' => $this->urls->generate('forum_board_new'),
             ],
             [

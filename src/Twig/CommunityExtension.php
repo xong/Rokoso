@@ -10,6 +10,7 @@ use App\Entity\CommunityMessage;
 use App\Entity\CommunityPost;
 use App\Entity\CommunityTopic;
 use App\Entity\Organization;
+use App\Entity\Project;
 use App\Repository\CommunityMemberRepository;
 use App\Repository\CommunityPostRepository;
 use App\Repository\PublicSettingsRepository;
@@ -37,6 +38,17 @@ final readonly class CommunityExtension
     public function topicUrl(CommunityTopic $topic): string
     {
         return $this->urls->generate('community_topic', ['slug' => (string) $this->settings->forOrganization($topic->getOrganization())->getSlug(), 'id' => $topic->getId()]);
+    }
+
+    /**
+     * New internal topic where the internal forum of the organization was taken over to (project page), else null.
+     */
+    #[AsTwigFunction('community_new_internal_topic_url')]
+    public function newInternalTopicUrl(Organization $organization, ?Project $project = null): ?string
+    {
+        $slug = null === $organization->getForumMergedAt() ? null : $this->settings->forOrganization($organization)->getSlug();
+
+        return null === $slug ? null : $this->urls->generate('community_new_topic', ['slug' => $slug, 'intern' => 1] + (null === $project ? [] : ['projekt' => $project->getId()]));
     }
 
     #[AsTwigFilter('community_body', isSafe: ['html'])]

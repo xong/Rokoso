@@ -69,7 +69,8 @@ Unten auf der Seite wählst du **Hell**, **Dunkel** oder **wie dein Gerät** und
 
 Organisationen, die bisher das **interne Forum** (Menü „Internes Forum“) nutzen, können es in dieses Forum überführen – dann gibt es nur noch ein Forum mit einer Bedienung. Administratoren finden dazu im internen Forum den Hinweis **Ins Forum übernehmen**; vorher zeigt Rokoso, wie viele Bereiche, Themen und Beiträge übernommen werden.
 
-- Jeder Bereich wird eine Kategorie **„Intern – nur Mitglieder der Organisation“**: Nur Mitglieder lesen und schreiben dort, Eltern im Forum sehen sie nicht. Das Forum muss dafür nicht öffentlich eingeschaltet sein, die öffentliche Seite braucht nur einen Kurznamen.
+- Jeder Bereich wird eine Kategorie **„Intern – nur Mitglieder der Organisation“**: Nur Mitglieder lesen und schreiben dort, Eltern im Forum sehen sie nicht. Gab es keine Bereiche, entsteht die Kategorie **Intern**. Das Forum muss dafür nicht öffentlich eingeschaltet sein, die öffentliche Seite braucht nur einen Kurznamen.
+- Neue interne Themen eröffnet ihr über **Verfassen → Forenthema** oder im Forum mit **Neues Thema**. Im Feld **Kategorie** stehen die internen Kategorien oben in einer eigenen Gruppe; im Thema zeigt ein Schild mit Schloss, dass nur Mitglieder der Organisation mitlesen. Auf der Projektseite führt **Internes Thema eröffnen** zu einem Thema mit dem Projekt.
 - Themen, Beiträge (mit Datum), Anhänge und der Lesestand werden übernommen; alle Mitglieder bekommen ein Forumprofil. Alte Links leiten auf das neue Thema weiter.
 - Abstimmungen, Aufgaben und Projekte der Themen ziehen mit um, ebenso beobachtete Themen (im Forum auf **Beobachten**) und **Gemerkt** (als Lesezeichen).
 - In internen Themen gibt es für Mitglieder der Organisation weiter **Aufgabe erstellen**, die Bitte um **Kenntnisnahme** (bestehende Anfragen und Bestätigungen ziehen mit um), Abstimmungen zum Thema und die Zuordnung zu einem **Projekt**; das Projekt zeigt seine Forenthemen.

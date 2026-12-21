@@ -23,6 +23,7 @@ Wer den Link öffnet und noch kein Forumprofil hat, registriert sich zuerst – 
 ## In der Gruppe
 
 - Die Gruppe ist eine eigene Kategorie des Forums mit Themen, Antworten, Erwähnungen und Lesezeichen wie überall. Ein Schloss zeigt, dass nur Mitglieder mitlesen.
+- Ein neues Thema eröffnest du in der Gruppe selbst: auf der Gruppenseite oder in der Themenliste der Gruppe mit **Neues Thema**. Dort steht fest „In der Gruppe …“. Im allgemeinen **Neues Thema** des Forums stehen Gruppen nicht zur Auswahl, damit nichts versehentlich im falschen Kreis landet.
 - Beiträge in Gruppen erscheinen sofort, auch von neuen Mitgliedern.
 - Mitglieder **beobachten** die Gruppe von Anfang an und werden über jeden neuen Beitrag benachrichtigt. Auf der Gruppenseite stellst du **Normal** (nur Antworten und Erwähnungen) oder **Stumm** ein.
 - Push-Benachrichtigungen nennen nur die Gruppe und wer geschrieben hat, nicht den Inhalt – so steht nichts Vertrauliches auf dem Sperrbildschirm.

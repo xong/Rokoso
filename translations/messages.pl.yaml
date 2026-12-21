@@ -111,6 +111,7 @@ community:
         body_help: 'Formatuj paskiem narzędzi lub w Markdown (**pogrubienie**, *kursywa*, listy). Wspomnij kogoś przez @nazwa_użytkownika.'
         category: Kategoria
         category_choose: Wybierz kategorię …
+        in_group: W grupie
         email: Powiadomienia e-mail
         name: Imię (opcjonalnie)
         name_help: Wyświetlane obok nazwy użytkownika. Zostaw puste, jeśli chcesz występować tylko pod nazwą użytkownika.

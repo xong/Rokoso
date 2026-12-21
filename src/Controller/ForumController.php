@@ -87,17 +87,32 @@ final class ForumController extends AbstractController
     }
 
     /**
-     * "Compose → forum topic": choose the area first (or go straight there if there is only one).
+     * "Compose → forum topic": choose the area first (or go straight there if there is only one). Organizations whose
+     * internal forum was taken over lead to a new topic in the forum of their public page, internal category first.
      */
     #[Route('/topic/new', name: 'forum_topic_choose')]
-    public function chooseBoard(#[CurrentUser] User $user): Response
+    public function chooseBoard(#[CurrentUser] User $user, OrganizationRepository $organizations, PublicSettingsRepository $publicSettings): Response
     {
         $boards = $this->boards->findVisibleFor($user);
-        if (1 === \count($boards)) {
+        $merged = [];
+        foreach ($organizations->findForUser($user, Feature::Forum) as $organization) {
+            $slug = null === $organization->getForumMergedAt() ? null : $publicSettings->forOrganization($organization)->getSlug();
+            if (null !== $slug) {
+                $merged[] = ['organization' => $organization, 'slug' => $slug];
+            }
+        }
+        if ([] === $boards && 1 === \count($merged)) {
+            return $this->redirectToRoute('community_new_topic', ['slug' => $merged[0]['slug'], 'intern' => 1]);
+        }
+        if ([] === $merged && 1 === \count($boards)) {
             return $this->redirectToRoute('forum_topic_new', ['id' => $boards[0]->getId()]);
         }
 
-        return $this->render('forum/choose.html.twig', $this->treeContext($user, null) + ['boards' => $boards]);
+        return $this->render('forum/choose.html.twig', $this->treeContext($user, null) + [
+            'boards' => $boards,
+            'merged' => $merged,
+            'can_add_board' => [] !== $this->unmergedOrganizations($user, $organizations),
+        ]);
     }
 
     #[Route('/read', name: 'forum_mark_read', methods: ['POST'])]
@@ -120,8 +135,12 @@ final class ForumController extends AbstractController
         $parent = $this->boards->find($request->query->getInt('parent'));
         if (null !== $parent) {
             $this->denyAccessUnlessGranted(ForumVoter::VIEW, $parent);
+            if (null !== $redirect = $this->mergedRedirect($parent->getOrganization(), $parent)) {
+                return $redirect;
+            }
         }
-        $userOrganizations = $organizations->findForUser($user, Feature::Forum);
+        // no new areas where the internal forum was taken over: they would show up nowhere
+        $userOrganizations = $this->unmergedOrganizations($user, $organizations);
         $preselected = $organizations->find($request->query->getInt('organization'));
         $organization = $parent?->getOrganization()
             ?? (\in_array($preselected, $userOrganizations, true) ? $preselected : ($userOrganizations[0] ?? null));
@@ -131,7 +150,7 @@ final class ForumController extends AbstractController
         $board = new ForumBoard($organization, $user, $parent);
         if (null === $parent) {
             $project = $this->projects->find($request->query->getInt('project'));
-            if (null !== $project && null !== $project->getOrganization() && $this->isGranted('PROJECT_VIEW', $project)) {
+            if (null !== $project && \in_array($project->getOrganization(), $userOrganizations, true) && $this->isGranted('PROJECT_VIEW', $project)) {
                 $board->setProject($project)->setOrganization($project->getOrganization());
             }
         }
@@ -507,6 +526,16 @@ final class ForumController extends AbstractController
             'preview' => $merger->preview($organization),
             'guests' => $organization->getMemberships()->filter(static fn (Membership $m): bool => $m->isGuest() && $m->isActive())->count(),
         ]);
+    }
+
+    /**
+     * Organizations of the user that still use the internal forum.
+     *
+     * @return list<Organization>
+     */
+    private function unmergedOrganizations(User $user, OrganizationRepository $organizations): array
+    {
+        return array_values(array_filter($organizations->findForUser($user, Feature::Forum), static fn (Organization $o): bool => null === $o->getForumMergedAt()));
     }
 
     /** Areas and topics of an organization whose internal forum was taken over lead to their new place. */

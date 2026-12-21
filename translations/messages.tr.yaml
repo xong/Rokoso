@@ -111,6 +111,7 @@ community:
         body_help: 'Araç çubuğuyla veya Markdown ile biçimlendirin (**kalın**, *italik*, listeler). Birinden @kullanıcıadı ile bahsedin.'
         category: Kategori
         category_choose: Kategori seçin …
+        in_group: Grupta
         email: E-posta bildirimleri
         name: Ad (isteğe bağlı)
         name_help: Kullanıcı adınızın yanında gösterilir. Yalnızca kullanıcı adınızla görünmek istiyorsanız boş bırakın.
