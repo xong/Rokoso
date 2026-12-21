@@ -112,8 +112,14 @@ final class CommunityGroupTest extends AppTestCase
         self::assertFalse($group->isListed());
         $this->client->followRedirect();
         self::assertSelectorTextContains('h1', 'Klasse 5b');
+        self::assertSelectorExists('a[href="/p/sev-test/forum/thema/neu?kategorie='.$category->getSlug().'"]');
+
+        // the general "Neues Thema" offers no groups: topics in a group start in the group
+        $this->client->request('GET', '/p/sev-test/forum/thema/neu');
+        self::assertSelectorNotExists('select[name="topic[category]"] option[value="'.$category->getId().'"]');
 
         $crawler = $this->client->request('GET', '/p/sev-test/forum/thema/neu', ['kategorie' => $category->getSlug()]);
+        self::assertAnySelectorTextContains('main form p', 'In der Gruppe Klasse 5b');
         $this->client->submit($crawler->selectButton('Thema eröffnen')->form([
             'topic[title]' => 'Kuchen für das Sommerfest',
             'topic[body]' => 'Wer bringt am Freitag Kuchen mit?',

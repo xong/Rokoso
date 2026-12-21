@@ -223,6 +223,15 @@ final class CommunityController extends AbstractCommunityController
             throw $this->createAccessDeniedException();
         }
         $categories = array_values(array_filter($this->categories->findReadable($viewer), $viewer->canCreateTopic(...)));
+        // closed groups are rooms of their own: a topic there starts in the group ("Neues Thema" there), never from the list
+        // of categories, so nobody mixes up who reads along (Entscheidung 133)
+        $group = null;
+        foreach ($categories as $category) {
+            if (CommunityAccess::Group === $category->getAccess() && $category->getSlug() === $request->query->getString('kategorie')) {
+                $group = $category;
+            }
+        }
+        $categories = null !== $group ? [$group] : array_values(array_filter($categories, static fn (CommunityCategory $c): bool => CommunityAccess::Group !== $c->getAccess()));
         if ([] === $categories) {
             return $this->forum($viewer, 'community/message.html.twig', ['title' => 'community.new_topic', 'text' => 'community.no_category']);
         }
@@ -267,7 +276,7 @@ final class CommunityController extends AbstractCommunityController
             return $this->redirectToRoute('community_topic', ['slug' => $slug, 'id' => $topic->getId()]);
         }
 
-        return $this->forum($viewer, 'community/topic_form.html.twig', ['form' => $form], $this->status($form));
+        return $this->forum($viewer, 'community/topic_form.html.twig', ['form' => $form, 'group' => $group], $this->status($form));
     }
 
     #[Route('/beitrag/{id<\d+>}/bearbeiten', name: 'community_post_edit', methods: ['GET', 'POST'])]

@@ -111,6 +111,7 @@ community:
         body_help: 'Format with the toolbar or with Markdown (**bold**, *italic*, lists). Mention someone with @username.'
         category: Category
         category_choose: Choose category …
+        in_group: In the group
         email: Email notifications
         name: Name (optional)
         name_help: Shown next to your username. Leave empty if you only want to appear with your username.

@@ -24,6 +24,9 @@
             <div class="flex flex-wrap gap-2">
                 {% if active %}
                     <a href="{{ path('community_category', {slug: slug, category: group.category.slug}) }}" class="btn-primary">{{ ux_icon('lucide:message-circle', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.group.open'|trans }}</a>
+                    {% if viewer.canCreateTopic(group.category) %}
+                        <a href="{{ path('community_new_topic', {slug: slug, kategorie: group.category.slug}) }}" class="btn-secondary">{{ ux_icon('lucide:plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.new_topic'|trans }}</a>
+                    {% endif %}
                 {% elseif membership %}
                     <p class="text-sm font-medium text-amber-800">{{ 'community.group.pending_text'|trans }}</p>
                 {% elseif group.listed and viewer.canParticipate and not group.archived %}

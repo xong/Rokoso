@@ -111,6 +111,7 @@ community:
         body_help: 'Formatează cu bara de instrumente sau cu Markdown (**aldin**, *cursiv*, liste). Menționează pe cineva cu @numeutilizator.'
         category: Categorie
         category_choose: Alege categoria …
+        in_group: În grupul
         email: Notificări prin e-mail
         name: Nume (opțional)
         name_help: Afișat lângă numele de utilizator. Lasă gol dacă vrei să apari doar cu numele de utilizator.

@@ -9,6 +9,7 @@ Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nut
 ### Verbessert
 
 - **Interne Themen im Forum:** Nach dem Umzug des internen Forums ins Forum führt „Verfassen → Forenthema“ direkt zu einem neuen Thema – mit der internen Kategorie schon ausgewählt, wenn es nur eine gibt. Im Feld „Kategorie“ stehen die internen Kategorien oben in einer eigenen Gruppe, getrennt von denen, die auch Eltern lesen. Interne Themen zeigen ein Schild mit Schloss, und auf der Projektseite gibt es „Internes Thema eröffnen“.
+- **Themen in Gruppen:** Ein Thema in einer geschlossenen Gruppe eröffnest du jetzt in der Gruppe selbst – auf der Gruppenseite oder in ihrer Themenliste mit „Neues Thema“. Im allgemeinen „Neues Thema“ stehen nur noch Kategorien des Forums zur Auswahl, Gruppen nicht mehr.
 - **Kategorie „Intern“:** Hatte das interne Forum noch keine Bereiche, gibt es nach dem Umzug die Kategorie „Intern“ für Themen nur unter Mitgliedern.
 
 ## 0.53.0 – 2026-12-21

@@ -3014,6 +3014,7 @@ community:
         body_help: 'Formatieren über die Leiste oder mit Markdown (**fett**, *kursiv*, Listen). Mit @nutzername erwähnst du jemanden.'
         category: 'Kategorie'
         category_choose: 'Kategorie wählen …'
+        in_group: 'In der Gruppe'
         email: 'E-Mail-Benachrichtigungen'
         name: 'Name (freiwillig)'
         name_help: 'Erscheint neben deinem Nutzernamen. Leer lassen, wenn du nur mit Nutzernamen auftreten möchtest.'
