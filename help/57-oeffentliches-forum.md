@@ -47,7 +47,7 @@ Die ersten Beiträge neuer Mitglieder prüft die Moderation, bevor andere sie se
 - Ein Thema lädt beim Scrollen weitere Beiträge – nach unten und nach oben. Es öffnet beim ersten Beitrag, den du noch nicht gelesen hast.
 - Rechts zeigt die **Zeitleiste**, bei welchem Beitrag du bist. Zieh den Griff oder klick auf **Anfang** bzw. **Ende**, um zu springen. Am Handy tippst du unten auf die Anzeige (z. B. „12 / 128“).
 - Die Adresse im Browser zeigt den Beitrag, den du gerade liest. Kopierst du sie, landen andere genau dort. Über das Kettensymbol unter einem Beitrag kopierst du seinen Link.
-- **Antworten** öffnet den Editor unten am Rand. Er zeigt, wem du antwortest, und bleibt offen, während du weiterliest. Mit den Knöpfen oben rechts verkleinerst oder vergrößerst du ihn. **Vorschau** zeigt den formatierten Text.
+- **Antworten** öffnet den Editor unten am Rand. Er zeigt, wem du antwortest, und bleibt offen, während du weiterliest. Mit den Knöpfen oben rechts verkleinerst oder vergrößerst du ihn; das X verwirft den Entwurf (mit Rückfrage). **Vorschau** zeigt den formatierten Text.
 - Markierst du Text in einem Beitrag, erscheint **Zitieren**. Der Text landet dann als Zitat im Editor.
 - Dein Entwurf bleibt im Browser gespeichert, bis du ihn sendest oder verwirfst. Nach dem Senden springt das Forum zu deiner Antwort.
 - „Antwort an …“ über einem Beitrag klappt den beantworteten Beitrag auf. **„2 Antworten“** unter einem Beitrag klappt die Antworten darauf auf.

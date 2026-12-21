@@ -149,21 +149,9 @@ export default class extends Controller {
         this.focusBody();
     }
 
+    /* Das X schließt wie „Entwurf verwerfen“ (mit Rückfrage, wenn schon Text da ist); nur verkleinern geht über den Pfeil oder Escape */
     close() {
-        if (this.editing) {
-            this.cancelEdit();
-
-            return;
-        }
-        this.saveDraft();
-        if (this.bodyTarget.value.trim() !== '') {
-            this.minimize();
-
-            return;
-        }
-        this.setState('closed');
-        this.showWrite();
-        this.returnFocus();
+        this.discard();
     }
 
     discard() {
