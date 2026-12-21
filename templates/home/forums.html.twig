@@ -2,6 +2,7 @@
 {% import '_partials/ui.html.twig' as ui %}
 
 {% set show_list = false %}
+{% set detail_tint = true %}
 
 {% block title %}{{ 'forums.title'|trans }}{% endblock %}
 {% block detail_title %}{{ 'forums.title'|trans }}{% endblock %}
@@ -12,7 +13,7 @@
         {% if forums is empty %}
             {{ ui.empty('forums.empty', 'lucide:messages-square') }}
         {% else %}
-            <div class="grid gap-4 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {% for forum in forums %}
                     <section class="card flex flex-col" aria-label="{{ forum.organization.name }}">
                         {{ include('home/_forum.html.twig', {forum: forum, heading: 'h2'}) }}

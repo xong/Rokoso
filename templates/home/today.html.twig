@@ -2,6 +2,7 @@
 {% import '_partials/ui.html.twig' as ui %}
 
 {% set show_list = false %}
+{% set detail_tint = true %}
 
 {% block title %}{{ 'today.title'|trans }}{% endblock %}
 {% block detail_title %}{{ 'today.title'|trans }}{% endblock %}
@@ -55,7 +56,7 @@
         {% endif %}
 
         {% if release %}
-            <section aria-labelledby="release-heading" class="card mb-4 p-4">
+            <section aria-labelledby="release-heading" class="card mb-4 bg-brand-50 p-4 ring-brand-200">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <h2 id="release-heading" class="flex items-center gap-2 font-semibold">
                         {{ ux_icon('lucide:sparkles', {class: 'size-5 text-brand-700', 'aria-hidden': 'true'}) }}
@@ -104,8 +105,8 @@
 
         {% if app.user.tourDoneAt is null %}
             {# Geführte Einführung, bis beendet oder übersprungen (TourController) #}
-            <section aria-labelledby="tour-card-heading" class="card mb-4 flex flex-wrap items-center gap-3 p-4">
-                {{ ux_icon('lucide:compass', {class: 'size-8 shrink-0 text-brand-700', 'aria-hidden': 'true'}) }}
+            <section aria-labelledby="tour-card-heading" class="card mb-4 flex flex-wrap items-center gap-3 bg-brand-50 p-4 ring-brand-200">
+                <span class="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-brand-700 shadow-xs ring-1 ring-brand-200">{{ ux_icon('lucide:compass', {class: 'size-6', 'aria-hidden': 'true'}) }}</span>
                 <div class="min-w-0 flex-1 basis-60">
                     <h2 id="tour-card-heading" class="font-semibold">{{ 'tour.card.title'|trans }}</h2>
                     <p class="text-sm text-slate-600">{{ 'tour.card.text'|trans }}</p>
@@ -150,7 +151,7 @@
         {% endif %}
 
         {# cards without content move to the end (visual order only, they hold just their "show all" link) #}
-        <div class="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div class="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
             <section aria-labelledby="today-messages" class="card flex flex-col{{ messages is empty ? ' order-last' }}">
                 {{ _self.header('messages', 'today.messages', 'lucide:inbox', path('mail_inbox', {show: 'mine'})) }}
                 {% if messages is empty %}{{ _self.nothing('today.nothing_messages') }}{% else %}
@@ -273,8 +274,8 @@
 {% endblock %}
 
 {% macro header(id, title, icon, url) %}
-    <header class="flex items-center gap-2 border-b border-slate-200 px-4 py-2.5">
-        {{ ux_icon(icon, {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}
+    <header class="card-header">
+        {{ ux_icon(icon, {class: 'size-4 text-brand-600', 'aria-hidden': 'true'}) }}
         <h2 id="today-{{ id }}" class="text-sm font-semibold">{{ title|trans }}</h2>
         <a href="{{ url }}" class="ml-auto text-xs text-brand-700 hover:underline">{{ 'today.show_all'|trans }}<span class="sr-only">: {{ title|trans }}</span></a>
     </header>

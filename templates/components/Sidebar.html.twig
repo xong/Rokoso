@@ -1,20 +1,20 @@
 <nav id="main-nav" aria-label="{{ 'nav.label'|trans }}" data-shell-target="nav"
-     class="z-40 flex shrink-0 flex-col border-r border-slate-200 bg-surface transition-[width,transform]
+     class="z-40 flex shrink-0 flex-col border-r border-slate-200 bg-canvas transition-[width,transform] lg:border-r-0
             max-lg:invisible max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:w-72 max-lg:-translate-x-full
             max-lg:nav-open:visible max-lg:nav-open:translate-x-0
             lg:w-[20vw] lg:min-w-52 lg:max-w-80 lg:collapsed:w-16 lg:collapsed:min-w-16">
-    <div class="flex h-14 items-center gap-2 border-b border-slate-200 px-4 lg:collapsed:justify-center lg:collapsed:px-0">
+    <div class="flex h-14 items-center gap-2 px-4 lg:mt-2 lg:collapsed:justify-center lg:collapsed:px-0">
         {{ include('_partials/logo.html.twig', {class: 'size-8 shrink-0'}) }}
         <span class="truncate font-semibold lg:collapsed:sr-only">{{ 'app.name'|trans }}</span>
         <button type="button" data-action="shell#close" aria-label="{{ 'nav.close'|trans }}"
-                class="ml-auto grid size-10 place-items-center rounded-md text-slate-500 hover:bg-slate-100 lg:hidden">
+                class="ml-auto grid size-10 place-items-center rounded-md text-slate-500 hover:bg-slate-200/60 lg:hidden">
             {{ ux_icon('lucide:x', {class: 'size-5', 'aria-hidden': 'true'}) }}
         </button>
     </div>
 
     <div class="px-2 pt-2">
         <a href="{{ path('search') }}" data-action="palette#open" aria-haspopup="dialog" aria-keyshortcuts="Control+K"
-           class="flex items-center gap-3 rounded-md border border-slate-200 px-3 py-1.5 text-slate-500 hover:bg-slate-100 lg:collapsed:justify-center lg:collapsed:border-0 lg:collapsed:px-0 lg:collapsed:py-2">
+           class="flex items-center gap-3 rounded-md border border-slate-200 bg-surface px-3 py-1.5 text-slate-500 shadow-xs hover:text-slate-700 lg:collapsed:justify-center lg:collapsed:border-0 lg:collapsed:bg-transparent lg:collapsed:px-0 lg:collapsed:py-2 lg:collapsed:shadow-none lg:collapsed:hover:bg-slate-200/60">
             {{ ux_icon('lucide:search', {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
             <span class="truncate lg:collapsed:sr-only">{{ 'palette.open'|trans }}</span>
             <kbd class="kbd ml-auto max-lg:hidden lg:collapsed:hidden" aria-hidden="true">Strg K</kbd>
@@ -55,7 +55,7 @@
         {% set more = groups|map(g => g.items)|reduce((carry, items) => carry|merge(items), [])|filter(i => i.more) %}
         {% if more is not empty %}
             <details id="nav-more" class="group/more">
-                <summary class="flex cursor-pointer list-none items-center gap-3 rounded-md px-3 py-2 text-slate-500 hover:bg-slate-100 lg:collapsed:justify-center lg:collapsed:px-0"
+                <summary class="flex cursor-pointer list-none items-center gap-3 rounded-md px-3 py-2 text-slate-500 hover:bg-slate-200/60 lg:collapsed:justify-center lg:collapsed:px-0"
                          title="{{ 'nav.more_areas'|trans }}">
                     {{ ux_icon('lucide:ellipsis', {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
                     <span class="truncate lg:collapsed:sr-only">{{ 'nav.more_areas'|trans }}</span>
@@ -64,7 +64,7 @@
                 <ul role="list" class="mt-0.5 space-y-0.5">
                     {% for item in more %}{{ _self.nav_item(item, unread) }}{% endfor %}
                     <li class="lg:collapsed:hidden">
-                        <a href="{{ path('profile_navigation') }}" class="flex items-center gap-3 rounded-md px-3 py-1.5 text-sm text-slate-500 hover:bg-slate-100">
+                        <a href="{{ path('profile_navigation') }}" class="flex items-center gap-3 rounded-md px-3 py-1.5 text-sm text-slate-500 hover:bg-slate-200/60">
                             {{ ux_icon('lucide:settings-2', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
                             <span class="truncate">{{ 'nav.customize'|trans }}</span>
                         </a>
@@ -81,7 +81,7 @@
                 {# mobile: first the list of profile sections (one screen holds either list or detail) #}
                 {% for target in [{route: 'profile_menu', class: 'lg:hidden'}, {route: 'profile_edit', class: 'max-lg:hidden'}] %}
                     <a href="{{ path(target.route) }}" {% if profile_active %}aria-current="page"{% endif %}
-                       class="{{ target.class }} flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-1.5 {{ profile_active ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-100' }} lg:collapsed:justify-center lg:collapsed:px-0">
+                       class="{{ target.class }} flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-1.5 {{ profile_active ? 'bg-brand-100 text-brand-800' : 'text-slate-700 hover:bg-slate-200/60' }} lg:collapsed:justify-center lg:collapsed:px-0">
                         <twig:Avatar name="{{ app.user.name }}" image="{{ app.user.avatar }}" size="size-8 text-xs" />
                         <span class="min-w-0 lg:collapsed:sr-only">
                             <span class="block truncate font-medium">{{ app.user.name }}</span>
@@ -103,7 +103,7 @@
     <div class="hidden border-t border-slate-200 p-2 lg:block">
         <button type="button" data-shell-target="collapseToggle" data-action="shell#toggleCollapsed"
                 aria-label="{{ 'nav.collapse'|trans }}" title="{{ 'nav.collapse'|trans }}"
-                class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-slate-500 hover:bg-slate-100 lg:collapsed:justify-center lg:collapsed:px-0">
+                class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-slate-500 hover:bg-slate-200/60 lg:collapsed:justify-center lg:collapsed:px-0">
             {{ ux_icon('lucide:panel-left-close', {class: 'size-5 shrink-0 lg:collapsed:hidden', 'aria-hidden': 'true'}) }}
             {{ ux_icon('lucide:panel-left-open', {class: 'hidden size-5 shrink-0 lg:collapsed:block', 'aria-hidden': 'true'}) }}
             <span class="truncate lg:collapsed:hidden" aria-hidden="true">{{ 'nav.collapse'|trans }}</span>
@@ -142,7 +142,7 @@
 
 {% macro child_link(child, unread = 0) %}
     <a href="{{ child.url ?? path(child.route) }}" {% if child.active %}aria-current="page"{% endif %}
-       class="flex items-center gap-2 rounded-md px-3 py-1.5 {{ child.active ? 'bg-brand-50 font-medium text-brand-700' : 'text-slate-600 hover:bg-slate-100' }}">
+       class="flex items-center gap-2 rounded-md px-3 py-1.5 {{ child.active ? 'bg-brand-100 font-medium text-brand-800' : 'text-slate-600 hover:bg-slate-200/60' }}">
         {{ ux_icon(child.icon, {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
         <span class="truncate">{{ child.raw|default(false) ? child.label : child.label|trans }}</span>
         {% if child.route == 'mail_inbox' %}
@@ -155,7 +155,7 @@
 <li class="group/item relative" data-flyout-item>
     <a href="{{ path(item.route) }}" {% if item.active %}aria-current="{{ item.children is empty ? 'page' : 'true' }}"{% endif %}
        class="flex items-center gap-3 rounded-md px-3 py-2 font-medium
-              {{ item.active ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-100' }}
+              {{ not item.active ? 'text-slate-700 hover:bg-slate-200/60' : (item.children is empty ? 'bg-brand-100 text-brand-800 [&>svg]:text-brand-700' : 'text-brand-800 hover:bg-slate-200/60 lg:collapsed:bg-brand-100 [&>svg]:text-brand-700') }}
               lg:collapsed:justify-center lg:collapsed:px-0">
         {{ ux_icon(item.icon, {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
         <span class="truncate lg:collapsed:sr-only">{{ item.label|trans }}</span>

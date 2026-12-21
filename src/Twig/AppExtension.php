@@ -22,6 +22,16 @@ final class AppExtension
         return Initials::of((string) $name);
     }
 
+    /** Hues (OKLCH) for avatars with initials: a soft tint per name, picked from tones that stay clear at low chroma. */
+    private const AVATAR_HUES = [25, 55, 85, 138, 175, 210, 245, 285, 320, 350];
+
+    /** Steady hue per name for the tinted initials avatar (CSS class avatar-tint). */
+    #[AsTwigFunction('avatar_hue')]
+    public function avatarHue(?string $name): int
+    {
+        return self::AVATAR_HUES[crc32(mb_strtolower(trim((string) $name))) % \count(self::AVATAR_HUES)];
+    }
+
     /**
      * Group key for the mail list: today, yesterday, week (7 days), month (30 days), older.
      */

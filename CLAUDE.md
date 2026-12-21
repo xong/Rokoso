@@ -17,6 +17,7 @@
 ## Layout
 - Seiten mit 3-Spalten-Ansicht erweitern `templates/layout/app.html.twig` (Blöcke `list_title`, `list`, `detail_title`, `detail`; `has_detail` + `back_url` für Mobil).
 - Dunkelmodus über umgedrehte Farbvariablen (`assets/styles/app.css`): Flächen mit `bg-surface` statt `bg-white`; `bg-white` nur, wo es immer weiß bleiben soll.
+- Ebenen (Entscheidung 130): `bg-canvas` (Navigation/Rand) → `bg-pane` (Listenspalte `.list-pane`, Kommentarspalte, `detail_tint` für Übersichten aus Karten) → `bg-surface` (Inhalt, Karten). Karten mit Kopfzeile: `.card` + `.card-header`. Initialen ohne Farbe tönt `twig:Avatar` selbst (`avatar_hue()`). Keine neutralen Texte heller als `slate-500` auf getönten Flächen (axe).
 - Menüpunkte in `src/Twig/Components/Sidebar.php` (`GROUPS`, aktiv = längstes `match`-Präfix, auch bei Unterpunkten; Neues anlegen über `COMPOSE` = Menü „Verfassen“). Menü nach Nutzung: Bereiche in `NavUsage::CHECKS` (neuer Bereich mit eigener Tabelle dort ergänzen) stehen ohne Inhalt unter „Weitere Bereiche“, persönlich überschreibbar (`User::$navLayout`, Profil → Menü). Tailwind-Varianten `collapsed:` und `nav-open:` hängen am `shell`-Stimulus-Controller. Flyouts der eingeklappten Navigation sind `fixed` (Liste bleibt scrollbar) und werden von `nav_flyout_controller.js` positioniert.
 
 ## Architektur-Notizen

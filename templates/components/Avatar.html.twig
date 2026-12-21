@@ -1,7 +1,9 @@
-{# Rundes Bild oder Initialen. Props: name, image (Pfad relativ zu public), size (Tailwind-Klassen), color (CSS-Farbe) #}
+{# Rundes Bild oder Initialen. Props: name, image (Pfad relativ zu public), size (Tailwind-Klassen), color (CSS-Farbe; ohne: sanfte Tönung je Name) #}
 {% props name = '', image = null, size = 'size-8 text-xs', color = null %}
 {% if image %}
     <img src="{{ asset(image) }}" alt="" class="avatar {{ size }} object-cover {{ attributes.render('class') }}" {{ attributes.without('class') }}>
+{% elseif color %}
+    <span class="avatar {{ size }} text-white {{ attributes.render('class') }}" style="background-color: {{ color }}" aria-hidden="true" {{ attributes.without('class') }}>{{ initials(name) }}</span>
 {% else %}
-    <span class="avatar {{ size }} {{ color ? 'text-white' : '' }} {{ attributes.render('class') }}" {% if color %}style="background-color: {{ color }}"{% endif %} aria-hidden="true" {{ attributes.without('class') }}>{{ initials(name) }}</span>
+    <span class="avatar avatar-tint {{ size }} {{ attributes.render('class') }}" style="--avatar-hue: {{ avatar_hue(name) }}" aria-hidden="true" {{ attributes.without('class') }}>{{ initials(name) }}</span>
 {% endif %}
