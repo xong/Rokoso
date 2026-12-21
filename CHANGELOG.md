@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.51.3 – 2026-12-21
+
+### Behoben
+
+- **Reiter ohne Scrollbalken:** Die Reiter der Verwaltung (Überblick, Mitglieder …) zeigten einen unnötigen senkrechten Scrollbalken. Alle waagerecht verschiebbaren Reiter- und Filterleisten (Verwaltung, Forum, Moderation) nutzen jetzt dieselbe Lösung, ein automatischer Test verhindert, dass es wieder auftritt.
+
 ## 0.51.2 – 2026-12-21
 
 ### Behoben
