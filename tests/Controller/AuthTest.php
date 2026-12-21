@@ -41,6 +41,9 @@ final class AuthTest extends AppTestCase
         self::assertResponseRedirects('/login');
         $this->em()->clear();
         self::assertTrue(static::getContainer()->get(UserRepository::class)->findOneByEmail('bert@example.org')?->isVerified());
+        // the confirmed address is already filled in
+        $this->client->followRedirect();
+        self::assertInputValueSame('_username', 'bert@example.org');
     }
 
     public function testLoginAndLogout(): void

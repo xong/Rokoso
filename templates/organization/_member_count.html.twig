@@ -1,0 +1,5 @@
+{# „3 Mitglieder · 1 Gast · 2 ehemalig“ – gleiche Zählung in Liste, Überblick und Mitglieder-Reiter #}
+{%- set counts = organization.membershipCounts -%}
+{{- 'organization.member_count'|trans({'%count%': counts.full}) -}}
+{%- if counts.guests > 0 %} · {{ 'organization.guest_count'|trans({'%count%': counts.guests}) }}{% endif -%}
+{%- if counts.former > 0 %} · {{ 'organization.former_count'|trans({'%count%': counts.former}) }}{% endif -%}

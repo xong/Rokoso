@@ -43,6 +43,16 @@ community:
         all: Wszystkie kategorie
         choose: Wybierz kategorię
         color: Kolor
+        colors:
+            '417230': Zieleń mchu
+            '0f766e': Morski
+            '1d4ed8': Niebieski
+            '7c3aed': Fioletowy
+            'be185d': Różowy
+            'b91c1c': Czerwony
+            'c2410c': Pomarańczowy
+            'a16207': Ochra
+            '475569': Łupkowy szary
         default_name: Ogólne
         delete_confirm: Na pewno usunąć kategorię?
         deleted: Kategoria usunięta.

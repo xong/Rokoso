@@ -20,6 +20,8 @@ Beide sammeln Meinungen, aber von verschiedenen Leuten:
 - **Auswahl** – eigene Antwortmöglichkeiten, auf Wunsch mit Mehrfachwahl.
 - **Wahl** – Kandidierende (eine Person pro Zeile) und die Zahl der **zu besetzenden Plätze**. Jede Stimme kreuzt höchstens so viele Personen an, wie Plätze frei sind, oder stimmt mit **Enthaltung**. Gewählt sind die mit den meisten Stimmen. Wahlen sind standardmäßig **geheim**. In einer Sitzung startet ihr sie direkt am Tagesordnungspunkt über **Wahl durchführen**.
 
+**Korrigieren:** Solange eine Abstimmung läuft, können Admins und wer sie angelegt hat über **… → Bearbeiten** Titel, Beschreibung und Frist ändern – etwa um einen Tippfehler zu beheben oder die Frist zu verlängern. Antwortmöglichkeiten und Art bleiben fest, damit abgegebene Stimmen gültig bleiben. Unter **Abstimmungen** stehen oben die laufenden Abstimmungen, bei denen deine Stimme noch fehlt.
+
 ### Gleichstand, Wahlprotokoll und Funktionen
 
 Gibt es nach dem Ende Stimmengleichheit um den letzten Platz, bietet Rokoso zwei Wege an – was gilt, regelt eure Satzung oder Wahlordnung:
@@ -44,7 +46,9 @@ Einstellungen:
 
 Alle Mitglieder werden um ihre Stimme gebeten. Wer noch fehlt, steht bei der Abstimmung. **24 Stunden vor der Frist** erinnert Rokoso alle, die noch nicht abgestimmt haben; wer die Abstimmung verwaltet, kann außerdem jederzeit **„Noch nicht Abgestimmte erinnern“** (höchstens alle sechs Stunden).
 
-Bei offenen Abstimmungen kannst du deine Stimme kurz **begründen**. Die Begründungen stehen beim Ergebnis; bei geheimen Abstimmungen gibt es keine. Abstimmungen lassen sich auch an einem Forenthema oder einem Tagesordnungspunkt starten.
+Bei offenen Abstimmungen kannst du deine Stimme kurz **begründen**. Die Begründungen stehen beim Ergebnis; bei geheimen Abstimmungen gibt es keine. Bei einer Entscheidung kann, wer sie anlegt, eine Begründung für **„Nein“ zur Pflicht** machen – so liegen Einwände offen auf dem Tisch.
+
+**Vorlagen:** Wiederkehrende Abstimmungen (etwa die Genehmigung des Protokolls oder „Wer hilft beim Sommerfest?“) speichert ihr über **… → Als Vorlage speichern**. Beim Anlegen einer neuen Abstimmung steht dann oben **Aus einer Vorlage starten**: Titel, Art, Antwortmöglichkeiten und Einstellungen sind übernommen, Termine und Frist tragt ihr neu ein. Abstimmungen lassen sich auch an einem Forenthema oder einem Tagesordnungspunkt starten.
 
 ## Umfragen
 

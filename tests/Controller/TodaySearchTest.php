@@ -43,7 +43,7 @@ final class TodaySearchTest extends AppTestCase
         self::assertSelectorTextNotContains('section[aria-labelledby="today-tasks"]', 'Jahresbericht');
         self::assertSelectorTextContains('section[aria-labelledby="today-events"]', 'Vorstandstreffen');
         self::assertSelectorTextContains('section[aria-labelledby="today-mentions"]', 'erwähnt');
-        self::assertSelectorTextContains('section[aria-labelledby="today-polls"]', 'Nichts offen');
+        self::assertSelectorTextContains('section[aria-labelledby="today-polls"]', 'Keine laufenden Abstimmungen');
         // Command palette and shortcut help are part of every app page
         self::assertSelectorExists('dialog#command-palette input[role="combobox"][aria-controls="palette-list"]');
         self::assertSelectorExists('dialog#shortcuts-dialog');
@@ -79,6 +79,15 @@ final class TodaySearchTest extends AppTestCase
         self::assertSelectorTextContains('[role=status]', 'mindestens zwei Zeichen');
 
         $this->client->request('GET', '/search?q=Nirgendwo');
+        self::assertSelectorTextContains('[role=status]', 'Keine Treffer');
+
+        // typos: the closest word of a visible title is searched instead, never words of hidden content
+        $this->client->request('GET', '/search?q=Schulwegplna');
+        self::assertSelectorTextContains('[role=status]', 'Nichts gefunden – ein Treffer für „Schulwegplan“.');
+        self::assertSelectorTextContains('section[aria-labelledby="search-wiki"]', 'Schulwegplan erstellen');
+        $this->client->request('GET', '/search?q=Schulwegplna&exakt=1');
+        self::assertSelectorTextContains('[role=status]', 'Keine Treffer');
+        $this->client->request('GET', '/search?q=geheimm');
         self::assertSelectorTextContains('[role=status]', 'Keine Treffer');
     }
 

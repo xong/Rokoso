@@ -29,7 +29,7 @@ Neue Einträge, Kommentare, Antworten und Nachrichten werden erst beim Abschicke
 
 ## Heute
 
-Die Startseite **Heute** zeigt, was für dich ansteht: offene Nachrichten, die dir zugeordnet sind, fällige Aufgaben, die nächsten Termine und Sitzungen, offene Abstimmungen, Erwähnungen und neue Forenbeiträge. Am Anfang steht dort außerdem die Liste **Erste Schritte**: Wer eine Organisation einrichtet, legt sie an, lädt Mitglieder ein, verbindet ein E-Mail-Konto und legt Forum und ersten Termin an. Neue Mitglieder laden ein Profilbild hoch, abonnieren den Kalender und richten die Zwei-Faktor-Anmeldung ein. Erledigte Schritte werden automatisch abgehakt; mit **Ausblenden** verschwindet die Liste. Wer neu ist, sieht oben außerdem den **Rundgang**: vier kurze Seiten dazu, wo was ist und wie du auf dem Laufenden bleibst. Er verschwindet, sobald du ihn beendest oder auf **Nicht nötig** klickst.
+Die Startseite **Heute** zeigt, was für dich ansteht: offene Nachrichten, die dir zugeordnet sind, fällige Aufgaben, die nächsten Termine und Sitzungen, offene Abstimmungen, Erwähnungen und neue Forenbeiträge. Am Anfang steht dort außerdem die Liste **Erste Schritte**: Wer eine Organisation einrichtet, legt sie an, lädt Mitglieder ein, verbindet ein E-Mail-Konto und legt Forum und ersten Termin an. Neue Mitglieder laden ein Profilbild hoch, abonnieren den Kalender und richten die Zwei-Faktor-Anmeldung ein. Erledigte Schritte werden automatisch abgehakt; mit **Ausblenden** verschwindet die Liste. Wer neu ist, findet als ersten Punkt der Liste (oder ohne Liste als eigene Karte) den **Rundgang**: vier kurze Seiten dazu, wo was ist und wie du auf dem Laufenden bleibst. Er verschwindet, sobald du ihn beendest oder auf **Nicht nötig** klickst.
 
 ## Hilfe finden
 

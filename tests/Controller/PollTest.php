@@ -489,4 +489,86 @@ final class PollTest extends AppTestCase
         $this->client->request('GET', '/polls');
         self::assertSelectorTextNotContains('main', 'Intern');
     }
+
+    public function testManagerCorrectsRunningPollAndExtendsTheDeadline(): void
+    {
+        $poll = $this->poll(new Poll($this->org, $this->admin)->setTitle('Beitirtt zum Bündnis')->setDeadline(new \DateTimeImmutable('+1 day')));
+
+        // members see the poll waiting for their vote, but cannot edit it
+        $this->login($this->member);
+        $this->client->request('GET', '/polls');
+        self::assertSelectorTextContains('#polls-waiting', 'Deine Stimme fehlt bei 1 Abstimmung');
+        $this->client->request('GET', '/polls/'.$poll->getId().'/edit');
+        self::assertResponseStatusCodeSame(403);
+
+        $this->login($this->admin);
+        $this->client->request('GET', '/polls/'.$poll->getId());
+        self::assertSelectorExists('#poll-more a[href$="/edit"]');
+        $this->client->request('GET', '/polls/'.$poll->getId().'/edit');
+        $this->client->submitForm('Speichern', [
+            'poll_edit[title]' => 'Beitritt zum Bündnis',
+            'poll_edit[deadline]' => '2020-01-01T18:00',
+        ]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('main', 'Die Frist muss in der Zukunft liegen.');
+
+        $deadline = new \DateTimeImmutable('+7 days 18:00');
+        $this->client->submitForm('Speichern', [
+            'poll_edit[title]' => 'Beitritt zum Bündnis',
+            'poll_edit[deadline]' => $deadline->format('Y-m-d\TH:i'),
+        ]);
+        self::assertResponseRedirects('/polls/'.$poll->getId());
+        $poll = $this->reload($poll);
+        self::assertSame('Beitritt zum Bündnis', $poll->getTitle());
+        self::assertSame($deadline->format('Y-m-d H:i'), $poll->getDeadline()?->format('Y-m-d H:i'));
+
+        // ended polls stay as they were decided
+        $this->close($poll);
+        $this->client->request('GET', '/polls/'.$poll->getId().'/edit');
+        self::assertResponseRedirects('/polls/'.$poll->getId());
+    }
+
+    public function testNoNeedsAReasonWhenRequired(): void
+    {
+        $poll = $this->poll(new Poll($this->org, $this->admin)->setTitle('Neue Geschäftsordnung')->setReasonForNo(true));
+        [$yes, $no] = $poll->getOptions();
+
+        $this->login($this->member);
+        $this->vote($poll, ['choice' => [(string) $no->getId()]]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('body', 'Bitte begründe kurz');
+        self::assertSelectorTextContains('label[for="poll-reason"]', 'bei „Nein“ Pflicht');
+        self::assertCount(0, $this->reload($poll)->getBallots());
+
+        // "Yes" needs none, "No" with a reason is accepted
+        $this->vote($poll, ['choice' => [(string) $yes->getId()]]);
+        self::assertCount(1, $this->reload($poll)->getBallots());
+        $this->vote($poll, ['choice' => [(string) $no->getId()], 'reason' => 'Paragraf 3 ist unklar.']);
+        $ballot = $this->reload($poll)->getBallot($this->member);
+        self::assertSame('Paragraf 3 ist unklar.', $ballot?->getReason());
+    }
+
+    public function testPollSavedAsTemplatePrefillsANewPoll(): void
+    {
+        $poll = $this->poll(new Poll($this->org, $this->admin)->setTitle('Helfer Sommerfest')->setKind(PollKind::Signup)->setDescription('Wer hilft?'), ['Kuchen [3]', 'Aufbau']);
+
+        $this->login($this->admin);
+        $crawler = $this->client->request('GET', '/polls/'.$poll->getId());
+        $this->client->submit($crawler->filter('#poll-more')->selectButton('Als Vorlage speichern')->form());
+        self::assertTrue($this->reload($poll)->isTemplate());
+
+        $crawler = $this->client->request('GET', '/polls/new');
+        self::assertSelectorTextContains('#poll-templates', 'Helfer Sommerfest');
+        $this->client->click($crawler->filter('#poll-templates a')->link());
+        self::assertSelectorTextContains('main', 'Vorlage „Helfer Sommerfest“');
+        self::assertInputValueSame('poll_form[title]', 'Helfer Sommerfest');
+        self::assertSame("Kuchen [3]\nAufbau", $this->client->getCrawler()->filter('textarea[name="poll_form[options]"]')->text(normalizeWhitespace: false));
+        self::assertCheckboxChecked('poll_form[kind]', 'signup');
+
+        // the original poll stays as it is; members only see the template, they cannot change it
+        $this->login($this->member);
+        $crawler = $this->client->request('GET', '/polls/new?template='.$poll->getId());
+        self::assertInputValueSame('poll_form[title]', 'Helfer Sommerfest');
+        self::assertSelectorNotExists('#poll-more');
+    }
 }

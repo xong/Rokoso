@@ -43,6 +43,16 @@ community:
         all: Tüm kategoriler
         choose: Kategori seçin
         color: Renk
+        colors:
+            '417230': Yosun yeşili
+            '0f766e': Petrol mavisi
+            '1d4ed8': Mavi
+            '7c3aed': Mor
+            'be185d': Pembe
+            'b91c1c': Kırmızı
+            'c2410c': Turuncu
+            'a16207': Toprak sarısı
+            '475569': Arduvaz grisi
         default_name: Genel
         delete_confirm: Kategori gerçekten silinsin mi?
         deleted: Kategori silindi.

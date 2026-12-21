@@ -12,7 +12,7 @@
 <div class="grid gap-4 sm:grid-cols-2">
     <section class="card flex flex-col gap-2 p-4" aria-labelledby="overview-members">
         <h3 id="overview-members" class="flex items-center gap-2 font-semibold">{{ ux_icon('lucide:users', {class: 'size-4 text-slate-400', 'aria-hidden': 'true'}) }} {{ 'organization.members'|trans }}</h3>
-        <p class="text-slate-600">{{ 'organization.member_count'|trans({'%count%': organization.memberships|length}) }}</p>
+        <p class="text-slate-600">{{ include('organization/_member_count.html.twig') }}</p>
         {% if is_admin and join_requests is not empty %}
             <p><a href="{{ members_url }}#join-requests" class="link font-medium text-amber-800">{{ 'organization.overview.join_requests'|trans({'%count%': join_requests|length}) }}</a></p>
         {% endif %}
@@ -63,7 +63,7 @@
                 <p class="text-slate-600">{{ 'public.settings.teaser'|trans }}</p>
             {% endif %}
             <div class="mt-auto flex flex-wrap gap-2 pt-2">
-                <a href="{{ path('public_settings', {id: organization.id}) }}" class="btn-secondary">{{ 'public.settings.configure'|trans }}</a>
+                <a href="{{ path('public_settings', {id: organization.id}) }}" class="btn-secondary">{{ (public and public.active ? 'action.edit' : 'public.settings.configure')|trans }}</a>
             </div>
         </section>
     {% endif %}

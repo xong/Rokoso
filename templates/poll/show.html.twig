@@ -20,8 +20,24 @@
         <a href="{{ path('poll_protocol', {id: poll.id}) }}" class="btn-secondary max-sm:px-2.5" data-turbo="false">{{ ux_icon('lucide:scroll-text', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'poll.protocol.title'|trans }}</span></a>
     {% endif %}
     {% if can_manage %}
-        {{ ui.post_button(path('poll_delete', {id: poll.id}), 'poll-delete', 'poll.delete',
-            {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'poll.delete_confirm'}) }}
+        {# Bearbeiten (nur solange sie läuft) und Löschen im „…“-Menü (Entscheidung 118) #}
+        {% embed '_partials/more_menu.html.twig' with {menu_id: 'poll-more'} %}
+            {% block items %}
+                {% import '_partials/ui.html.twig' as ui %}
+                {% if not poll.ended %}
+                    <a href="{{ path('poll_edit', {id: poll.id}) }}" class="menu-item">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'poll.edit.title'|trans }}</a>
+                {% endif %}
+                {{ ui.post_button(path('poll_template', {id: poll.id}), 'poll-template', poll.template ? 'poll.template.remove' : 'poll.template.save',
+                    {class: 'menu-item', form_class: 'block', icon: 'lucide:bookmark-plus'}) }}
+                {% if poll.template %}
+                    <a href="{{ path('poll_new', {template: poll.id}) }}" class="menu-item">{{ ux_icon('lucide:file-plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'poll.template.use'|trans }}</a>
+                {% endif %}
+                <div class="border-t border-slate-100 pt-0.5">
+                    {{ ui.post_button(path('poll_delete', {id: poll.id}), 'poll-delete', 'poll.delete',
+                        {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'poll.delete_confirm'}) }}
+                </div>
+            {% endblock %}
+        {% endembed %}
     {% endif %}
 {% endblock %}
 
@@ -148,7 +164,7 @@
                 {% else %}
                     {% set ballot = poll.ballot(app.user) %}
                     <div>
-                        <label for="poll-reason" class="block text-sm font-medium">{{ 'poll.reason.label'|trans }}</label>
+                        <label for="poll-reason" class="block text-sm font-medium">{{ (poll.reasonForNo ? 'poll.reason.label_required' : 'poll.reason.label')|trans }}</label>
                         <textarea id="poll-reason" name="reason" rows="2" maxlength="500" class="input mt-1" aria-describedby="poll-reason-help">{{ ballot ? ballot.reason }}</textarea>
                         <p id="poll-reason-help" class="mt-1 text-xs text-slate-500">{{ 'poll.reason.help'|trans }}</p>
                     </div>

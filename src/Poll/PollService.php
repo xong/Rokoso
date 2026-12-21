@@ -96,6 +96,9 @@ final readonly class PollService
         if (!$this->isValid($poll, $answers, $user)) {
             return false;
         }
+        if ($this->lacksReason($poll, $answers, $reason)) {
+            return false;
+        }
 
         $ballot = $poll->getBallot($user);
         if (null === $ballot) {
@@ -125,6 +128,18 @@ final readonly class PollService
         }
 
         return true;
+    }
+
+    /**
+     * Decisions with a required reason for "No": true if "No" is chosen without one.
+     *
+     * @param array<int, int> $answers
+     */
+    public function lacksReason(Poll $poll, array $answers, ?string $reason): bool
+    {
+        $no = $poll->getNoOption();
+
+        return $poll->isReasonForNo() && null !== $no && isset($answers[(int) $no->getId()]) && '' === trim((string) $reason);
     }
 
     /**

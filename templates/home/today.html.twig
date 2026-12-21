@@ -102,11 +102,11 @@
             </section>
         {% endif %}
 
-        {% if app.user.tourDoneAt is null %}
-            {# Geführte Einführung, bis beendet oder übersprungen (TourController) #}
+        {% if app.user.tourDoneAt is null and not setup %}
+            {# Geführte Einführung, bis beendet oder übersprungen (TourController); mit „Erste Schritte“ steht sie dort als erster Schritt #}
             <section aria-labelledby="tour-card-heading" class="card mb-4 flex flex-wrap items-center gap-3 p-4">
                 {{ ux_icon('lucide:compass', {class: 'size-8 shrink-0 text-brand-700', 'aria-hidden': 'true'}) }}
-                <div class="min-w-0 flex-1">
+                <div class="min-w-0 flex-1 basis-60">
                     <h2 id="tour-card-heading" class="font-semibold">{{ 'tour.card.title'|trans }}</h2>
                     <p class="text-sm text-slate-600">{{ 'tour.card.text'|trans }}</p>
                 </div>
@@ -131,6 +131,16 @@
                 <progress class="mt-3 h-2 w-full" max="{{ steps|length }}" value="{{ done }}" aria-label="{{ 'setup.progress'|trans({'%done%': done, '%total%': steps|length}) }}"></progress>
                 <p class="mt-1 text-xs text-slate-500">{{ 'setup.progress'|trans({'%done%': done, '%total%': steps|length}) }}</p>
                 <ol class="mt-3 space-y-2">
+                    {% if app.user.tourDoneAt is null %}
+                        <li id="setup-tour" class="flex flex-wrap items-start gap-3 rounded-lg bg-brand-50 p-2 ring-1 ring-brand-600/30">
+                            {{ ux_icon('lucide:compass', {class: 'mt-0.5 size-5 shrink-0 text-brand-700', 'aria-hidden': 'true'}) }}
+                            <span class="min-w-0 flex-1 basis-48">
+                                <a href="{{ path('tour') }}" class="font-medium text-brand-700 hover:underline">{{ 'tour.card.start'|trans }}</a>
+                                <span class="block text-sm text-slate-600">{{ 'tour.card.text'|trans }}</span>
+                            </span>
+                            {{ ui.post_button(path('tour_done'), 'tour', 'tour.card.dismiss', {class: 'btn-ghost min-h-7 py-0.5 text-xs'}) }}
+                        </li>
+                    {% endif %}
                     {% for step in steps %}
                         <li class="flex items-start gap-3">
                             {% if step.done %}
@@ -153,7 +163,7 @@
         <div class="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
             <section aria-labelledby="today-messages" class="card flex flex-col{{ messages is empty ? ' order-last' }}">
                 {{ _self.header('messages', 'today.messages', 'lucide:inbox', path('mail_inbox', {show: 'mine'})) }}
-                {% if messages is empty %}{{ _self.nothing() }}{% else %}
+                {% if messages is empty %}{{ _self.nothing('today.nothing_messages') }}{% else %}
                     <ul role="list" class="divide-y divide-slate-100">
                         {% for m in messages %}
                             <li><a href="{{ path('mail_show', {folder: 'inbox', id: m.id}) }}" class="block px-4 py-2 hover:bg-slate-50">
@@ -169,7 +179,7 @@
             {% if has_feature('tasks') %}
             <section aria-labelledby="today-tasks" class="card flex flex-col{{ tasks is empty ? ' order-last' }}">
                 {{ _self.header('tasks', 'today.tasks', 'lucide:list-checks', path('task_index')) }}
-                {% if tasks is empty %}{{ _self.nothing() }}{% else %}
+                {% if tasks is empty %}{{ _self.nothing('today.nothing_tasks') }}{% else %}
                     <ul role="list" class="divide-y divide-slate-100">
                         {% for t in tasks %}
                             <li><a href="{{ path('calendar_item_show', {id: t.id}) }}" class="block px-4 py-2 hover:bg-slate-50">
@@ -188,7 +198,7 @@
             {% if has_feature('calendar') or has_feature('meetings') %}
             <section aria-labelledby="today-events" class="card flex flex-col{{ events is empty and meetings is empty ? ' order-last' }}">
                 {{ _self.header('events', 'today.events', 'lucide:calendar', has_feature('calendar') ? path('calendar_month') : path('meeting_index')) }}
-                {% if events is empty and meetings is empty %}{{ _self.nothing() }}{% else %}
+                {% if events is empty and meetings is empty %}{{ _self.nothing('today.nothing_events') }}{% else %}
                     <ul role="list" class="divide-y divide-slate-100">
                         {% for o in events %}
                             <li><a href="{{ path('calendar_item_show', {id: o.item.id, date: o.day}) }}" class="block px-4 py-2 hover:bg-slate-50">
@@ -215,7 +225,7 @@
             {% if has_feature('polls') %}
             <section aria-labelledby="today-polls" class="card flex flex-col{{ polls is empty ? ' order-last' }}">
                 {{ _self.header('polls', 'today.polls', 'lucide:vote', path('poll_index')) }}
-                {% if polls is empty %}{{ _self.nothing() }}{% else %}
+                {% if polls is empty %}{{ _self.nothing('today.nothing_polls') }}{% else %}
                     <ul role="list" class="divide-y divide-slate-100">
                         {% for p in polls %}
                             <li><a href="{{ path('poll_show', {id: p.id}) }}" class="block px-4 py-2 hover:bg-slate-50">
@@ -231,7 +241,7 @@
             {% if has_feature('forum') %}
             <section aria-labelledby="today-topics" class="card flex flex-col{{ topics is empty ? ' order-last' }}">
                 {{ _self.header('topics', 'today.topics', 'lucide:messages-square', path('forum_index')) }}
-                {% if topics is empty %}{{ _self.nothing() }}{% else %}
+                {% if topics is empty %}{{ _self.nothing('today.nothing_topics') }}{% else %}
                     <ul role="list" class="divide-y divide-slate-100">
                         {% for t in topics %}
                             <li><a href="{{ path('forum_topic_show', {id: t.id}) }}" class="block px-4 py-2 hover:bg-slate-50">
@@ -257,7 +267,7 @@
 
             <section aria-labelledby="today-mentions" class="card flex flex-col{{ mentions is empty ? ' order-last' }}">
                 {{ _self.header('mentions', 'today.mentions', 'lucide:at-sign', path('notification_index', {unread: 1})) }}
-                {% if mentions is empty %}{{ _self.nothing() }}{% else %}
+                {% if mentions is empty %}{{ _self.nothing('today.nothing_mentions') }}{% else %}
                     <ul role="list" class="divide-y divide-slate-100">
                         {% for n in mentions %}
                             <li><a href="{{ path('notification_open', {id: n.id}) }}" class="block px-4 py-2 hover:bg-slate-50">
@@ -280,6 +290,6 @@
     </header>
 {% endmacro %}
 
-{% macro nothing() %}
-    <p class="px-4 py-3 text-center text-sm text-slate-500">{{ 'today.nothing'|trans }}</p>
+{% macro nothing(key) %}
+    <p class="px-4 py-3 text-center text-sm text-slate-500">{{ key|trans }}</p>
 {% endmacro %}

@@ -114,6 +114,56 @@ final class TaskTest extends AppTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    public function testUndoTickedOffTaskAndNewTaskReturnsToTheList(): void
+    {
+        $task = $this->task('Kasse prüfen', $this->member);
+        $this->login($this->member);
+
+        $crawler = $this->client->request('GET', '/tasks');
+        $this->client->submit($crawler->filter('button[aria-label="„Kasse prüfen“ als erledigt markieren"]')->form());
+        $crawler = $this->client->followRedirect();
+        self::assertSelectorTextContains('[role=status]', '„Kasse prüfen“ ist jetzt „Erledigt“.');
+        $this->client->submit($crawler->filter('[role=status] form')->selectButton('Rückgängig')->form());
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('[role=status]', 'Status geändert.');
+        $this->em()->clear();
+        self::assertSame(TaskStatus::Open, $this->em()->find(CalendarItem::class, $task->getId())?->getStatus());
+
+        // "Neue Aufgabe" in the list comes back to the list after saving
+        $crawler = $this->client->request('GET', '/tasks?scope=all');
+        $this->client->click($crawler->selectLink('Neue Aufgabe')->link());
+        $this->client->submitForm('Speichern', [
+            'calendar_item_form[title]' => 'Flyer drucken',
+            'calendar_item_form[organization]' => (string) $this->org->getId(),
+        ]);
+        self::assertResponseRedirects('/tasks?scope=all');
+    }
+
+    public function testBulkStatusChangeCanBeUndone(): void
+    {
+        $first = $this->task('Kasse prüfen', $this->member);
+        $second = $this->task('Flyer drucken', $this->member)->setStatus(TaskStatus::InProgress);
+        $this->em()->flush();
+        $this->login($this->member);
+
+        $crawler = $this->client->request('GET', '/tasks');
+        $form = $crawler->filter('#task-bulk-form')->selectButton('Erledigt')->form();
+        $this->client->request('POST', $form->getUri(), [
+            '_token' => (string) $crawler->filter('#task-bulk-form input[name="_token"]')->attr('value'), 'return' => '/tasks', 'status' => 'done',
+            'ids' => [(string) $first->getId(), (string) $second->getId()],
+        ]);
+        $crawler = $this->client->followRedirect();
+        self::assertSelectorTextContains('[role=status]', '2 Aufgaben sind jetzt „Erledigt“.');
+        $this->em()->clear();
+        self::assertSame(TaskStatus::Done, $this->em()->find(CalendarItem::class, $second->getId())?->getStatus());
+
+        // undo restores each task's own previous status
+        $this->client->submit($crawler->filter('[role=status] form')->selectButton('Rückgängig')->form());
+        $this->em()->clear();
+        self::assertSame(TaskStatus::Open, $this->em()->find(CalendarItem::class, $first->getId())?->getStatus());
+        self::assertSame(TaskStatus::InProgress, $this->em()->find(CalendarItem::class, $second->getId())?->getStatus());
+    }
+
     public function testTaskFromForumTopic(): void
     {
         $board = (new ForumBoard($this->org, $this->admin))->setName('Allgemeines');

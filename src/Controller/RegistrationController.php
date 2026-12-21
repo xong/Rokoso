@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\SecurityRequestAttributes;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
@@ -97,6 +98,8 @@ final class RegistrationController extends AbstractController
         $user->setVerified(true);
         $this->em->flush();
         $this->addFlash('success', 'registration.verified');
+        // the login form shows the confirmed address, only the password is left to type
+        $request->getSession()->set(SecurityRequestAttributes::LAST_USERNAME, $user->getEmail());
 
         return $this->redirectToRoute('app_login');
     }

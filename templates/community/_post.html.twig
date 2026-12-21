@@ -181,7 +181,8 @@
                         </form>
                     {% endif %}
 
-                    {% if can_quote or viewer.canEdit(post) or can_flag %}
+                    {% set can_hide = viewer.moderator and not post.pending and not post.deleted %}
+                    {% if can_quote or viewer.canEdit(post) or can_flag or can_hide %}
                         <details class="relative" data-controller="dropdown" data-action="keydown.esc->dropdown#close">
                             <summary class="btn-icon list-none [&::-webkit-details-marker]:hidden" aria-label="{{ 'community.post.more'|trans }}" title="{{ 'community.post.more'|trans }}">
                                 {{ ux_icon('lucide:ellipsis', {class: 'size-4', 'aria-hidden': 'true'}) }}
@@ -212,6 +213,13 @@
                                         <a href="{{ path('community_flag', {slug: slug, id: post.id}) }}" class="{{ menu_item }}">
                                             {{ ux_icon('lucide:flag', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'community.flag.title'|trans }}
                                         </a>
+                                    </li>
+                                {% endif %}
+                                {% if can_hide %}
+                                    <li>
+                                        {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: post.hidden ? 'unhide' : 'hide'}), 'community', post.hidden ? 'community.post.unhide' : 'community.post.hide', {
+                                            icon: post.hidden ? 'lucide:eye' : 'lucide:eye-off', class: menu_item, form_class: 'block',
+                                        }) }}
                                     </li>
                                 {% endif %}
                                 {% if can_delete %}
@@ -246,7 +254,8 @@
             {# Moderation: Freigabe, Meldungen, Ausblenden, Wiederherstellen #}
             {% if viewer.moderator %}
                 {% set flags = flag_counts[post.id]|default(0) %}
-                {% if post.pending or flags > 0 or post.deleted or post.hidden or not post.first %}
+                {# only when something needs a decision; hiding lives in the "…" menu #}
+                {% if post.pending or flags > 0 or post.deleted %}
                     <div class="mt-2 flex flex-wrap items-center gap-2 border-t border-dashed border-slate-200 pt-2 text-xs">
                         <span class="font-medium text-slate-500">{{ 'community.moderation.short'|trans }}:</span>
                         {% if post.pending %}
@@ -260,8 +269,6 @@
                         {% endif %}
                         {% if post.deleted %}
                             {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: 'restore'}), 'community', 'community.post.restore', {icon: 'lucide:rotate-ccw', class: 'btn-secondary min-h-7 py-0.5 text-xs'}) }}
-                        {% elseif not post.pending %}
-                            {{ ui.post_button(path('community_post_action', {slug: slug, id: post.id, action: post.hidden ? 'unhide' : 'hide'}), 'community', post.hidden ? 'community.post.unhide' : 'community.post.hide', {icon: post.hidden ? 'lucide:eye' : 'lucide:eye-off', class: 'btn-secondary min-h-7 py-0.5 text-xs'}) }}
                         {% endif %}
                     </div>
                 {% endif %}

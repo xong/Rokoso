@@ -83,7 +83,7 @@ final class MeetingFollowUpTest extends AppTestCase
         self::assertSelectorTextContains('#rsvp', 'Anna Schulz · schickt Stellvertretung (Paula Vertretung)');
         self::assertSelectorTextContains('#rsvp', 'Bert Beispiel · kommt nicht');
         // 3 with voting right, 2 needed (50 %), so far only the deputy
-        self::assertSelectorTextContains('#rsvp', 'Noch nicht beschlussfähig: 1 von 3');
+        self::assertSelectorTextContains('#rsvp', 'Voraussichtlich noch nicht beschlussfähig: 1 von 3');
 
         $this->login($this->admin);
         $this->post($url, $url.'/respond', ['answer' => 'yes']);

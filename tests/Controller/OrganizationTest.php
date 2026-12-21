@@ -37,7 +37,15 @@ final class OrganizationTest extends AppTestCase
         $this->client->request('GET', '/organizations/'.$org->getId().'/members');
         self::assertSelectorExists('#org-tab-members[aria-current="page"]');
         self::assertSelectorTextContains('#members-heading', 'Mitglieder');
+        // same count in heading and list: full members, guests separately
+        $guest = $this->createUser('gast@example.org', 'Gina Gast');
+        $this->em()->find(Organization::class, $org->getId())?->addMember($guest, OrganizationRole::Guest);
+        $this->em()->flush();
+        $this->client->request('GET', '/organizations/'.$org->getId().'/members');
+        self::assertSelectorTextContains('#members-heading', '2 Mitglieder · 1 Gast');
         self::assertSelectorTextContains('#join-requests', 'Sven Fremd');
+        // deleting sits in the "…" menu, not as a bare icon
+        self::assertSelectorExists('#organization-more form[action="/organizations/'.$org->getId().'/delete"]');
         self::assertSelectorNotExists('#accounts-heading');
 
         $this->client->request('GET', '/organizations/'.$org->getId().'/mailbox');
@@ -116,6 +124,32 @@ final class OrganizationTest extends AppTestCase
         $this->client->followRedirect();
 
         self::assertSelectorTextContains('[role=status]', 'mindestens einen Administrator');
+    }
+
+    public function testBulkMemberChangesCanBeUndone(): void
+    {
+        $owner = $this->login();
+        $org = $this->createOrganization($owner);
+        $kim = $this->createUser('kim@example.org', 'Kim Member');
+        $nora = $this->createUser('nora@example.org', 'Nora Neu');
+        $org->addMember($kim, OrganizationRole::Member);
+        $org->addMember($nora, OrganizationRole::Member);
+        $this->em()->flush();
+        $ids = array_map(static fn (?\App\Entity\Membership $m): string => (string) $m?->getId(), [$org->getMembership($owner), $org->getMembership($kim), $org->getMembership($nora)]);
+
+        $crawler = $this->client->request('GET', '/organizations/'.$org->getId().'/members');
+        $form = $crawler->filter('#members-bulk-form')->form();
+        $token = (string) $crawler->filter('#members-bulk-form input[name="_token"]')->attr('value');
+        $this->client->request('POST', $form->getUri(), ['_token' => $token, 'action' => 'end_term', 'ids' => $ids]);
+        $crawler = $this->client->followRedirect();
+        // the admin (oneself) is left out
+        self::assertSelectorTextContains('[role=status]', 'Amtszeit von 2 Mitgliedern beendet.');
+        self::assertSelectorTextContains('#members-heading', '1 Mitglied · 2 ehemalig');
+
+        $this->client->submit($crawler->filter('[role=status] form')->selectButton('Rückgängig')->form());
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('#members-heading', '3 Mitglieder');
+        self::assertSelectorTextNotContains('#members-heading', 'ehemalig');
     }
 
     public function testInvitationForNewUserRegistersAndJoins(): void

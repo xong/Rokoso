@@ -1,0 +1,21 @@
+{% extends 'poll/_layout.html.twig' %}
+
+{% set has_detail = true %}
+
+{% block title %}{{ 'poll.edit.title'|trans }} · {{ parent() }}{% endblock %}
+{% block detail_title %}{{ 'poll.edit.title'|trans }}{% endblock %}
+
+{% block detail %}
+    <div class="max-w-2xl p-4 lg:p-6">
+        <p class="mb-4 text-sm text-slate-600">{{ 'poll.edit.intro'|trans }}</p>
+        {{ form_start(form) }}
+            {{ form_row(form.title) }}
+            {{ form_row(form.description) }}
+            {{ form_row(form.deadline) }}
+            <div class="flex flex-wrap gap-2">
+                <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>
+                <a href="{{ path('poll_show', {id: poll.id}) }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

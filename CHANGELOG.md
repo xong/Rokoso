@@ -4,6 +4,30 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.52.0 – 2026-12-21
+
+### Neu
+
+- **Abstimmungen korrigieren:** Solange eine Abstimmung läuft, lassen sich Titel, Beschreibung und Frist über „… → Bearbeiten“ ändern – etwa für einen Tippfehler oder eine längere Frist. Antwortmöglichkeiten bleiben fest, damit abgegebene Stimmen gültig bleiben.
+- **Fehlende Stimmen auf einen Blick:** Unter „Abstimmungen“ stehen oben die laufenden Abstimmungen, bei denen deine Stimme noch fehlt; in der Liste markiert ein Schild „Deine Stimme fehlt“.
+- **Aufgaben rückgängig machen:** Nach dem Abhaken oder Verschieben einer Aufgabe zeigt die Meldung „Rückgängig“. Eine neue Aufgabe aus der Aufgabenliste führt nach dem Speichern zurück in die Liste.
+- **Mehrere auf einmal:** Aufgaben lassen sich in der Liste per Kästchen auswählen und gemeinsam auf Offen, In Arbeit oder Erledigt setzen. Admins geben in der Mitgliederliste mehreren Personen das Stimmrecht, entziehen es oder beenden ihre Amtszeit. Beides lässt sich über die Meldung rückgängig machen.
+- **Vorlagen für Abstimmungen:** Über „… → Als Vorlage speichern“ steht eine Abstimmung beim Anlegen neuer Abstimmungen zur Auswahl – mit Titel, Art, Antwortmöglichkeiten und Einstellungen.
+- **Begründung bei „Nein“:** Bei Entscheidungen lässt sich festlegen, dass Gegenstimmen begründet werden müssen.
+- **Forenthema als Markdown kopieren:** Über „…“ im Thema landet die ganze Diskussion mit Namen und Datum in der Zwischenablage – fürs Protokoll oder das Handbuch.
+- **Suche verzeiht Tippfehler:** Findet die Suche nichts, sucht sie mit der ähnlichsten Schreibweise („Elternbeirta“ → „Elternbeirat“).
+
+### Verbessert
+
+- **Verwaltung:** Die Liste der Organisationen zeigt Mitglieder, Gäste und ehemalige Mitglieder getrennt („2 Mitglieder · 1 Gast“). Einstellungen, öffentliche Seite, Archiv und Löschen liegen im Menü „…“ statt in einzelnen Symbolen; die Karten der Übersicht führen direkt zu den passenden Reitern. „Übergabe“ heißt jetzt „Zuständigkeiten übertragen“, damit der Unterschied zum „Amtswechsel“ klar ist.
+- **Sitzungen:** Die Beschlussfähigkeit heißt vor der Sitzung „Voraussichtlich noch nicht beschlussfähig“, und bei „Noch ohne Antwort“ steht, wer kein Stimmrecht hat.
+- **Formulare:** Pflichtfelder mit Auswahlknöpfen tragen das Sternchen an der Frage statt an jeder einzelnen Möglichkeit. Farben für Forumsbereiche werden mit Farbfeld und Namen („Moosgrün“, „Petrol“ …) angeboten.
+- **Heute:** Leere Kacheln sagen, was fehlt („Keine laufenden Abstimmungen“ statt nur „Nichts“). Für Neue steht der Rundgang als erster Punkt in „Erste Schritte“ statt in einer eigenen Karte.
+- **Öffentliches Forum:** „Ausblenden“ liegt für die Moderation im Menü „…“ des Beitrags; die Moderationszeile erscheint nur noch, wenn etwas zu entscheiden ist.
+- **Nach der Registrierung:** Nach dem Bestätigen der E-Mail-Adresse ist sie im Anmeldeformular schon eingetragen.
+- **Neue Konten** sehen keine Hinweise mehr auf Neuigkeiten, die vor ihrer Registrierung erschienen sind.
+- **Handy:** Die Rundgang-Karte auf „Heute“ und Kopfzeilen im Forum werden nicht mehr zusammengequetscht; das öffentliche Forum ließ sich seitlich verschieben, weil die Reiterleiste überstand. Tastenkürzel wie „Strg K“ brechen nicht mehr um. In der Leiste unten heißt das interne Forum kurz „Forum“.
+
 ## 0.51.4 – 2026-12-21
 
 ### Behoben
@@ -197,8 +221,6 @@ Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nut
 ### Verbessert
 
 - **Gesperrte Absender:** Die Liste in der Verwaltung der Organisation ist jetzt aufklappbar und zeigt im Titel, wie viele Absender gesperrt sind. Die Adressen stehen platzsparend nebeneinander; nach dem Sperren oder Entsperren bleibt die Liste offen.
-
-## 0.30.1 – 2026-12-18
 
 ### Geändert
 

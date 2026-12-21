@@ -39,6 +39,7 @@ nav:
     files: Dateien
     shelf: Gemerkt
     forum: Internes Forum
+    forum_short: Forum
     confidential: Vertraulich
     knowledge: Handbuch
     calendar: Kalender
@@ -143,6 +144,7 @@ security_log:
         account_unblocked: Konto entsperrt
         role_changed: Rolle geändert
         member_removed: Aus Organisation entfernt
+        members_bulk: Mehrere Mitgliedschaften geändert
         organization_archived: Archiv der Organisation heruntergeladen
         organization_deleted: Organisation gelöscht
         platform_admin: Plattform-Admin ernannt
@@ -270,7 +272,7 @@ account:
     deleted: Dein Konto wurde gelöscht.
 
 admin:
-    intro: Hier verwaltet ihr Organisationen, Mitglieder, E-Mail-Konten, Regeln, Textbausteine und die öffentliche Mitwirkung.
+    intro: Hier verwaltet ihr eure Organisationen – Mitglieder, Postfach mit E-Mail-Konten, Regeln und Textbausteinen, Projekte, die öffentliche Seite und die Einstellungen.
 
 empty:
     folder: Ordner anlegen
@@ -528,7 +530,10 @@ organization:
     color: Farbe
     logo: Logo
     remove_logo: Logo entfernen
-    member_count: '{1}1 Mitglied|]1,Inf[%count% Mitglieder'
+    member_count: '{0}keine Mitglieder|{1}1 Mitglied|]1,Inf[%count% Mitglieder'
+    guest_count: '{1}1 Gast|]1,Inf[%count% Gäste'
+    view_public: 'Öffentliche Seite ansehen'
+    former_count: '{1}1 ehemalig|]1,Inf[%count% ehemalig'
     members: Mitglieder
     you: du
     role:
@@ -584,6 +589,21 @@ organization:
     voting_right: stimmberechtigt
 
 membership:
+    bulk:
+        label: Ausgewählte Mitglieder
+        selected: ausgewählt
+        select_all: Alle Mitglieder auswählen
+        select: '%name% auswählen'
+        end_term: Amtszeit beenden
+        end_term_help: Admins und dich selbst lässt „Amtszeit beenden“ aus – deren Amtszeit änderst du einzeln.
+        vote_on: Stimmrecht geben
+        vote_off: Stimmrecht entziehen
+        none: Nichts geändert.
+        undone: Änderung zurückgenommen.
+        done:
+            end_term: '{1}Amtszeit von 1 Mitglied beendet.|]1,Inf[Amtszeit von %count% Mitgliedern beendet.'
+            vote_on: '{1}1 Mitglied hat jetzt Stimmrecht.|]1,Inf[%count% Mitglieder haben jetzt Stimmrecht.'
+            vote_off: '{1}1 Mitglied hat kein Stimmrecht mehr.|]1,Inf[%count% Mitglieder haben kein Stimmrecht mehr.'
     title: 'Mitgliedschaft von %name%'
     edit: 'Mitgliedschaft von %name% bearbeiten'
     position: Funktion
@@ -638,7 +658,7 @@ term_change:
         text: Lege die erste Sitzung des neuen Gremiums an, z. B. mit Wahl des Vorstands.
 
 handover:
-    title: Übergabe
+    title: Zuständigkeiten übertragen
     intro: Bei einem Amtswechsel werden offene Zuweisungen einer Person an eine andere übertragen. Erledigtes bleibt unverändert.
     from: Bisher zuständig
     to: Neu zuständig
@@ -1129,7 +1149,7 @@ mail:
         search: Suchen …
         search_everywhere: Gesucht wird in allen Nachrichten außer Papierkorb und Spam, auch in erledigten. Mehrere Wörter müssen alle vorkommen, „in Anführungszeichen“ als Wortgruppe.
         show: Anzeigen
-        all: Alle
+        all: Alle Nachrichten
         unassigned: Ohne Verantwortliche
         mine: Mir zugeordnet
         unread: Ungelesen
@@ -1698,6 +1718,10 @@ share:
     discarded: Geteiltes verworfen.
 
 forum:
+    markdown:
+        copy: Als Markdown kopieren
+        copied: Kopiert – z. B. ins Protokoll oder Handbuch einfügen
+        source: '_Aus dem Forum „%board%“ (%organization%)_'
     merge:
         title: Ins Forum übernehmen
         offer: 'Das interne Forum von „%name%“ kann ins Forum der öffentlichen Seite wandern – mit internen Kategorien nur für Mitglieder. Dann gibt es nur noch ein Forum, mit allen Funktionen des öffentlichen Forums.'
@@ -1953,6 +1977,14 @@ task:
     complete: '„%title%“ als erledigt markieren'
     reopen: '„%title%“ wieder öffnen'
     moved: Status geändert.
+    moved_to: '„%title%“ ist jetzt „%status%“.'
+    bulk:
+        label: Ausgewählte Aufgaben
+        selected: ausgewählt
+        select_all: Alle Aufgaben auswählen
+        select: '„%title%“ auswählen'
+        moved: '{1}1 Aufgabe ist jetzt „%status%“.|]1,Inf[%count% Aufgaben sind jetzt „%status%“.'
+        none: Keine Aufgabe geändert.
     move_to:
         open: '„%title%“ nach „Offen“ verschieben'
         in_progress: '„%title%“ nach „In Arbeit“ verschieben'
@@ -1960,7 +1992,8 @@ task:
     create_from: Aufgabe daraus erstellen
     from_source: 'Aufgabe zu „%title%“ – der Verweis wird gespeichert.'
     source: Herkunft
-    has_source: mit Verweis
+    from_message: aus einer E-Mail
+    from_topic: aus dem Forum
     status:
         label: Status
         help: Nur für Aufgaben.
@@ -2060,7 +2093,7 @@ meeting:
         withdrawn: Deine Antwort ist zurückgezogen.
         closed: Für diese Sitzung sind keine Antworten mehr möglich.
         expected_reached: 'Voraussichtlich beschlussfähig: %expected% von %voting% Stimmberechtigten kommen oder schicken ihre Stellvertretung (nötig: %required%).'
-        expected_missed: 'Noch nicht beschlussfähig: %expected% von %voting% Stimmberechtigten haben zugesagt (nötig: %required%, %open% ohne Antwort, %maybe% vielleicht).'
+        expected_missed: 'Voraussichtlich noch nicht beschlussfähig: %expected% von %voting% Stimmberechtigten haben zugesagt, nötig sind %required%. Von den Stimmberechtigten haben %open% noch nicht geantwortet, %maybe% vielleicht.'
         open: Noch ohne Antwort
         prefilled: Vorbefüllt aus den Antworten vor der Sitzung – bitte am Sitzungstag prüfen.
     agenda:
@@ -2145,6 +2178,11 @@ resolution:
     count: '{0}Keine Beschlüsse|{1}1 Beschluss|]1,Inf[%count% Beschlüsse'
 
 poll:
+    edit:
+        title: Abstimmung bearbeiten
+        intro: 'Solange die Abstimmung läuft, lassen sich Frage, Erläuterung und Frist korrigieren – etwa ein Tippfehler oder mehr Zeit zum Abstimmen. Art, Möglichkeiten und Einstellungen bleiben, damit abgegebene Stimmen gültig bleiben.'
+        deadline_help: Leer = ohne Frist, die Abstimmung endet dann von Hand.
+        saved: Abstimmung gespeichert.
     remind:
         button: Noch nicht Abgestimmte erinnern
         done: '{0} Alle Erinnerten waren schon benachrichtigt.|{1} Eine Person wurde erinnert.|]1,Inf[ %count% Personen wurden erinnert.'
@@ -2153,6 +2191,19 @@ poll:
         label: Begründung (optional)
         help: Für alle sichtbar, die das Ergebnis sehen. Hilft, die Entscheidung nachzuvollziehen.
         title: Begründungen
+        for_no: Bei „Nein“ ist eine Begründung Pflicht
+        for_no_help: Wer dagegen stimmt, schreibt kurz, warum. So sehen alle die Einwände (nicht bei geheimen Abstimmungen).
+        label_required: Begründung (bei „Nein“ Pflicht)
+        missing: Bitte begründe kurz, warum du mit „Nein“ stimmst.
+    template:
+        save: Als Vorlage speichern
+        remove: Nicht mehr als Vorlage anbieten
+        use: Neue Abstimmung aus dieser Vorlage
+        saved: Gespeichert – die Abstimmung steht jetzt beim Anlegen neuer Abstimmungen als Vorlage zur Auswahl.
+        removed: Die Abstimmung wird nicht mehr als Vorlage angeboten.
+        from: 'Vorlage „%title%“: Titel, Art, Antwortmöglichkeiten und Einstellungen sind übernommen. Termine und Frist trägst du neu ein.'
+        list: '{1}Aus einer Vorlage starten (1)|]1,Inf[Aus einer Vorlage starten (%count%)'
+        list_help: Vorlagen speichert ihr über „… → Als Vorlage speichern“ bei einer Abstimmung.
     new_intro: Mit einer Abstimmung entscheiden die Mitglieder eurer Organisation – als Entscheidung (Ja, Nein, Enthaltung), als Auswahl aus eigenen Antworten, als Wahl von Personen, als Rangfolge, mit verteilten Punkten oder als Terminfindung, offen oder geheim. Mit „Wer macht mit?“ sammelt ihr Freiwillige für Aufgaben und Schichten. Als Umlaufbeschluss wird das Ergebnis beim Beenden in die Beschlusssammlung eingetragen. Fragen an Außenstehende stellt ihr mit einer Umfrage.
     single: Abstimmung
     new: Neue Abstimmung
@@ -2161,7 +2212,8 @@ poll:
     start_schedule: Termin finden
     schedule_title: 'Terminfindung: %title%'
     choose: Wähle links eine Abstimmung aus.
-    intro: Mit Abstimmungen entscheiden die Mitglieder eurer Organisation – offen oder geheim, mit Ja/Nein, einer Auswahl oder als Terminfindung. Als Umlaufbeschluss landet das Ergebnis direkt in der Beschlusssammlung. Meinungen von Außenstehenden sammelt ihr mit einer Umfrage.
+    intro: Mit Abstimmungen entscheiden die Mitglieder eurer Organisation – offen oder geheim, mit Ja/Nein, einer Auswahl, als Wahl, Rangfolge, mit verteilten Punkten oder als Terminfindung. „Wer macht mit?“ sammelt Freiwillige. Als Umlaufbeschluss landet das Ergebnis direkt in der Beschlusssammlung. Meinungen von Außenstehenden sammelt ihr mit einer Umfrage.
+    waiting_title: '{1}Deine Stimme fehlt bei 1 Abstimmung|]1,Inf[Deine Stimme fehlt bei %count% Abstimmungen'
     period: Zeitraum
     running: Laufend
     ended: Beendet
@@ -2728,7 +2780,12 @@ today:
         stale: 'seit über einer Stunde nicht abgerufen (zuletzt: %date%). Läuft der Cron-Job app:mail:sync?'
     greeting: 'Hallo %name%, heute ist'
     show_all: Alle anzeigen
-    nothing: Nichts offen.
+    nothing_messages: Keine offenen Nachrichten für dich.
+    nothing_tasks: Keine fälligen Aufgaben.
+    nothing_events: Keine anstehenden Termine.
+    nothing_polls: Keine laufenden Abstimmungen.
+    nothing_topics: Keine neuen Beiträge.
+    nothing_mentions: Niemand hat dich erwähnt.
     messages: Meine offenen Nachrichten
     tasks: Fällige Aufgaben
     events: Nächste Termine
@@ -2800,6 +2857,8 @@ search:
     too_short: Bitte mindestens zwei Zeichen eingeben.
     count: '{0}Keine Treffer für „%q%“.|{1}Ein Treffer für „%q%“.|]1,Inf[%count% Treffer für „%q%“.'
     none: Versuch es mit einem anderen Begriff.
+    corrected: '{1}Nichts gefunden – ein Treffer für „%q%“.|]1,Inf[Nichts gefunden – %count% Treffer für „%q%“.'
+    search_exact: 'Genau nach „%q%“ suchen'
     area:
         messages: Nachrichten
         files: Dateien
@@ -2885,6 +2944,16 @@ community:
         all: 'Alle Kategorien'
         choose: 'Kategorie wählen'
         color: 'Farbe'
+        colors:
+            '417230': 'Moosgrün'
+            '0f766e': 'Petrol'
+            '1d4ed8': 'Blau'
+            '7c3aed': 'Violett'
+            'be185d': 'Pink'
+            'b91c1c': 'Rot'
+            'c2410c': 'Orange'
+            'a16207': 'Ocker'
+            '475569': 'Schiefergrau'
         default_name: 'Allgemein'
         delete_confirm: 'Kategorie wirklich löschen?'
         deleted: 'Kategorie gelöscht.'

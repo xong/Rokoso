@@ -9,11 +9,21 @@
 
 {% block detail_actions %}
     {% if is_admin %}
-        <a href="{{ path('organization_edit', {id: organization.id}) }}" class="btn-icon" aria-label="{{ 'action.edit'|trans }}" title="{{ 'action.edit'|trans }}">
-            {{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}
-        </a>
-        {{ ui.post_button(path('organization_delete', {id: organization.id}), 'delete-organization-' ~ organization.id, 'organization.delete',
-            {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'organization.delete_confirm'}) }}
+        {# Bearbeiten = Reiter „Einstellungen“; Löschen nur im „…“-Menü (Entscheidung 118) #}
+        {% embed '_partials/more_menu.html.twig' with {menu_id: 'organization-more'} %}
+            {% block items %}
+                {% import '_partials/ui.html.twig' as ui %}
+                <a href="{{ path('organization_edit', {id: organization.id}) }}" class="menu-item">{{ ux_icon('lucide:settings', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'organization.tab.settings'|trans }}</a>
+                {% if public_settings is defined and public_settings and public_settings.active %}
+                    <a href="{{ path('public_home', {slug: public_settings.slug}) }}" class="menu-item" target="_blank" rel="noopener">{{ ux_icon('lucide:external-link', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'organization.view_public'|trans }}</a>
+                {% endif %}
+                <a href="{{ path('organization_archive', {id: organization.id}) }}" class="menu-item" data-turbo="false" download>{{ ux_icon('lucide:download', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'archive.download'|trans }}</a>
+                <div class="border-t border-slate-100 pt-0.5">
+                    {{ ui.post_button(path('organization_delete', {id: organization.id}), 'delete-organization-' ~ organization.id, 'organization.delete',
+                        {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'organization.delete_confirm'}) }}
+                </div>
+            {% endblock %}
+        {% endembed %}
     {% endif %}
 {% endblock %}
 
@@ -187,7 +197,7 @@
         {% elseif tab == 'members' %}
         <section aria-labelledby="members-heading">
             <div class="mb-3 flex items-center justify-between gap-2">
-                <h3 id="members-heading" class="font-semibold">{{ 'organization.members'|trans }} <span class="font-normal text-slate-500">({{ organization.members|length }})</span></h3>
+                <h3 id="members-heading" class="font-semibold">{{ 'organization.members'|trans }} <span class="font-normal text-slate-500">({{ include('organization/_member_count.html.twig') }})</span></h3>
                 {% if is_admin %}
                     <div class="flex flex-wrap gap-2">
                         <a href="{{ path('organization_term_change', {id: organization.id}) }}" class="btn-secondary">{{ ux_icon('lucide:repeat', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'term_change.title'|trans }}</a>
@@ -195,11 +205,34 @@
                     </div>
                 {% endif %}
             </div>
+            {% if is_admin %}
+            {# Mehrfachauswahl für Admins, Rückgängig über die Meldung #}
+            <div data-controller="bulk" data-bulk-selected-label="{{ 'membership.bulk.selected'|trans }}">
+            <form id="members-bulk-form" method="post" action="{{ path('organization_members_bulk', {id: organization.id}) }}" hidden data-bulk-target="bar"
+                  class="card mb-2 flex flex-wrap items-center gap-1 bg-brand-50 px-2 py-1.5 text-sm" aria-label="{{ 'membership.bulk.label'|trans }}" aria-describedby="members-bulk-help">
+                <input type="hidden" name="_token" value="{{ csrf_token('members-bulk') }}">
+                <label class="flex items-center gap-1.5 px-1">
+                    <input type="checkbox" class="size-4" data-bulk-target="all" data-action="bulk#toggleAll">
+                    <span class="sr-only">{{ 'membership.bulk.select_all'|trans }}</span>
+                </label>
+                <span class="mr-auto font-medium" data-bulk-target="count" aria-live="polite"></span>
+                <button type="submit" name="action" value="vote_on" class="btn-secondary min-h-8 py-1">{{ 'membership.bulk.vote_on'|trans }}</button>
+                <button type="submit" name="action" value="vote_off" class="btn-secondary min-h-8 py-1">{{ 'membership.bulk.vote_off'|trans }}</button>
+                <button type="submit" name="action" value="end_term" class="btn-secondary min-h-8 py-1">{{ 'membership.bulk.end_term'|trans }}</button>
+                <p id="members-bulk-help" class="w-full px-1 text-xs text-slate-600">{{ 'membership.bulk.end_term_help'|trans }}</p>
+            </form>
+            {% endif %}
             <ul role="list" class="card divide-y divide-slate-100">
                 {% for membership in organization.memberships %}
                     {% set member = membership.user %}
                     {% set is_self = member == app.user %}
                     <li class="flex flex-wrap items-center gap-3 px-4 py-3">
+                        {% if is_admin %}
+                            <label class="flex shrink-0">
+                                <input type="checkbox" name="ids[]" value="{{ membership.id }}" form="members-bulk-form" class="size-4" data-bulk-target="item" data-action="bulk#update">
+                                <span class="sr-only">{{ 'membership.bulk.select'|trans({'%name%': member.name}) }}</span>
+                            </label>
+                        {% endif %}
                         <twig:Avatar name="{{ member.name }}" image="{{ member.avatar }}" />
                         <div class="min-w-0 flex-1">
                             <p class="truncate font-medium">{{ member.name }}{% if is_self %} <span class="text-slate-500">({{ 'organization.you'|trans }})</span>{% endif %}</p>
@@ -245,6 +278,7 @@
                     </li>
                 {% endfor %}
             </ul>
+            {% if is_admin %}</div>{% endif %}
         </section>
 
         {% if is_admin %}

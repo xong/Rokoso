@@ -8,7 +8,7 @@
     {% set slug = settings.slug %}
     <header class="mb-6 flex flex-wrap items-start gap-4">
         {{ forum_ui.avatar(member, 'size-20 text-2xl') }}
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0 flex-1 basis-48">
             <h1 class="text-2xl font-semibold text-slate-900">{{ member.displayName }}</h1>
             <p class="text-sm text-slate-500"><bdi>@{{ member.username }}</bdi>
                 {% if member.moderator %}<span class="badge ml-1 bg-slate-100 text-slate-700">{{ ux_icon('lucide:shield-check', {class: 'size-3', 'aria-hidden': 'true'}) }} {{ 'community.badge.moderator'|trans }}</span>{% endif %}

@@ -43,6 +43,16 @@ community:
         all: All categories
         choose: Choose category
         color: Color
+        colors:
+            '417230': Moss green
+            '0f766e': Teal
+            '1d4ed8': Blue
+            '7c3aed': Violet
+            'be185d': Pink
+            'b91c1c': Red
+            'c2410c': Orange
+            'a16207': Ochre
+            '475569': Slate grey
         default_name: General
         delete_confirm: Really delete the category?
         deleted: Category deleted.

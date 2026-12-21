@@ -20,7 +20,7 @@ Eigene Beiträge kannst du bearbeiten. Löschen dürfen die Verfasser:innen und 
 
 ## Aus einem Thema mehr machen
 
-An einem Thema kannst du eine **Abstimmung starten**, um eine Diskussion zu entscheiden, oder eine **Aufgabe daraus erstellen**. Der Verweis auf das Thema bleibt gespeichert. Mit **Beobachten** wirst du über neue Beiträge benachrichtigt, mit dem Lesezeichen legst du das Thema unter „Gemerkt“ ab.
+An einem Thema kannst du eine **Abstimmung starten**, um eine Diskussion zu entscheiden, oder eine **Aufgabe daraus erstellen**. Der Verweis auf das Thema bleibt gespeichert. Mit **Beobachten** wirst du über neue Beiträge benachrichtigt, mit dem Lesezeichen legst du das Thema unter „Gemerkt“ ab. Über **… → Als Markdown kopieren** kopierst du das ganze Thema mit allen Beiträgen, Namen und Datum – zum Einfügen ins Protokoll, ins Handbuch oder in eine E-Mail.
 
 Die Zahl neben „Forum“ zählt ungelesene Themen. „Alle als gelesen markieren“ setzt sie zurück.
 

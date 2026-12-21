@@ -43,6 +43,16 @@ community:
         all: Toate categoriile
         choose: Alege categoria
         color: Culoare
+        colors:
+            '417230': Verde mușchi
+            '0f766e': Petrol
+            '1d4ed8': Albastru
+            '7c3aed': Violet
+            'be185d': Roz
+            'b91c1c': Roșu
+            'c2410c': Portocaliu
+            'a16207': Ocru
+            '475569': Gri ardezie
         default_name: General
         delete_confirm: Sigur ștergi categoria?
         deleted: Categorie ștearsă.

@@ -25,10 +25,10 @@
         <ul role="list">
             {% for p in polls %}
                 {% set subtitle = p.kind.label|trans ~ ' · ' ~ p.organization.name
-                    ~ (p.deadline and not ended ? ' · ' ~ 'poll.until'|trans({'%date%': p.deadline|date('d.m.Y H:i')}) : '')
-                    ~ (not ended and p.isEligible(app.user) and not p.hasVoted(app.user) ? ' · ' ~ 'poll.awaiting'|trans : '') %}
+                    ~ (p.deadline and not ended ? ' · ' ~ 'poll.until'|trans({'%date%': p.deadline|date('d.m.Y H:i')}) : '') %}
                 <li>{{ ui.list_link(path('poll_show', {id: p.id}), current and current.id == p.id, p.title, subtitle,
-                        ui.tile(p.organization.name, p.organization.logo, p.organization.color)) }}</li>
+                        ui.tile(p.organization.name, p.organization.logo, p.organization.color),
+                        not ended and p.isEligible(app.user) and not p.hasVoted(app.user) ? 'poll.awaiting'|trans : null) }}</li>
             {% endfor %}
         </ul>
     {% endif %}
