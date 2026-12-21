@@ -6,7 +6,8 @@
 {% block detail_title %}{{ organization ? 'organization.edit'|trans : 'organization.new'|trans }}{% endblock %}
 
 {% block detail %}
-    <div class="max-w-xl p-4 lg:p-6">
+    {# same width as the other tabs (show, public settings), otherwise the tab bar gets cut off #}
+    <div class="max-w-3xl p-4 lg:p-6">
         {% if organization %}
             <div class="mb-6">{{ include('organization/_tabs.html.twig', {current: 'settings'}) }}</div>
         {% endif %}
