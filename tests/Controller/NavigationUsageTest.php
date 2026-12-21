@@ -71,7 +71,9 @@ final class NavigationUsageTest extends AppTestCase
         $this->createOrganization($user);
 
         $crawler = $this->client->request('GET', '/');
-        self::assertSelectorTextContains('#tour-card-heading', 'Neu bei Rokoso?');
+        // with "Erste Schritte" the tour is its first entry instead of a card of its own
+        self::assertSelectorNotExists('#tour-card-heading');
+        self::assertSelectorTextContains('#setup-tour', 'Rundgang starten');
         $this->client->click($crawler->selectLink('Rundgang starten')->link());
         self::assertSelectorTextContains('#tour-heading', 'Willkommen bei Rokoso');
         self::assertSelectorTextContains('main', 'SEV Musterstadt');
@@ -86,7 +88,7 @@ final class NavigationUsageTest extends AppTestCase
         $this->client->submit($crawler->selectButton('Fertig – los geht’s')->form());
         self::assertResponseRedirects('/');
         $this->client->followRedirect();
-        self::assertSelectorNotExists('#tour-card-heading');
+        self::assertSelectorNotExists('#setup-tour');
         self::assertNotNull($this->reloadUser($user->getId())->getTourDoneAt());
 
         $this->client->request('GET', '/tour/9');

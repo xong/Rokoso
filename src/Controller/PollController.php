@@ -74,6 +74,15 @@ final class PollController extends AbstractController
         // elections are usually secret (many statutes require it on request)
         $poll->setSecret(PollKind::Election === $poll->getKind());
         $lock = false;
+        // ?template=: start from a poll saved as template (same organization, if the user may create polls there)
+        $templateLabels = null;
+        $template = $this->polls->find($request->query->getInt('template'));
+        if (null !== $template && $template->isTemplate() && $this->isGranted(PollVoter::VIEW, $template)) {
+            $templateLabels = $poll->copyFrom($template);
+            if (\in_array($template->getOrganization(), $choices, true)) {
+                $poll->setOrganization($template->getOrganization());
+            }
+        }
 
         $topic = $this->em->find(ForumTopic::class, $request->query->getInt('topic'));
         $agendaItem = $this->em->find(AgendaItem::class, $request->query->getInt('agenda'));
@@ -107,6 +116,9 @@ final class PollController extends AbstractController
             'projects' => $projects->findVisibleFor($user),
             'lock_organization' => $lock,
         ]);
+        if (null !== $templateLabels) {
+            $form->get('options')->setData(implode("\n", $templateLabels));
+        }
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             [$labels, $slots] = $this->readOptions($form, $poll);
@@ -130,7 +142,25 @@ final class PollController extends AbstractController
             }
         }
 
-        return $this->render('poll/form.html.twig', ['form' => $form, 'poll' => $poll] + $this->listContext($request, $user));
+        return $this->render('poll/form.html.twig', [
+            'form' => $form,
+            'poll' => $poll,
+            'templates' => $lock ? [] : $this->polls->findTemplates($user),
+            'template' => null !== $templateLabels ? $template : null,
+        ] + $this->listContext($request, $user));
+    }
+
+    /** Saves a poll as template for new polls of its organization, or removes it from the templates */
+    #[Route('/{id<\d+>}/template', name: 'poll_template', methods: ['POST'])]
+    #[IsGranted(PollVoter::MANAGE, 'poll')]
+    #[IsCsrfTokenValid('poll-template')]
+    public function template(Poll $poll): Response
+    {
+        $poll->setTemplate(!$poll->isTemplate());
+        $this->em->flush();
+        $this->addFlash('success', $poll->isTemplate() ? 'poll.template.saved' : 'poll.template.removed');
+
+        return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
     }
 
     #[Route('/{id<\d+>}', name: 'poll_show')]
@@ -187,6 +217,7 @@ final class PollController extends AbstractController
             $this->addFlash('success', 'poll.voted_flash');
         } else {
             $this->addFlash('error', match (true) {
+                $this->service->lacksReason($poll, $answers, $payload->getString('reason')) => 'poll.reason.missing',
                 PollKind::Ranking === $poll->getKind() => 'poll.ranking.invalid',
                 PollKind::Points === $poll->getKind() => $this->translator->trans('poll.points.invalid', ['%count%' => $poll->getPoints()]),
                 PollKind::Signup === $poll->getKind() => 'poll.signup.full',

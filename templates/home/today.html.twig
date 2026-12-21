@@ -103,8 +103,8 @@
             </section>
         {% endif %}
 
-        {% if app.user.tourDoneAt is null %}
-            {# Geführte Einführung, bis beendet oder übersprungen (TourController) #}
+        {% if app.user.tourDoneAt is null and not setup %}
+            {# Geführte Einführung, bis beendet oder übersprungen (TourController); mit „Erste Schritte“ steht sie dort als erster Schritt #}
             <section aria-labelledby="tour-card-heading" class="card mb-4 flex flex-wrap items-center gap-3 bg-brand-50 p-4 ring-brand-200">
                 <span class="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-brand-700 shadow-xs ring-1 ring-brand-200">{{ ux_icon('lucide:compass', {class: 'size-6', 'aria-hidden': 'true'}) }}</span>
                 <div class="min-w-0 flex-1 basis-60">
@@ -132,6 +132,16 @@
                 <progress class="mt-3 h-2 w-full" max="{{ steps|length }}" value="{{ done }}" aria-label="{{ 'setup.progress'|trans({'%done%': done, '%total%': steps|length}) }}"></progress>
                 <p class="mt-1 text-xs text-slate-500">{{ 'setup.progress'|trans({'%done%': done, '%total%': steps|length}) }}</p>
                 <ol class="mt-3 space-y-2">
+                    {% if app.user.tourDoneAt is null %}
+                        <li id="setup-tour" class="flex flex-wrap items-start gap-3 rounded-lg bg-brand-50 p-2 ring-1 ring-brand-600/30">
+                            {{ ux_icon('lucide:compass', {class: 'mt-0.5 size-5 shrink-0 text-brand-700', 'aria-hidden': 'true'}) }}
+                            <span class="min-w-0 flex-1 basis-48">
+                                <a href="{{ path('tour') }}" class="font-medium text-brand-700 hover:underline">{{ 'tour.card.start'|trans }}</a>
+                                <span class="block text-sm text-slate-600">{{ 'tour.card.text'|trans }}</span>
+                            </span>
+                            {{ ui.post_button(path('tour_done'), 'tour', 'tour.card.dismiss', {class: 'btn-ghost min-h-7 py-0.5 text-xs'}) }}
+                        </li>
+                    {% endif %}
                     {% for step in steps %}
                         <li class="flex items-start gap-3">
                             {% if step.done %}

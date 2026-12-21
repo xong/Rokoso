@@ -8,6 +8,26 @@
 {% block detail %}
     <div class="max-w-2xl p-4 lg:p-6">
         {{ ui.intro('poll.new_intro') }}
+        {% if template %}
+            <p class="mb-4 flex items-center gap-2 rounded-lg bg-brand-50 p-3 text-sm text-brand-800 ring-1 ring-brand-600/30" role="status">
+                {{ ux_icon('lucide:file-plus', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                <span>{{ 'poll.template.from'|trans({'%title%': template.title}) }}</span>
+            </p>
+        {% elseif templates is not empty %}
+            <details class="card mb-4 p-3" id="poll-templates">
+                <summary class="cursor-pointer text-sm font-medium">{{ 'poll.template.list'|trans({'%count%': templates|length}) }}</summary>
+                <ul role="list" class="mt-2 divide-y divide-slate-100">
+                    {% for t in templates %}
+                        <li><a href="{{ path('poll_new', {template: t.id}) }}" class="flex items-center gap-2 py-2 text-sm hover:text-brand-700">
+                            {{ ux_icon(t.kind.icon, {class: 'size-4 shrink-0 text-slate-500', 'aria-hidden': 'true'}) }}
+                            <span class="min-w-0 flex-1 truncate">{{ t.title }}</span>
+                            <span class="shrink-0 text-xs text-slate-500">{{ t.kind.label|trans }} · {{ t.organization.name }}</span>
+                        </a></li>
+                    {% endfor %}
+                </ul>
+                <p class="mt-1 text-xs text-slate-500">{{ 'poll.template.list_help'|trans }}</p>
+            </details>
+        {% endif %}
         {% if poll.topic or poll.meeting %}
             <p class="mb-4 flex items-center gap-2 text-sm text-slate-600">
                 {{ ux_icon(poll.topic ? 'lucide:messages-square' : 'lucide:presentation', {class: 'size-4', 'aria-hidden': 'true'}) }}
@@ -46,6 +66,7 @@
                 <div data-choice-sections-target="section" data-kinds="decision choice election ranking points">{{ form_row(form.secret) }}</div>
                 {{ form_row(form.votingOnly) }}
                 <div data-choice-sections-target="section" data-kinds="decision">{{ form_row(form.circular) }}</div>
+                <div data-choice-sections-target="section" data-kinds="decision">{{ form_row(form.reasonForNo) }}</div>
                 <div class="grid gap-x-4 sm:grid-cols-2">
                     {{ form_row(form.deadline) }}
                     {{ form_row(form.project) }}

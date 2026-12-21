@@ -93,6 +93,7 @@ final class PollFormType extends AbstractType
             ->add('secret', CheckboxType::class, ['label' => 'poll.secret', 'help' => 'poll.secret_help', 'required' => false])
             ->add('votingOnly', CheckboxType::class, ['label' => 'poll.voting_only', 'help' => 'poll.voting_only_help', 'required' => false])
             ->add('circular', CheckboxType::class, ['label' => 'poll.circular', 'help' => 'poll.circular_help', 'required' => false])
+            ->add('reasonForNo', CheckboxType::class, ['label' => 'poll.reason.for_no', 'help' => 'poll.reason.for_no_help', 'required' => false])
             ->add('deadline', DateTimeType::class, ['label' => 'poll.deadline', 'widget' => 'single_text', 'input' => 'datetime_immutable', 'required' => false])
             ->add('project', EntityType::class, [
                 'label' => 'nav.projects',

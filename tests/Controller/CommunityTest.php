@@ -701,6 +701,25 @@ final class CommunityTest extends AppTestCase
         self::assertSame(1, $this->em()->getRepository(CommunityPost::class)->find($first->getId())?->getLikeCount());
     }
 
+    public function testModeratorsHidePostsFromTheMoreMenu(): void
+    {
+        $anna = $this->createUser('anna-hide@example.org', 'Anna');
+        $member = $this->member($anna, 'anna');
+        $this->login($anna);
+        $topic = $this->createTopic('Ruhige Ansicht');
+        $this->addReplies($topic, $member, 1);
+
+        // the admin moderates: hiding sits in the "…" menu of the post, no extra row under every post
+        $this->login($this->admin);
+        $crawler = $this->client->request('GET', '/p/sev-test/forum/t/'.$topic->getId());
+        $reply = $crawler->filter('li[data-number="2"]');
+        self::assertCount(1, $reply->filter('details form[action$="/hide"]'));
+        self::assertStringNotContainsString('Moderation:', $reply->text());
+        $this->client->submit($reply->filter('details form[action$="/hide"]')->form());
+        $post = $this->em()->getRepository(CommunityPost::class)->findOneBy(['topic' => $topic->getId(), 'number' => 2]);
+        self::assertTrue($post?->isHidden());
+    }
+
     public function testRepliesLikersAndLiveStateOfATopic(): void
     {
         $anna = $this->createUser('anna-live@example.org', 'Anna');

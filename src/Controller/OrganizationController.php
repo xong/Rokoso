@@ -348,6 +348,76 @@ final class OrganizationController extends AbstractController
             : $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
     }
 
+    /**
+     * Admins change several memberships at once: end the term today, give or take the voting right. The undo form
+     * sends the previous values back as JSON (prev, with undo=1). Admins and oneself are left out of "end term".
+     */
+    #[Route('/{id<\d+>}/members/bulk', name: 'organization_members_bulk', methods: ['POST'])]
+    #[IsGranted(OrganizationVoter::MANAGE, 'organization')]
+    #[IsCsrfTokenValid('members-bulk')]
+    public function membersBulk(Request $request, Organization $organization, #[CurrentUser] User $user): Response
+    {
+        $payload = $request->getPayload();
+        $byId = [];
+        foreach ($organization->getMemberships() as $membership) {
+            $byId[(int) $membership->getId()] = $membership;
+        }
+
+        $previous = [];
+        if ($payload->getBoolean('undo')) {
+            $prev = json_decode($payload->getString('prev'), true);
+            foreach (\is_array($prev) ? $prev : [] as $id => $values) {
+                $membership = $byId[(int) $id] ?? null;
+                if (null !== $membership && \is_array($values)) {
+                    $term = \is_string($values['term'] ?? null) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $values['term']) : false;
+                    $membership->setTermEndsOn(false === $term ? null : $term)->setVotingRight((bool) ($values['vote'] ?? false));
+                    $previous[$id] = true;
+                }
+            }
+            $this->em->flush();
+            $this->addFlash([] === $previous ? 'info' : 'success', [] === $previous ? 'membership.bulk.none' : 'membership.bulk.undone');
+
+            return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
+        }
+
+        $action = $payload->getString('action');
+        $today = new \DateTimeImmutable('today');
+        foreach ($payload->all('ids') as $id) {
+            $membership = $byId[(int) $id] ?? null;
+            if (null === $membership || isset($previous[(int) $id])) {
+                continue;
+            }
+            $before = ['term' => $membership->getTermEndsOn()?->format('Y-m-d'), 'vote' => $membership->hasVotingRight()];
+            if ('end_term' === $action && !$membership->isFormer() && !$membership->isAdmin() && $membership->getUser() !== $user) {
+                // ends with yesterday: from today on the person is a former member without access
+                $membership->setTermEndsOn($today->modify('-1 day'));
+            } elseif ('vote_on' === $action && $membership->isFull() && !$membership->hasVotingRight()) {
+                $membership->setVotingRight(true);
+            } elseif ('vote_off' === $action && $membership->hasVotingRight()) {
+                $membership->setVotingRight(false);
+            } else {
+                continue;
+            }
+            $previous[(int) $id] = $before;
+        }
+        $this->em->flush();
+
+        if ([] === $previous) {
+            $this->addFlash('info', 'membership.bulk.none');
+        } else {
+            $this->log->record('members_bulk', null, $organization->getName().': '.$action.' ('.\count($previous).')', $user);
+            $this->addFlash('undo_post', [
+                'text' => 'membership.bulk.done.'.$action,
+                'params' => ['%count%' => \count($previous)],
+                'url' => $this->generateUrl('organization_members_bulk', ['id' => $organization->getId()]),
+                'token' => 'members-bulk',
+                'fields' => ['undo' => '1', 'prev' => json_encode($previous, \JSON_THROW_ON_ERROR)],
+            ]);
+        }
+
+        return $this->redirectToRoute('organization_show', ['id' => $organization->getId(), 'tab' => 'members']);
+    }
+
     #[Route('/{id<\d+>}/invite', name: 'organization_invite', methods: ['POST'])]
     #[IsGranted(OrganizationVoter::MANAGE, 'organization')]
     public function invite(Request $request, Organization $organization, #[CurrentUser] User $user, InvitationManager $invitations): Response

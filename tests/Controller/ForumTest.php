@@ -59,6 +59,11 @@ final class ForumTest extends AppTestCase
         self::assertResponseRedirects();
         $this->client->followRedirect();
         self::assertSelectorCount(2, 'article');
+        // "… → Als Markdown kopieren" holds the whole topic for the minutes or the handbook
+        $markdown = (string) $this->client->getCrawler()->filter('#topic-more [data-copy-text-value]')->attr('data-copy-text-value');
+        self::assertStringStartsWith("# Elternabend\n", $markdown);
+        self::assertStringContainsString('Wer kommt **mit**?', $markdown);
+        self::assertStringContainsString('Ich bin dabei.', $markdown);
 
         $this->client->request('GET', '/forum');
         self::assertSelectorTextNotContains('main', 'ungelesen');

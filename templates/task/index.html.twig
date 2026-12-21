@@ -86,9 +86,30 @@
         {% elseif tasks is empty %}
             {{ ui.empty(mine ? 'task.empty_mine' : 'task.empty', 'lucide:list-checks', path('calendar_item_new', {type: 'task', back: app.request.requestUri}), 'compose_menu.task') }}
         {% else %}
+            {# Mehrfachauswahl: Kontrollkästchen gehören zum Formular task-bulk-form, Rückgängig über die Meldung #}
+            <div data-controller="bulk" data-bulk-selected-label="{{ 'task.bulk.selected'|trans }}">
+            <form id="task-bulk-form" method="post" action="{{ path('task_bulk') }}" hidden data-bulk-target="bar"
+                  class="card mb-2 flex flex-wrap items-center gap-1 bg-brand-50 px-2 py-1.5 text-sm" aria-label="{{ 'task.bulk.label'|trans }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('task-bulk') }}">
+                <input type="hidden" name="return" value="{{ return_url }}">
+                <label class="flex items-center gap-1.5 px-1">
+                    <input type="checkbox" class="size-4" data-bulk-target="all" data-action="bulk#toggleAll">
+                    <span class="sr-only">{{ 'task.bulk.select_all'|trans }}</span>
+                </label>
+                <span class="mr-auto font-medium" data-bulk-target="count" aria-live="polite"></span>
+                {% for status in ['open', 'in_progress', 'done'] %}
+                    <button type="submit" name="status" value="{{ status }}" class="btn-secondary min-h-8 py-1">{{ ('task.status.' ~ status)|trans }}</button>
+                {% endfor %}
+            </form>
             <ul role="list" class="card divide-y divide-slate-100">
                 {% for task in tasks %}
                     <li class="flex items-start gap-3 px-3 py-2.5">
+                        {% if is_granted('CALENDAR_ITEM_EDIT', task) %}
+                            <label class="mt-1 flex shrink-0">
+                                <input type="checkbox" name="ids[]" value="{{ task.id }}" form="task-bulk-form" class="size-4" data-bulk-target="item" data-action="bulk#update">
+                                <span class="sr-only">{{ 'task.bulk.select'|trans({'%title%': task.title}) }}</span>
+                            </label>
+                        {% endif %}
                         {% if task.done %}
                             {{ _self.move(task, 'open', 'task.reopen', 'lucide:circle-check', return_url) }}
                         {% else %}
@@ -99,6 +120,7 @@
                     </li>
                 {% endfor %}
             </ul>
+            </div>
         {% endif %}
     </div>
 {% endblock %}

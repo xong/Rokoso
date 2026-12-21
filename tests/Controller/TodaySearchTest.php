@@ -80,6 +80,15 @@ final class TodaySearchTest extends AppTestCase
 
         $this->client->request('GET', '/search?q=Nirgendwo');
         self::assertSelectorTextContains('[role=status]', 'Keine Treffer');
+
+        // typos: the closest word of a visible title is searched instead, never words of hidden content
+        $this->client->request('GET', '/search?q=Schulwegplna');
+        self::assertSelectorTextContains('[role=status]', 'Nichts gefunden – ein Treffer für „Schulwegplan“.');
+        self::assertSelectorTextContains('section[aria-labelledby="search-wiki"]', 'Schulwegplan erstellen');
+        $this->client->request('GET', '/search?q=Schulwegplna&exakt=1');
+        self::assertSelectorTextContains('[role=status]', 'Keine Treffer');
+        $this->client->request('GET', '/search?q=geheimm');
+        self::assertSelectorTextContains('[role=status]', 'Keine Treffer');
     }
 
     public function testCountsAreReturnedAsJson(): void

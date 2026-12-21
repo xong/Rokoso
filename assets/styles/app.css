@@ -32,7 +32,7 @@
     --color-brand-950: oklch(0.25 0.05 138);
     /* Neutrale Töne (Tailwind-Slate-Helligkeit, aber neutral grau – Grün nur als Akzent).
        Die hellsten Stufen etwas dunkler als bei Tailwind, damit getönte Flächen (Kopfzeilen, Hover, Seitenspalten)
-       auf Weiß sichtbar abgesetzt sind statt Weiß auf Weiß (Entscheidung 130). */
+       auf Weiß sichtbar abgesetzt sind statt Weiß auf Weiß (Entscheidung 131). */
     --color-slate-50: oklch(0.977 0 0);
     --color-slate-100: oklch(0.958 0 0);
     --color-slate-200: oklch(0.922 0 0);
