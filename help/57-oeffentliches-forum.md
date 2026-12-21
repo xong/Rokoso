@@ -80,6 +80,7 @@ Organisationen, die bisher das **interne Forum** (Menü „Internes Forum“) nu
 - Administratoren eurer Organisation moderieren immer. Unter **Moderation → Mitglieder** könnt ihr weitere Personen zur Moderation ernennen, Mitglieder als vertrauenswürdig markieren oder **sperren**.
 - Unter **Moderation → Kategorien** legt ihr Kategorien an, sortiert sie und bestimmt, wer lesen darf, ob nur die Moderation neue Themen eröffnen darf und ob Lösungen markiert werden können.
 - Bei einem Thema könnt ihr es **anheften**, **schließen**, **verschieben** oder **löschen**.
+- Einen einzelnen Beitrag **blendet** ihr über sein Menü **…** **aus** (und dort wieder ein). Unter einem Beitrag steht eine Zeile **Moderation** nur, wenn etwas zu entscheiden ist: Freigabe, Meldungen oder ein gelöschter Beitrag.
 
 ## Private Nachrichten
 

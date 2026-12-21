@@ -121,7 +121,8 @@
                 <a href="{{ path(item.route) }}" {% if item.active %}aria-current="page"{% endif %}
                    class="relative flex h-full flex-col items-center justify-center gap-0.5 text-[11px] {{ item.active ? 'font-semibold text-brand-700' : 'text-slate-600' }}">
                     {{ ux_icon(item.icon, {class: 'size-5', 'aria-hidden': 'true'}) }}
-                    <span>{{ item.label|trans }}</span>
+                    {# short labels keep the bar on one line (e.g. „Forum“ instead of „Internes Forum“) #}
+                    <span class="max-w-full truncate px-0.5">{{ (item.route == 'forum_index' ? 'nav.forum_short' : item.label)|trans }}</span>
                     {% set count = item.route == 'mail_inbox' ? unread : item.badge %}
                     {% set live = item.route == 'mail_inbox' ? 'inbox' : item.live %}
                     {% if live %}

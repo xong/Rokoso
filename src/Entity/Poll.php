@@ -51,6 +51,14 @@ class Poll
     #[ORM\Column]
     private bool $secret = false;
 
+    /** Decisions: a "No" needs a reason (like Loomio's required reasons for disagreement); never in secret polls */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $reasonForNo = false;
+
+    /** Offered as a template when creating a new poll in the same organization (title, kind, options, settings) */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $template = false;
+
     /** Only members with voting right may vote */
     #[ORM\Column]
     private bool $votingOnly = false;
@@ -261,6 +269,57 @@ class Poll
         $this->secret = $secret;
 
         return $this;
+    }
+
+    public function isReasonForNo(): bool
+    {
+        return PollKind::Decision === $this->kind && !$this->isSecret() && $this->reasonForNo;
+    }
+
+    public function setReasonForNo(bool $reasonForNo): static
+    {
+        $this->reasonForNo = $reasonForNo;
+
+        return $this;
+    }
+
+    public function isTemplate(): bool
+    {
+        return $this->template;
+    }
+
+    public function setTemplate(bool $template): static
+    {
+        $this->template = $template;
+
+        return $this;
+    }
+
+    /**
+     * Copies title, description, kind and settings of a template into this new poll.
+     *
+     * @return list<string> option labels for the form ("Label [n]" for sign-ups with a maximum; without abstention and dates)
+     */
+    public function copyFrom(self $source): array
+    {
+        $this->setTitle($source->getTitle())->setDescription($source->getDescription())->setKind($source->getKind())
+            ->setMultiple($source->isMultiple())->setSeats($source->getSeats())->setPoints($source->getPoints())
+            ->setSecret($source->secret)->setVotingOnly($source->isVotingOnly())->setCircular($source->isCircular())
+            ->setReasonForNo($source->reasonForNo);
+        if (\in_array($source->getKind(), [PollKind::Decision, PollKind::Schedule], true)) {
+            return [];
+        }
+
+        return array_values(array_map(
+            static fn (PollOption $o): string => $o->getLabel().(null !== $o->getCapacity() ? ' ['.$o->getCapacity().']' : ''),
+            array_filter($source->getOptions(), static fn (PollOption $o): bool => !$o->isAbstention()),
+        ));
+    }
+
+    /** Decisions: the "No" option (created second, after "Yes") */
+    public function getNoOption(): ?PollOption
+    {
+        return PollKind::Decision === $this->kind ? ($this->getOptions()[1] ?? null) : null;
     }
 
     public function isVotingOnly(): bool

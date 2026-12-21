@@ -7,6 +7,8 @@ routes: [search]
 
 Die Suche findet Nachrichten, Dateien, Forenthemen, Kontakte, Termine, Aufgaben, Beschlüsse, Handbuchseiten und Artikel dieser Hilfe. Sie zeigt nur, was du sehen darfst. Viele Listen haben zusätzlich ein eigenes Suchfeld für ihren Bereich.
 
+**Tippfehler:** Findet die Suche nichts, sucht sie mit der ähnlichsten Schreibweise aus Titeln, Namen und Betreffs, die du sehen darfst – aus „Elternbeirta“ wird „Elternbeirat“. Ein Link führt zur Suche genau nach deiner Eingabe.
+
 Bei **PDFs und Textdateien** durchsucht Rokoso auch den Inhalt – im Dateibereich und in E-Mail-Anhängen – und zeigt die passende Stelle. Neue Dateien liest Rokoso im Hintergrund, sie sind nach wenigen Minuten auffindbar. Eingescannte PDFs ohne Textebene, mit Passwort geschützte und sehr große Dateien (über 15 MB) findest du nur über ihren Namen.
 
 ## Befehlspalette

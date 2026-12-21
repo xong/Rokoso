@@ -37,6 +37,8 @@ Der Beitrittslink ist ein Link für alle, z. B. für eine Rundmail oder den Elte
 - **Vertrauensperson** – liest und beantwortet die anonymen Nachrichten des [vertraulichen Kontakts](/help/oeffentliche-seite).
 - **Freigegebene Projekte** – nur bei Gästen.
 
+
+**Mehrere auf einmal:** Administratoren wählen in der Mitgliederliste über die Kästchen mehrere Personen aus und geben ihnen gemeinsam das **Stimmrecht**, entziehen es oder **beenden die Amtszeit** (Admins und sich selbst lässt das aus). Die Meldung bietet danach **Rückgängig**.
 ## Amtswechsel
 
 Die Seite **Amtswechsel** (bei den Mitgliedern) führt durch die Schritte nach den Wahlen und zeigt, wie weit ihr seid: Meldeformular für Wahlergebnisse einschalten, Einrichtungen ohne Meldung erinnern, gemeldete Ergebnisse übernehmen, die neu Gewählten einladen, Amtszeiten prüfen, Aufgaben übergeben und die konstituierende Sitzung anlegen.

@@ -139,6 +139,31 @@ final class TaskTest extends AppTestCase
         self::assertResponseRedirects('/tasks?scope=all');
     }
 
+    public function testBulkStatusChangeCanBeUndone(): void
+    {
+        $first = $this->task('Kasse prüfen', $this->member);
+        $second = $this->task('Flyer drucken', $this->member)->setStatus(TaskStatus::InProgress);
+        $this->em()->flush();
+        $this->login($this->member);
+
+        $crawler = $this->client->request('GET', '/tasks');
+        $form = $crawler->filter('#task-bulk-form')->selectButton('Erledigt')->form();
+        $this->client->request('POST', $form->getUri(), [
+            '_token' => (string) $crawler->filter('#task-bulk-form input[name="_token"]')->attr('value'), 'return' => '/tasks', 'status' => 'done',
+            'ids' => [(string) $first->getId(), (string) $second->getId()],
+        ]);
+        $crawler = $this->client->followRedirect();
+        self::assertSelectorTextContains('[role=status]', '2 Aufgaben sind jetzt „Erledigt“.');
+        $this->em()->clear();
+        self::assertSame(TaskStatus::Done, $this->em()->find(CalendarItem::class, $second->getId())?->getStatus());
+
+        // undo restores each task's own previous status
+        $this->client->submit($crawler->filter('[role=status] form')->selectButton('Rückgängig')->form());
+        $this->em()->clear();
+        self::assertSame(TaskStatus::Open, $this->em()->find(CalendarItem::class, $first->getId())?->getStatus());
+        self::assertSame(TaskStatus::InProgress, $this->em()->find(CalendarItem::class, $second->getId())?->getStatus());
+    }
+
     public function testTaskFromForumTopic(): void
     {
         $board = (new ForumBoard($this->org, $this->admin))->setName('Allgemeines');

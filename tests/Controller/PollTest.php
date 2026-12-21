@@ -527,4 +527,48 @@ final class PollTest extends AppTestCase
         $this->client->request('GET', '/polls/'.$poll->getId().'/edit');
         self::assertResponseRedirects('/polls/'.$poll->getId());
     }
+
+    public function testNoNeedsAReasonWhenRequired(): void
+    {
+        $poll = $this->poll(new Poll($this->org, $this->admin)->setTitle('Neue Geschäftsordnung')->setReasonForNo(true));
+        [$yes, $no] = $poll->getOptions();
+
+        $this->login($this->member);
+        $this->vote($poll, ['choice' => [(string) $no->getId()]]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('body', 'Bitte begründe kurz');
+        self::assertSelectorTextContains('label[for="poll-reason"]', 'bei „Nein“ Pflicht');
+        self::assertCount(0, $this->reload($poll)->getBallots());
+
+        // "Yes" needs none, "No" with a reason is accepted
+        $this->vote($poll, ['choice' => [(string) $yes->getId()]]);
+        self::assertCount(1, $this->reload($poll)->getBallots());
+        $this->vote($poll, ['choice' => [(string) $no->getId()], 'reason' => 'Paragraf 3 ist unklar.']);
+        $ballot = $this->reload($poll)->getBallot($this->member);
+        self::assertSame('Paragraf 3 ist unklar.', $ballot?->getReason());
+    }
+
+    public function testPollSavedAsTemplatePrefillsANewPoll(): void
+    {
+        $poll = $this->poll(new Poll($this->org, $this->admin)->setTitle('Helfer Sommerfest')->setKind(PollKind::Signup)->setDescription('Wer hilft?'), ['Kuchen [3]', 'Aufbau']);
+
+        $this->login($this->admin);
+        $crawler = $this->client->request('GET', '/polls/'.$poll->getId());
+        $this->client->submit($crawler->filter('#poll-more')->selectButton('Als Vorlage speichern')->form());
+        self::assertTrue($this->reload($poll)->isTemplate());
+
+        $crawler = $this->client->request('GET', '/polls/new');
+        self::assertSelectorTextContains('#poll-templates', 'Helfer Sommerfest');
+        $this->client->click($crawler->filter('#poll-templates a')->link());
+        self::assertSelectorTextContains('main', 'Vorlage „Helfer Sommerfest“');
+        self::assertInputValueSame('poll_form[title]', 'Helfer Sommerfest');
+        self::assertSame("Kuchen [3]\nAufbau", $this->client->getCrawler()->filter('textarea[name="poll_form[options]"]')->text(normalizeWhitespace: false));
+        self::assertCheckboxChecked('poll_form[kind]', 'signup');
+
+        // the original poll stays as it is; members only see the template, they cannot change it
+        $this->login($this->member);
+        $crawler = $this->client->request('GET', '/polls/new?template='.$poll->getId());
+        self::assertInputValueSame('poll_form[title]', 'Helfer Sommerfest');
+        self::assertSelectorNotExists('#poll-more');
+    }
 }

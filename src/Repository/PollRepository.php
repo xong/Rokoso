@@ -47,6 +47,17 @@ class PollRepository extends ServiceEntityRepository
     }
 
     /**
+     * Polls saved as templates in the user's organizations, by title.
+     *
+     * @return list<Poll>
+     */
+    public function findTemplates(User $user): array
+    {
+        /* @var list<Poll> */
+        return $this->visibleQuery($user)->andWhere('p.template = true')->orderBy('p.title', \SortDirection::Ascending)->getQuery()->getResult();
+    }
+
+    /**
      * Running polls the user may vote in and has not voted in yet.
      *
      * @return list<Poll>

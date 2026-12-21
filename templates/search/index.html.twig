@@ -28,6 +28,9 @@
         <p role="status" class="mb-4 text-sm text-slate-600">
             {% if too_short %}
                 {{ 'search.too_short'|trans }}
+            {% elseif corrected %}
+                {{ 'search.corrected'|trans({'%count%': count, '%q%': corrected}) }}
+                <a href="{{ path('search', {q: query, exakt: 1}) }}" class="link">{{ 'search.search_exact'|trans({'%q%': query}) }}</a>
             {% elseif query %}
                 {{ 'search.count'|trans({'%count%': count, '%q%': query}) }}
             {% endif %}
@@ -48,7 +51,7 @@
                             {% if area == 'messages' %}
                                 {{ _self.result(path('mail_show', {folder: 'all', id: r.id}), r.subject ?: 'mail.no_subject'|trans, (r.fromName ?: r.fromAddress) ~ ' · ' ~ r.date|short_date) }}
                             {% elseif area == 'files' %}
-                                {{ _self.result(path('file_show', {id: r.id}), r.filename, r.folder.name, text_snippet(r.textContent, query)) }}
+                                {{ _self.result(path('file_show', {id: r.id}), r.filename, r.folder.name, text_snippet(r.textContent, corrected ?? query)) }}
                             {% elseif area == 'topics' %}
                                 {{ _self.result(path('forum_topic_show', {id: r.id}), r.title, r.board.name ~ ' · ' ~ r.lastPostAt|short_date) }}
                             {% elseif area == 'contacts' %}

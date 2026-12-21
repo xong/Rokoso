@@ -13,6 +13,11 @@
         {% block items %}
             {% import '_partials/ui.html.twig' as ui %}
             {{ include('_partials/shelf_button.html.twig', {target: topic, url: path('shelf_toggle_topic', {id: topic.id}), menu: true}) }}
+            {# ~ '' makes the included Markup a plain string, so it is escaped for the attribute #}
+            <span data-controller="copy" data-copy-text-value="{{ include('forum/_topic_markdown.txt.twig') ~ '' }}" data-copy-done-value="{{ 'forum.markdown.copied'|trans }}" class="block">
+                <button type="button" class="menu-item" data-action="copy#copy" id="topic-copy-markdown">{{ ux_icon('lucide:copy', {class: 'size-4', 'aria-hidden': 'true'}) }}<span data-copy-target="label">{{ 'forum.markdown.copy'|trans }}</span></button>
+                <span class="sr-only" role="status" data-copy-target="status"></span>
+            </span>
             {% if topic.board.organization.hasFeature('tasks') %}
                 <a href="{{ path('calendar_item_new', {topic: topic.id}) }}" class="menu-item">{{ ux_icon('lucide:list-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'task.create_from'|trans }}</a>
             {% endif %}

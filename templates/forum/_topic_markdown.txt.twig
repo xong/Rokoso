@@ -1,0 +1,12 @@
+{#- Thema als Markdown zum Kopieren (z. B. ins Protokoll oder Handbuch); .txt = ohne HTML-Escaping -#}
+# {{ topic.title }}
+
+{{ 'forum.markdown.source'|trans({'%board%': topic.board.name, '%organization%': topic.organization.name}) }}
+{% for post in topic.posts %}
+
+---
+
+**{{ post.author ? post.author.name : 'mail.comments.deleted_user'|trans }}**, {{ post.createdAt|date('d.m.Y H:i') }}
+
+{{ post.body|trim }}
+{% endfor %}
