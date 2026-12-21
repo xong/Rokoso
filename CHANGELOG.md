@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.51.4 – 2026-12-21
+
+### Behoben
+
+- **Einstellungen einer Organisation:** Der Reiter „Einstellungen“ war schmaler als die anderen Reiter. Dadurch war rechts eine leere Fläche, die Reiterleiste wurde abgeschnitten und das Formular hatte wenig Platz. Er ist jetzt so breit wie die übrigen Reiter.
+
 ## 0.51.3 – 2026-12-21
 
 ### Behoben
