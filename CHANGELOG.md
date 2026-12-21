@@ -4,6 +4,13 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.53.1 – 2026-12-21
+
+### Verbessert
+
+- **Interne Themen im Forum:** Nach dem Umzug des internen Forums ins Forum führt „Verfassen → Forenthema“ direkt zu einem neuen Thema – mit der internen Kategorie schon ausgewählt, wenn es nur eine gibt. Im Feld „Kategorie“ stehen die internen Kategorien oben in einer eigenen Gruppe, getrennt von denen, die auch Eltern lesen. Interne Themen zeigen ein Schild mit Schloss, und auf der Projektseite gibt es „Internes Thema eröffnen“.
+- **Kategorie „Intern“:** Hatte das interne Forum noch keine Bereiche, gibt es nach dem Umzug die Kategorie „Intern“ für Themen nur unter Mitgliedern.
+
 ## 0.53.0 – 2026-12-21
 
 ### Verbessert

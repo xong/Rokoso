@@ -32,4 +32,12 @@ Im Thema siehst du, wie viele schon bestätigt haben, wer wann bestätigt hat un
 
 ## In das Forum der öffentlichen Seite übernehmen
 
-Administratoren können das interne Forum in das Forum der öffentlichen Seite überführen. Die Bereiche werden dort zu Kategorien, die nur Mitglieder der Organisation lesen – mit allen Themen, Beiträgen und Anhängen. Danach gibt es nur noch ein Forum. Mehr dazu: [Forum auf der öffentlichen Seite](/help/oeffentliches-forum).
+Administratoren können das interne Forum in das Forum der öffentlichen Seite überführen. Die Bereiche werden dort zu Kategorien, die nur Mitglieder der Organisation lesen – mit allen Themen, Beiträgen und Anhängen. Gab es noch keine Bereiche, legt Rokoso die Kategorie **Intern** an. Danach gibt es nur noch ein Forum. Mehr dazu: [Forum auf der öffentlichen Seite](/help/oeffentliches-forum).
+
+So eröffnest du danach ein internes Thema:
+
+1. **Verfassen → Forenthema** öffnet gleich ein neues Thema im Forum. Gibt es nur eine interne Kategorie, ist sie schon gewählt. Alternativ: In der Seitenleiste **Internes Forum** anklicken und oben **Neues Thema** wählen.
+2. Bei **Kategorie** stehen die internen Kategorien oben unter **Intern – nur Mitglieder der Organisation**, darunter die Kategorien, die auch Eltern lesen.
+3. Titel und Text schreiben, bei Bedarf ein **Projekt** wählen und **Thema eröffnen**. Ein Schild mit Schloss zeigt im Thema, dass nur Mitglieder der Organisation mitlesen.
+
+Weitere interne Kategorien legt die Moderation unter **Moderation → Kategorien** an: Bei **Wer darf lesen?** **Intern – nur Mitglieder der Organisation** wählen.

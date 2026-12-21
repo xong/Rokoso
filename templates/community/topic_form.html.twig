@@ -8,6 +8,7 @@
         {{ form_errors(form) }}
         {{ form_row(form.title) }}
         {{ form_row(form.category) }}
+        {% if form.project is defined %}{{ form_row(form.project) }}{% endif %}
         {{ include('community/_body.html.twig', {field: form.body}) }}
         {% if viewer.member and not viewer.member.trusted and not viewer.moderator %}
             <p class="mb-3 text-xs text-slate-500">{{ 'community.reply.review_hint'|trans }}</p>

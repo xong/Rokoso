@@ -18,6 +18,7 @@
             <p class="card flex flex-wrap items-center gap-2 p-3 text-sm" role="note">
                 {{ ux_icon('lucide:merge', {class: 'size-4 text-slate-500', 'aria-hidden': 'true'}) }}
                 <span class="flex-1">{{ 'forum.merge.moved'|trans({'%name%': entry.organization.name}) }}</span>
+                <a class="link" href="{{ path('community_new_topic', {slug: entry.slug, intern: 1}) }}">{{ 'forum.merge.new_topic'|trans }}</a>
                 <a class="link" href="{{ path('community_index', {slug: entry.slug}) }}">{{ 'forum.merge.open'|trans }}</a>
             </p>
         {% endfor %}

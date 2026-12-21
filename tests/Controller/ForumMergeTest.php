@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Community\CommunityContext;
+use App\Community\InternalForumMerger;
 use App\Entity\CalendarItem;
 use App\Entity\CommunityBookmark;
 use App\Entity\CommunityCategory;
@@ -106,6 +107,64 @@ final class ForumMergeTest extends AppTestCase
         self::assertResponseStatusCodeSame(404);
         $this->client->request('GET', '/p/sev-test/forum');
         self::assertSelectorTextNotContains('main', 'Haushalt 2027');
+    }
+
+    public function testComposeOpensANewInternalTopicWithCategoriesGroupedByReaders(): void
+    {
+        self::getContainer()->get(InternalForumMerger::class)->merge($this->org);
+        $settings = $this->em()->getRepository(PublicSettings::class)->findOneBy(['slug' => 'sev-test']);
+        self::assertNotNull($settings);
+        $settings->setForumEnabled(true);
+        $this->em()->persist((new CommunityCategory($this->org))->setName('Allgemein')->setSlug('allgemein')->setPosition(1));
+        $this->em()->flush();
+
+        $this->login($this->member);
+        // "Verfassen → Forenthema" no longer ends at "no areas"
+        $this->client->request('GET', '/forum/topic/new');
+        self::assertResponseRedirects('/p/sev-test/forum/thema/neu?intern=1');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+        // internal categories first, in their own group, apart from what parents read
+        self::assertSelectorTextContains('select[name="topic[category]"] optgroup:first-of-type', 'Vorstand – Finanzen');
+        self::assertSame('Intern – nur Mitglieder der Organisation', $this->client->getCrawler()->filter('select[name="topic[category]"] optgroup')->first()->attr('label'));
+        self::assertSelectorTextContains('select[name="topic[category]"] optgroup:last-of-type', 'Allgemein');
+
+        $category = $this->em()->getRepository(CommunityCategory::class)->findOneBy(['slug' => 'vorstand-finanzen']);
+        self::assertNotNull($category);
+        $this->client->submitForm('Thema eröffnen', [
+            'topic[title]' => 'Termin Kassenprüfung',
+            'topic[category]' => (string) $category->getId(),
+            'topic[body]' => 'Wer kann am Dienstag?',
+        ]);
+        self::assertResponseRedirects();
+        $this->client->followRedirect();
+        self::assertAnySelectorTextContains('main .badge', 'Für Mitglieder der Organisation');
+
+        // no new areas in an organization whose internal forum moved
+        $this->client->request('GET', '/forum/board/new');
+        self::assertResponseRedirects('/forum');
+    }
+
+    public function testInternalForumWithoutAreasGetsAnInternalCategory(): void
+    {
+        $owner = $this->createUser('lea@example.org', 'Lea Leer');
+        $org = $this->createOrganization($owner, 'Elternrat Leer');
+        $this->em()->persist((new PublicSettings($org))->setSlug('leer'));
+        $this->em()->flush();
+
+        $result = self::getContainer()->get(InternalForumMerger::class)->merge($org);
+        self::assertSame(1, $result['categories']);
+        $category = $this->em()->getRepository(CommunityCategory::class)->findOneBy(['organization' => $org]);
+        self::assertNotNull($category);
+        self::assertSame('Intern', $category->getName());
+        self::assertSame(CommunityAccess::Organization, $category->getAccess());
+
+        // the only internal category is chosen right away
+        $this->login($owner);
+        $this->client->request('GET', '/forum/topic/new');
+        self::assertResponseRedirects('/p/leer/forum/thema/neu?intern=1');
+        $this->client->followRedirect();
+        self::assertSelectorExists('select[name="topic[category]"] option[value="'.$category->getId().'"][selected]');
     }
 
     public function testPollsTasksProjectsWatchesAndShelfMoveAlong(): void

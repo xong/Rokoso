@@ -226,17 +226,30 @@ final class CommunityController extends AbstractCommunityController
         if ([] === $categories) {
             return $this->forum($viewer, 'community/message.html.twig', ['title' => 'community.new_topic', 'text' => 'community.no_category']);
         }
+        $internal = array_values(array_filter($categories, static fn (CommunityCategory $c): bool => CommunityAccess::Organization === $c->getAccess()));
+        // members of the organization mostly write internally: those categories first, so nothing lands in public by accident
+        $categories = [...$internal, ...array_filter($categories, static fn (CommunityCategory $c): bool => !\in_array($c, $internal, true))];
         $preselected = null;
         foreach ($categories as $category) {
             if ($category->getSlug() === $request->query->getString('kategorie')) {
                 $preselected = $category;
             }
         }
-        $hasInternal = [] !== array_filter($categories, static fn (CommunityCategory $c): bool => CommunityAccess::Organization === $c->getAccess());
-        $form = $this->createForm(TopicType::class, ['category' => $preselected ?? (1 === \count($categories) ? $categories[0] : null)], [
+        // "Verfassen → Forenthema" and the project page ask for an internal topic
+        if (null === $preselected && $request->query->getBoolean('intern') && 1 === \count($internal)) {
+            $preselected = $internal[0];
+        }
+        $projects = [] !== $internal ? $this->projectsFor($viewer) : [];
+        $project = null;
+        foreach ($projects as $candidate) {
+            if ($candidate->getId() === $request->query->getInt('projekt')) {
+                $project = $candidate;
+            }
+        }
+        $form = $this->createForm(TopicType::class, ['category' => $preselected ?? (1 === \count($categories) ? $categories[0] : null), 'project' => $project], [
             'categories' => $categories,
             'mentions' => $members->mentionNames($viewer->getOrganization(), null),
-            'projects' => $hasInternal ? $this->projectsFor($viewer) : [],
+            'projects' => $projects,
         ]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {

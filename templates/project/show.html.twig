@@ -158,6 +158,8 @@
                         <h2 id="project-forum-heading" class="text-sm font-semibold">{{ 'project.forum'|trans }}</h2>
                         {% if project.organization and not project.organization.forumMergedAt %}
                             <a class="link text-sm" href="{{ path('forum_board_new', {project: project.id}) }}">{{ 'forum.board_new_for_project'|trans }}</a>
+                        {% elseif project.organization and community_new_internal_topic_url(project.organization, project) %}
+                            <a class="link text-sm" href="{{ community_new_internal_topic_url(project.organization, project) }}">{{ 'forum.merge.new_topic'|trans }}</a>
                         {% endif %}
                     </div>
                     {% if topics is empty and community_topics is empty %}

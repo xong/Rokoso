@@ -53,6 +53,8 @@
                 {{ forum_ui.category(topic.category, slug) }}
                 {% if topic.category.access.value == 'group' %}
                     <span class="badge bg-slate-100 text-slate-700">{{ ux_icon('lucide:lock', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'community.group.only_members'|trans }}</span>
+                {% elseif topic.category.access.value == 'organization' %}
+                    <span class="badge bg-slate-100 text-slate-700">{{ ux_icon('lucide:lock', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'community.internal.label'|trans }}</span>
                 {% endif %}
                 {% if topic.pending %}<span class="badge bg-amber-100 text-amber-900">{{ 'community.topic.pending'|trans }}</span>{% endif %}
                 {% if topic.deleted %}<span class="badge bg-red-100 text-red-800">{{ 'community.topic.deleted'|trans }}</span>{% endif %}

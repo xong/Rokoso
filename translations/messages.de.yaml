@@ -1743,6 +1743,7 @@ forum:
         done: Das interne Forum ist jetzt Teil des Forums – in den internen Kategorien.
         moved: 'Das interne Forum von „%name%“ ist ins Forum umgezogen.'
         open: Zum Forum
+        new_topic: Internes Thema eröffnen
     topic_intro: Ein Thema ist eine Diskussion, die alle Mitglieder der Organisation lesen und beantworten können – Gäste nur in den Bereichen ihrer Projekte. Mit @Name holst du jemanden dazu. Aus einem Thema lassen sich später eine Abstimmung oder Aufgaben machen.
     intro: Im Forum tauscht ihr euch in Bereichen und Themen aus. Bereiche gehören zu einer Organisation, alle Mitglieder können lesen und schreiben.
     tree: Forumsbereiche
@@ -2958,6 +2959,9 @@ community:
         delete_confirm: 'Kategorie wirklich löschen?'
         deleted: 'Kategorie gelöscht.'
         description: 'Beschreibung'
+        # created when an internal forum without areas is taken over (in German, like the rest of the app)
+        internal_name: 'Intern'
+        internal_description: 'Nur Mitglieder der Organisation lesen und schreiben hier – wie bisher im internen Forum.'
         down: 'Nach unten'
         up: 'Nach oben'
         edit: 'Kategorie bearbeiten'
