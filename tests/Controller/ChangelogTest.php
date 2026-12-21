@@ -54,17 +54,20 @@ final class ChangelogTest extends AppTestCase
         self::assertSelectorNotExists('#release-heading');
     }
 
-    public function testNoHintForAccountsCreatedAfterTheRelease(): void
+    public function testNoHintForAccountsCreatedOnOrAfterTheReleaseDay(): void
     {
         $this->login();
 
         $this->client->request('GET', '/');
-        $date = self::getContainer()->get(Changelog::class)->current()?->date;
-        if (null !== $date && $date < new \DateTimeImmutable('today')) {
-            self::assertSelectorNotExists('#release-heading');
-        } else {
-            self::assertSelectorExists('#release-heading');
-        }
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('#release-heading');
+    }
+
+    public function testVersionsAreUnique(): void
+    {
+        $versions = array_map(static fn ($release): string => $release->version, self::getContainer()->get(Changelog::class)->releases());
+
+        self::assertSame(array_values(array_unique($versions)), $versions, 'Each version needs its own section in CHANGELOG.md.');
     }
 
     private function reload(User $user): User

@@ -408,6 +408,25 @@ class Organization
     }
 
     /**
+     * Counts for lists and headings: active members, active guests, former members (term ended).
+     *
+     * @return array{full: int, guests: int, former: int}
+     */
+    public function getMembershipCounts(): array
+    {
+        $counts = ['full' => 0, 'guests' => 0, 'former' => 0];
+        foreach ($this->memberships as $membership) {
+            ++$counts[match (true) {
+                $membership->isFormer() => 'former',
+                $membership->isGuest() => 'guests',
+                default => 'full',
+            }];
+        }
+
+        return $counts;
+    }
+
+    /**
      * Active members and administrators (without guests and former members).
      *
      * @return list<User>

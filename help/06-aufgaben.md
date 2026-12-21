@@ -10,6 +10,7 @@ Aufgaben halten fest, wer was bis wann erledigt. Sie gehören einer Organisation
 
 - **Meine** zeigt, was dir zugeordnet ist, **Alle** zeigt die Aufgaben aller deiner Organisationen.
 - **Liste** oder **Board**: Im Board verschiebst du Aufgaben zwischen den Spalten.
+- Hakst du eine Aufgabe versehentlich ab oder verschiebst sie, macht **Rückgängig** in der Meldung oben das sofort wieder rückgängig.
 - Du kannst nach Projekt filtern und erledigte Aufgaben bei Bedarf einblenden.
 
 ## Woher Aufgaben kommen

@@ -20,6 +20,8 @@ Beide sammeln Meinungen, aber von verschiedenen Leuten:
 - **Auswahl** – eigene Antwortmöglichkeiten, auf Wunsch mit Mehrfachwahl.
 - **Wahl** – Kandidierende (eine Person pro Zeile) und die Zahl der **zu besetzenden Plätze**. Jede Stimme kreuzt höchstens so viele Personen an, wie Plätze frei sind, oder stimmt mit **Enthaltung**. Gewählt sind die mit den meisten Stimmen. Wahlen sind standardmäßig **geheim**. In einer Sitzung startet ihr sie direkt am Tagesordnungspunkt über **Wahl durchführen**.
 
+**Korrigieren:** Solange eine Abstimmung läuft, können Admins und wer sie angelegt hat über **… → Bearbeiten** Titel, Beschreibung und Frist ändern – etwa um einen Tippfehler zu beheben oder die Frist zu verlängern. Antwortmöglichkeiten und Art bleiben fest, damit abgegebene Stimmen gültig bleiben. Unter **Abstimmungen** stehen oben die laufenden Abstimmungen, bei denen deine Stimme noch fehlt.
+
 ### Gleichstand, Wahlprotokoll und Funktionen
 
 Gibt es nach dem Ende Stimmengleichheit um den letzten Platz, bietet Rokoso zwei Wege an – was gilt, regelt eure Satzung oder Wahlordnung:

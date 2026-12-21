@@ -37,7 +37,15 @@ final class OrganizationTest extends AppTestCase
         $this->client->request('GET', '/organizations/'.$org->getId().'/members');
         self::assertSelectorExists('#org-tab-members[aria-current="page"]');
         self::assertSelectorTextContains('#members-heading', 'Mitglieder');
+        // same count in heading and list: full members, guests separately
+        $guest = $this->createUser('gast@example.org', 'Gina Gast');
+        $this->em()->find(Organization::class, $org->getId())?->addMember($guest, OrganizationRole::Guest);
+        $this->em()->flush();
+        $this->client->request('GET', '/organizations/'.$org->getId().'/members');
+        self::assertSelectorTextContains('#members-heading', '2 Mitglieder · 1 Gast');
         self::assertSelectorTextContains('#join-requests', 'Sven Fremd');
+        // deleting sits in the "…" menu, not as a bare icon
+        self::assertSelectorExists('#organization-more form[action="/organizations/'.$org->getId().'/delete"]');
         self::assertSelectorNotExists('#accounts-heading');
 
         $this->client->request('GET', '/organizations/'.$org->getId().'/mailbox');

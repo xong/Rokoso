@@ -43,7 +43,8 @@ final class Changelog
     }
 
     /**
-     * Release whose notes the user has not seen yet; nothing for accounts created after the release.
+     * Release whose notes the user has not seen yet; nothing for accounts created on or after the release day
+     * (new accounts would otherwise greet their first visit with fixes of things they never saw).
      */
     public function unseenBy(User $user): ?Release
     {
@@ -51,7 +52,7 @@ final class Changelog
         if (null === $current || $current->version === $user->getSeenVersion()) {
             return null;
         }
-        if (null !== $current->date && $user->getCreatedAt() >= $current->date->modify('+1 day')) {
+        if (null !== $current->date && $user->getCreatedAt() >= $current->date) {
             return null;
         }
 

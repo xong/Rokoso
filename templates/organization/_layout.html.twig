@@ -18,7 +18,7 @@
         <ul role="list">
             {% for org in organizations %}
                 <li>{{ ui.list_link(path('organization_show', {id: org.id}), organization is defined and organization and organization.id == org.id,
-                        org.name, ('organization.member_count'|trans({'%count%': org.memberships|length})),
+                        org.name, include('organization/_member_count.html.twig', {organization: org}),
                         ui.tile(org.name, org.logo, org.color)) }}</li>
             {% endfor %}
         </ul>

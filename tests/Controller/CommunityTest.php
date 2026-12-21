@@ -878,6 +878,9 @@ final class CommunityTest extends AppTestCase
         $this->login($this->admin);
         $crawler = $this->client->request('GET', '/p/sev-test/forum/moderation/kategorien/neu');
         self::assertResponseIsSuccessful();
+        // colours by name, not as translation keys
+        self::assertSelectorTextContains('#category_color', 'Moosgrün');
+        self::assertSelectorTextNotContains('#category_color', 'community.category');
         $this->client->submit($crawler->selectButton('Speichern')->form([
             'category[name]' => 'Ankündigungen',
             'category[slug]' => 'ankuendigungen',

@@ -3,7 +3,7 @@ routes: [organization_]
 ---
 # Organisation und Mitglieder
 
-Unter **Verwaltung** richten Administratoren die Organisation ein. Die Seite einer Organisation hat Reiter: **Überblick** (das Wichtigste auf einen Blick, z. B. wartende Beitrittsanfragen oder ein E-Mail-Konto mit Abrufproblem), **Mitglieder** (einladen, Beitrittslink, Anfragen, Amtswechsel), **Postfach** (E-Mail-Konten, Regeln, gesperrte Absender, Textbausteine), **Projekte**, **Öffentliche Seite** und **Einstellungen** (Name, Bereiche, Fristen).
+Unter **Verwaltung** richten Administratoren die Organisation ein. Die Seite einer Organisation hat Reiter: **Überblick** (das Wichtigste auf einen Blick, z. B. wartende Beitrittsanfragen oder ein E-Mail-Konto mit Abrufproblem), **Mitglieder** (einladen, Beitrittslink, Anfragen, Amtswechsel), **Postfach** (E-Mail-Konten, Regeln, gesperrte Absender, Textbausteine), **Projekte**, **Öffentliche Seite** und **Einstellungen** (Name, Bereiche, Fristen). Über **…** oben rechts erreichst du außerdem die Einstellungen, die öffentliche Seite, das Archiv und das Löschen der Organisation. In der Liste steht bei jeder Organisation, wie viele Mitglieder, Gäste und ehemalige Mitglieder sie hat.
 
 ## Rollen
 
@@ -41,13 +41,13 @@ Der Beitrittslink ist ein Link für alle, z. B. für eine Rundmail oder den Elte
 
 Die Seite **Amtswechsel** (bei den Mitgliedern) führt durch die Schritte nach den Wahlen und zeigt, wie weit ihr seid: Meldeformular für Wahlergebnisse einschalten, Einrichtungen ohne Meldung erinnern, gemeldete Ergebnisse übernehmen, die neu Gewählten einladen, Amtszeiten prüfen, Aufgaben übergeben und die konstituierende Sitzung anlegen.
 
-### Übergabe
+### Zuständigkeiten übertragen
 
-Die **Übergabe** überträgt offene Zuweisungen von einer Person auf eine andere: zugewiesene Nachrichten, offene Aufgaben, Zuweisungen in E-Mail-Regeln, Projektleitungen und die Protokollführung kommender Sitzungen. Auf Wunsch endet dabei auch die Amtszeit der bisherigen Person.
+Mit **Zuständigkeiten übertragen** (bei den Mitgliedern) gehen offene Zuweisungen von einer Person auf eine andere über: zugewiesene Nachrichten, offene Aufgaben, Zuweisungen in E-Mail-Regeln, Projektleitungen und die Protokollführung kommender Sitzungen. Auf Wunsch endet dabei auch die Amtszeit der bisherigen Person.
 
 ### Archiv herunterladen
 
-Im **Überblick** laden Administratoren das **Archiv** der Organisation als ZIP herunter – für die Übergabe an die Nachfolger, den Jahresbericht oder einen Umzug. Es enthält die Mitgliederliste und die Beschlussliste als Tabellen (für Excel oder LibreOffice), jede Sitzung mit Tagesordnung und Protokoll, jede beendete Abstimmung und Wahl mit Protokoll, das Handbuch als Textdateien, alle Dateien in ihren Ordnern und die Kontakte als vCard. Die Datei `index.html` zeigt den Inhalt. E-Mails, Forum, Kalender, Aufgaben und Umfragen sind nicht enthalten. Jeder Download steht im Sicherheitsprotokoll.
+Im **Überblick** oder über das Menü **…** oben rechts laden Administratoren das **Archiv** der Organisation als ZIP herunter – für die Übergabe an die Nachfolger, den Jahresbericht oder einen Umzug. Es enthält die Mitgliederliste und die Beschlussliste als Tabellen (für Excel oder LibreOffice), jede Sitzung mit Tagesordnung und Protokoll, jede beendete Abstimmung und Wahl mit Protokoll, das Handbuch als Textdateien, alle Dateien in ihren Ordnern und die Kontakte als vCard. Die Datei `index.html` zeigt den Inhalt. E-Mails, Forum, Kalender, Aufgaben und Umfragen sind nicht enthalten. Jeder Download steht im Sicherheitsprotokoll.
 
 ## Neue Organisation anlegen
 

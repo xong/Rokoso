@@ -305,6 +305,11 @@ final class CalendarController extends AbstractController
                 $this->em->flush();
             }
             $this->addFlash('success', $isNew ? 'calendar.created' : 'flash.saved');
+            // a task started from the task list goes back there instead of switching to the calendar
+            $back = $request->query->getString('back');
+            if ($isNew && $item->isTask() && 1 === preg_match('#^/tasks(\?[^\s]*)?$#', $back)) {
+                return $this->redirect($back);
+            }
 
             return $this->redirectToRoute('calendar_item_show', ['id' => $item->getId()]);
         }

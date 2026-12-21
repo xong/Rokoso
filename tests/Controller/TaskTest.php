@@ -114,6 +114,31 @@ final class TaskTest extends AppTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    public function testUndoTickedOffTaskAndNewTaskReturnsToTheList(): void
+    {
+        $task = $this->task('Kasse prüfen', $this->member);
+        $this->login($this->member);
+
+        $crawler = $this->client->request('GET', '/tasks');
+        $this->client->submit($crawler->filter('button[aria-label="„Kasse prüfen“ als erledigt markieren"]')->form());
+        $crawler = $this->client->followRedirect();
+        self::assertSelectorTextContains('[role=status]', '„Kasse prüfen“ ist jetzt „Erledigt“.');
+        $this->client->submit($crawler->filter('[role=status] form')->selectButton('Rückgängig')->form());
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('[role=status]', 'Status geändert.');
+        $this->em()->clear();
+        self::assertSame(TaskStatus::Open, $this->em()->find(CalendarItem::class, $task->getId())?->getStatus());
+
+        // "Neue Aufgabe" in the list comes back to the list after saving
+        $crawler = $this->client->request('GET', '/tasks?scope=all');
+        $this->client->click($crawler->selectLink('Neue Aufgabe')->link());
+        $this->client->submitForm('Speichern', [
+            'calendar_item_form[title]' => 'Flyer drucken',
+            'calendar_item_form[organization]' => (string) $this->org->getId(),
+        ]);
+        self::assertResponseRedirects('/tasks?scope=all');
+    }
+
     public function testTaskFromForumTopic(): void
     {
         $board = (new ForumBoard($this->org, $this->admin))->setName('Allgemeines');

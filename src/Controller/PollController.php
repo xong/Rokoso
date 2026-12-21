@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Entity\WikiPage;
 use App\Enum\Feature;
 use App\Enum\PollKind;
+use App\Form\PollEditType;
 use App\Form\PollFormType;
 use App\Poll\PollService;
 use App\Repository\OrganizationRepository;
@@ -196,6 +197,29 @@ final class PollController extends AbstractController
         }
 
         return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
+    }
+
+    /**
+     * Corrections while the poll runs: title, explanation and deadline (extend or shorten). Kind, options and
+     * settings stay as they were voted on.
+     */
+    #[Route('/{id<\d+>}/edit', name: 'poll_edit', methods: ['GET', 'POST'])]
+    #[IsGranted(PollVoter::MANAGE, 'poll')]
+    public function edit(Request $request, Poll $poll, #[CurrentUser] User $user): Response
+    {
+        if ($poll->isEnded()) {
+            return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
+        }
+        $form = $this->createForm(PollEditType::class, $poll);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->em->flush();
+            $this->addFlash('success', 'poll.edit.saved');
+
+            return $this->redirectToRoute('poll_show', ['id' => $poll->getId()]);
+        }
+
+        return $this->render('poll/edit.html.twig', ['form' => $form, 'poll' => $poll] + $this->listContext($request, $user, $poll));
     }
 
     /**

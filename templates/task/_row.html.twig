@@ -21,7 +21,8 @@
             </span>
         {% endif %}
         {% if task.sourceMessage or task.sourceTopic or task.sourceCommunityTopic %}
-            <span class="flex items-center gap-1">{{ ux_icon('lucide:link', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'task.has_source'|trans }}</span>
+            {# woher die Aufgabe stammt, statt eines unbestimmten „mit Verweis“ #}
+            <span class="flex items-center gap-1">{{ ux_icon('lucide:link', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ (task.sourceMessage ? 'task.from_message' : 'task.from_topic')|trans }}</span>
         {% endif %}
     </p>
 </div>

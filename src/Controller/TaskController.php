@@ -18,6 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Task list and board. Tasks are calendar items of type task (see CalendarItem).
@@ -60,17 +61,28 @@ final class TaskController extends AbstractController
     #[Route('/{id<\d+>}/status', name: 'task_status', methods: ['POST'])]
     #[IsGranted(CalendarItemVoter::EDIT, 'item')]
     #[IsCsrfTokenValid('task-status')]
-    public function status(Request $request, CalendarItem $item, EntityManagerInterface $em): Response
+    public function status(Request $request, CalendarItem $item, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
         $status = TaskStatus::tryFrom($request->getPayload()->getString('status'));
         if (!$item->isTask() || null === $status) {
             throw $this->createNotFoundException();
         }
+        $previous = $item->getStatus();
         $item->setStatus($status);
         $em->flush();
-        $this->addFlash('success', 'task.moved');
-
         $return = $request->getPayload()->getString('return');
+        if ($request->getPayload()->getBoolean('undo') || $previous === $status) {
+            $this->addFlash('success', 'task.moved');
+        } else {
+            // toast with "Rückgängig": a task ticked off by mistake disappears from the list
+            $this->addFlash('undo_post', [
+                'text' => 'task.moved_to',
+                'params' => ['%title%' => $item->getTitle(), '%status%' => $translator->trans($status->label())],
+                'url' => $this->generateUrl('task_status', ['id' => $item->getId()]),
+                'token' => 'task-status',
+                'fields' => ['status' => $previous->value, 'return' => $return, 'undo' => '1'],
+            ]);
+        }
 
         return $this->redirect(str_starts_with($return, '/') && !str_starts_with($return, '//') ? $return : $this->generateUrl('task_index'));
     }

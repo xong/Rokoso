@@ -1,6 +1,23 @@
 {% extends 'poll/_layout.html.twig' %}
 
 {% block detail %}
+    {# laufende Abstimmungen, bei denen die eigene Stimme fehlt, direkt hier statt einer leeren Spalte #}
+    {% set waiting = ended ? [] : polls|filter(p => not p.ended and p.isEligible(app.user) and not p.hasVoted(app.user)) %}
+    {% if waiting is not empty %}
+        <section aria-labelledby="polls-waiting" class="mx-auto max-w-xl p-6 pb-0">
+            <div class="card p-4">
+                <h2 id="polls-waiting" class="text-xs font-semibold tracking-wide text-slate-500 uppercase">{{ 'poll.waiting_title'|trans({'%count%': waiting|length}) }}</h2>
+                <ul role="list" class="mt-2 divide-y divide-slate-100">
+                    {% for p in waiting|slice(0, 5) %}
+                        <li class="py-2">
+                            <a href="{{ path('poll_show', {id: p.id}) }}" class="font-medium text-brand-700 hover:underline">{{ p.title }}</a>
+                            <p class="text-sm text-slate-600">{{ p.kind.label|trans }} · {{ p.organization.name }}{% if p.deadline %} · {{ 'poll.until'|trans({'%date%': p.deadline|date('d.m.Y H:i')}) }}{% endif %}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    {% endif %}
     <div class="flex flex-col items-center gap-4 px-6 py-16 text-center">
         {{ ux_icon('lucide:vote', {class: 'size-10 text-slate-300', 'aria-hidden': 'true'}) }}
         <p class="max-w-md text-slate-600">{{ 'poll.intro'|trans }}</p>

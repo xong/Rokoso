@@ -48,3 +48,6 @@ community:
     category:
         slug_taken: 'Diese Adresse nutzt schon eine andere Kategorie.'
         slug_invalid: 'Nur Kleinbuchstaben, Ziffern und einzelne Bindestriche.'
+poll:
+    edit:
+        deadline_past: Die Frist muss in der Zukunft liegen.

@@ -153,14 +153,15 @@
     /* Waagerecht scrollende Reiter- und Filterleisten: overflow-x: auto setzt sonst auch overflow-y auf auto, und schon
        ein Pixel Überstand (Unterstreichung des Reiters, Fokusrahmen) ergibt einen unnötigen senkrechten Scrollbalken.
        Fokusrahmen nach innen, damit overflow-y: hidden ihn nicht abschneidet. TemplateLintTest prüft die Verwendung. */
-    .tabs-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+    /* relative: hält absolut positionierte Kinder (sr-only-Texte) im Scrollbereich – sonst wird die Seite am Handy breiter */
+    .tabs-scroll { position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
     .tabs-scroll :focus-visible { outline-offset: -2px; }
     .btn-icon { @apply grid size-9 shrink-0 place-items-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900; }
     /* „…“-Menü der Detailansichten (_partials/more_menu.html.twig): Aktionen mit Text statt Symbolreihe */
     .menu-panel { @apply absolute end-0 z-30 mt-1 w-max max-w-[calc(100vw-1rem)] min-w-56 space-y-0.5 rounded-lg bg-surface p-1 text-sm shadow-lg ring-1 ring-slate-200; }
     .menu-item { @apply flex w-full items-center gap-2 rounded px-2.5 py-2 text-start text-slate-700 hover:bg-slate-100 hover:text-slate-900 [&>svg]:shrink-0; }
     .menu-item-danger { @apply flex w-full items-center gap-2 rounded px-2.5 py-2 text-start text-red-700 hover:bg-red-50 [&>svg]:shrink-0; }
-    .kbd { @apply inline-block min-w-5 rounded border border-slate-300 bg-slate-50 px-1 text-center font-mono text-xs text-slate-700; }
+    .kbd { @apply inline-block min-w-5 shrink-0 whitespace-nowrap rounded border border-slate-300 bg-slate-50 px-1 text-center font-mono text-xs text-slate-700; }
     .input {
         @apply block w-full rounded-md border-0 bg-surface px-3 py-2 text-sm text-slate-900 ring-1 ring-slate-300 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600 focus:outline-none aria-invalid:ring-red-500;
     }

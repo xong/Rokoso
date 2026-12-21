@@ -43,7 +43,7 @@ final class TodaySearchTest extends AppTestCase
         self::assertSelectorTextNotContains('section[aria-labelledby="today-tasks"]', 'Jahresbericht');
         self::assertSelectorTextContains('section[aria-labelledby="today-events"]', 'Vorstandstreffen');
         self::assertSelectorTextContains('section[aria-labelledby="today-mentions"]', 'erwähnt');
-        self::assertSelectorTextContains('section[aria-labelledby="today-polls"]', 'Nichts offen');
+        self::assertSelectorTextContains('section[aria-labelledby="today-polls"]', 'Keine laufenden Abstimmungen');
         // Command palette and shortcut help are part of every app page
         self::assertSelectorExists('dialog#command-palette input[role="combobox"][aria-controls="palette-list"]');
         self::assertSelectorExists('dialog#shortcuts-dialog');

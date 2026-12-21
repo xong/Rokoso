@@ -9,7 +9,7 @@
 {% block detail_title %}{{ 'task.title'|trans }}{% endblock %}
 
 {% block detail_actions %}
-    <a href="{{ path('calendar_item_new', {type: 'task'}|merge(project_filter ? {project: project_filter} : {})) }}" class="btn-primary">
+    <a href="{{ path('calendar_item_new', {type: 'task', back: app.request.requestUri}|merge(project_filter ? {project: project_filter} : {})) }}" class="btn-primary">
         {{ ux_icon('lucide:plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'task.new'|trans }}
     </a>
 {% endblock %}
@@ -84,7 +84,7 @@
                 {% endfor %}
             </div>
         {% elseif tasks is empty %}
-            {{ ui.empty(mine ? 'task.empty_mine' : 'task.empty', 'lucide:list-checks', path('calendar_item_new', {type: 'task'}), 'compose_menu.task') }}
+            {{ ui.empty(mine ? 'task.empty_mine' : 'task.empty', 'lucide:list-checks', path('calendar_item_new', {type: 'task', back: app.request.requestUri}), 'compose_menu.task') }}
         {% else %}
             <ul role="list" class="card divide-y divide-slate-100">
                 {% for task in tasks %}

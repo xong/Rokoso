@@ -20,7 +20,8 @@
     {%- if expanded -%}
         <fieldset{% with {attr: row_attr|merge({class: (row_attr.class|default('') ~ ' mb-4')|trim})} %}{{ block('attributes') }}{% endwith %}{% if help is not empty %} aria-describedby="{{ id }}_help"{% endif %}>
             {%- if label is not same as(false) -%}
-                <legend class="label">{{ label is empty ? name|humanize : label|trans(label_translation_parameters, translation_domain) }}</legend>
+                <legend class="label">{{ label is empty ? name|humanize : label|trans(label_translation_parameters, translation_domain) }}
+                    {%- if required and not multiple -%}<span class="text-red-600" aria-hidden="true"> *</span>{%- endif -%}</legend>
             {%- endif -%}
             {{- form_widget(form) -}}
             {{- form_help(form) -}}
@@ -51,7 +52,8 @@
 
 {%- block form_label_content -%}
     {{- parent() -}}
-    {%- if required and compound is same as(false) and type|default('') != 'checkbox' -%}<span class="text-red-600" aria-hidden="true"> *</span>{%- endif -%}
+    {#- Einzelne Optionen einer Radio-Gruppe ohne Stern – der steht an der Legende (choice_row) -#}
+    {%- if required and compound is same as(false) and type|default('') != 'checkbox' and 'checkbox' not in block_prefixes|default([]) -%}<span class="text-red-600" aria-hidden="true"> *</span>{%- endif -%}
 {%- endblock form_label_content -%}
 
 {%- block form_widget_simple -%}
@@ -113,6 +115,7 @@
         {%- for child in form %}
             <div class="flex items-center gap-2">
                 {{- form_widget(child) -}}
+                {%- if child.vars.attr['data-color'] is defined -%}{# Farbauswahl: Farbfeld vor dem Namen #}<span class="size-4 shrink-0 rounded-full ring-1 ring-black/10" style="background-color: {{ child.vars.attr['data-color'] }}" aria-hidden="true"></span>{%- endif -%}
                 {{- form_label(child, null, {translation_domain: choice_translation_domain, label_attr: {class: 'text-sm text-slate-700'}}) -}}
             </div>
         {% endfor -%}

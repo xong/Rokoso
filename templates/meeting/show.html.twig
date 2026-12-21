@@ -154,7 +154,9 @@
                 {% if can_manage %}
                     {% set missing = meeting.organization.members|filter(m => not meeting.response(m)) %}
                     {% if missing is not empty %}
-                        <p class="text-sm text-slate-600"><span class="font-medium">{{ 'meeting.rsvp.open'|trans }}:</span> {{ missing|map(m => m.name)|join(', ') }}</p>
+                        {# wer kein Stimmrecht hat, zählt nicht für die Beschlussfähigkeit – so passt die Liste zur Zahl oben #}
+                        {% set voting = meeting.organization.votingMembers %}
+                        <p class="text-sm text-slate-600"><span class="font-medium">{{ 'meeting.rsvp.open'|trans }}:</span> {{ missing|map(m => m.name ~ (m in voting ? '' : ' (' ~ 'meeting.attendance.no_vote'|trans ~ ')'))|join(', ') }}</p>
                     {% endif %}
                 {% endif %}
             </section>

@@ -9,11 +9,21 @@
 
 {% block detail_actions %}
     {% if is_admin %}
-        <a href="{{ path('organization_edit', {id: organization.id}) }}" class="btn-icon" aria-label="{{ 'action.edit'|trans }}" title="{{ 'action.edit'|trans }}">
-            {{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}
-        </a>
-        {{ ui.post_button(path('organization_delete', {id: organization.id}), 'delete-organization-' ~ organization.id, 'organization.delete',
-            {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'organization.delete_confirm'}) }}
+        {# Bearbeiten = Reiter „Einstellungen“; Löschen nur im „…“-Menü (Entscheidung 118) #}
+        {% embed '_partials/more_menu.html.twig' with {menu_id: 'organization-more'} %}
+            {% block items %}
+                {% import '_partials/ui.html.twig' as ui %}
+                <a href="{{ path('organization_edit', {id: organization.id}) }}" class="menu-item">{{ ux_icon('lucide:settings', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'organization.tab.settings'|trans }}</a>
+                {% if public_settings is defined and public_settings and public_settings.active %}
+                    <a href="{{ path('public_home', {slug: public_settings.slug}) }}" class="menu-item" target="_blank" rel="noopener">{{ ux_icon('lucide:external-link', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'organization.view_public'|trans }}</a>
+                {% endif %}
+                <a href="{{ path('organization_archive', {id: organization.id}) }}" class="menu-item" data-turbo="false" download>{{ ux_icon('lucide:download', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'archive.download'|trans }}</a>
+                <div class="border-t border-slate-100 pt-0.5">
+                    {{ ui.post_button(path('organization_delete', {id: organization.id}), 'delete-organization-' ~ organization.id, 'organization.delete',
+                        {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'organization.delete_confirm'}) }}
+                </div>
+            {% endblock %}
+        {% endembed %}
     {% endif %}
 {% endblock %}
 
@@ -187,7 +197,7 @@
         {% elseif tab == 'members' %}
         <section aria-labelledby="members-heading">
             <div class="mb-3 flex items-center justify-between gap-2">
-                <h3 id="members-heading" class="font-semibold">{{ 'organization.members'|trans }} <span class="font-normal text-slate-500">({{ organization.members|length }})</span></h3>
+                <h3 id="members-heading" class="font-semibold">{{ 'organization.members'|trans }} <span class="font-normal text-slate-500">({{ include('organization/_member_count.html.twig') }})</span></h3>
                 {% if is_admin %}
                     <div class="flex flex-wrap gap-2">
                         <a href="{{ path('organization_term_change', {id: organization.id}) }}" class="btn-secondary">{{ ux_icon('lucide:repeat', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'term_change.title'|trans }}</a>

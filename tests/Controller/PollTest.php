@@ -489,4 +489,42 @@ final class PollTest extends AppTestCase
         $this->client->request('GET', '/polls');
         self::assertSelectorTextNotContains('main', 'Intern');
     }
+
+    public function testManagerCorrectsRunningPollAndExtendsTheDeadline(): void
+    {
+        $poll = $this->poll(new Poll($this->org, $this->admin)->setTitle('Beitirtt zum Bündnis')->setDeadline(new \DateTimeImmutable('+1 day')));
+
+        // members see the poll waiting for their vote, but cannot edit it
+        $this->login($this->member);
+        $this->client->request('GET', '/polls');
+        self::assertSelectorTextContains('#polls-waiting', 'Deine Stimme fehlt bei 1 Abstimmung');
+        $this->client->request('GET', '/polls/'.$poll->getId().'/edit');
+        self::assertResponseStatusCodeSame(403);
+
+        $this->login($this->admin);
+        $this->client->request('GET', '/polls/'.$poll->getId());
+        self::assertSelectorExists('#poll-more a[href$="/edit"]');
+        $this->client->request('GET', '/polls/'.$poll->getId().'/edit');
+        $this->client->submitForm('Speichern', [
+            'poll_edit[title]' => 'Beitritt zum Bündnis',
+            'poll_edit[deadline]' => '2020-01-01T18:00',
+        ]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('main', 'Die Frist muss in der Zukunft liegen.');
+
+        $deadline = new \DateTimeImmutable('+7 days 18:00');
+        $this->client->submitForm('Speichern', [
+            'poll_edit[title]' => 'Beitritt zum Bündnis',
+            'poll_edit[deadline]' => $deadline->format('Y-m-d\TH:i'),
+        ]);
+        self::assertResponseRedirects('/polls/'.$poll->getId());
+        $poll = $this->reload($poll);
+        self::assertSame('Beitritt zum Bündnis', $poll->getTitle());
+        self::assertSame($deadline->format('Y-m-d H:i'), $poll->getDeadline()?->format('Y-m-d H:i'));
+
+        // ended polls stay as they were decided
+        $this->close($poll);
+        $this->client->request('GET', '/polls/'.$poll->getId().'/edit');
+        self::assertResponseRedirects('/polls/'.$poll->getId());
+    }
 }
