@@ -935,7 +935,29 @@ public:
     nav: Public pages
     pages: Pages
     privacy:
-        default: '%name% processes your details only to handle your request. Confirmation requests are deleted after seven days.'
+        basis: 'The legal basis is your consent (Art. 6(1)(a) GDPR). You can withdraw it at any time for the future.'
+        confidential: 'For the conversation we store no IP address and no time, only the date.'
+        confirm: 'If we ask you to confirm by email and you do not confirm, we delete your details after seven days.'
+        contact: 'We store your name, email address, message and attachments to handle your request and reply to you.'
+        contact_keep: 'We delete the message when we no longer need it for our work.'
+        contact_years: 'Messages are deleted automatically. Period in years: %years%.'
+        cookies: 'We only use necessary cookies, for example for signing in and for the language or appearance you choose. There is no tracking and no advertising.'
+        cookies_title: 'Cookies and spam protection'
+        forum: 'For the forum we store your email address, your user name, optional profile details and your posts. Everyone can read public posts, even without an account, and search engines can find them. Only the admins of the organisation see your email address.'
+        forum_leave: 'If you leave the forum, your posts stay without your name.'
+        forum_private: 'Posts in closed groups are read only by the members of the group, private messages only by the people involved. The moderators see only what is reported.'
+        intro: '%name% is responsible for the data you enter on these pages and uses it only for the purposes named here. Members of the organisation can read it unless stated otherwise.'
+        operator: 'Who runs the Rokoso platform, which service providers are involved and which cookies exist is explained in the <a href="%url%" class="link">privacy policy of the platform</a>.'
+        participation_title: 'Surveys and registrations'
+        report: 'We store the names and contact details of the elected representatives and the name and email address of the person reporting, to check the report and to reach those elected. We delete the report 30 days after it has been processed. We keep the contact details of those elected as long as we need them for our work.'
+        rights: 'You can ask for access to your data, have it corrected, deleted, restricted or transferred, and object to its processing. Contact %name% for this. You can also complain to a data protection authority.'
+        rights_title: 'Your rights'
+        signups: 'When you register for an event, we store your name, email address and the number of people.'
+        spam: 'To stop forms being sent in bulk, we store a check value of your IP address for about a day, not the address itself. It is not linked to your details.'
+        submission_keep: 'We delete these details when we no longer need them.'
+        submission_years: 'These details are deleted automatically. Period in years: %years%.'
+        subscribe: 'We store your name and email address to send you information. You are only subscribed once you have confirmed by email. You can unsubscribe at any time with the link in the confirmation.'
+        surveys: 'For surveys we store your answers. We store your name and email address only if the survey asks for them.'
         title: Privacy
     report:
         consent: The people reported agree to their contact details being passed on. They are used only for the work of the council.

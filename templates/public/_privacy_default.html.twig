@@ -1,0 +1,59 @@
+{# Standardtext des Datenschutzhinweises: nur die eingeschalteten Bausteine, mit den Löschfristen der Organisation.
+   Speichert ein Baustein künftig andere Daten, hier und im Muster in docs/BETRIEB.md nachziehen. #}
+{% set org = settings.organization %}
+{% set name = {'%name%': '<bdi>' ~ org.name|e ~ '</bdi>'} %}
+{% set surveys = settings.offers('surveys') %}
+{% set events = settings.offers('events') %}
+<div class="markdown">
+    <p>{{ 'public.privacy.intro'|trans(name)|raw }}</p>
+    <p>{{ 'public.privacy.basis'|trans }}</p>
+    {% if settings.offers('contact') %}
+        <h2>{{ 'public.contact.title'|trans }}</h2>
+        <p>
+            {{ 'public.privacy.contact'|trans }}
+            {{ org.messageRetentionYears ? 'public.privacy.contact_years'|trans({'%years%': org.messageRetentionYears}) : 'public.privacy.contact_keep'|trans }}
+        </p>
+    {% endif %}
+    {% if surveys or events %}
+        <h2>{{ 'public.privacy.participation_title'|trans }}</h2>
+        <p>
+            {% if surveys %}{{ 'public.privacy.surveys'|trans }}{% endif %}
+            {% if events %}{{ 'public.privacy.signups'|trans }}{% endif %}
+            {{ org.submissionRetentionYears ? 'public.privacy.submission_years'|trans({'%years%': org.submissionRetentionYears}) : 'public.privacy.submission_keep'|trans }}
+        </p>
+    {% endif %}
+    {% if settings.offers('subscribe') %}
+        <h2>{{ 'public.subscribe.title'|trans }}</h2>
+        <p>{{ 'public.privacy.subscribe'|trans }}</p>
+    {% endif %}
+    {% if settings.offers('forum') %}
+        <h2>{{ 'community.title'|trans }}</h2>
+        <p>{{ 'public.privacy.forum'|trans }}</p>
+        <p>{{ 'public.privacy.forum_private'|trans }} {{ 'public.privacy.forum_leave'|trans }}</p>
+    {% endif %}
+    {% if settings.offers('confidential') %}
+        <h2>{{ 'public.confidential.title'|trans }}</h2>
+        <p>
+            {{ 'public.confidential.how_readers'|trans }}
+            {{ 'public.privacy.confidential'|trans }}
+            {{ 'public.confidential.how_retention'|trans({'%months%': org.confidentialRetentionMonths}) }}
+        </p>
+    {% endif %}
+    {% if settings.offers('report') %}
+        <h2>{{ 'public.report.nav'|trans }}</h2>
+        <p>{{ 'public.privacy.report'|trans }}</p>
+    {% endif %}
+    {% if settings.offers('contact') or events or settings.offers('subscribe') %}
+        <p>{{ 'public.privacy.confirm'|trans }}</p>
+    {% endif %}
+    <h2>{{ 'public.privacy.cookies_title'|trans }}</h2>
+    <p>
+        {{ 'public.privacy.cookies'|trans }}
+        {% if settings.spamInvisible %}{{ 'public.privacy.spam'|trans }}{% endif %}
+    </p>
+    <h2>{{ 'public.privacy.rights_title'|trans }}</h2>
+    <p>{{ 'public.privacy.rights'|trans(name)|raw }}</p>
+    {% for document in legal_documents()|filter(d => d.value == 'privacy') %}
+        <p>{{ 'public.privacy.operator'|trans({'%url%': path('legal', {document: document.value})})|raw }}</p>
+    {% endfor %}
+</div>

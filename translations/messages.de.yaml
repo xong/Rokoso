@@ -2687,7 +2687,29 @@ public:
         invalid: Der Bestätigungslink ist ungültig oder abgelaufen.
     privacy:
         title: Datenschutz
-        default: '%name% verarbeitet deine Angaben nur, um dein Anliegen zu bearbeiten. Bestätigungsanfragen werden nach sieben Tagen gelöscht.'
+        intro: '%name% ist für die Daten verantwortlich, die du auf diesen Seiten angibst, und nutzt sie nur für die hier genannten Zwecke. Lesen können sie die Mitglieder der Organisation, soweit hier nichts anderes steht.'
+        basis: 'Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du kannst sie jederzeit für die Zukunft widerrufen.'
+        contact: 'Wir speichern Name, E-Mail-Adresse, Nachricht und Anhänge, um dein Anliegen zu bearbeiten und dir zu antworten.'
+        contact_keep: 'Wir löschen die Nachricht, wenn wir sie für unsere Arbeit nicht mehr brauchen.'
+        contact_years: 'Nachrichten werden automatisch gelöscht. Frist in Jahren: %years%.'
+        confirm: 'Bitten wir dich um eine Bestätigung per E-Mail und du bestätigst nicht, löschen wir deine Angaben nach sieben Tagen.'
+        participation_title: 'Umfragen und Anmeldungen'
+        surveys: 'Bei Umfragen speichern wir deine Antworten. Name und E-Mail-Adresse speichern wir nur, wenn die Umfrage danach fragt.'
+        signups: 'Bei der Anmeldung zu einer Veranstaltung speichern wir Name, E-Mail-Adresse und Anzahl der Personen.'
+        submission_keep: 'Wir löschen diese Angaben, wenn wir sie nicht mehr brauchen.'
+        submission_years: 'Diese Angaben werden automatisch gelöscht. Frist in Jahren: %years%.'
+        subscribe: 'Wir speichern Name und E-Mail-Adresse, um dir Informationen zu schicken. Du bist erst eingetragen, wenn du das per E-Mail bestätigt hast. Mit dem Link in der Bestätigung trägst du dich jederzeit wieder aus.'
+        forum: 'Für das Forum speichern wir deine E-Mail-Adresse, deinen Benutzernamen, freiwillige Angaben im Profil und deine Beiträge. Öffentliche Beiträge können alle lesen, auch ohne Konto, und Suchmaschinen können sie finden. Deine E-Mail-Adresse sehen nur die Admins der Organisation.'
+        forum_private: 'Beiträge in geschlossenen Gruppen lesen nur die Mitglieder der Gruppe, private Nachrichten nur die Beteiligten. Die Moderation sieht davon nur, was gemeldet wird.'
+        forum_leave: 'Wenn du das Forum verlässt, bleiben deine Beiträge ohne deinen Namen stehen.'
+        confidential: 'Zum Gespräch speichern wir keine IP-Adresse und keine Uhrzeit, nur das Datum.'
+        report: 'Wir speichern Namen und Kontaktdaten der gewählten Vertretungen sowie Name und E-Mail-Adresse der meldenden Person, um die Meldung zu prüfen und die Gewählten zu erreichen. Die Meldung löschen wir 30 Tage, nachdem sie bearbeitet ist. Die Kontaktdaten der Gewählten behalten wir, solange wir sie für unsere Arbeit brauchen.'
+        cookies_title: 'Cookies und Schutz vor Spam'
+        cookies: 'Wir setzen nur notwendige Cookies, zum Beispiel für die Anmeldung und für die Sprache oder Darstellung, die du auswählst. Es gibt kein Tracking und keine Werbung.'
+        spam: 'Damit niemand massenhaft Formulare abschickt, speichern wir etwa einen Tag lang einen Prüfwert deiner IP-Adresse, nicht die Adresse selbst. Mit deinen Angaben ist er nicht verknüpft.'
+        rights_title: 'Deine Rechte'
+        rights: 'Du kannst Auskunft über deine Daten verlangen, sie berichtigen, löschen, einschränken oder übertragen lassen und der Verarbeitung widersprechen. Wende dich dafür an %name%. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.'
+        operator: 'Wer die Plattform Rokoso betreibt, welche Dienstleister beteiligt sind und welche Cookies es gibt, steht in der <a href="%url%" class="link">Datenschutzerklärung der Plattform</a>.'
     design:
         classic: Klassisch
         classic_help: Kopfzeile mit Farbstreifen, Inhalte in Karten.
@@ -2785,7 +2807,7 @@ public:
         report: Wahlergebnis melden
         report_help: 'Einrichtungen melden ihre gewählte Vertretung und Stellvertretung über ein Formular. Die Meldungen übernimmst du unter Kontakte → Einrichtungen.'
         privacy: Datenschutzhinweis
-        privacy_help: Wird auf der Datenschutzseite angezeigt; Markdown ist möglich. Leer = kurzer Standardtext.
+        privacy_help: Wird auf der Datenschutzseite angezeigt; Markdown ist möglich. Leer = Standardtext in allen Sprachen, passend zu den eingeschalteten Bausteinen und euren Löschfristen. Ein eigener Text ersetzt ihn ganz und wird nicht übersetzt.
         spam_invisible: Unsichtbarer Spamschutz
         spam_invisible_help: Verstecktes Feld, Mindestzeit zum Ausfüllen und Begrenzung pro Stunde.
         spam_min_seconds: Mindestzeit (Sekunden)

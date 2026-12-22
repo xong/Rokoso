@@ -935,7 +935,29 @@ public:
     nav: Herkese açık sayfalar
     pages: Sayfalar
     privacy:
-        default: '%name%, bilgilerinizi yalnızca talebinizi işlemek için kullanır. Onay talepleri yedi gün sonra silinir.'
+        basis: 'Hukuki dayanak, verdiğiniz onaydır (GDPR md. 6/1-a). Onayınızı istediğiniz zaman ileriye dönük olarak geri çekebilirsiniz.'
+        confidential: 'Konuşma için IP adresi ve saat saklamayız, yalnızca tarihi saklarız.'
+        confirm: 'Sizden e-posta ile onay istersek ve onaylamazsanız, bilgilerinizi yedi gün sonra sileriz.'
+        contact: 'Talebinizi işlemek ve size yanıt vermek için adınızı, e-posta adresinizi, mesajınızı ve eklerinizi saklarız.'
+        contact_keep: 'Çalışmamız için artık gerekmediğinde mesajı sileriz.'
+        contact_years: 'Mesajlar otomatik olarak silinir. Yıl olarak süre: %years%.'
+        cookies: 'Yalnızca gerekli çerezleri kullanırız, örneğin oturum açma ve seçtiğiniz dil veya görünüm için. İzleme ve reklam yoktur.'
+        cookies_title: 'Çerezler ve spam koruması'
+        forum: 'Forum için e-posta adresinizi, kullanıcı adınızı, isteğe bağlı profil bilgilerinizi ve gönderilerinizi saklarız. Herkese açık gönderileri hesabı olmayanlar dahil herkes okuyabilir, arama motorları da bulabilir. E-posta adresinizi yalnızca kuruluşun yöneticileri görür.'
+        forum_leave: 'Forumdan ayrılırsanız gönderileriniz adınız olmadan kalır.'
+        forum_private: 'Kapalı gruplardaki gönderileri yalnızca grup üyeleri, özel mesajları yalnızca konuşmaya katılanlar okur. Moderatörler bunlardan yalnızca bildirilenleri görür.'
+        intro: 'Bu sayfalarda verdiğiniz bilgilerden %name% sorumludur ve bunları yalnızca burada belirtilen amaçlar için kullanır. Burada aksi belirtilmedikçe bilgileri kuruluşun üyeleri okuyabilir.'
+        operator: 'Rokoso platformunu kimin işlettiği, hangi hizmet sağlayıcıların yer aldığı ve hangi çerezlerin kullanıldığı <a href="%url%" class="link">platformun gizlilik politikasında</a> yazılıdır.'
+        participation_title: 'Anketler ve kayıtlar'
+        report: 'Bildirimi kontrol etmek ve seçilenlere ulaşmak için seçilen temsilcilerin adlarını ve iletişim bilgilerini, ayrıca bildiren kişinin adını ve e-posta adresini saklarız. Bildirimi, işlendikten 30 gün sonra sileriz. Seçilenlerin iletişim bilgilerini çalışmamız için gerekli olduğu sürece saklarız.'
+        rights: 'Verilerinize erişim isteyebilir, düzeltilmesini, silinmesini, kısıtlanmasını veya aktarılmasını talep edebilir ve işlenmesine itiraz edebilirsiniz. Bunun için şuraya başvurun: %name%. Ayrıca bir veri koruma kurumuna şikâyette bulunabilirsiniz.'
+        rights_title: 'Haklarınız'
+        signups: 'Bir etkinliğe kaydolduğunuzda adınızı, e-posta adresinizi ve kişi sayısını saklarız.'
+        spam: 'Formların toplu olarak gönderilmesini önlemek için yaklaşık bir gün boyunca IP adresinizin kendisini değil, bir kontrol değerini saklarız. Bu değer bilgilerinizle ilişkilendirilmez.'
+        submission_keep: 'Artık gerekmediğinde bu bilgileri sileriz.'
+        submission_years: 'Bu bilgiler otomatik olarak silinir. Yıl olarak süre: %years%.'
+        subscribe: 'Size bilgi gönderebilmek için adınızı ve e-posta adresinizi saklarız. Aboneliğiniz ancak e-posta ile onayladıktan sonra başlar. Onay e-postasındaki bağlantıyla istediğiniz zaman abonelikten çıkabilirsiniz.'
+        surveys: 'Anketlerde yanıtlarınızı saklarız. Adınızı ve e-posta adresinizi yalnızca anket bunları soruyorsa saklarız.'
         title: Veri koruma
     report:
         consent: Bildirilen kişiler iletişim bilgilerinin iletilmesini kabul eder. Bilgiler yalnızca konseyin çalışmaları için kullanılır.

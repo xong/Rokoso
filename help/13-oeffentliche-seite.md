@@ -28,6 +28,10 @@ Unter **Aussehen** legt ihr fest, wie die Seite wirkt:
 - **Farbschema** – *Hell*, *Dunkel* oder *Automatisch* (folgt der Einstellung im Gerät der Besucher). Neu eingerichtete Seiten sind hell. Besucher:innen können unten auf der Seite selbst umstellen; ihre Wahl gilt dann nur für sie.
 - **Akzentfarbe** – für Knöpfe, Links und den Banner. Ohne Auswahl gilt die Farbe eurer Organisation.
 
+## Datenschutzhinweis
+
+Der Link **Datenschutz** unten auf der Seite und in jedem Formular führt zu eurem Datenschutzhinweis. Lasst ihr das Feld **Datenschutzhinweis** leer, steht dort ein Standardtext in der Sprache der Besucher:innen. Er beschreibt die eingeschalteten Bausteine und nennt eure Löschfristen aus **Verwaltung → Organisation bearbeiten**. Anschrift und Ansprechperson kennt er nicht. Wollt ihr sie nennen oder etwas ergänzen, tragt einen eigenen Text ein; er ersetzt den Standardtext ganz und wird nicht übersetzt.
+
 ## Sprache
 
 Eltern können die öffentliche Seite, das Forum, die Formulare und die Anmeldung in **neun Sprachen** lesen: Deutsch, Englisch, Ukrainisch, Arabisch, Türkisch, Russisch, Polnisch, Rumänisch und Persisch (Arabisch und Persisch von rechts nach links). Unten auf der Seite (und auf der Anmeldeseite) wählen sie die Sprache über das Sprachmenü. Ohne Wahl richtet sich die Sprache nach dem Browser. Übersetzt werden nur die Texte von Rokoso – eure eigenen Texte, Themen und Beiträge bleiben, wie ihr sie geschrieben habt. Was an euch geht (Nachrichten aus dem Kontaktformular, Benachrichtigungen), kommt immer auf Deutsch an; die Bestätigungsmails an Eltern sind in ihrer Sprache.

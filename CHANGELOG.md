@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.55.2 – 2026-12-22
+
+### Verbessert
+
+- **Datenschutzhinweis der öffentlichen Seite:** Ohne eigenen Text zeigt Rokoso jetzt einen vollständigen Standardtext in allen neun Sprachen. Er nennt nur die Bausteine, die ihr eingeschaltet habt – etwa Kontaktformular, Umfragen, Forum oder vertraulicher Kontakt –, samt euren Löschfristen, Cookies, Spamschutz und Rechten. Ein eigener Text ersetzt ihn wie bisher.
+
 ## 0.55.1 – 2026-12-22
 
 ### Verbessert

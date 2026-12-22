@@ -935,7 +935,29 @@ public:
     nav: Pagini publice
     pages: Pagini
     privacy:
-        default: '%name% prelucrează datele tale doar pentru a soluționa solicitarea ta. Cererile de confirmare se șterg după șapte zile.'
+        basis: 'Temeiul juridic este consimțământul tău (art. 6 alin. 1 lit. a RGPD). Îl poți retrage oricând pentru viitor.'
+        confidential: 'Despre conversație nu stocăm adresa IP și nici ora, doar data.'
+        confirm: 'Dacă îți cerem o confirmare prin e-mail și nu confirmi, îți ștergem datele după șapte zile.'
+        contact: 'Stocăm numele, adresa de e-mail, mesajul și atașamentele, ca să ne ocupăm de solicitarea ta și să îți răspundem.'
+        contact_keep: 'Ștergem mesajul când nu mai avem nevoie de el pentru activitatea noastră.'
+        contact_years: 'Mesajele se șterg automat. Termen în ani: %years%.'
+        cookies: 'Folosim doar cookie-uri necesare, de exemplu pentru autentificare și pentru limba sau aspectul pe care le alegi. Nu există urmărire și nici publicitate.'
+        cookies_title: 'Cookie-uri și protecție împotriva spamului'
+        forum: 'Pentru forum stocăm adresa ta de e-mail, numele de utilizator, datele opționale din profil și postările tale. Postările publice pot fi citite de oricine, și fără cont, iar motoarele de căutare le pot găsi. Adresa ta de e-mail o văd doar administratorii organizației.'
+        forum_leave: 'Dacă părăsești forumul, postările tale rămân fără numele tău.'
+        forum_private: 'Postările din grupurile închise le citesc doar membrii grupului, iar mesajele private doar persoanele implicate. Moderatorii văd din ele doar ce este raportat.'
+        intro: '%name% răspunde de datele pe care le introduci pe aceste pagini și le folosește doar în scopurile menționate aici. Le pot citi membrii organizației, dacă aici nu se specifică altfel.'
+        operator: 'Cine administrează platforma Rokoso, ce furnizori de servicii sunt implicați și ce cookie-uri există afli din <a href="%url%" class="link">politica de confidențialitate a platformei</a>.'
+        participation_title: 'Sondaje și înscrieri'
+        report: 'Stocăm numele și datele de contact ale reprezentanților aleși, precum și numele și adresa de e-mail ale persoanei care raportează, ca să verificăm raportarea și să îi putem contacta pe cei aleși. Ștergem raportarea la 30 de zile după ce a fost prelucrată. Datele de contact ale celor aleși le păstrăm cât timp avem nevoie de ele pentru activitatea noastră.'
+        rights: 'Poți cere acces la datele tale, corectarea, ștergerea, restricționarea sau transferul lor și te poți opune prelucrării. Pentru aceasta adresează-te la %name%. De asemenea, poți depune o plângere la o autoritate pentru protecția datelor.'
+        rights_title: 'Drepturile tale'
+        signups: 'La înscrierea la un eveniment stocăm numele, adresa de e-mail și numărul de persoane.'
+        spam: 'Pentru ca nimeni să nu trimită formulare în masă, stocăm timp de aproximativ o zi o valoare de verificare a adresei tale IP, nu adresa în sine. Aceasta nu este legată de datele tale.'
+        submission_keep: 'Ștergem aceste date când nu mai avem nevoie de ele.'
+        submission_years: 'Aceste date se șterg automat. Termen în ani: %years%.'
+        subscribe: 'Stocăm numele și adresa de e-mail ca să îți trimitem informații. Abonarea este valabilă abia după ce ai confirmat prin e-mail. Te poți dezabona oricând cu linkul din mesajul de confirmare.'
+        surveys: 'La sondaje stocăm răspunsurile tale. Numele și adresa de e-mail le stocăm doar dacă sondajul le cere.'
         title: Protecția datelor
     report:
         consent: Persoanele raportate sunt de acord cu transmiterea datelor lor de contact. Acestea sunt folosite doar pentru activitatea consiliului.
