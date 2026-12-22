@@ -503,7 +503,7 @@ organization:
         open: Öffnen
         join_requests: '{1}1 Beitrittsanfrage wartet|]1,Inf[%count% Beitrittsanfragen warten'
         invitations: '{1}1 offene Einladung|]1,Inf[%count% offene Einladungen'
-        sync_problem: '{1}Ein E-Mail-Konto hat ein Abrufproblem.|]1,Inf[%count% E-Mail-Konten haben ein Abrufproblem.'
+        sync_problem: '{1}Ein E-Mail-Konto ist gestört.|]1,Inf[%count% E-Mail-Konten sind gestört.'
         term_change: 'Neue Amtszeit vorbereiten: Wahlmeldungen, Einladungen und Übergabe an die Nachfolger.'
     new_another: Weitere Organisation anlegen
     edit: Organisation bearbeiten
@@ -906,6 +906,8 @@ mail_account:
     sync_error: 'Letzter Abruf fehlgeschlagen:'
     last_sync: 'zuletzt abgerufen: %date%'
     never_synced: noch nicht abgerufen
+    last_sent: 'zuletzt gesendet: %date%'
+    send_error: 'Letzter Versand fehlgeschlagen:'
     sync_stale: 'seit über einer Stunde kein Abruf'
     section_general: Allgemein
     section_imap: Empfang (IMAP)
@@ -998,6 +1000,29 @@ mail_rule:
 
 mail:
     choose: Wähle eine Nachricht aus der Liste.
+    delivery:
+        sent: Gesendet – der Mailserver hat die E-Mail angenommen.
+        sent_partly: '{1}Gesendet, aber eine Adresse wurde nicht erreicht.|]1,Inf[Gesendet, aber %count% Adressen wurden nicht erreicht.'
+        send_failed: Die E-Mail wurde nicht gesendet und liegt unter „Entwürfe“.
+        not_sent: Nicht gesendet
+        open_draft: Entwurf öffnen
+        open_message: Ansehen
+        server_says: 'Meldung des Servers:'
+        message_id: 'Kennung (Message-ID):'
+        undelivered: '{1}Nicht zugestellt|]1,Inf[An %count% Adressen nicht zugestellt'
+        delayed: Zustellung verzögert – der Mailserver versucht es weiter
+        accepted: 'Vom Mailserver angenommen am %date%'
+        accepted_help: 'Der Mailserver eures Postfachs hat die E-Mail zum Verschicken übernommen. Ob sie im Postfach der Empfänger liegt, erfährt Rokoso nicht. Meldet ein Mailserver sie später als unzustellbar, steht das hier. Kommt sie ohne Meldung nicht an, hilft ein Blick in den Spam-Ordner der Empfänger; euer E-Mail-Anbieter findet die E-Mail mit den Angaben hier in seinen Protokollen.'
+        hint:
+            login: Die Anmeldung am Mailserver ist fehlgeschlagen. Benutzername oder Passwort des E-Mail-Kontos stimmen nicht.
+            connection: Der Mailserver ist nicht erreichbar. Server, Port oder Verschlüsselung des E-Mail-Kontos stimmen nicht, oder der Server ist gerade gestört.
+            sender: Der Mailserver erlaubt diese Absenderadresse nicht. Die Adresse des E-Mail-Kontos muss zu den Zugangsdaten passen.
+            unknown_recipient: Diese E-Mail-Adresse gibt es nicht. Prüfe sie auf Tippfehler.
+            unknown_domain: Die Adresse hinter dem @ gibt es nicht. Prüfe sie auf Tippfehler.
+            mailbox_full: Das Postfach des Empfängers ist voll.
+            too_large: Die E-Mail ist zu groß. Verschicke große Anhänge besser als Freigabelink.
+            unreachable: Der Mailserver des Empfängers ist zurzeit nicht erreichbar.
+            rejected: Der Mailserver hat die E-Mail abgelehnt, meist wegen des Spamschutzes oder fehlender Einträge (SPF, DKIM) eurer Domain.
     summary:
         open: '{1} 1 offene Nachricht im Eingang|]1,Inf[ %count% offene Nachrichten im Eingang'
         open_more: 'Mehr als %count% offene Nachrichten im Eingang'
@@ -1072,6 +1097,9 @@ mail:
         not_spam: '%user% hat die Nachricht als „kein Spam“ markiert'
         blocked: '%user% hat den Absender %detail% gesperrt'
         send_failed: 'Versand fehlgeschlagen an: %detail%'
+        bounced: 'Als unzustellbar gemeldet: %detail%'
+        delayed: 'Zustellung verzögert: %detail%'
+        copy_failed: 'Kopie nicht im Postfach abgelegt: %detail%'
         deputy: '%detail% ist abwesend – die Vertretung übernimmt'
     no_accounts: Noch kein E-Mail-Konto verbunden.
     setup_account: E-Mail-Konto in einer Organisation einrichten
@@ -1149,6 +1177,7 @@ mail:
         unassigned: Niemand verantwortlich
         mine: Mir zugeordnet
         done: Erledigt
+        undelivered: Nicht zugestellt
     filter:
         label: Nachrichten filtern
         search: Suchen …
@@ -1159,6 +1188,7 @@ mail:
         mine: Mir zugeordnet
         unread: Ungelesen
         internal: Nur interne
+        undelivered: Nicht zugestellt
         all_projects: Alle Projekte
         all_accounts: Alle Konten
         reset: Filter zurücksetzen
@@ -1904,6 +1934,7 @@ notification:
         meeting_cancelled: 'Sitzung abgesagt: „%subject%“ (%actor%)'
         acknowledge: '%actor% bittet dich, „%subject%“ zur Kenntnis zu nehmen'
         waiting: 'Seit drei Tagen ohne Antwort: „%subject%“'
+        undelivered: 'E-Mail nicht zugestellt: „%subject%“'
     email:
         legend: Benachrichtigungen per E-Mail
         instant: Sofort
@@ -1962,6 +1993,8 @@ notification:
             confidential_help: Neue vertrauliche Nachricht (nur für Vertrauenspersonen).
             invitation: Einladungen
             invitation_help: Du wirst in eine weitere Organisation eingeladen.
+            undelivered: Nicht zugestellte E-Mails
+            undelivered_help: Eine E-Mail von dir konnte nicht gesendet oder zugestellt werden.
             mail: Neue E-Mails
             mail_help: Neue E-Mails in gemeinsamen Postfächern – eine Zusammenfassung je Abruf. Kann viel sein, daher zunächst aus.
     mention:
@@ -2855,8 +2888,9 @@ changelog:
 today:
     title: Heute
     sync:
-        title: E-Mail-Abruf gestört
-        error: 'letzter Abruf fehlgeschlagen –'
+        title: E-Mail-Konto gestört
+        send_error: 'Versand fehlgeschlagen –'
+        error: 'Abruf fehlgeschlagen –'
         stale: 'seit über einer Stunde nicht abgerufen (zuletzt: %date%). Läuft der Cron-Job app:mail:sync?'
     greeting: 'Hallo %name%, heute ist'
     show_all: Alle anzeigen

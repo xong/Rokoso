@@ -1,0 +1,46 @@
+{# Versandstatus einer gesendeten E-Mail. Variable: message #}
+{% set failed = message.deliveryProblems|filter(p => p.final) %}
+{% set delayed = message.deliveryProblems|filter(p => not p.final) %}
+{% macro problems(items) %}
+    <ul role="list" class="mt-1 space-y-1.5">
+        {% for p in items %}
+            {% set hint = delivery_hint(p.reason) %}
+            <li>
+                <span class="font-medium break-all">{{ p.address }}</span>
+                <time datetime="{{ p.at }}" class="text-xs">({{ p.at|date('d.m.Y H:i') }})</time>
+                {% if hint %}<br>{{ hint.label|trans }}{% endif %}
+                {% if p.reason %}<br><span class="text-xs break-words">{{ 'mail.delivery.server_says'|trans }} <span lang="en">{{ p.reason }}</span></span>{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endmacro %}
+{% import _self as delivery %}
+{% if failed is not empty %}
+    <section aria-labelledby="undelivered-heading" class="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+        {{ ux_icon('lucide:circle-alert', {class: 'mt-0.5 size-4 shrink-0', 'aria-hidden': 'true'}) }}
+        <div class="min-w-0">
+            <h3 id="undelivered-heading" class="font-semibold">{{ 'mail.delivery.undelivered'|trans({'%count%': failed|length}) }}</h3>
+            {{ delivery.problems(failed) }}
+        </div>
+    </section>
+{% endif %}
+{% if delayed is not empty %}
+    <section aria-labelledby="delayed-heading" class="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        {{ ux_icon('lucide:clock', {class: 'mt-0.5 size-4 shrink-0', 'aria-hidden': 'true'}) }}
+        <div class="min-w-0">
+            <h3 id="delayed-heading" class="font-semibold">{{ 'mail.delivery.delayed'|trans }}</h3>
+            {{ delivery.problems(delayed) }}
+        </div>
+    </section>
+{% endif %}
+<details class="text-xs text-slate-600">
+    <summary class="cursor-pointer">
+        {{ ux_icon('lucide:check', {class: 'inline size-3.5 text-emerald-600', 'aria-hidden': 'true'}) }}
+        {{ 'mail.delivery.accepted'|trans({'%date%': message.date|date('d.m.Y H:i')}) }}
+    </summary>
+    <div class="mt-1 max-w-prose space-y-1 pl-5">
+        <p>{{ 'mail.delivery.accepted_help'|trans }}</p>
+        {% if message.smtpReply %}<p class="break-words">{{ 'mail.delivery.server_says'|trans }} <span lang="en">{{ message.smtpReply }}</span></p>{% endif %}
+        {% if message.messageIdHeader %}<p class="break-all">{{ 'mail.delivery.message_id'|trans }} {{ message.messageIdHeader }}</p>{% endif %}
+    </div>
+</details>

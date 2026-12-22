@@ -66,7 +66,7 @@ final readonly class MailTools implements ToolProvider
         scope: AgentScope::MailRead,
         properties: [
             'folder' => ['type' => 'string', 'enum' => self::FOLDERS, 'description' => 'Default inbox'],
-            'show' => ['type' => 'string', 'enum' => MessageFilter::SHOW, 'description' => 'mine = assigned to the person'],
+            'show' => ['type' => 'string', 'enum' => MessageFilter::SHOW, 'description' => 'mine = assigned to the person, undelivered = sent mails that did not reach everybody'],
             'query' => ['type' => 'string', 'description' => 'Search words (subject, text, sender, recipients, attachment names)'],
             'project_id' => ['type' => 'integer'],
             'account_id' => ['type' => 'integer', 'description' => 'Only this mailbox (list_mail_accounts)'],
@@ -127,6 +127,7 @@ final readonly class MailTools implements ToolProvider
             'text' => ToolKit::excerpt($text, self::MAX_BODY),
             'spam' => $message->isSpam(),
             'trashed' => $message->isTrashed(),
+            'delivery_problems' => $message->getDeliveryProblems(),
             'done_for_me' => $state?->isDone() ?? false,
             'snoozed_until' => ToolKit::time($state?->getSnoozedUntil()),
             'attachments' => array_map(static fn (Attachment $a): array => [
@@ -184,6 +185,7 @@ final readonly class MailTools implements ToolProvider
             'organization' => ToolKit::org($a->getOrganization()),
             'enabled' => $a->isEnabled(),
             'sync_problem' => $a->getSyncProblem(),
+            'send_error' => $a->getLastSendError(),
         ], $this->accounts->findForUser($user))];
     }
 
@@ -202,6 +204,7 @@ final readonly class MailTools implements ToolProvider
             'mailbox' => $d->getAccount()->getEmailAddress(),
             'reply_to_message_id' => $d->getOriginal()?->getId(),
             'updated' => ToolKit::time($d->getUpdatedAt()),
+            'send_error' => $d->getSendError(),
             'via_agent' => $d->getAgentName(),
             'url' => $this->kit->url('mail_compose', ['draft' => $d->getId()]),
         ], array_filter($this->drafts->findOpenFor($user), static fn (Draft $d): bool => \in_array($d->getAccount(), $accounts, true))))];

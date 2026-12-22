@@ -1,0 +1,17 @@
+{# Kurzmeldung, wie das Senden ausgegangen ist; flash_controller.js setzt sie an die Stelle der Meldung mit „Rückgängig“. Variablen: draft (fehlgeschlagen) oder message #}
+{% set problem = draft or message.undelivered %}
+<div class="pointer-events-auto flex max-w-md items-start gap-2 rounded-lg px-4 py-3 text-sm shadow-lg ring-1 {{ problem ? 'bg-red-50 text-red-800 ring-red-200' : 'bg-emerald-50 text-emerald-800 ring-emerald-200' }}" {% if problem %}data-flash-keep{% endif %}>
+    {{ ux_icon(problem ? 'lucide:circle-alert' : 'lucide:circle-check', {class: 'mt-0.5 size-4 shrink-0', 'aria-hidden': 'true'}) }}
+    <div class="min-w-0 space-y-1">
+        {% if draft %}
+            {{ include('mail/_send_error.html.twig', {error: draft.sendError, title: 'mail.delivery.send_failed'}) }}
+            <p><a href="{{ path('mail_compose', {draft: draft.id}) }}" class="font-semibold underline">{{ 'mail.delivery.open_draft'|trans }}</a></p>
+        {% else %}
+            <p>{{ (problem ? 'mail.delivery.sent_partly' : 'mail.delivery.sent')|trans({'%count%': message.deliveryProblems|length}) }}
+                <a href="{{ path('mail_show', {folder: 'sent', id: message.id}) }}" class="font-semibold underline">{{ 'mail.delivery.open_message'|trans }}</a></p>
+        {% endif %}
+    </div>
+    <button type="button" class="-my-1 -mr-2 ml-2 grid size-7 shrink-0 place-items-center rounded hover:bg-slate-900/10" data-action="flash#dismiss" aria-label="{{ 'action.close'|trans }}">
+        {{ ux_icon('lucide:x', {class: 'size-4', 'aria-hidden': 'true'}) }}
+    </button>
+</div>

@@ -9,8 +9,10 @@ use App\Entity\Draft;
 use App\Entity\Message;
 use App\Entity\ShelfItem;
 use App\Entity\StoredFile;
+use App\Enum\DeliveryHint;
 use App\Enum\MessageEventType;
 use App\Enum\MessageFolder;
+use App\Notification\ActivityNotifier;
 use App\Service\AttachmentStorage;
 use App\Service\FileStorage;
 use App\Service\MarkdownRenderer;
@@ -18,6 +20,7 @@ use App\Service\Shelf;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
@@ -37,6 +40,7 @@ final readonly class MailSender
         private SentFolderWriter $sentFolder,
         private LoggerInterface $logger,
         private EntityManagerInterface $em,
+        private ActivityNotifier $notifier,
     ) {
     }
 
@@ -76,7 +80,8 @@ final readonly class MailSender
 
     /**
      * Sends the draft and replaces it by the sent message (flushes).
-     * A circular letter goes out as one email per "to" address; it fails only if no email could be sent.
+     * A circular letter goes out as one email per "to" address; it fails only if no email could be sent,
+     * otherwise the message lists the addresses it did not reach.
      */
     public function send(Draft $draft): Message
     {
@@ -101,6 +106,7 @@ final readonly class MailSender
             ->setSubject($data->subject)
             ->setBody($text, $html)
             ->setCircular($data->circular)
+            ->setDraftId($draft->getId())
             ->setInReplyTo($isReply ? $original->getMessageIdHeader() : null);
         if (null !== $data->project) {
             $message->addProject($data->project);
@@ -124,9 +130,10 @@ final readonly class MailSender
 
         $transport = $this->transports->create($account);
         $first = null;
+        $messageId = null;
         $failed = [];
         $error = null;
-        foreach ($data->circular ? array_map(static fn (Address $a): array => [$a], $to) : [$to] as $recipients) {
+        foreach ($data->circular ? array_map(static fn (Address $a): array => [$a], $to) : [$to] as $number => $recipients) {
             $email = (new Email())
                 ->from(new Address($account->getEmailAddress(), $account->getSenderName() ?? ''))
                 ->to(...$recipients)
@@ -143,6 +150,10 @@ final readonly class MailSender
                 $email->getHeaders()->addIdHeader('In-Reply-To', $original->getMessageIdHeader());
                 $email->getHeaders()->addTextHeader('References', trim(($original->getReferencesHeader() ?? '').' <'.$original->getMessageIdHeader().'>'));
             }
+            // set here, because the transport reports the queue ID of some servers instead: answers and delivery
+            // reports refer to this header; the emails of a circular letter share it except for their number
+            $messageId ??= $email->generateMessageId();
+            $email->getHeaders()->addIdHeader('Message-ID', 0 === $number ? $messageId : str_replace('@', '.'.$number.'@', $messageId));
             foreach ($files as [$content, $name, $mime]) {
                 $email->attach($content, $name, $mime);
             }
@@ -150,11 +161,15 @@ final readonly class MailSender
                 $sent = $transport->send($email);
                 $first ??= $sent;
             } catch (\Throwable $e) {
+                if (true === DeliveryHint::fromSendError($e->getMessage())?->isAccountProblem()) {
+                    $account->setLastSendError($e->getMessage());
+                }
                 if (!$data->circular) {
                     throw $e;
                 }
                 $error ??= $e;
                 $failed[] = $recipients[0]->getAddress();
+                $message->addDeliveryProblem(mb_strtolower($recipients[0]->getAddress()), $e->getMessage());
                 $this->logger->error('Circular to {address} failed: {error}', ['address' => $recipients[0]->getAddress(), 'error' => $e->getMessage()]);
             }
         }
@@ -162,7 +177,13 @@ final readonly class MailSender
             throw $error;
         }
 
-        $message->setMessageIdHeader($first?->getMessageId());
+        $message->setMessageIdHeader($messageId);
+        if (!$data->circular) {
+            $message->setSmtpReply(self::smtpReply($first));
+        }
+        if ([] === $failed) {
+            $account->markSent();
+        }
         $message->setThreadKey(null !== $original && !$data->forward ? ($original->getThreadKey() ?? $message->deriveThreadKey()) : $message->deriveThreadKey());
         if ([] !== $failed) {
             $message->log(MessageEventType::SendFailed, $author, implode(', ', $failed));
@@ -173,16 +194,33 @@ final readonly class MailSender
         $this->em->remove($draft);
         $this->em->flush();
         $this->readTracker->markRead($message, $author);
+        if ([] !== $failed) {
+            $this->notifier->undelivered($message);
+            $this->em->flush();
+        }
 
         if (null !== $account->getSentFolder() && null !== $first) {
             try {
                 $this->sentFolder->append($account, $first->toString());
             } catch (\Throwable $e) {
-                $this->logger->warning('Copy to sent folder failed: {error}', ['error' => $e->getMessage()]);
+                $this->logger->error('Copy to sent folder failed: {error}', ['error' => $e->getMessage()]);
+                $message->log(MessageEventType::CopyFailed, null, $account->getSentFolder().' – '.$e->getMessage());
+                $this->em->flush();
             }
         }
 
         return $message;
+    }
+
+    /**
+     * The server's answer to the mail itself, e.g. "250 2.0.0 Ok: queued as 4XyZ" – the last line of the SMTP dialogue.
+     * The rest of the dialogue is never kept: it contains the login.
+     */
+    private static function smtpReply(?SentMessage $sent): ?string
+    {
+        preg_match_all('/^\[[^\]]*\] < (250[ -].*?)\s*$/m', $sent?->getDebug() ?? '', $matches);
+
+        return [] === $matches[1] ? null : $matches[1][\count($matches[1]) - 1];
     }
 
     /**

@@ -17,10 +17,12 @@ use ZBateson\MailMimeParser\Message\IMimePart;
 final class MessageParser
 {
     private readonly MailMimeParser $parser;
+    private readonly DeliveryReportParser $reports;
 
     public function __construct()
     {
         $this->parser = new MailMimeParser();
+        $this->reports = new DeliveryReportParser($this->parser);
     }
 
     public function parse(string $raw): ParsedMessage
@@ -64,6 +66,7 @@ final class MessageParser
             attachments: $attachments,
             spamFlagged: $this->spamFlagged($message),
             autoReply: $this->autoReply($message),
+            deliveryReport: $this->reports->parse($message),
         );
     }
 

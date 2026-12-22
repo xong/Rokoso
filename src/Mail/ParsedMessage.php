@@ -29,6 +29,8 @@ final readonly class ParsedMessage
         public bool $spamFlagged = false,
         /** Sent by a program (out of office, delivery report, mailing list): never an answer by email */
         public bool $autoReply = false,
+        /** The mail is a delivery report of a mail server about a mail sent earlier */
+        public ?DeliveryReport $deliveryReport = null,
     ) {
     }
 }

@@ -31,7 +31,7 @@
         <div class="flex gap-2">
             <label for="mail-show" class="sr-only">{{ 'mail.filter.show'|trans }}</label>
             <select id="mail-show" name="show" class="input min-w-0 flex-1 py-1.5" data-action="autosubmit#submit">
-                {% for option in ['all', 'unassigned', 'mine', 'unread', 'internal'] %}
+                {% for option in ['all', 'unassigned', 'mine', 'unread', 'internal']|merge(folder == 'sent' or filter.show == 'undelivered' ? ['undelivered'] : []) %}
                     <option value="{{ option }}" {{ filter.show == option ? 'selected' }}>{{ ('mail.filter.' ~ option)|trans }}</option>
                 {% endfor %}
             </select>

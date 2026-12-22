@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Attachment;
+use App\Entity\MailAccount;
 use App\Entity\Membership;
 use App\Entity\Message;
 use App\Entity\MessageRead;
@@ -15,6 +16,7 @@ use App\Entity\User;
 use App\Enum\Feature;
 use App\Enum\MessageFolder;
 use App\Enum\MessageType;
+use App\Mail\DeliveryReport;
 use App\Mail\MessageFilter;
 use App\Service\Features;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -136,6 +138,7 @@ class MessageRepository extends ServiceEntityRepository
             'mine' => $qb->andWhere(':viewer MEMBER OF m.assignees'),
             'unread' => $qb->andWhere('NOT EXISTS (SELECT 1 FROM '.MessageRead::class.' ur WHERE ur.message = m AND ur.user = :viewer)'),
             'internal' => $qb->andWhere('m.type = :internalOnly')->setParameter('internalOnly', MessageType::Internal->value),
+            'undelivered' => $qb->andWhere('m.deliveryProblems IS NOT NULL'),
             default => null,
         };
 
@@ -376,6 +379,35 @@ class MessageRepository extends ServiceEntityRepository
         $rows = $qb->getQuery()->getArrayResult();
 
         return $rows[0]['threadKey'] ?? null;
+    }
+
+    /**
+     * The sent mail a delivery report is about: by Message-ID, or – as some providers replace it – by recipient and
+     * subject among the mails of the last days.
+     */
+    public function findReported(MailAccount $account, DeliveryReport $report): ?Message
+    {
+        $sent = ['mailAccount' => $account, 'folder' => MessageFolder::Sent];
+        if (null !== $report->originalMessageId) {
+            // the emails of a circular letter are numbered: "<id>.<number>@<domain>"
+            $ids = [$report->originalMessageId, (string) preg_replace('/\.\d+@/', '@', $report->originalMessageId, 1)];
+            $message = $this->findOneBy($sent + ['messageIdHeader' => $ids]);
+            if (null !== $message) {
+                return $message;
+            }
+        }
+        if (null === $report->originalSubject) {
+            return null;
+        }
+        $addresses = array_column($report->recipients, 'address');
+        foreach ($this->findBy($sent + ['subject' => $report->originalSubject], ['date' => 'DESC'], 20) as $message) {
+            $recipients = array_column([...$message->getToRecipients(), ...$message->getCcRecipients()], 'address');
+            if ($message->getDate() > new \DateTimeImmutable('-7 days') && [] !== array_intersect($addresses, $recipients)) {
+                return $message;
+            }
+        }
+
+        return null;
     }
 
     public function existsForAccount(int $accountId, ?string $messageIdHeader, int $uid): bool

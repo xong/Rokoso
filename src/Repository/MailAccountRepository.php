@@ -50,11 +50,11 @@ class MailAccountRepository extends ServiceEntityRepository
     }
 
     /**
-     * Enabled accounts of organizations the user administers whose fetching fails or stalls.
+     * Enabled accounts of organizations the user administers whose fetching fails or stalls, or whose sending fails.
      *
      * @return list<MailAccount>
      */
-    public function findWithSyncProblems(User $user): array
+    public function findWithProblems(User $user): array
     {
         /** @var list<MailAccount> $accounts */
         $accounts = $this->createQueryBuilder('a')
@@ -67,7 +67,7 @@ class MailAccountRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
 
-        return array_values(array_filter($accounts, static fn (MailAccount $a): bool => null !== $a->getSyncProblem()));
+        return array_values(array_filter($accounts, static fn (MailAccount $a): bool => null !== $a->getSyncProblem() || null !== $a->getLastSendError()));
     }
 
     /**

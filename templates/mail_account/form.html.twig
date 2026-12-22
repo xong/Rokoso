@@ -23,7 +23,17 @@
             {% if account and account.lastSyncAt %}
                 · {{ 'mail_account.last_sync'|trans({'%date%': account.lastSyncAt|date('d.m.Y H:i')}) }}
             {% endif %}
+            {% if account and account.lastSentAt %}
+                · {{ 'mail_account.last_sent'|trans({'%date%': account.lastSentAt|date('d.m.Y H:i')}) }}
+            {% endif %}
         </p>
+        {% if account and account.lastSendError %}
+            {% set hint = send_error_hint(account.lastSendError) %}
+            <div role="alert" class="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
+                <p>{{ 'mail_account.send_error'|trans }} {{ hint ? hint.label|trans }}</p>
+                <p class="mt-1 text-xs break-words">{{ 'mail.delivery.server_says'|trans }} <span lang="en">{{ account.lastSendError }}</span></p>
+            </div>
+        {% endif %}
         {% if account and account.lastSyncError %}
             <p role="alert" class="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{{ 'mail_account.sync_error'|trans }} {{ account.lastSyncError }}</p>
         {% endif %}

@@ -3,7 +3,7 @@ routes: [notification_, profile_notifications]
 ---
 # Benachrichtigungen
 
-Die **Benachrichtigungen** sammeln, was dich betrifft: Zuweisungen, Erwähnungen, Direktnachrichten, Kommentare, neue Themen und Antworten im Forum, Erinnerungen, Bitten um deine Stimme, Einladungen zu Sitzungen, Anfragen über das Kontaktformular und Einladungen in Organisationen.
+Die **Benachrichtigungen** sammeln, was dich betrifft: Zuweisungen, Erwähnungen, Direktnachrichten, Kommentare, neue Themen und Antworten im Forum, Erinnerungen, Bitten um deine Stimme, Einladungen zu Sitzungen, Anfragen über das Kontaktformular, Einladungen in Organisationen und eigene E-Mails, die nicht zugestellt werden konnten.
 
 ## Wie du benachrichtigt wirst
 

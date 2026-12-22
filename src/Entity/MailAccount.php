@@ -103,6 +103,14 @@ class MailAccount
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $lastSyncError = null;
 
+    /** Last mail the SMTP server accepted. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $lastSentAt = null;
+
+    /** Sending failed because of the mailbox (login, connection, sender), until it works again. */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $lastSendError = null;
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
@@ -408,6 +416,32 @@ class MailAccount
     {
         $this->lastSyncAt = new \DateTimeImmutable();
         $this->lastSyncError = $error;
+
+        return $this;
+    }
+
+    public function getLastSentAt(): ?\DateTimeImmutable
+    {
+        return $this->lastSentAt;
+    }
+
+    public function getLastSendError(): ?string
+    {
+        return $this->lastSendError;
+    }
+
+    public function markSent(): static
+    {
+        $this->lastSentAt = new \DateTimeImmutable();
+        $this->lastSendError = null;
+
+        return $this;
+    }
+
+    /** Null: the connection test succeeded. */
+    public function setLastSendError(?string $error): static
+    {
+        $this->lastSendError = null === $error ? null : mb_substr($error, 0, 1000);
 
         return $this;
     }

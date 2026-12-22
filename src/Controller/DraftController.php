@@ -11,6 +11,7 @@ use App\Mail\ComposeAssistant;
 use App\Mail\MailSender;
 use App\Repository\DraftRepository;
 use App\Repository\MailAccountRepository;
+use App\Repository\MessageRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -76,6 +77,27 @@ final class DraftController extends AbstractController
     public function flush(): Response
     {
         return new Response(null, Response::HTTP_NO_CONTENT);
+    }
+
+    /**
+     * How sending ended, asked by the page after the flush: a short message to show, 204 while it is still running.
+     */
+    #[Route('/outbox/{id<\d+>}', name: 'mail_outbox_result', methods: ['GET'])]
+    public function result(int $id, #[CurrentUser] User $user, DraftRepository $drafts, MessageRepository $messages): Response
+    {
+        $draft = $drafts->find($id);
+        if (null !== $draft) {
+            $this->denyUnlessOwner($draft, $user);
+            if (null === $draft->getSendError()) {
+                return new Response(null, Response::HTTP_NO_CONTENT);
+            }
+        }
+        $message = null === $draft ? $messages->findOneBy(['draftId' => $id, 'author' => $user]) : null;
+        if (null === $draft && null === $message) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('mail/_outbox_result.html.twig', ['draft' => $draft, 'message' => $message]);
     }
 
     #[Route('/signatures', name: 'mail_signatures', methods: ['GET', 'POST'])]
