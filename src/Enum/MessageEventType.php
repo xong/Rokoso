@@ -27,6 +27,11 @@ enum MessageEventType: string
     case NotSpam = 'not_spam';
     case Blocked = 'blocked';
     case SendFailed = 'send_failed';
+    /** Delivery report: could not be delivered / still trying (detail = address) */
+    case Bounced = 'bounced';
+    case Delayed = 'delayed';
+    /** The copy for the "sent" folder on the mail server could not be stored. */
+    case CopyFailed = 'copy_failed';
     /** Assignment went to the deputy of an absent member (detail = absent member). */
     case Deputy = 'deputy';
 

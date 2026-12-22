@@ -22,6 +22,7 @@ enum PushCategory: string
     case Contact = 'contact';
     case Confidential = 'confidential';
     case Invitation = 'invitation';
+    case Undelivered = 'undelivered';
     case Mail = 'mail';
 
     /** New mail in a shared inbox is frequent, so it has to be switched on. */

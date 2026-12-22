@@ -34,19 +34,24 @@
             </nav>
         {% endif %}
 
-        {% if sync_problems %}
+        {% if mail_problems %}
             <section aria-labelledby="sync-heading" class="mb-4 rounded-lg bg-amber-50 p-4 text-amber-800 ring-1 ring-amber-200">
                 <h2 id="sync-heading" class="flex items-center gap-2 font-semibold">
                     {{ ux_icon('lucide:triangle-alert', {class: 'size-5', 'aria-hidden': 'true'}) }}
                     {{ 'today.sync.title'|trans }}
                 </h2>
                 <ul class="mt-2 space-y-1 text-sm">
-                    {% for account in sync_problems %}
+                    {% for account in mail_problems %}
                         <li>
                             <a href="{{ path('mail_account_edit', {id: account.id}) }}" class="font-medium underline">{{ account.name }}</a>:
+                            {% if account.lastSendError %}
+                                {% set hint = send_error_hint(account.lastSendError) %}
+                                {{ 'today.sync.send_error'|trans }} <span class="break-words">{{ hint ? hint.label|trans : account.lastSendError|slice(0, 160) }}</span>
+                                {% if account.syncProblem %}<br>{% endif %}
+                            {% endif %}
                             {% if account.syncProblem == 'error' %}
                                 {{ 'today.sync.error'|trans }} <span class="break-words">{{ account.lastSyncError|length > 160 ? account.lastSyncError|slice(0, 160) ~ '…' : account.lastSyncError }}</span>
-                            {% else %}
+                            {% elseif account.syncProblem == 'stale' %}
                                 {{ 'today.sync.stale'|trans({'%date%': account.lastSyncAt ? account.lastSyncAt|date('d.m.Y H:i') : '–'}) }}
                             {% endif %}
                         </li>

@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final readonly class MessageFilter
 {
-    public const array SHOW = ['all', 'unassigned', 'mine', 'unread', 'internal'];
+    public const array SHOW = ['all', 'unassigned', 'mine', 'unread', 'internal', 'undelivered'];
 
     public function __construct(
         public string $folder = 'inbox',

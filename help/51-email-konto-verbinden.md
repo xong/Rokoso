@@ -23,6 +23,8 @@ Rokoso liest das Postfach nur und löscht dort nichts. Entfernst du das Konto in
 
 **Abruf gestört?** Auf **Heute** und beim Konto steht dann ein Hinweis mit der Fehlermeldung. Häufige Ursache ist ein geändertes Passwort.
 
+**Versand gestört?** Scheitert das Senden an der Anmeldung, der Verbindung oder der Absenderadresse, steht auch das auf **Heute** und beim Konto. Nach der Korrektur zeigt **Verbindung testen**, ob es wieder geht. Der Test meldet sich nur am Server an und verschickt keine E-Mail.
+
 ## Antworten per E-Mail
 
 Wer eine Benachrichtigung per E-Mail bekommt, kann direkt darauf antworten: Die Antwort erscheint als Kommentar, als Beitrag im Forum oder als Antwort auf die Direktnachricht. Dafür trägt jede Benachrichtigung eine eigene Antwortadresse eures Postfachs, z. B. `info+r1a2b…@verein.de`. Ob euer Mailanbieter solche **Plus-Adressen** zustellt, ist von Anbieter zu Anbieter verschieden – deshalb gibt es einen Test.

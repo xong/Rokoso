@@ -281,6 +281,7 @@ Benachrichtigungsmails haben die Header `List-Unsubscribe` und `List-Unsubscribe
 - Logs: `var/log/prod.log`, E-Mail-Abruf: `var/log/mail-sync.log`
 - Abruf eines einzelnen Kontos testen: `php bin/console app:mail:sync <Konto-ID>`
 - Der letzte Abruffehler eines Kontos steht auch in der Oberfläche beim E-Mail-Konto und auf „Heute“ (nur Admins).
+- E-Mails der Organisation kommen nicht an: Unter **E-Mails → Gesendet** stehen an der E-Mail die Antwort des Mailservers mit seiner Warteschlangen-Kennung und die Message-ID; damit findet der Anbieter des Postfachs sie in seinem Protokoll. Nicht gesendete E-Mails liegen mit der Fehlermeldung unter „Entwürfe“ und als Fehler im Log.
 - Systemmails kommen nicht an: Testmail unter `/admin/mail` (siehe „Systemmails zuverlässig zustellen“); nimmt der Server sie an, liegt es an der Zustellung (Spam-Ordner, Quarantäne bei Microsoft 365, Rückläufer im Absender-Postfach).
 - Docker: `docker compose -f compose.prod.yaml logs -f app cron`
 

@@ -15,6 +15,7 @@ use App\Mail\ComposeData;
 use App\Mail\MailSender;
 use App\Mail\Outbox;
 use App\Mail\SentFolderWriter;
+use App\Notification\ActivityNotifier;
 use App\Repository\DraftRepository;
 use App\Tests\AppTestCase;
 use App\Tests\Fake\FakeSentFolderWriter;
@@ -140,6 +141,7 @@ final class DraftTest extends AppTestCase
             $this->em(),
             new NullLogger(),
             $clock,
+            self::getContainer()->get(ActivityNotifier::class),
             10,
         );
         $data = new ComposeData();

@@ -6,6 +6,7 @@ namespace App\Mail;
 
 use App\Entity\Draft;
 use App\Entity\Message;
+use App\Notification\ActivityNotifier;
 use App\Repository\DraftRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -24,6 +25,7 @@ final readonly class Outbox
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
         private ClockInterface $clock,
+        private ActivityNotifier $notifier,
         #[Autowire(env: 'int:MAIL_SEND_DELAY')]
         private int $delay,
     ) {
@@ -49,7 +51,8 @@ final readonly class Outbox
     }
 
     /**
-     * Sends all queued drafts whose delay has passed. Failed ones go back to the drafts with the error.
+     * Sends all queued drafts whose delay has passed. Failed ones go back to the drafts with the error,
+     * and their owner is notified.
      */
     public function sendDue(): int
     {
@@ -65,6 +68,7 @@ final readonly class Outbox
                 $this->logger->error('Sending queued mail failed: {error}', ['error' => $e->getMessage()]);
                 if ($this->em->isOpen() && $this->em->contains($draft)) {
                     $draft->unqueue($e->getMessage());
+                    $this->notifier->sendFailed($draft);
                     $this->em->flush();
                 }
             }

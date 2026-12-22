@@ -21,10 +21,10 @@
         </p>
         {{ include('_partials/agent_badge.html.twig', {subject: draft, class: 'mt-1'}) }}
         {% if draft.sendError %}
-            <p class="mt-1 flex items-center gap-1 text-xs text-red-700">
-                {{ ux_icon('lucide:circle-alert', {class: 'size-3.5', 'aria-hidden': 'true'}) }}
-                {{ 'compose.failed'|trans({'%error%': draft.sendError}) }}
-            </p>
+            <div class="mt-1 flex items-start gap-1.5 text-sm text-red-700">
+                {{ ux_icon('lucide:circle-alert', {class: 'mt-0.5 size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                {{ include('mail/_send_error.html.twig', {error: draft.sendError}) }}
+            </div>
         {% endif %}
     </div>
 {% endmacro %}

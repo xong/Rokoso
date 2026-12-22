@@ -112,6 +112,10 @@ final class MailAccountController extends AbstractController
         foreach (['imap' => static fn () => $reader->test($account), 'smtp' => static fn () => $smtp->test($account)] as $protocol => $check) {
             try {
                 $check();
+                if ('smtp' === $protocol) {
+                    $account->setLastSendError(null);
+                    $this->em->flush();
+                }
                 $this->addFlash('success', $translator->trans('mail_account.test_ok', ['%protocol%' => strtoupper($protocol)]));
             } catch (\Throwable $e) {
                 $this->addFlash('error', $translator->trans('mail_account.test_failed', ['%protocol%' => strtoupper($protocol), '%error%' => $e->getMessage()]));
