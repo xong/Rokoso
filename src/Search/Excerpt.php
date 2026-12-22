@@ -9,14 +9,38 @@ namespace App\Search;
  */
 final class Excerpt
 {
+    /** Markdown reduced to what is written: rules and code fences go, link texts and list numbers stay. Order matters. */
+    private const array MARKDOWN = [
+        // whole lines: code fences, rules and underlined headings, the editor's placeholder for empty paragraphs
+        '/^\h*(?:`{3,}|~{3,}).*$/mu' => '',
+        '/^\h*([-*_=])(?:\h*\1){2,}\h*$/mu' => '',
+        '/^\h*&nbsp;\h*$/mu' => '',
+        // headings, quotes and bullets; no numbers, "24. Dezember" is not a list
+        '/^\h*(?:(?:#{1,6}|[-*+])\h+|>\h*)+/mu' => '',
+        // images first, they may be the text of a link
+        '/!\[([^\[\]]*)\]\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?\)/u' => '$1',
+        '/(?<!\\\\)\[([^\[\]]*)\]\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?\)/u' => '$1',
+        '/<((?:https?:\/\/|mailto:)[^<>\s]+)>/u' => '$1',
+        // "**" also without a partner: other mail programs write "** bold **"
+        '/(?<!\\\\)(?:\*\*|~~)/u' => '',
+        // the rest only in pairs around whole words: "Schüler*innen", "max_m" and "geht`s" stay
+        '/(?<![\\\\`\p{L}\p{N}])(`+)([^`]{1,500})\1(?!`)/u' => '$2',
+        '/(?<![\\\\*\p{L}\p{N}])\*(?=[^\s*])([^*]{1,500})(?<=[^\s\\\\])\*(?![*\p{L}\p{N}])/u' => '$1',
+        '/(?<![\\\\_\p{L}\p{N}])(__?)(?=[^\s_])((?:[^_]|(?<=[\p{L}\p{N}])_(?=[\p{L}\p{N}])){1,500})(?<=[^\s\\\\])\1(?![_\p{L}\p{N}])/u' => '$2',
+        // characters the editor escapes
+        '/\\\\([\\\\`*_\[\]~])/u' => '$1',
+    ];
+
     /** Markdown and line breaks reduced to running text; plain text (emails, PDFs) passes nearly unchanged. */
     public static function plain(string $text): string
     {
-        $text = (string) preg_replace('/!?\[([^\]\n]*)\]\([^)\s]*\)/u', '$1', $text);
-        $text = (string) preg_replace('/^\s*(?:#{1,6}\s+|(?:>\s*)+|[-*+]\s+|\d+\.\s+)/mu', '', $text);
-        $text = (string) preg_replace(['/(?<!\\\\)(?:\*\*|__|~~|`)/u', '/\\\\([\\\\`*_\[\]~])/u'], ['', '$1'], $text);
+        $text = str_replace(["\r\n", "\r"], "\n", $text);
+        foreach (self::MARKDOWN as $pattern => $replacement) {
+            // null on invalid UTF-8: rather show the text as it is than nothing
+            $text = preg_replace($pattern, $replacement, $text) ?? $text;
+        }
 
-        return trim((string) preg_replace('/\s+/u', ' ', $text));
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
     }
 
     /**

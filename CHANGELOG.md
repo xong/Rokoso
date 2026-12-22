@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.55.1 – 2026-12-22
+
+### Verbessert
+
+- **E-Mail-Liste ohne Formatierungszeichen:** Die Textvorschau unter dem Betreff zeigt nur noch lesbaren Text statt Sternchen, Rauten und Link-Adressen – auch bei vorhandenen Nachrichten, im Gesprächsverlauf und in Benachrichtigungen.
+
 ## 0.55.0 – 2026-12-22
 
 ### Neu
