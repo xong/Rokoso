@@ -50,14 +50,19 @@
 
     {# Zeitleiste: jede Stunde gleich hoch, Start bei 7 Uhr #}
     <div class="max-h-[calc(100dvh-12rem)] overflow-y-auto" tabindex="0" role="region" aria-label="{{ 'calendar.timeline_region'|trans }}" data-controller="scroll-to" data-scroll-to-offset-value="{{ 7 * hour_px }}">
-        <div class="relative grid" style="grid-template-columns: {{ grid_cols }}; height: {{ 24 * hour_px }}px">
+        {# Klick ins Freie legt dort einen Termin an #}
+        <div class="relative grid" data-controller="calendar-slots" data-calendar-slots-hour-value="{{ hour_px }}"
+             data-action="click->calendar-slots#create pointermove->calendar-slots#move pointerleave->calendar-slots#leave" style="grid-template-columns: {{ grid_cols }}; height: {{ 24 * hour_px }}px">
             <div aria-hidden="true">
                 {% for h in 0..23 %}
                     <div class="relative pr-1 text-right text-[10px] text-slate-500 tabular-nums" style="height: {{ hour_px }}px"><span class="inline-block -translate-y-1/2">{{ h > 0 ? (compact ? h : '%02d:00'|format(h)) : '' }}</span></div>
                 {% endfor %}
             </div>
             {% for col in columns %}
-                <div class="relative min-w-0 border-l border-slate-100">
+                <div class="relative min-w-0 cursor-pointer border-l border-slate-100" data-calendar-slots-target="column"
+                     data-new-url="{{ path('calendar_item_new', {date: col.date|date('Y-m-d')}|merge(pf)) }}">
+                    {% if loop.first %}<div hidden aria-hidden="true" data-calendar-slots-target="preview" style="height: {{ hour_px / 2 }}px"
+                         class="pointer-events-none absolute inset-x-0.5 rounded-sm border border-dashed border-brand-600 bg-brand-50 px-1 text-[11px] leading-5 text-brand-700 tabular-nums"></div>{% endif %}
                     {% for h in 0..23 %}<div class="border-t border-slate-100" style="height: {{ hour_px }}px" aria-hidden="true"></div>{% endfor %}
                     {% if col.date|date('Y-m-d') == today %}
                         {% set now_min = ('now'|date('G')) * 60 + ('now'|date('i')) %}

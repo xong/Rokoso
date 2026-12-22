@@ -86,7 +86,13 @@ final class CalendarController extends AbstractController
         $item = new CalendarItem($user);
         $date = self::parseDate($request->query->getString('date'));
         if (null !== $date) {
-            $item->setStartsAt($date->setTime(9, 0));
+            // a click into the timeline names the time as well
+            $time = $request->query->getString('time');
+            if (1 === preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $time)) {
+                $item->setStartsAt($date->modify($time))->setEndsAt($date->modify($time)->modify('+1 hour'));
+            } else {
+                $item->setStartsAt($date->setTime(9, 0));
+            }
         }
         if ('task' === $request->query->getString('type')) {
             $item->setType(CalendarItemType::Task);

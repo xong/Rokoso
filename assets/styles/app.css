@@ -252,6 +252,10 @@
     .rich-text-content { @apply block cursor-text overflow-y-auto; max-height: 70dvh; white-space: pre-wrap; overflow-wrap: anywhere; }
     .rich-text-content > * + * { @apply mt-2; }
     .rich-text-content p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; @apply text-slate-400; }
+    /* E-Mail: Signatur und Zitat unter dem Editor */
+    .rich-text-rest { @apply mt-2 space-y-2 px-3 text-sm text-slate-600; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .rich-text-rest summary { @apply cursor-pointer text-brand-700; }
+    .rich-text-rest details > div { @apply mt-2 max-h-80 overflow-y-auto border-l-2 border-slate-200 pl-3; }
     [data-rich-format][aria-pressed="true"] { @apply bg-brand-50 text-brand-700; }
     .rich-text-content img.ProseMirror-selectednode { @apply outline-2 outline-brand-600; }
     .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write .rich-text { height: 100%; }
@@ -357,7 +361,7 @@
     @keyframes community-pill-in { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
 
     /* Suchtreffer markiert */
-    .community-mark { border-radius: 0.125rem; background: var(--color-amber-100); color: inherit; padding-inline: 0.0625rem; }
+    .search-mark { border-radius: 0.125rem; background: var(--color-amber-100); color: var(--color-slate-800); padding-inline: 0.0625rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

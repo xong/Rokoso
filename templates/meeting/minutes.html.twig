@@ -41,6 +41,10 @@
                         <p class="flex items-center gap-2 text-sm">{{ ux_icon('lucide:list-checks', {class: 'size-4 shrink-0 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ path('calendar_item_show', {id: task.id}) }}">{{ task.title }}</a> · {{ task.status.label|trans }}</p>
                     {% endfor %}
                     {{ _self.editor('minutes-' ~ item.id, 'minutes[' ~ item.id ~ ']', 'meeting.minutes.title'|trans, item.minutes) }}
+                    <label class="flex items-start gap-2 text-sm">
+                        <input type="checkbox" name="postponed[{{ item.id }}]" value="1" class="mt-0.5 size-4 accent-brand-600" {{ item.postponed ? 'checked' }}>
+                        <span>{{ 'meeting.agenda.postpone.label'|trans }}</span>
+                    </label>
                     <p class="flex flex-wrap gap-2">
                         {% if meeting.organization.hasFeature('resolutions') %}
                             <a href="{{ path('resolution_new', {agenda: item.id}) }}" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:gavel', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'resolution.new'|trans }}<span class="sr-only"> – {{ item.title }}</span></a>

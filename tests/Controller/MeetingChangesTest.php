@@ -103,6 +103,76 @@ final class MeetingChangesTest extends AppTestCase
         self::assertCount(5, $this->reload($new)->getAgenda());
     }
 
+    public function testPostponedItemsAreTakenOverIntoTheNextMeeting(): void
+    {
+        $old = $this->meeting('Sitzung Mai', '-30 days 19:00');
+        $this->item($old, 'Begrüßung');
+        $paths = $this->item($old, 'Schulwege');
+        $budget = $this->item($old, 'Haushalt');
+        $new = $this->meeting();
+
+        $this->login($this->admin);
+        $this->client->request('GET', '/meetings/'.$new->getId());
+        self::assertSelectorNotExists('form[action$="/agenda/carry"]');
+
+        // while writing the minutes …
+        $this->client->request('GET', '/meetings/'.$old->getId().'/minutes');
+        $this->client->submitForm('Speichern', ['postponed['.$paths->getId().']' => '1', 'minutes['.$paths->getId().']' => 'Keine Zeit mehr.']);
+        self::assertResponseRedirects();
+        // … or in the menu of the item
+        $crawler = $this->client->request('GET', '/meetings/'.$old->getId());
+        self::assertCount(1, $crawler->filter('#agenda-'.$paths->getId().' .badge:contains("vertagt")'));
+        $this->client->submit($crawler->filter('#agenda-'.$budget->getId().' form[action$="/postpone"]')->form());
+        self::assertResponseRedirects();
+
+        $crawler = $this->client->request('GET', '/meetings/'.$new->getId());
+        self::assertSame([(string) $paths->getId(), (string) $budget->getId()], $crawler->filter('input[name="items[]"]')->extract(['value']));
+        $this->client->request('POST', '/meetings/'.$new->getId().'/agenda/carry', [
+            '_token' => $crawler->filter('form[action$="/agenda/carry"] input[name="_token"]')->attr('value'), 'items' => [$paths->getId()], 'action' => 'add',
+        ]);
+        self::assertResponseRedirects();
+        $agenda = $this->reload($new)->getAgenda();
+        self::assertCount(1, $agenda);
+        self::assertSame('Schulwege', $agenda[0]->getTitle());
+        self::assertNull($agenda[0]->getMinutes());
+        self::assertSame($paths->getId(), $agenda[0]->getCarriedFrom()?->getId());
+
+        // the other one stays on offer until somebody declines it
+        $crawler = $this->client->request('GET', '/meetings/'.$new->getId());
+        self::assertSelectorTextContains('#agenda', 'Vertagt aus Sitzung Mai');
+        self::assertCount(1, $crawler->filter('input[name="items[]"]'));
+        $this->client->submitForm('Nicht mehr anbieten');
+        $this->client->request('GET', '/meetings/'.$new->getId());
+        self::assertSelectorNotExists('form[action$="/agenda/carry"]');
+        $this->client->request('GET', '/meetings/'.$old->getId().'/print');
+        self::assertSelectorTextContains('main', 'Vertagt auf die nächste Sitzung.');
+    }
+
+    public function testCancelledMeetingPassesOnItsAgenda(): void
+    {
+        $cancelled = $this->meeting('Sitzung Juni', '+5 days 19:00');
+        $this->item($cancelled, 'Schulwege');
+        $cancelled->cancel();
+        $next = $this->meeting('Sitzung Juli', '+35 days 19:00');
+        $foreign = new Meeting($this->createOrganization($this->createUser('x@example.org', 'Xaver'), 'Andere'), $this->admin);
+        $foreign->setTitle('Geheim')->setStartsAt(new \DateTimeImmutable('+1 day'))->addAgendaItem((new AgendaItem($foreign))->setTitle('Geheim')->setPostponed(true));
+        $this->em()->persist($foreign);
+        $this->em()->flush();
+
+        $this->login($this->admin);
+        $this->client->request('GET', '/meetings/'.$next->getId());
+        self::assertSelectorTextContains('form[action$="/agenda/carry"]', 'Schulwege');
+        self::assertSelectorTextNotContains('form[action$="/agenda/carry"]', 'Geheim');
+        // copying the whole agenda counts as taking over
+        $this->client->submitForm('Hinzufügen', ['from' => (string) $cancelled->getId()]);
+        $this->client->request('GET', '/meetings/'.$next->getId());
+        self::assertSelectorNotExists('form[action$="/agenda/carry"]');
+
+        $this->login($this->member);
+        $this->client->request('GET', '/meetings/'.$next->getId());
+        self::assertSelectorNotExists('form[action$="/agenda/carry"]');
+    }
+
     public function testNewMeetingAfterAnExistingOne(): void
     {
         $old = $this->meeting('Vorstandssitzung', '-30 days 18:30');

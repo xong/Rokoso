@@ -69,6 +69,25 @@ class MeetingRepository extends ServiceEntityRepository
     }
 
     /**
+     * Postponed agenda items of earlier meetings of the organization that no later meeting has taken over yet, oldest first.
+     *
+     * @return list<AgendaItem>
+     */
+    public function findPostponedItems(Meeting $meeting): array
+    {
+        /* @var list<AgendaItem> */
+        return $this->getEntityManager()->createQueryBuilder()
+            ->select('i', 'm')->from(AgendaItem::class, 'i')->join('i.meeting', 'm')
+            ->andWhere('m.organization = :org AND m <> :meeting AND m.startsAt < :before AND i.postponed = true AND i.carryDropped = false AND i.proposed = false')
+            ->andWhere('NOT EXISTS (SELECT 1 FROM '.AgendaItem::class.' c WHERE c.carriedFrom = i)')
+            ->setParameter('org', $meeting->getOrganization())
+            ->setParameter('meeting', $meeting)
+            ->setParameter('before', $meeting->getStartsAt())
+            ->orderBy('m.startsAt', \SortDirection::Ascending)->addOrderBy('i.position', \SortDirection::Ascending)
+            ->getQuery()->getResult();
+    }
+
+    /**
      * Visible meetings with one of the addresses among the guests, newest first.
      *
      * @param list<string> $addresses

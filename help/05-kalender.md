@@ -15,6 +15,8 @@ Der Kalender zeigt die Termine aller deiner Organisationen und deine persönlich
 - **Gäste (E-Mail)** – Personen ohne Konto bekommen über **Gäste einladen** eine Einladung mit Kalenderdatei. Sie geht aus dem Postfach der Organisation raus und liegt danach unter **Gesendet**. Ohne Postfach (z. B. bei persönlichen Terminen) lädst du die **Kalenderdatei** herunter und schickst sie selbst.
 - **Öffentlich** – der Termin erscheint auf der [öffentlichen Seite](/help/oeffentliche-seite), auf Wunsch mit **Anmeldung** und Höchstzahl.
 
+In der Wochen- und Tagesansicht genügt ein Klick auf eine freie Stelle: Das Formular öffnet sich mit Tag und Uhrzeit.
+
 ## Einzelne Termine einer Serie
 
 Öffne den Termin am betreffenden Tag und wähle **Nur diesen Termin ändern** oder **Diesen Termin absagen**. Die übrigen Termine der Serie bleiben unverändert.

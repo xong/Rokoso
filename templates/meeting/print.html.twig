@@ -54,6 +54,7 @@
                     <p class="muted">{{ 'meeting.agenda.attachments'|trans }}: {% for file in item.attachments %}{% if pack ?? false %}TOP{{ '%02d'|format(loop.parent.loop.index) }}/{{ file.filename }}{% else %}<a href="{{ url('file_show', {id: file.id}) }}">{{ file.filename }}</a>{% endif %}{{ not loop.last ? ', ' }}{% endfor %}</p>
                 {% endif %}
                 {% if item.minutes %}<div class="box">{{ item.minutes|markdown }}</div>{% endif %}
+                {% if item.postponed %}<p class="muted">{{ 'meeting.agenda.postpone.note'|trans }}</p>{% endif %}
                 {% for r in item.resolutions %}
                     <div class="box">
                         <strong>{{ 'resolution.single'|trans }} {{ r.number }}: {{ r.title }}</strong> – {{ (r.adopted ? 'resolution.adopted' : 'resolution.rejected')|trans }}

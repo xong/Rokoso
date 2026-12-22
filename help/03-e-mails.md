@@ -38,6 +38,9 @@ Unter **Profil → Abwesenheit** trägst du ein, bis wann du nicht da bist, und 
 
 **Verfassen → E-Mail** schreibt über ein E-Mail-Konto der Organisation an beliebige Adressen. Entwürfe werden automatisch gespeichert. Nach dem Senden bleiben einige Sekunden für **Rückgängig**.
 
+- Der Editor zeigt Fett, Listen und Links so, wie sie ankommen. **Markdown** schaltet auf den reinen Text um – dort änderst du auch die Signatur oder das Zitat für diese eine E-Mail.
+- Bei Antworten steht die **zitierte Nachricht** zugeklappt unter dem Text; **Zitat entfernen** lässt sie weg.
+- Ist im Text von einem Anhang die Rede, aber keine Datei angehängt, fragt Rokoso vor dem Senden nach.
 - **Textbausteine** für wiederkehrende Antworten legen Administratoren an.
 - Deine **Signatur** je Konto stellst du unter Entwürfe → Signaturen ein.
 - Anhänge kannst du auch aus den Dateien oder aus „Gemerkt“ wählen.

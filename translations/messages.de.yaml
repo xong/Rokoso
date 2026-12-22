@@ -1187,7 +1187,10 @@ compose:
     no_account: Zum Schreiben brauchst du ein E-Mail-Konto in einer deiner Organisationen.
     reply_header: 'Am %date% schrieb %from%:'
     forward_header: "---------- Weitergeleitete Nachricht ----------\nVon: %from%\nDatum: %date%\nBetreff: %subject%"
-    body_help: 'Markdown möglich: **fett**, _kursiv_, Listen mit „-“, Links. Empfänger erhalten Text und formatierte Fassung.'
+    body_help: Empfänger erhalten eine formatierte und eine reine Textfassung. Signatur und zitierte Nachricht bleiben, wie sie sind – ändern kannst du sie über den Knopf „Markdown“.
+    quoted: Zitierte Nachricht
+    attachment_forgotten: Im Text ist von einem Anhang die Rede, es ist aber keine Datei angehängt. Trotzdem senden?
+    quoted_remove: Zitat entfernen
     draft_saved: Entwurf gespeichert.
     circular: Als Rundschreiben einzeln versenden
     circular_help: Jede Adresse unter „An“ erhält eine eigene E-Mail und sieht die anderen Empfänger nicht.
@@ -1251,6 +1254,8 @@ internal:
 
 contact:
     new: Kontakt anlegen
+    new_short: Neu
+    more: Weitere Aktionen für Kontakte
     edit: Kontakt bearbeiten
     delete: Kontakt löschen
     delete_confirm: Kontakt wirklich löschen?
@@ -2153,6 +2158,20 @@ meeting:
         copy_from: Aus einer anderen Sitzung übernehmen
         copy_none: '– keine –'
         copy_help: Übernimmt Titel, Beschreibung, Verantwortliche und Dauer, nicht aber Protokoll und Unterlagen.
+        postpone:
+            label: 'Vertagt: in die nächste Sitzung mitnehmen'
+            action: In die nächste Sitzung vertagen
+            undo: Nicht mehr vertagen
+            badge: vertagt
+            note: Vertagt auf die nächste Sitzung.
+            done: Vertagt. Der Punkt wird in der nächsten Sitzung zum Übernehmen angeboten.
+            undone: Der Punkt wird nicht mehr in die nächste Sitzung mitgenommen.
+        carry:
+            title: Offen aus früheren Sitzungen
+            add: In die Tagesordnung übernehmen
+            drop: Nicht mehr anbieten
+            dropped: '{0}Kein Punkt ausgewählt.|{1}1 Punkt wird nicht mehr angeboten.|]1,Inf[%count% Punkte werden nicht mehr angeboten.'
+            from: Vertagt aus
         bulk: Eigene Punkte, einer pro Zeile
         bulk_placeholder: "Begrüßung\nBericht aus dem Vorstand\nVerschiedenes"
         delete: Tagesordnungspunkt löschen

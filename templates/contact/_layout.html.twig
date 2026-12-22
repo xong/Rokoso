@@ -8,18 +8,14 @@
 {% block back_url %}{{ path('contact_index', list_params) }}{% endblock %}
 
 {% block list_actions %}
-    <a href="{{ path('contact_group_index') }}" class="btn-icon" aria-label="{{ 'contact_group.title'|trans }}" title="{{ 'contact_group.title'|trans }}">
-        {{ ux_icon('lucide:users', {class: 'size-5', 'aria-hidden': 'true'}) }}
-    </a>
-    <a href="{{ path('contact_import') }}" class="btn-icon" aria-label="{{ 'contact.import'|trans }}" title="{{ 'contact.import'|trans }}">
-        {{ ux_icon('lucide:upload', {class: 'size-5', 'aria-hidden': 'true'}) }}
-    </a>
-    <a href="{{ path('contact_export', list_params) }}" class="btn-icon" aria-label="{{ 'contact.export'|trans }}" title="{{ 'contact.export'|trans }}" data-turbo="false">
-        {{ ux_icon('lucide:download', {class: 'size-5', 'aria-hidden': 'true'}) }}
-    </a>
-    <a href="{{ path('contact_new') }}" class="btn-icon" aria-label="{{ 'contact.new'|trans }}" title="{{ 'contact.new'|trans }}">
-        {{ ux_icon('lucide:user-plus', {class: 'size-5', 'aria-hidden': 'true'}) }}
-    </a>
+    <a href="{{ path('contact_new') }}" class="btn-secondary px-2.5 py-1 text-sm">{{ ux_icon('lucide:user-plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'contact.new_short'|trans }}<span class="sr-only">: {{ 'contact.new'|trans }}</span></a>
+    {% embed '_partials/more_menu.html.twig' with {menu_id: 'contact-list-more', menu_label: 'contact.more'|trans} %}
+        {% block items %}
+            <a href="{{ path('contact_group_index') }}" class="menu-item">{{ ux_icon('lucide:users', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'contact_group.title'|trans }}</a>
+            <a href="{{ path('contact_import') }}" class="menu-item">{{ ux_icon('lucide:upload', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'contact.import'|trans }}</a>
+            <a href="{{ path('contact_export', list_params) }}" class="menu-item" data-turbo="false">{{ ux_icon('lucide:download', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'contact.export'|trans }}</a>
+        {% endblock %}
+    {% endembed %}
 {% endblock %}
 
 {% block list %}

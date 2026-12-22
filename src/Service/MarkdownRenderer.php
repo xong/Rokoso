@@ -47,6 +47,17 @@ final class MarkdownRenderer
         return $this->renderWithBreaks($markdown);
     }
 
+    /**
+     * Text part of an email: Markdown reads well as it is, only the escapes the editor writes ("5 \* 3") and
+     * its placeholder for empty paragraphs are taken out.
+     */
+    public function renderEmailText(string $markdown): string
+    {
+        $text = (string) preg_replace('/^&nbsp;$/m', '', str_replace("\r\n", "\n", $markdown));
+
+        return (string) preg_replace('/\\\\([\\\\`*_\[\]~])/', '$1', $text);
+    }
+
     private function converter(): MarkdownConverter
     {
         return $this->converter ??= $this->createConverter(false);

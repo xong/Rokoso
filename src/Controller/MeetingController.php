@@ -101,6 +101,7 @@ final class MeetingController extends AbstractController
             'polls' => $polls->forMeeting($meeting),
             'can_manage' => $canManage = $this->isGranted(MeetingVoter::MANAGE, $meeting),
             'agenda_sources' => $canManage && !$meeting->isMinutesApproved() ? $this->meetings->findWithAgenda($meeting) : [],
+            'postponed' => $canManage && $meeting->isPlannable() ? $this->meetings->findPostponedItems($meeting) : [],
         ] + $this->listContext($request, $user, $meeting));
     }
 
@@ -364,9 +365,11 @@ final class MeetingController extends AbstractController
         if ($request->isMethod('POST')) {
             $this->assertToken($request, 'meeting-minutes');
             $input = $request->getPayload()->all('minutes');
+            $postponed = $request->getPayload()->all('postponed');
             foreach ($meeting->getAgenda() as $item) {
                 $text = trim((string) ($input[$item->getId() ?? 0] ?? ''));
                 $item->setMinutes('' === $text ? null : mb_substr($text, 0, 50000));
+                $item->setPostponed(isset($postponed[$item->getId() ?? 0]));
             }
             $notes = trim($request->getPayload()->getString('notes'));
             $meeting->setMinutesNotes('' === $notes ? null : mb_substr($notes, 0, 20000));
@@ -455,6 +458,45 @@ final class MeetingController extends AbstractController
         $this->addFlash(0 === $count ? 'error' : 'success', $translator->trans('meeting.agenda.filled', ['%count%' => $count]));
 
         return $this->redirectToRoute('meeting_show', ['id' => $meeting->getId(), '_fragment' => 'agenda']);
+    }
+
+    /**
+     * Postponed items of earlier meetings: puts the chosen ones on this agenda or stops offering them.
+     */
+    #[Route('/{id<\d+>}/agenda/carry', name: 'meeting_agenda_carry', methods: ['POST'])]
+    #[IsGranted(MeetingVoter::MANAGE, 'meeting')]
+    #[IsCsrfTokenValid('meeting-agenda')]
+    public function agendaCarry(Request $request, Meeting $meeting, TranslatorInterface $translator): Response
+    {
+        $drop = 'drop' === $request->getPayload()->getString('action');
+        $chosen = array_map(intval(...), $request->getPayload()->all('items'));
+        $count = 0;
+        foreach ($meeting->isPlannable() ? $this->meetings->findPostponedItems($meeting) : [] as $item) {
+            if (\in_array($item->getId(), $chosen, true)) {
+                $drop ? $item->dropCarry() : $meeting->carryOver($item);
+                ++$count;
+            }
+        }
+        $this->em->flush();
+        $this->addFlash(0 === $count ? 'error' : 'success', $translator->trans($drop ? 'meeting.agenda.carry.dropped' : 'meeting.agenda.filled', ['%count%' => $count]));
+
+        return $this->redirectToRoute('meeting_show', ['id' => $meeting->getId(), '_fragment' => 'agenda']);
+    }
+
+    /** Marks an agenda item as postponed to the next meeting or takes that back. */
+    #[Route('/agenda/{id<\d+>}/postpone', name: 'meeting_agenda_postpone', methods: ['POST'])]
+    #[IsGranted(MeetingVoter::MANAGE, 'item')]
+    #[IsCsrfTokenValid('meeting-agenda')]
+    public function agendaPostpone(AgendaItem $item): Response
+    {
+        if (null !== $locked = $this->lockedByMinutes($item->getMeeting())) {
+            return $locked;
+        }
+        $item->setPostponed(!$item->isPostponed());
+        $this->em->flush();
+        $this->addFlash('success', $item->isPostponed() ? 'meeting.agenda.postpone.done' : 'meeting.agenda.postpone.undone');
+
+        return $this->redirectToRoute('meeting_show', ['id' => $item->getMeeting()->getId(), '_fragment' => 'agenda-'.$item->getId()]);
     }
 
     #[Route('/agenda/{id<\d+>}/edit', name: 'meeting_agenda_edit')]

@@ -52,6 +52,19 @@ final class CalendarTest extends AppTestCase
         self::assertSelectorTextNotContains('[aria-labelledby="detail-heading"]', 'Elternabend');
     }
 
+    public function testFreeSlotOpensTheFormAtThatTime(): void
+    {
+        $this->createOrganization($this->user);
+        $crawler = $this->client->request('GET', '/calendar/week/2026/42');
+        $column = $crawler->filter('[data-calendar-slots-target="column"]')->eq(2);
+        self::assertSame('/calendar/new?date=2026-10-14', $column->attr('data-new-url'));
+
+        foreach (['14:30' => '2026-10-14T14:30', '' => '2026-10-14T09:00', '25:00' => '2026-10-14T09:00'] as $time => $expected) {
+            $this->client->request('GET', '/calendar/new?date=2026-10-14&time='.$time);
+            self::assertInputValueSame('calendar_item_form[startsAt]', $expected);
+        }
+    }
+
     public function testOverlappingEntriesShareTheColumn(): void
     {
         foreach (['Sitzung' => ['10:00', '12:00'], 'Telefonat' => ['11:00', '11:30'], 'Mittag' => ['13:00', '14:00']] as $title => [$from, $to]) {

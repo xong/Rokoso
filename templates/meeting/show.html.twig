@@ -212,6 +212,28 @@
                     </a>
                 {% endif %}
             </div>
+            {% if postponed is not empty %}
+                {# vertagte Punkte früherer Sitzungen: übernehmen oder nicht mehr anbieten #}
+                <form method="post" action="{{ path('meeting_agenda_carry', {id: meeting.id}) }}" class="card mb-3 border-l-4 border-l-amber-400 p-4" data-backup="off" aria-labelledby="carry-heading">
+                    <input type="hidden" name="_token" value="{{ csrf_token('meeting-agenda') }}">
+                    <h4 id="carry-heading" class="text-sm font-semibold">{{ 'meeting.agenda.carry.title'|trans }}</h4>
+                    <ul role="list" class="my-3 space-y-2 text-sm">
+                        {% for item in postponed %}
+                            <li>
+                                <label class="flex items-start gap-2">
+                                    <input type="checkbox" name="items[]" value="{{ item.id }}" class="mt-0.5 size-4 accent-brand-600" checked>
+                                    <span class="min-w-0">{{ item.title }}
+                                        <span class="block text-xs text-slate-500">{{ item.meeting.title }} · {{ item.meeting.startsAt|date('d.m.Y') }}</span></span>
+                                </label>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="submit" name="action" value="add" class="btn-primary py-1 text-xs">{{ ux_icon('lucide:list-plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'meeting.agenda.carry.add'|trans }}</button>
+                        <button type="submit" name="action" value="drop" class="btn-secondary py-1 text-xs">{{ 'meeting.agenda.carry.drop'|trans }}</button>
+                    </div>
+                </form>
+            {% endif %}
             {% if editable %}
                 {# ganze Tagesordnung in einem Zug; solange sie leer ist, aufgeklappt #}
                 <details class="card mb-3 p-4"{% if agenda is empty %} open{% endif %}>
@@ -244,6 +266,7 @@
                         <li id="agenda-{{ item.id }}" class="card scroll-mt-4 p-4">
                             <div class="flex flex-wrap items-start gap-2">
                                 <h4 class="min-w-0 flex-1 font-semibold">{{ 'meeting.agenda.number'|trans({'%n%': loop.index}) }}: {{ item.title }}</h4>
+                                {% if item.postponed %}<span class="badge bg-amber-50 text-amber-700">{{ 'meeting.agenda.postpone.badge'|trans }}</span>{% endif %}
                                 {% if editable %}
                                     <div class="flex shrink-0">
                                         {% if not loop.first %}{{ ui.post_button(path('meeting_agenda_move', {id: item.id}), 'meeting-agenda', 'meeting.agenda.move_up', {label_params: {'%title%': item.title}, class: 'btn-icon', icon: 'lucide:arrow-up', icon_only: true, fields: {direction: 'up'}}) }}{% endif %}
@@ -258,6 +281,10 @@
                                     {% if item.responsible and item.durationMinutes %} · {% endif %}
                                     {% if item.durationMinutes %}{{ 'meeting.minutes_count'|trans({'%count%': item.durationMinutes}) }}{% endif %}
                                 </p>
+                            {% endif %}
+                            {% if item.carriedFrom %}
+                                {% set origin = item.carriedFrom.meeting %}
+                                <p class="mt-1 text-sm text-slate-600">{{ 'meeting.agenda.carry.from'|trans }} <a class="link" href="{{ path('meeting_show', {id: origin.id, _fragment: 'agenda-' ~ item.carriedFrom.id}) }}">{{ origin.title }}, {{ origin.startsAt|date('d.m.Y') }}</a></p>
                             {% endif %}
                             {% if item.description %}<div class="markdown mt-2 text-sm">{{ item.description|markdown }}</div>{% endif %}
                             {% if item.attachments is not empty %}
@@ -309,6 +336,8 @@
                                                 <a href="{{ path('poll_new', {agenda: item.id, kind: 'election'}) }}" class="menu-item">{{ ux_icon('lucide:user-check', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'poll.election.start'|trans }}</a>
                                             {% endif %}
                                             {% if editable %}
+                                                {{ ui.post_button(path('meeting_agenda_postpone', {id: item.id}), 'meeting-agenda', item.postponed ? 'meeting.agenda.postpone.undo' : 'meeting.agenda.postpone.action',
+                                                    {class: 'menu-item', form_class: 'block', icon: 'lucide:forward'}) }}
                                                 <div class="border-t border-slate-100 pt-0.5">
                                                     {{ ui.post_button(path('meeting_agenda_delete', {id: item.id}), 'meeting-agenda', 'meeting.agenda.delete',
                                                         {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'meeting.agenda.delete_confirm'}) }}

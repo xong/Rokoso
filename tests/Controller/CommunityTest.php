@@ -828,7 +828,7 @@ final class CommunityTest extends AppTestCase
         $crawler = $this->client->request('GET', '/p/sev-test/forum/suche?q=ferienbetreuung');
         self::assertResponseIsSuccessful();
         self::assertCount(2, $crawler->filter('main a.font-medium[href*="#post-"]'));
-        self::assertSame('Ferienbetreuung', $crawler->filter('mark.community-mark')->first()->text());
+        self::assertSame('Ferienbetreuung', $crawler->filter('mark.search-mark')->first()->text());
         // the reply starts the snippet just before the hit and keeps its HTML escaped
         $snippet = $crawler->filter('main li')->reduce(static fn (Crawler $li): bool => str_contains($li->text(), 'Juli'));
         self::assertStringStartsWith('…', $snippet->filter('p.text-sm')->text());

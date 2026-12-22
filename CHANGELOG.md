@@ -13,10 +13,16 @@ Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nut
 - **Verschobene Sitzungen mitteilen:** Ändern sich Termin oder Ort nach der Einladung, weist Rokoso darauf hin und verschickt die neuen Angaben mit „Änderung mitteilen“.
 - **Kommentare an Aufgaben und Terminen:** Rückfragen und Zwischenstände stehen direkt an der Aufgabe; Beteiligte werden benachrichtigt und können auch per E-Mail antworten, wenn das für euer Postfach eingerichtet ist. Erledigte Aufgaben zeigen, wer sie wann erledigt hat.
 - **Projektseite mit Entscheidungen:** Sitzungen, Beschlüsse und Abstimmungen eines Projekts stehen jetzt dort, wo auch Termine und Aufgaben sind.
+- **Vertagte Punkte mitnehmen:** Was in einer Sitzung liegen bleibt, markierst du im Protokoll oder im Menü „…“ des Punkts als vertagt. Die nächste Sitzung bietet diese Punkte zum Übernehmen an, samt Unterlagen und Verweis auf die frühere Sitzung. Nach einer Absage gilt das für die ganze Tagesordnung.
+- **Formatierter Editor in E-Mails:** Fett, Listen und Links siehst du beim Schreiben so, wie sie ankommen. Signatur und zitierte Nachricht stehen unverändert darunter; das Zitat lässt sich mit einem Klick entfernen. Wer lieber Markdown schreibt, schaltet um.
+- **Anhang vergessen?** Ist im Text von einem Anhang die Rede, aber keine Datei angehängt, fragt Rokoso vor dem Senden nach – bei E-Mails und Direktnachrichten.
+- **Termin per Klick anlegen:** In der Wochen- und Tagesansicht genügt ein Klick auf eine freie Stelle, Tag und Uhrzeit sind dann schon eingetragen.
 - **Neueste Dateien und Handbuchseiten:** Die Startseiten von Dateien und Handbuch zeigen, was zuletzt dazugekommen ist oder geändert wurde.
 
 ### Verbessert
 
+- **Suche mit Fundstelle:** Die Ergebnisse zeigen den Ausschnitt, in dem dein Suchwort steht – in E-Mails und ihren Anhängen, Forenbeiträgen, Terminen, Beschlüssen und Handbuchseiten – und heben es hervor.
+- **Kontakte:** „Neu“ ist beschriftet; Verteiler, Import und Export stehen mit Namen im Menü „…“.
 - **Protokoll schreiben:** Jeder Tagesordnungspunkt mit Beschreibung, Beschlüssen und Aufgaben in einer Karte, mit formatiertem Text. Anwesenheit: erst die Ausnahmen, dann „Alle übrigen anwesend“.
 - **Notizen vor der Sitzung:** Wer das Protokoll schon vorbereitet, schließt damit nicht mehr die Zu- und Absagen. Als durchgeführt gilt eine Sitzung erst ab ihrem Beginn.
 - **Genehmigtes Protokoll:** Tagesordnung und Anwesenheit stehen damit ebenfalls fest, bis die Genehmigung aufgehoben wird.
@@ -31,6 +37,7 @@ Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nut
 
 - **Öffentliche Seite:** Nach dem Absenden von Kontaktformular, Umfrage, Anmeldung oder Verteiler-Abo erschien keine Bestätigung, obwohl alles angekommen war.
 - **Umfragen:** Beendete Umfragen wurden als laufend angezeigt.
+- **Signatur:** Beim Wechsel des Absenders landete eine neue Signatur manchmal über dem schon geschriebenen Text.
 - **Kontakte** ohne Nachnamen standen unter dem falschen Buchstaben.
 - **Erste Schritte:** Ohne eigene Organisation führten einige Schritte ins Leere.
 

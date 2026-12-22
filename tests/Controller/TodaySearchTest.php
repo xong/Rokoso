@@ -13,6 +13,7 @@ use App\Enum\CalendarItemType;
 use App\Enum\MessageFolder;
 use App\Enum\NotificationType;
 use App\Tests\AppTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 final class TodaySearchTest extends AppTestCase
 {
@@ -89,6 +90,32 @@ final class TodaySearchTest extends AppTestCase
         self::assertSelectorTextContains('[role=status]', 'Keine Treffer');
         $this->client->request('GET', '/search?q=geheimm');
         self::assertSelectorTextContains('[role=status]', 'Keine Treffer');
+    }
+
+    public function testResultsShowWhereTheHitIs(): void
+    {
+        $user = $this->login();
+        $org = $this->createOrganization($user);
+        $message = (new Message())->setMailAccount($this->createMailAccount($org))->setFolder(MessageFolder::Inbox)
+            ->setFrom('eva@example.org', 'Eva')->setSubject('Protokoll')->setBody(str_repeat('Lorem ipsum ', 30).'der <b>Zebrastreifen</b> vor der Schule '.str_repeat('dolor sit ', 30));
+        $page = (new WikiPage($org))->setTitle('Verkehr')->setBody("## Wünsche\n\n- ein **Zebrastreifen** am [Markt](https://example.org)\n- Tempo 30");
+        $event = (new CalendarItem($user))->setTitle('Begehung')->setOrganization($org)->setDescription('Treffpunkt Zebrastreifen');
+        foreach ([$message, $page, $event] as $entity) {
+            $this->em()->persist($entity);
+        }
+        $this->em()->flush();
+
+        $crawler = $this->client->request('GET', '/search?q=zebrastreifen');
+        $snippet = $crawler->filter('section[aria-labelledby="search-messages"] [data-test="text-snippet"]');
+        self::assertStringContainsString('der <b>Zebrastreifen</b> vor der Schule', $snippet->text(), 'text of others stays text');
+        self::assertStringStartsWith('…', $snippet->text());
+        self::assertSame('Zebrastreifen', $snippet->filter('mark')->text());
+        self::assertSame('Wünsche ein Zebrastreifen am Markt Tempo 30', $crawler->filter('section[aria-labelledby="search-wiki"] [data-test="text-snippet"]')->text());
+        self::assertSelectorTextContains('section[aria-labelledby="search-events"] [data-test="text-snippet"]', 'Treffpunkt Zebrastreifen');
+
+        // several words: emails are found when each of them occurs somewhere
+        $crawler = $this->client->request('GET', '/search?q='.urlencode('Protokoll Schule'));
+        self::assertSame(['Protokoll', 'Schule'], $crawler->filter('section[aria-labelledby="search-messages"] mark')->each(static fn (Crawler $m): string => $m->text()));
     }
 
     public function testCountsAreReturnedAsJson(): void

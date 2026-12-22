@@ -47,11 +47,12 @@
         {% endif %}
 
         {{ form_start(form, {attr: {
-            'data-controller': 'autosave signature',
+            'data-controller': 'autosave signature attachment-reminder',
+            'data-attachment-reminder-question-value': 'compose.attachment_forgotten'|trans,
             'data-autosave-saved-value': 'compose.autosaved'|trans,
             'data-autosave-failed-value': 'compose.autosave_failed'|trans,
             'data-signature-signatures-value': signatures|json_encode,
-            'data-action': 'input->autosave#changed change->autosave#changed submit->autosave#submit',
+            'data-action': 'input->autosave#changed change->autosave#changed submit->attachment-reminder#check submit->autosave#submit',
         }}) }}
             {{ form_errors(form) }}
             {{ form_row(form.account, {attr: {'data-signature-target': 'account', 'data-action': 'signature#swap'}}) }}
@@ -67,29 +68,12 @@
             </details>
             {{ form_row(form.subject) }}
 
-            {# Text (Markdown) mit Werkzeugleiste und Textbausteinen #}
-            <div data-controller="markdown-toolbar">
+            {# Text (Markdown) mit formatiertem Editor, Werkzeugleiste und Textbausteinen; Signatur und Zitat bleiben unter dem Editor #}
+            <div data-controller="markdown-toolbar rich-text" {{ include('_partials/rich_text_values.html.twig') }}
+                 data-rich-text-mail-value="true" data-rich-text-quote-value="{{ 'compose.quoted'|trans }}" data-rich-text-quote-remove-value="{{ 'compose.quoted_remove'|trans }}">
                 <div class="mb-1 flex flex-wrap items-center gap-2">
-                    <div role="toolbar" aria-label="{{ 'compose.toolbar'|trans }}" aria-controls="{{ form.body.vars.id }}"
-                         class="flex flex-wrap items-center gap-0.5 rounded-md ring-1 ring-slate-200"
-                         data-action="keydown->markdown-toolbar#navigate">
-                        {% for tool in [
-                            {action: 'wrap', icon: 'lucide:bold', label: 'compose.format.bold', params: {before: '**', after: '**'}},
-                            {action: 'wrap', icon: 'lucide:italic', label: 'compose.format.italic', params: {before: '_', after: '_'}},
-                            {action: 'prefix', icon: 'lucide:heading', label: 'compose.format.heading', params: {prefix: '## '}},
-                            {action: 'prefix', icon: 'lucide:list', label: 'compose.format.list', params: {prefix: '- '}},
-                            {action: 'prefix', icon: 'lucide:list-ordered', label: 'compose.format.ordered', params: {prefix: '1. '}},
-                            {action: 'prefix', icon: 'lucide:quote', label: 'compose.format.quote', params: {prefix: '> '}},
-                            {action: 'link', icon: 'lucide:link', label: 'compose.format.link', params: {}},
-                        ] %}
-                            <button type="button" class="btn-icon size-8" tabindex="{{ loop.first ? 0 : -1 }}"
-                                    aria-label="{{ tool.label|trans }}" title="{{ tool.label|trans }}"
-                                    data-action="markdown-toolbar#{{ tool.action }}"
-                                    {% for name, value in tool.params %}data-markdown-toolbar-{{ name }}-param="{{ value }}" {% endfor %}>
-                                {{ ux_icon(tool.icon, {class: 'size-4', 'aria-hidden': 'true'}) }}
-                            </button>
-                        {% endfor %}
-                    </div>
+                    {{ include('_partials/markdown_toolbar.html.twig', {controls: form.body.vars.id, headings: true}) }}
+                    {{ include('_partials/rich_text_toggle.html.twig') }}
                     {% if snippets is not empty %}
                         <div class="ml-auto flex items-center gap-1">
                             <label for="compose-snippet" class="sr-only">{{ 'snippet.title'|trans }}</label>
@@ -111,6 +95,8 @@
                 {{ form_row(form.body, {attr: form.body.vars.attr|merge({
                     'data-markdown-toolbar-target': 'input',
                     'data-signature-target': 'input',
+                    'data-rich-text-target': 'input',
+                    'data-attachment-reminder-target': 'text',
                     'data-action': 'keydown->markdown-toolbar#shortcut',
                 })}) }}
             </div>

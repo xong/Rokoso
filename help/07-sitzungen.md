@@ -18,6 +18,10 @@ Eine Sitzung durchläuft in Rokoso die Schritte **geplant → eingeladen → dur
 
 Ausführlich: [Sitzung vorbereiten und protokollieren](/help/sitzung-vorbereiten).
 
+## Vertagte Punkte
+
+Bleibt ein Punkt liegen, hakst du beim Protokoll **Vertagt: in die nächste Sitzung mitnehmen** an oder wählst im Menü „…“ des Punkts **In die nächste Sitzung vertagen**. In der nächsten geplanten Sitzung steht er dann unter **Offen aus früheren Sitzungen**: **In die Tagesordnung übernehmen** kopiert ihn mit Beschreibung und Unterlagen und verweist auf die frühere Sitzung, **Nicht mehr anbieten** lässt ihn fallen. Wird eine Sitzung abgesagt, gelten alle ihre Punkte als vertagt.
+
 ## Verschieben und absagen
 
 - **Verschoben oder anderer Ort?** Ändere die Sitzung. Waren schon alle eingeladen, weist Rokoso darauf hin, und **Änderung mitteilen** schickt allen den neuen Termin samt Kalenderdatei.

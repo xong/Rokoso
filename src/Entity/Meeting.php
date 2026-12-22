@@ -378,6 +378,10 @@ class Meeting
         $reason = mb_substr(trim((string) $reason), 0, 500);
         $this->cancelledAt = new \DateTimeImmutable();
         $this->cancelReason = '' === $reason ? null : $reason;
+        // nothing was dealt with: the next meeting is offered the whole agenda
+        foreach ($this->getAgenda() as $item) {
+            $item->setPostponed(true);
+        }
 
         return $this;
     }
@@ -387,6 +391,9 @@ class Meeting
     {
         $this->cancelledAt = null;
         $this->cancelReason = null;
+        foreach ($this->getAgenda() as $item) {
+            $item->setPostponed(false);
+        }
         if (MeetingStatus::Invited === $this->status) {
             $this->status = MeetingStatus::Planned;
             $this->invitedAt = null;
@@ -493,14 +500,29 @@ class Meeting
     {
         $count = 0;
         foreach ($other->getAgenda() as $item) {
-            $responsible = $item->getResponsible();
-            $this->addAgendaItem(new AgendaItem($this)->setTitle($item->getTitle())->setDescription($item->getDescription())
-                ->setResponsible(null !== $responsible && null !== $this->organization->getMembership($responsible) ? $responsible : null)
-                ->setDurationMinutes($item->getDurationMinutes()));
+            $this->addAgendaItem($item->copyFor($this));
             ++$count;
         }
 
         return $count;
+    }
+
+    /** Takes over a postponed item of an earlier meeting including its documents. */
+    public function carryOver(AgendaItem $item): AgendaItem
+    {
+        $copy = $item->copyFor($this);
+        foreach ($item->getAttachments() as $file) {
+            $copy->addAttachment($file);
+        }
+        $this->addAgendaItem($copy);
+
+        return $copy;
+    }
+
+    /** Still ahead: postponed items of earlier meetings can be put on the agenda. */
+    public function isPlannable(): bool
+    {
+        return $this->isCancellable();
     }
 
     public function removeAgendaItem(AgendaItem $item): static

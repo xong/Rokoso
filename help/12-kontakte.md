@@ -10,7 +10,7 @@ Das gemeinsame Adressbuch eurer Organisation enthält z. B. Schulleitungen, Verw
 
 - Bekannte Absender erscheinen in der Nachrichtenliste mit Namen und Bild. „Als Kontakt speichern“ übernimmt einen Absender.
 - Der **Verlauf** zeigt die Nachrichten mit einem Kontakt.
-- **Importieren** geht aus vCard-Dateien (.vcf), z. B. aus Outlook, Thunderbird oder dem Handy. Exportieren geht ebenso.
+- **Importieren** (im Menü „…“ über der Liste) geht aus vCard-Dateien (.vcf), z. B. aus Outlook, Thunderbird oder dem Handy. Exportieren geht ebenso.
 
 ## Verteiler
 

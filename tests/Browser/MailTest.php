@@ -133,4 +133,30 @@ final class MailTest extends BrowserTestCase
         $this->client->executeScript("const q = document.getElementById('mail-q'); q.value = ''; q.dispatchEvent(new Event('search'));");
         $this->client->waitForElementToContain('section[aria-labelledby=list-heading]', 'Elternabend');
     }
+
+    public function testFormattedEditorLeavesSignatureAndQuoteAlone(): void
+    {
+        $user = $this->createUser();
+        $account = (new MailAccount($this->createOrganization($user)))->setName('Postfach')->setEmailAddress('sev@example.org')
+            ->setImapHost('imap.example.org')->setImapUsername('sev@example.org')->setSmtpHost('smtp.example.org');
+        $message = (new Message())->setMailAccount($account)->setFrom('eva@example.org', 'Eva')->setSubject('Frage '.uniqid())->setBody("* Punkt *\n| a | b |\n-- \nEva");
+        $message->setThreadKey($message->deriveThreadKey());
+        $this->em()->persist($account);
+        $this->em()->persist($message);
+        $this->em()->flush();
+
+        $this->login($user);
+        $this->client->request('GET', '/mail/new?reply='.$message->getId());
+        $this->client->waitFor('.rich-text .ProseMirror');
+        self::assertSelectorTextContains('.rich-text-rest', 'Zitierte Nachricht');
+        $this->client->getCrawler()->filter('.rich-text .ProseMirror')->sendKeys('Der Plan ist im Anhang.');
+        $value = (string) $this->client->executeScript("return document.getElementById('compose_form_body').value");
+        self::assertStringStartsWith("Der Plan ist im Anhang.\n\nAm ", $value);
+        self::assertStringEndsWith("> * Punkt *\n> | a | b |\n> -- \n> Eva", $value);
+
+        // no file chosen: asks before sending; cancelling keeps the text
+        $this->client->executeScript('window.confirm = (question) => { document.title = question; return false; }; document.querySelector(\'form[name="compose_form"] .btn-primary\').click();');
+        self::assertStringContainsString('Anhang', $this->client->getTitle());
+        self::assertStringContainsString('/mail/new', (string) $this->client->getCurrentURL());
+    }
 }

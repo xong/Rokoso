@@ -52,6 +52,19 @@ class AgendaItem
     #[Assert\Length(max: 50000)]
     private ?string $minutes = null;
 
+    /** Not dealt with: offered to the next meeting of the organization until it is taken over */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $postponed = false;
+
+    /** Nobody wants to take it over any more; the minutes still say it was postponed */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $carryDropped = false;
+
+    /** The postponed item of an earlier meeting this one continues */
+    #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?self $carriedFrom = null;
+
     /** @var Collection<int, StoredFile> */
     #[ORM\ManyToMany(targetEntity: StoredFile::class)]
     #[ORM\JoinTable(name: 'agenda_item_file')]
@@ -194,6 +207,50 @@ class AgendaItem
         $this->minutes = $minutes;
 
         return $this;
+    }
+
+    public function isPostponed(): bool
+    {
+        return $this->postponed;
+    }
+
+    public function setPostponed(bool $postponed): static
+    {
+        if ($postponed !== $this->postponed) {
+            $this->carryDropped = false;
+        }
+        $this->postponed = $postponed;
+
+        return $this;
+    }
+
+    public function dropCarry(): static
+    {
+        $this->carryDropped = true;
+
+        return $this;
+    }
+
+    public function getCarriedFrom(): ?self
+    {
+        return $this->carriedFrom;
+    }
+
+    /**
+     * Copy for the agenda of another meeting (title, description, responsible, duration, no minutes).
+     * A postponed item is continued there: it is not offered again.
+     */
+    public function copyFor(Meeting $meeting): self
+    {
+        $responsible = $this->responsible;
+        $copy = new self($meeting)->setTitle($this->title)->setDescription($this->description)
+            ->setResponsible(null !== $responsible && null !== $meeting->getOrganization()->getMembership($responsible) ? $responsible : null)
+            ->setDurationMinutes($this->durationMinutes);
+        if ($this->postponed) {
+            $copy->carriedFrom = $this;
+        }
+
+        return $copy;
     }
 
     /**

@@ -5,7 +5,7 @@ routes: [search]
 
 ## Suche
 
-Die Suche findet Nachrichten, Dateien, Forenthemen, Kontakte, Termine, Aufgaben, Beschlüsse, Handbuchseiten und Artikel dieser Hilfe. Sie zeigt nur, was du sehen darfst. Viele Listen haben zusätzlich ein eigenes Suchfeld für ihren Bereich.
+Die Suche findet Nachrichten, Dateien, Forenthemen, Kontakte, Termine, Aufgaben, Beschlüsse, Handbuchseiten und Artikel dieser Hilfe. Sie zeigt nur, was du sehen darfst, und dazu die Textstelle mit deinem Suchwort. Viele Listen haben zusätzlich ein eigenes Suchfeld für ihren Bereich.
 
 **Tippfehler:** Findet die Suche nichts, sucht sie mit der ähnlichsten Schreibweise aus Titeln, Namen und Betreffs, die du sehen darfst – aus „Elternbeirta“ wird „Elternbeirat“. Ein Link führt zur Suche genau nach deiner Eingabe.
 
