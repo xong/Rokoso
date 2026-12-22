@@ -9,6 +9,7 @@ use App\Entity\ForumTopic;
 use App\Entity\Meeting;
 use App\Entity\Membership;
 use App\Entity\Poll;
+use App\Entity\Project;
 use App\Entity\User;
 use App\Enum\Feature;
 use App\Service\Features;
@@ -84,6 +85,22 @@ class PollRepository extends ServiceEntityRepository
     public function forMeeting(Meeting $meeting): array
     {
         return $this->enabled($this->findBy(['meeting' => $meeting], ['createdAt' => 'ASC']));
+    }
+
+    /**
+     * Polls of a project the user may see, newest first.
+     *
+     * @return list<Poll>
+     */
+    public function forProject(Project $project, User $user, int $limit = 5): array
+    {
+        /* @var list<Poll> */
+        return $this->visibleQuery($user)
+            ->andWhere('p.project = :project')
+            ->setParameter('project', $project)
+            ->orderBy('p.createdAt', \SortDirection::Descending)
+            ->setMaxResults($limit)
+            ->getQuery()->getResult();
     }
 
     /**

@@ -1,0 +1,27 @@
+{% extends 'meeting/_layout.html.twig' %}
+
+{% set has_detail = true %}
+
+{% block detail_title %}{{ 'meeting.cancel.title'|trans }}{% endblock %}
+
+{% block detail %}
+    <div class="max-w-2xl p-4 lg:p-6">
+        <p class="mb-4 text-slate-600">{{ meeting.title }} · {{ meeting.startsAt|weekday_date }}</p>
+        {# wer davon erfährt, soll vor dem Klick klar sein #}
+        {% set mailbox = org_mailbox(meeting.organization) %}
+        <p class="mb-4 rounded-lg bg-slate-100 p-3 text-sm">
+            {{ (meeting.invitedAt ? (mailbox ? 'meeting.cancel.told_mail' : 'meeting.cancel.told_no_mailbox') : 'meeting.cancel.told_nobody')|trans({'%account%': mailbox.emailAddress ?? ''}) }}
+        </p>
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('meeting-cancel') }}">
+            <div class="mb-4">
+                <label for="cancel-reason" class="label">{{ 'meeting.cancel.reason'|trans }}</label>
+                <textarea id="cancel-reason" name="reason" rows="3" maxlength="500" class="input" placeholder="{{ 'meeting.cancel.reason_placeholder'|trans }}"></textarea>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="btn-primary">{{ 'meeting.cancel.submit'|trans }}</button>
+                <a href="{{ path('meeting_show', {id: meeting.id}) }}" class="btn-secondary">{{ 'action.cancel'|trans }}</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

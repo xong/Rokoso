@@ -32,7 +32,17 @@ final class AppExtensionTest extends TestCase
         $inThree = new \DateTimeImmutable('+3 days 18:00', $tz);
         self::assertSame('date.weekday.'.$inThree->format('w').' 18:00', $ext->shortDate($inThree));
         $later = new \DateTimeImmutable('+40 days 19:00', $tz);
-        self::assertSame($later->format($later->format('Y') === date('Y') ? 'd.m.' : 'd.m.Y').' 19:00', $ext->shortDate($later));
+        self::assertSame('date.weekday.'.$later->format('w').' '.$later->format($later->format('Y') === date('Y') ? 'd.m.' : 'd.m.Y').' 19:00', $ext->shortDate($later));
+    }
+
+    public function testDatesOfAppointmentsNameTheWeekday(): void
+    {
+        $ext = new AppExtension(new IdentityTranslator());
+        $start = new \DateTimeImmutable('2027-01-14 19:00', new \DateTimeZone('Europe/Berlin'));
+
+        self::assertSame('date.weekday.4 14.01.2027 19:00', $ext->weekdayDate($start));
+        self::assertSame('date.weekday.4 14.01.2027 19:00 – 21:00', $ext->weekdayDate($start, $start->modify('+2 hours')));
+        self::assertSame('date.weekday.4 14.01.2027', $ext->weekdayDate($start, null, false));
     }
 
     public function testInitialsAndFilesize(): void

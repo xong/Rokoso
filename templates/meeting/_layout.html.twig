@@ -25,8 +25,9 @@
         <ul role="list">
             {% for m in meetings %}
                 <li>{{ ui.list_link(path('meeting_show', {id: m.id}), current and current.id == m.id,
-                        m.title, m.startsAt|date('d.m.Y H:i') ~ ' · ' ~ m.organization.name ~ ' · ' ~ m.status.label|trans,
-                        ui.tile(m.organization.name, m.organization.logo, m.organization.color)) }}</li>
+                        m.title, m.startsAt|weekday_date ~ ' · ' ~ m.statusLabel|trans ~ ' · ' ~ m.organization.name,
+                        ui.tile(m.organization.name, m.organization.logo, m.organization.color),
+                        m.awaitsAnswer(app.user) ? 'meeting.rsvp.missing'|trans) }}</li>
             {% endfor %}
         </ul>
     {% endif %}

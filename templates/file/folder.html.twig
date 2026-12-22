@@ -52,9 +52,9 @@
                     <table class="w-full text-sm">
                         <thead class="border-b border-slate-200 text-left text-xs text-slate-500">
                             <tr>
-                                <th scope="col" class="px-3 py-2 font-medium">{{ 'file.name'|trans }}</th>
-                                <th scope="col" class="px-3 py-2 font-medium max-md:hidden">{{ 'nav.projects'|trans }}</th>
-                                <th scope="col" class="px-3 py-2 font-medium max-sm:hidden">{{ 'file.uploaded_by'|trans }}</th>
+                                <th scope="col" class="w-full px-3 py-2 font-medium">{{ 'file.name'|trans }}</th>
+                                <th scope="col" class="px-3 py-2 font-medium max-lg:hidden">{{ 'project.single'|trans }}</th>
+                                <th scope="col" class="px-3 py-2 font-medium whitespace-nowrap max-sm:hidden">{{ 'file.uploaded_by'|trans }}</th>
                                 <th scope="col" class="px-3 py-2 text-right font-medium">{{ 'file.size'|trans }}</th>
                                 <th scope="col" class="px-3 py-2"><span class="sr-only">{{ 'file.download'|trans }}</span></th>
                             </tr>
@@ -71,13 +71,13 @@
                             {% endfor %}
                             {% for f in folder.files %}
                                 <tr class="hover:bg-slate-50">
-                                    <td class="max-w-0 px-3 py-2">
+                                    <td class="w-full max-w-0 min-w-40 px-3 py-2">
                                         <a href="{{ path('file_show', {id: f.id}) }}" class="flex items-center gap-2">
                                             {{ include('file/_icon.html.twig', {mime: f.mimeType}) }}<span class="truncate">{{ f.filename }}</span>
                                         </a>
                                     </td>
-                                    <td class="px-3 py-2 text-slate-600 max-md:hidden">{{ f.project ? f.project.name }}</td>
-                                    <td class="px-3 py-2 text-slate-600 max-sm:hidden">
+                                    <td class="px-3 py-2 whitespace-nowrap text-slate-600 max-lg:hidden">{{ f.project ? f.project.name }}</td>
+                                    <td class="px-3 py-2 whitespace-nowrap text-slate-600 max-sm:hidden">
                                         {{ f.uploadedBy ? f.uploadedBy.name : 'mail.comments.deleted_user'|trans }}
                                         <time class="block text-xs text-slate-500" datetime="{{ f.createdAt|date('c') }}">{{ f.createdAt|short_date }}</time>
                                     </td>

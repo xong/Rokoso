@@ -730,7 +730,7 @@ final readonly class DemoCommand
         foreach ($questions as $question) {
             $survey->addQuestion($question);
         }
-        $survey->open();
+        $survey->start();
         $this->em->persist($survey);
         $this->em->flush();
 

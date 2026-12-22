@@ -61,14 +61,14 @@ final class TaskController extends AbstractController
     #[Route('/{id<\d+>}/status', name: 'task_status', methods: ['POST'])]
     #[IsGranted(CalendarItemVoter::EDIT, 'item')]
     #[IsCsrfTokenValid('task-status')]
-    public function status(Request $request, CalendarItem $item, EntityManagerInterface $em, TranslatorInterface $translator): Response
+    public function status(Request $request, CalendarItem $item, #[CurrentUser] User $user, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
         $status = TaskStatus::tryFrom($request->getPayload()->getString('status'));
         if (!$item->isTask() || null === $status) {
             throw $this->createNotFoundException();
         }
         $previous = $item->getStatus();
-        $item->setStatus($status);
+        $item->setStatus($status, $user);
         $em->flush();
         $return = $request->getPayload()->getString('return');
         if ($request->getPayload()->getBoolean('undo') || $previous === $status) {
@@ -93,7 +93,7 @@ final class TaskController extends AbstractController
      */
     #[Route('/bulk', name: 'task_bulk', methods: ['POST'])]
     #[IsCsrfTokenValid('task-bulk')]
-    public function bulk(Request $request, CalendarItemRepository $items, EntityManagerInterface $em, TranslatorInterface $translator): Response
+    public function bulk(Request $request, #[CurrentUser] User $user, CalendarItemRepository $items, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
         $payload = $request->getPayload();
         $return = $payload->getString('return');
@@ -120,7 +120,7 @@ final class TaskController extends AbstractController
                 continue;
             }
             $previous[$id] = $item->getStatus()->value;
-            $item->setStatus($target);
+            $item->setStatus($target, $user);
         }
         $em->flush();
 

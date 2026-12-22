@@ -38,7 +38,7 @@ final class MeetingFormType extends AbstractType
             ->add('location', TextType::class, ['label' => 'meeting.location', 'required' => false])
             ->add('videoUrl', UrlType::class, ['label' => 'meeting.video_url', 'required' => false, 'default_protocol' => 'https'])
             ->add('project', EntityType::class, [
-                'label' => 'nav.projects',
+                'label' => 'project.single',
                 'class' => Project::class,
                 'choices' => $options['projects'],
                 'choice_label' => 'name',

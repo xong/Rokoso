@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { afterMorph } from '../after_morph.js';
 
 /* Mehrfachauswahl in Listen: zeigt die Sammelaktionen, sobald etwas ausgewählt ist. */
 export default class extends Controller {
@@ -6,6 +7,11 @@ export default class extends Controller {
 
     connect() {
         this.update();
+        this.stopMorph = afterMorph(() => this.update());
+    }
+
+    disconnect() {
+        this.stopMorph();
     }
 
     toggleAll() {

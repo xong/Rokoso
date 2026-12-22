@@ -8,15 +8,20 @@ Eine Sitzung durchläuft in Rokoso die Schritte **geplant → eingeladen → dur
 
 ## Der Ablauf
 
-1. **Sitzung anlegen** – Titel, Beginn, Ort oder Link zur Videokonferenz und wer Protokoll führt. Steht der Termin noch nicht fest, findet ihr ihn zuerst gemeinsam: [Termin finden](/help/termin-finden).
-2. **Tagesordnung** – Punkte mit Dauer, Verantwortlichen und Unterlagen aus den Dateien. Mitglieder können **Themen vorschlagen**; die Sitzungsleitung übernimmt sie oder lehnt sie ab.
+1. **Sitzung anlegen** – Titel, Beginn, Ort oder Link zur Videokonferenz und wer Protokoll führt. Für die nächste Sitzung einer Reihe: in der alten Sitzung **… → Neue Sitzung nach dieser Vorlage** – Ort, Gäste und Tagesordnung sind übernommen. Steht der Termin noch nicht fest, findet ihr ihn zuerst gemeinsam: [Termin finden](/help/termin-finden).
+2. **Tagesordnung** – Punkte mit Dauer, Verantwortlichen und Unterlagen aus den Dateien. Mitglieder können **Themen vorschlagen**; die Sitzungsleitung übernimmt sie oder lehnt sie ab. Mit **Mehrere Punkte auf einmal hinzufügen** fügst du eine Liste ein (ein Punkt pro Zeile) oder übernimmst die Tagesordnung einer anderen Sitzung.
 3. **Einladung verschicken** – per E-Mail mit Kalenderdatei aus dem Postfach der Organisation, an jede Person einzeln (danach unter **Gesendet**). Mitglieder finden darin den Link zur Sitzung in Rokoso. Ohne Postfach geht keine E-Mail raus – Mitglieder sehen die Einladung dann nur unter ihren Benachrichtigungen. Wird die eingestellte **Ladungsfrist** unterschritten, warnt Rokoso.
 4. **Zu- und Absagen** – Mitglieder antworten auf der Sitzungsseite unter **Teilnahme**: Ich komme, Vielleicht, Ich komme nicht oder **Meine Stellvertretung kommt** (mit Namen). Rokoso zeigt vorab, ob die Sitzung **voraussichtlich beschlussfähig** ist; die Sitzungsleitung sieht, wer noch nicht geantwortet hat.
 5. **Anwesenheit** – anwesend, entschuldigt oder abwesend, vorbefüllt aus den Antworten (Zusage = anwesend, Absage oder Stellvertretung = entschuldigt). Rokoso zeigt, ob die Sitzung **beschlussfähig** ist.
-6. **Protokoll** – Notizen je Tagesordnungspunkt. **Beschlüsse**, **Aufgaben** und **Abstimmungen** legst du direkt am Punkt an.
-7. **Protokoll genehmigen** – danach ist es schreibgeschützt.
+6. **Protokoll** – Notizen je Tagesordnungspunkt, mit Beschreibung, Beschlüssen und Aufgaben des Punkts daneben. Stichpunkte kannst du schon vorher eintragen; durchgeführt ist die Sitzung erst ab ihrem Beginn. **Beschlüsse**, **Aufgaben** und **Abstimmungen** legst du direkt am Punkt an.
+7. **Protokoll genehmigen** – danach sind Protokoll, Tagesordnung und Anwesenheit schreibgeschützt. **Genehmigung aufheben** macht sie wieder bearbeitbar.
 
 Ausführlich: [Sitzung vorbereiten und protokollieren](/help/sitzung-vorbereiten).
+
+## Verschieben und absagen
+
+- **Verschoben oder anderer Ort?** Ändere die Sitzung. Waren schon alle eingeladen, weist Rokoso darauf hin, und **Änderung mitteilen** schickt allen den neuen Termin samt Kalenderdatei.
+- **Absagen** (im Menü „…“ oben): mit Grund, wenn du magst. Mitglieder und Gäste erfahren davon auf demselben Weg wie von der Einladung. Die Sitzung bleibt als **abgesagt** sichtbar; Erinnerungen und Rückfragen entfallen. Versehentlich abgesagt? **Absage zurücknehmen** und neu einladen.
 
 ## Sitzungsmappe und Sitzungsmodus
 

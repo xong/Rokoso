@@ -63,7 +63,7 @@ final class CalendarItemFormType extends AbstractType
                 'help' => 'calendar.organization_help',
             ])
             ->add('project', EntityType::class, [
-                'label' => 'nav.projects',
+                'label' => 'project.single',
                 'class' => Project::class,
                 'choices' => $options['projects'],
                 'choice_label' => 'name',

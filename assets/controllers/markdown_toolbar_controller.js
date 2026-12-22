@@ -5,7 +5,7 @@ import { Controller } from '@hotwired/stimulus';
  * Link einfügen, Textbaustein einfügen. Pfeiltasten wandern durch die Leiste (ein Tab-Stopp),
  * Strg+B / Strg+I im Textfeld. Mit formatiertem Editor (rich-text) gehen die Befehle an ihn.
  */
-const RICH_PREFIX = { '- ': 'bulletList', '1. ': 'orderedList', '> ': 'blockquote' };
+const RICH_PREFIX = { '## ': 'heading', '- ': 'bulletList', '1. ': 'orderedList', '> ': 'blockquote' };
 export default class extends Controller {
     static targets = ['input', 'snippet'];
 

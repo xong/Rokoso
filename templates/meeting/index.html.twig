@@ -11,7 +11,7 @@
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ 'meeting.next'|trans }}</p>
                 <h2 id="next-meeting" class="mt-1 text-lg font-semibold">{{ next.title }}</h2>
                 <p class="mt-1 text-sm text-slate-600">
-                    <time datetime="{{ next.startsAt|date('c') }}">{{ next.startsAt|date('d.m.Y H:i') }}</time>
+                    <time datetime="{{ next.startsAt|date('c') }}">{{ next.startsAt|weekday_date }}</time>
                     {% if next.location %} · {{ next.location }}{% endif %}
                     · {{ next.organization.name }} · {{ next.status.label|trans }}
                 </p>

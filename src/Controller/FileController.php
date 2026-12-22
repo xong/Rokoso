@@ -65,6 +65,7 @@ final class FileController extends AbstractController
     {
         return $this->render('file/index.html.twig', $this->treeContext($user, null) + [
             'organizations' => $organizations->findForUser($user, Feature::Files),
+            'recent' => $this->files->recentInFolders($this->folders->findVisibleFor($user)),
         ]);
     }
 

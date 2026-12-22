@@ -47,7 +47,10 @@ final class WikiController extends AbstractController
     #[Route('', name: 'wiki_index')]
     public function index(Request $request, #[CurrentUser] User $user): Response
     {
-        return $this->render('wiki/index.html.twig', $this->listContext($request, $user));
+        $recent = $this->pages->findVisibleFor($user);
+        usort($recent, static fn (WikiPage $a, WikiPage $b): int => $b->getUpdatedAt() <=> $a->getUpdatedAt());
+
+        return $this->render('wiki/index.html.twig', ['recent' => \array_slice($recent, 0, 8)] + $this->listContext($request, $user));
     }
 
     #[Route('/{id<\d+>}', name: 'wiki_show')]

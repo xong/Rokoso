@@ -1,7 +1,7 @@
 {# Markdown-Text der Sitzungseinladung, verschickt über das Postfach der Organisation (OrganizationMailer); url nur für Mitglieder #}
-{{ 'email.meeting.text'|trans({'%sender%': sender, '%organization%': meeting.organization.name, '%title%': meeting.title}) }}
+{{ (changed|default(false) ? 'email.meeting.changed' : 'email.meeting.text')|trans({'%sender%': sender, '%organization%': meeting.organization.name, '%title%': meeting.title}) }}
 
-**{{ meeting.startsAt|date('d.m.Y H:i') }}{% if meeting.endsAt %} – {{ meeting.endsAt|date('H:i') }}{% endif %}**
+**{{ meeting.startsAt|weekday_date(meeting.endsAt) }}**
 {%- if meeting.location %}
 {{ meeting.location }}
 {%- endif %}

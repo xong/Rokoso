@@ -35,7 +35,7 @@
                     <dd><a class="link" href="{{ path('meeting_show', {id: resolution.meeting.id, _fragment: resolution.agendaItem ? 'agenda-' ~ resolution.agendaItem.id : 'agenda'}) }}">{{ resolution.meeting.title }} ({{ resolution.meeting.startsAt|date('d.m.Y') }}){% if resolution.agendaItem %} – {{ resolution.agendaItem.title }}{% endif %}</a></dd></div>
             {% endif %}
             {% if resolution.project %}
-                <div class="grid grid-cols-[9rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'nav.projects'|trans }}</dt><dd><a class="link" href="{{ path('project_show', {id: resolution.project.id}) }}">{{ resolution.project.name }}</a></dd></div>
+                <div class="grid grid-cols-[9rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'project.single'|trans }}</dt><dd><a class="link" href="{{ path('project_show', {id: resolution.project.id}) }}">{{ resolution.project.name }}</a></dd></div>
             {% endif %}
             <div class="grid grid-cols-[9rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'resolution.recorded_by'|trans }}</dt><dd>{{ resolution.createdBy.name }}</dd></div>
         </dl>

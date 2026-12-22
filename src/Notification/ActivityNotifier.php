@@ -23,6 +23,7 @@ use App\Enum\PushCategory;
 use App\Mail\ParticipantResolver;
 use App\Repository\CommentRepository;
 use App\Repository\WatchRepository;
+use App\Security\Voter\CalendarItemVoter;
 use App\Security\Voter\ContactVoter;
 use App\Security\Voter\FolderVoter;
 use App\Security\Voter\ForumVoter;
@@ -91,6 +92,13 @@ final readonly class ActivityNotifier
                 $target->getOrganization()->getMembers(),
                 [...array_map(static fn (WikiRevision $r): ?User => $r->getAuthor(), $target->getRevisions()->toArray()), ...$this->authors($this->comments->forTarget($target))],
             ],
+            $target instanceof CalendarItem => [
+                $this->urls->generate('calendar_item_show', ['id' => $target->getId()]).'#comments',
+                $target->getTitle(),
+                [CalendarItemVoter::EDIT, $target],
+                $target->getOrganization()?->getMembers() ?? [],
+                [$target->getCreatedBy(), ...$target->getAssignees(), ...$this->authors($this->comments->forTarget($target))],
+            ],
         };
 
         $reply = [match (true) {
@@ -99,6 +107,7 @@ final readonly class ActivityNotifier
             $target instanceof StoredFile => MailReplyKind::FileComment,
             $target instanceof Contact => MailReplyKind::ContactComment,
             $target instanceof WikiPage => MailReplyKind::WikiComment,
+            $target instanceof CalendarItem => MailReplyKind::CalendarComment,
         }, (int) $target->getId()];
         $this->center->notify(NotificationCenter::mentions($comment->getBody(), $candidates), NotificationType::Mentioned, $subject, $url, $actor, $access, reply: $reply);
         $this->center->notify($interested, NotificationType::Comment, $subject, $url, $actor, $access, reply: $reply);
@@ -175,11 +184,21 @@ final readonly class ActivityNotifier
     }
 
     /**
-     * Invitation to a meeting; members already get the invitation by email.
+     * Invitation to a meeting (or a new date or place); members already get the invitation by email.
      */
-    public function meetingInvited(Meeting $meeting, User $actor): void
+    public function meetingInvited(Meeting $meeting, User $actor, bool $changed = false): void
     {
-        $this->center->notify($meeting->getOrganization()->getMembers(), NotificationType::Meeting,
+        $this->notifyMembers($meeting, $actor, $changed ? NotificationType::MeetingChanged : NotificationType::Meeting);
+    }
+
+    public function meetingCancelled(Meeting $meeting, User $actor): void
+    {
+        $this->notifyMembers($meeting, $actor, NotificationType::MeetingCancelled);
+    }
+
+    private function notifyMembers(Meeting $meeting, User $actor, NotificationType $type): void
+    {
+        $this->center->notify($meeting->getOrganization()->getMembers(), $type,
             $meeting->getTitle().' ('.$meeting->getStartsAt()->format('d.m.Y H:i').')',
             $this->urls->generate('meeting_show', ['id' => $meeting->getId()]), $actor, [MeetingVoter::VIEW, $meeting], email: false);
     }

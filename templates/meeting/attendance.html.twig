@@ -6,12 +6,14 @@
 
 {% block detail %}
     <div class="max-w-2xl p-4 lg:p-6">
-        <p class="mb-4 text-slate-600">{{ meeting.title }} · {{ meeting.startsAt|date('d.m.Y H:i') }}</p>
+        <p class="mb-4 text-slate-600">{{ meeting.title }} · {{ meeting.startsAt|weekday_date }}</p>
         {% if meeting.attendances is empty and meeting.responses is not empty %}
             <p class="mb-4 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-800">{{ 'meeting.rsvp.prefilled'|trans }}</p>
         {% endif %}
-        <form method="post">
+        {% if not meeting.begun %}<p class="mb-4 rounded-lg bg-slate-100 px-3 py-2 text-sm">{{ 'meeting.attendance.before_start'|trans }}</p>{% endif %}
+        <form method="post" data-controller="check-rest">
             <input type="hidden" name="_token" value="{{ csrf_token('meeting-attendance') }}">
+            <button type="button" class="btn-secondary mb-3" data-action="check-rest#fill" data-check-rest-value-param="present">{{ ux_icon('lucide:check-check', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'meeting.attendance.rest_present'|trans }}</button>
             <ul role="list" class="card mb-4 divide-y divide-slate-100">
                 {% for membership in meeting.organization.memberships %}
                     {% set member = membership.user %}
@@ -21,7 +23,7 @@
                     {% set suggested = att ? att.status : (response ? response.answer.attendance : null) %}
                     <li class="px-4 py-3">
                         <fieldset class="flex flex-wrap items-center gap-x-4 gap-y-2">
-                            <legend class="float-left mr-auto min-w-40 font-medium">
+                            <legend class="float-left mr-auto min-w-40 font-medium max-sm:mb-1 max-sm:w-full">
                                 {{ member.name }}
                                 {% if not membership.votingRight %}<span class="ml-1 text-xs font-normal text-slate-500">({{ 'meeting.attendance.no_vote'|trans }})</span>{% endif %}
                                 {% if response and response.deputy %}<span class="block text-xs font-normal text-slate-500">{{ 'meeting.rsvp.deputy_is'|trans({'%name%': response.deputy}) }}</span>{% endif %}

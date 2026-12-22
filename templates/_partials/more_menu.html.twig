@@ -1,10 +1,10 @@
 {#
     „…“-Menü einer Detailansicht: höchstens zwei Hauptaktionen stehen mit Text daneben, alles andere hier mit Text
-    (Entscheidung 118). Einbinden mit {% embed '_partials/more_menu.html.twig' %}{% block items %}…{% endblock %}{% endembed %};
+    (Entscheidung 118). menu_label (optional): eindeutiger Name, wenn mehrere Menüs auf der Seite stehen. Einbinden mit {% embed '_partials/more_menu.html.twig' %}{% block items %}…{% endblock %}{% endembed %};
     Einträge: <a class="menu-item">, ui.post_button(…, {class: 'menu-item', icon: …, form_class: 'block'}), Gefährliches mit menu-item-danger.
 #}
 <details class="relative" data-controller="dropdown" data-action="keydown.esc->dropdown#close"{% if menu_id is defined %} id="{{ menu_id }}"{% endif %}>
-    <summary class="btn-icon list-none" aria-label="{{ 'action.more'|trans }}" title="{{ 'action.more'|trans }}">{{ ux_icon('lucide:ellipsis', {class: 'size-5', 'aria-hidden': 'true'}) }}</summary>
+    <summary class="btn-icon list-none" aria-label="{{ menu_label ?? 'action.more'|trans }}" title="{{ 'action.more'|trans }}">{{ ux_icon('lucide:ellipsis', {class: 'size-5', 'aria-hidden': 'true'}) }}</summary>
     <div class="menu-panel">
         {% block items %}{% endblock %}
     </div>

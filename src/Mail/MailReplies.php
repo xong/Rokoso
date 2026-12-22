@@ -6,6 +6,7 @@ namespace App\Mail;
 
 use App\Community\CommunityContext;
 use App\Community\CommunityPosting;
+use App\Entity\CalendarItem;
 use App\Entity\Comment;
 use App\Entity\CommunityPost;
 use App\Entity\CommunityTopic;
@@ -27,6 +28,7 @@ use App\Notification\ActivityNotifier;
 use App\Repository\MailReplyAddressRepository;
 use App\Repository\MembershipRepository;
 use App\Repository\PublicSettingsRepository;
+use App\Security\Voter\CalendarItemVoter;
 use App\Security\Voter\ContactVoter;
 use App\Security\Voter\FolderVoter;
 use App\Security\Voter\ForumVoter;
@@ -149,6 +151,7 @@ final readonly class MailReplies
             $target instanceof Project && $can(ProjectVoter::VIEW, $target) => Comment::onProject($target, $user),
             $target instanceof StoredFile && $can(FolderVoter::VIEW, $target) => Comment::onFile($target, $user),
             $target instanceof Contact && $can(ContactVoter::EDIT, $target) => Comment::onContact($target, $user),
+            $target instanceof CalendarItem && $can(CalendarItemVoter::EDIT, $target) => Comment::onCalendarItem($target, $user),
             $target instanceof WikiPage && $target->isStatement() && !$target->isLocked() && $can(WikiVoter::EDIT, $target) => Comment::onWikiPage($target, $user),
             default => null,
         };

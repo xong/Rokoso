@@ -159,6 +159,14 @@ class CalendarItem implements AgentAware
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
+    /** When and by whom it was completed (null while open and for entries completed before this was recorded) */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $doneAt = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?User $doneBy = null;
+
     public const int DEFAULT_REMINDER = 1440;
     public const array REMINDER_CHOICES = [15, 60, 1440, 2880, 10080];
 
@@ -330,9 +338,34 @@ class CalendarItem implements AgentAware
         return $this->status;
     }
 
-    public function setStatus(TaskStatus $status): static
+    /** @param User|null $by who changed it, recorded when it gets completed */
+    public function setStatus(TaskStatus $status, ?User $by = null): static
     {
+        if ($status !== $this->status) {
+            $this->doneAt = TaskStatus::Done === $status ? new \DateTimeImmutable() : null;
+            $this->doneBy = TaskStatus::Done === $status ? $by : null;
+        }
         $this->status = $status;
+
+        return $this;
+    }
+
+    public function getDoneAt(): ?\DateTimeImmutable
+    {
+        return $this->doneAt;
+    }
+
+    public function getDoneBy(): ?User
+    {
+        return $this->doneBy;
+    }
+
+    /** For forms, which set the status without knowing the person: adds them to a completion just recorded. */
+    public function completeDoneBy(User $by): static
+    {
+        if (null !== $this->doneAt) {
+            $this->doneBy ??= $by;
+        }
 
         return $this;
     }
@@ -342,11 +375,9 @@ class CalendarItem implements AgentAware
         return TaskStatus::Done === $this->status;
     }
 
-    public function setDone(bool $done): static
+    public function setDone(bool $done, ?User $by = null): static
     {
-        $this->status = $done ? TaskStatus::Done : TaskStatus::Open;
-
-        return $this;
+        return $this->setStatus($done ? TaskStatus::Done : TaskStatus::Open, $by);
     }
 
     /**

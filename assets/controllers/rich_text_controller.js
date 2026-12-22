@@ -11,6 +11,9 @@ import { Controller } from '@hotwired/stimulus';
  * Mit dem Umschalter wechselt man zum reinen Markdown-Text; die Wahl merkt sich der Browser.
  */
 const MODE_KEY = 'rich-text-mode';
+// Was der Editor nicht kennt und beim Schreiben verlieren würde: Tabellen, Überschriften außer ## und ###, Aufgabenlisten, Fußnoten.
+// Solcher Text bleibt im Markdown-Textfeld.
+const UNSUPPORTED = /^\s*\|.*\|\s*$|^\s{0,3}#(?:#{3,5})?\s|^\s*[-*+]\s+\[[ xX]\]\s|^\[\^[^\]]+\]:|^.+\n(?:=+|-{2,})\s*$/m;
 // TipTap ist ein eigenes Bündel (build/editor.js, Adresse mit Hash vom Server) und wird nur auf Seiten mit Editor geladen
 let editorModule = null;
 const loadEditor = (url) => {
@@ -75,6 +78,11 @@ export default class extends Controller {
 
     async build() {
         if (this.editor || this.loading) {
+            return;
+        }
+        if (UNSUPPORTED.test(this.input.value)) {
+            this.updateToggle();
+
             return;
         }
         this.loading = true;
@@ -214,7 +222,8 @@ export default class extends Controller {
             return;
         }
         const rich = Boolean(this.editor);
-        this.toggleTarget.hidden = false;
+        // Text, den der Editor verändern würde: kein Umschalter, der nichts bewirkt
+        this.toggleTarget.hidden = !rich && UNSUPPORTED.test(this.input.value);
         this.toggleTarget.textContent = rich ? this.plainValue : this.richValue;
         this.toggleTarget.title = rich ? this.plainTitleValue : this.richTitleValue;
     }
@@ -252,6 +261,9 @@ export default class extends Controller {
                 break;
             case 'orderedList':
                 chain.toggleOrderedList().run();
+                break;
+            case 'heading':
+                chain.toggleHeading({ level: 2 }).run();
                 break;
             case 'blockquote':
                 chain.toggleBlockquote().run();

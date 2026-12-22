@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\CalendarItem;
 use App\Entity\Comment;
 use App\Entity\Contact;
 use App\Entity\Project;
@@ -25,7 +26,7 @@ class CommentRepository extends ServiceEntityRepository
     /**
      * @return list<Comment>
      */
-    public function forTarget(Project|StoredFile|Contact|WikiPage $target): array
+    public function forTarget(Project|StoredFile|Contact|WikiPage|CalendarItem $target): array
     {
         /* @var list<Comment> */
         return $this->createQueryBuilder('c')
@@ -35,6 +36,7 @@ class CommentRepository extends ServiceEntityRepository
                 $target instanceof Project => 'c.project = :target',
                 $target instanceof StoredFile => 'c.file = :target',
                 $target instanceof WikiPage => 'c.wikiPage = :target',
+                $target instanceof CalendarItem => 'c.calendarItem = :target',
                 default => 'c.contact = :target',
             })
             ->setParameter('target', $target)

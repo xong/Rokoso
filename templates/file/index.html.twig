@@ -29,5 +29,22 @@
                 {% endfor %}
             </ul>
         {% endif %}
+        {% if recent is not empty %}
+            <section aria-labelledby="recent-heading">
+                <h2 id="recent-heading" class="mb-2 text-sm font-semibold">{{ 'file.recent'|trans }}</h2>
+                <ul role="list" class="card divide-y divide-slate-100">
+                    {% for f in recent %}
+                        <li>
+                            <a href="{{ path('file_show', {id: f.id}) }}" class="flex items-center gap-3 px-3 py-2 text-sm hover:bg-slate-50">
+                                {{ include('file/_icon.html.twig', {mime: f.mimeType}) }}
+                                <span class="min-w-0 flex-1 truncate">{{ f.filename }}</span>
+                                <span class="shrink-0 truncate text-xs text-slate-500 max-sm:hidden">{{ f.folder.name }}{% if f.uploadedBy %} · {{ f.uploadedBy.name }}{% endif %}</span>
+                                <time class="shrink-0 text-xs text-slate-500" datetime="{{ f.createdAt|date('c') }}">{{ f.createdAt|short_date }}</time>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
     </div>
 {% endblock %}

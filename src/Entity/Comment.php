@@ -12,7 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Internal note on a message, project, file, contact or handbook page (statement), visible to everyone who can see
+ * Internal note on a message, project, file, contact, task, event or handbook page (statement), visible to everyone who can see
  * the target. Exactly one target relation is set; on statements optionally tied to a paragraph.
  */
 #[ORM\Entity(repositoryClass: CommentRepository::class)]
@@ -52,6 +52,11 @@ class Comment implements AgentAware
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(onDelete: 'CASCADE')]
     private ?WikiPage $wikiPage = null;
+
+    /** Task or event */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    private ?CalendarItem $calendarItem = null;
 
     /** Paragraph of a statement (index when written, 0-based); null = the text as a whole. */
     #[ORM\Column(nullable: true)]
@@ -97,6 +102,14 @@ class Comment implements AgentAware
     {
         $comment = new self($author);
         $comment->contact = $contact;
+
+        return $comment;
+    }
+
+    public static function onCalendarItem(CalendarItem $item, ?User $author): self
+    {
+        $comment = new self($author);
+        $comment->calendarItem = $item;
 
         return $comment;
     }
@@ -153,6 +166,11 @@ class Comment implements AgentAware
         return $this->wikiPage;
     }
 
+    public function getCalendarItem(): ?CalendarItem
+    {
+        return $this->calendarItem;
+    }
+
     public function getParagraph(): ?int
     {
         return $this->paragraph;
@@ -164,9 +182,9 @@ class Comment implements AgentAware
     }
 
     /** The commented object, for permission checks. */
-    public function getTarget(): Message|Project|StoredFile|Contact|WikiPage
+    public function getTarget(): Message|Project|StoredFile|Contact|WikiPage|CalendarItem
     {
-        return $this->message ?? $this->project ?? $this->file ?? $this->contact ?? $this->wikiPage ?? throw new \LogicException('Comment without target');
+        return $this->message ?? $this->project ?? $this->file ?? $this->contact ?? $this->wikiPage ?? $this->calendarItem ?? throw new \LogicException('Comment without target');
     }
 
     public function getAuthor(): ?User

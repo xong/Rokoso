@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mail;
 
+use App\Entity\CalendarItem;
 use App\Entity\CommunityPost;
 use App\Entity\Contact;
 use App\Entity\ForumTopic;
@@ -104,6 +105,7 @@ final readonly class MailReplyAddresses
             MailReplyKind::FileComment => $this->em->find(StoredFile::class, $id),
             MailReplyKind::ContactComment => $this->em->find(Contact::class, $id),
             MailReplyKind::WikiComment => $this->em->find(WikiPage::class, $id),
+            MailReplyKind::CalendarComment => $this->em->find(CalendarItem::class, $id),
             MailReplyKind::ForumTopic => $this->em->find(ForumTopic::class, $id),
             MailReplyKind::CommunityPost => $this->em->find(CommunityPost::class, $id),
         };
@@ -125,7 +127,7 @@ final readonly class MailReplyAddresses
         }
         $organization = match (true) {
             $target instanceof Message => $target->getMailAccount()?->getOrganization() ?? $target->getOrganization(),
-            $target instanceof Project, $target instanceof Contact => $target->getOrganization(),
+            $target instanceof Project, $target instanceof Contact, $target instanceof CalendarItem => $target->getOrganization(),
             $target instanceof StoredFile, $target instanceof WikiPage, $target instanceof ForumTopic => $target->getOrganization(),
             $target instanceof CommunityPost => $target->getTopic()->getOrganization(),
             default => null,

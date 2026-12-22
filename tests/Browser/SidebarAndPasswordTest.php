@@ -10,6 +10,9 @@ use Facebook\WebDriver\WebDriverDimension;
 
 final class SidebarAndPasswordTest extends BrowserTestCase
 {
+    /** Entries always in view, i.e. not those folded away under "Weitere Bereiche" */
+    private const string ITEMS = '[data-flyout-item]:not(#nav-more *)';
+
     public function testCollapsedNavigationScrollsAndShowsFlyouts(): void
     {
         $user = $this->createUser();
@@ -31,7 +34,7 @@ final class SidebarAndPasswordTest extends BrowserTestCase
         self::assertTrue($state['scrolled']);
 
         // the flyout of the last entry opens next to the navigation (mouse and keyboard), not clipped by the scroll area
-        $items = $this->client->findElements(WebDriverBy::cssSelector('[data-flyout-item] > a'));
+        $items = $this->client->findElements(WebDriverBy::cssSelector(self::ITEMS.' > a'));
         $last = end($items);
         self::assertNotFalse($last);
         $driver = $this->client->getWebDriver();
@@ -40,7 +43,7 @@ final class SidebarAndPasswordTest extends BrowserTestCase
         $this->assertLastFlyoutVisible();
 
         $driver->action()->moveByOffset(600, 0)->perform();
-        $this->client->executeScript("[...document.querySelectorAll('[data-flyout-item] > a')].pop().focus()");
+        $this->client->executeScript('[...document.querySelectorAll(arguments[0])].pop().focus()', [self::ITEMS.' > a']);
         $this->assertLastFlyoutVisible();
     }
 
@@ -48,10 +51,10 @@ final class SidebarAndPasswordTest extends BrowserTestCase
     {
         /** @var array{display: string, top: float, bottom: float, left: float, navRight: float, height: float} $flyout */
         $flyout = $this->client->executeScript(<<<'JS'
-            const flyout = [...document.querySelectorAll('[data-flyout-item]')].pop().querySelector(':scope > [data-flyout]');
+            const flyout = [...document.querySelectorAll(arguments[0])].pop().querySelector(':scope > [data-flyout]');
             const rect = flyout.getBoundingClientRect();
             return {display: getComputedStyle(flyout).display, top: rect.top, bottom: rect.bottom, left: rect.left, height: innerHeight, navRight: document.getElementById('main-nav').getBoundingClientRect().right};
-            JS);
+            JS, [self::ITEMS]);
         self::assertNotSame('none', $flyout['display']);
         self::assertGreaterThanOrEqual($flyout['navRight'] - 16, $flyout['left']);
         self::assertLessThanOrEqual($flyout['height'], $flyout['bottom']);

@@ -18,6 +18,6 @@ Ein Rundschreiben geht an viele Empfänger, aber jede Adresse bekommt eine **eig
 2. Alle Adressen unter **An** eintragen.
 3. **Als Rundschreiben einzeln versenden** einschalten und senden.
 
-Im **Ausgang** erscheint das Rundschreiben einmal mit dem Vermerk, an wie viele Empfänger es ging. Antworten kommen wie gewohnt in den gemeinsamen Eingang.
+Unter **Gesendet** erscheint das Rundschreiben einmal mit dem Vermerk, an wie viele Empfänger es ging. Antworten kommen wie gewohnt in den gemeinsamen Eingang.
 
 Tipp: Damit sich Eltern selbst in einen Verteiler eintragen können, macht ihn **öffentlich abonnierbar** ([Kontakte und Verteiler](/help/kontakte)).

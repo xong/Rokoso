@@ -15,7 +15,7 @@
                 {{ form_row(form.title) }}
                 {{ form_row(form.parent) }}
             </div>
-            {{ form_row(form.body) }}
+            {{ include('_partials/markdown_row.html.twig', {field: form.body, headings: true}) }}
             {{ form_row(form.statement) }}
             {{ form_rest(form) }}
             <div class="flex gap-2">

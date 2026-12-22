@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { afterMorph } from '../after_morph.js';
 
 /*
  * Ende folgt dem Beginn: ohne Ende eine Stunde nach dem Beginn, sonst wird die bisherige Dauer beibehalten
@@ -19,6 +20,15 @@ export default class extends Controller {
     static targets = ['start', 'end'];
 
     connect() {
+        this.remember();
+        this.stopMorph = afterMorph(() => this.remember());
+    }
+
+    disconnect() {
+        this.stopMorph();
+    }
+
+    remember() {
         this.previous = this.startTarget.value;
     }
 

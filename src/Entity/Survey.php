@@ -176,7 +176,8 @@ class Survey
         return null !== $this->closedAt;
     }
 
-    public function open(): void
+    /** Opens or reopens the survey. Not "open()": Twig would call it for "survey.open" instead of isOpen(). */
+    public function start(): void
     {
         $this->openedAt ??= new \DateTimeImmutable();
         $this->closedAt = null;

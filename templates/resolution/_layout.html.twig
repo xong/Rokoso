@@ -12,41 +12,42 @@
 {% endblock %}
 
 {% block list %}
-    <form method="get" action="{{ path('resolution_index') }}" role="search" class="space-y-2 border-b border-slate-100 p-3 text-sm">
+    <form method="get" action="{{ path('resolution_index') }}" role="search" class="space-y-2 border-b border-slate-100 p-3 text-sm"
+          data-controller="autosubmit live-search" data-turbo-action="replace" data-action="submit->live-search#remember">
         <label for="res-q" class="sr-only">{{ 'resolution.search'|trans }}</label>
-        <input id="res-q" type="search" name="q" value="{{ filters.q }}" class="input" placeholder="{{ 'resolution.search'|trans }}">
+        <input id="res-q" type="search" name="q" value="{{ filters.q }}" class="input" placeholder="{{ 'resolution.search'|trans }}"
+               autocomplete="off" data-live-search-target="input" data-action="input->live-search#type search->live-search#cleared">
         <div class="grid grid-cols-2 gap-2">
             <div>
                 <label for="res-year" class="sr-only">{{ 'resolution.year'|trans }}</label>
-                <select id="res-year" name="year" class="input py-1.5">
+                <select id="res-year" name="year" class="input py-1.5" data-action="autosubmit#submit">
                     <option value="">{{ 'resolution.all_years'|trans }}</option>
                     {% for y in years %}<option value="{{ y }}" {% if y == filters.year %}selected{% endif %}>{{ y }}</option>{% endfor %}
                 </select>
             </div>
             <div>
-                <label for="res-project" class="sr-only">{{ 'nav.projects'|trans }}</label>
-                <select id="res-project" name="project" class="input py-1.5">
+                <label for="res-project" class="sr-only">{{ 'project.single'|trans }}</label>
+                <select id="res-project" name="project" class="input py-1.5" data-action="autosubmit#submit">
                     <option value="">{{ 'task.all_projects'|trans }}</option>
                     {% for p in projects %}<option value="{{ p.id }}" {% if p.id == filters.project %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
                 </select>
             </div>
         </div>
         <label for="res-progress" class="sr-only">{{ 'resolution.progress.title'|trans }}</label>
-        <select id="res-progress" name="progress" class="input py-1.5">
+        <select id="res-progress" name="progress" class="input py-1.5" data-action="autosubmit#submit">
             <option value="">{{ 'resolution.progress.all'|trans }}</option>
             {% for p in progresses %}<option value="{{ p.value }}" {% if p.value == filters.progress %}selected{% endif %}>{{ p.label|trans }}</option>{% endfor %}
         </select>
         {% if organizations|length > 1 %}
             <label for="res-org" class="sr-only">{{ 'meeting.organization'|trans }}</label>
-            <select id="res-org" name="organization" class="input py-1.5">
+            <select id="res-org" name="organization" class="input py-1.5" data-action="autosubmit#submit">
                 <option value="">{{ 'resolution.all_organizations'|trans }}</option>
                 {% for o in organizations %}<option value="{{ o.id }}" {% if o.id == filters.organization %}selected{% endif %}>{{ o.name }}</option>{% endfor %}
             </select>
         {% endif %}
-        <div class="flex gap-2">
-            <button type="submit" class="btn-secondary py-1.5">{{ 'task.filter'|trans }}</button>
-            {% if filter_params is not empty %}<a href="{{ path('resolution_index') }}" class="btn-secondary py-1.5">{{ 'resolution.reset'|trans }}</a>{% endif %}
-        </div>
+        {# Filter wirken sofort; der Knopf wird nur ohne JavaScript gebraucht #}
+        <noscript><button type="submit" class="btn-secondary py-1.5">{{ 'task.filter'|trans }}</button></noscript>
+        {% if filter_params is not empty %}<a href="{{ path('resolution_index') }}" class="link inline-block">{{ 'resolution.reset'|trans }}</a>{% endif %}
     </form>
     <p class="sr-only" role="status">{{ 'resolution.count'|trans({'%count%': resolutions|length}) }}</p>
     {% if resolutions is empty %}

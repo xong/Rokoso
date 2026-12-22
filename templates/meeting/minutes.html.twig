@@ -4,23 +4,57 @@
 
 {% block detail_title %}{{ 'meeting.minutes.write'|trans }}{% endblock %}
 
+{# Textfeld mit formatiertem Editor; das Protokoll wird fortlaufend gespeichert #}
+{% macro editor(id, name, label, value, help = null) %}
+    <div data-controller="markdown-toolbar rich-text" {{ include('_partials/rich_text_values.html.twig') }}>
+        <div class="mb-1 flex flex-wrap items-end gap-2">
+            <label for="{{ id }}" class="mr-auto text-sm font-medium text-slate-700">{{ label }}</label>
+            {{ include('_partials/markdown_toolbar.html.twig', {controls: id}) }}
+            {{ include('_partials/rich_text_toggle.html.twig') }}
+        </div>
+        <textarea id="{{ id }}" name="{{ name }}" rows="4" class="input" {% if help %}aria-describedby="{{ id }}-help"{% endif %}
+                  data-markdown-toolbar-target="input" data-rich-text-target="input" data-action="keydown->markdown-toolbar#shortcut">{{ value }}</textarea>
+        {% if help %}<p id="{{ id }}-help" class="help">{{ help }}</p>{% endif %}
+    </div>
+{% endmacro %}
+
 {% block detail %}
     <div class="max-w-3xl p-4 lg:p-6">
-        <p class="mb-4 text-slate-600">{{ meeting.title }} · {{ meeting.startsAt|date('d.m.Y H:i') }}</p>
+        <p class="mb-4 text-slate-600">{{ meeting.title }} · {{ meeting.startsAt|weekday_date }}</p>
+        {% if not meeting.begun %}<p class="mb-4 rounded-lg bg-slate-100 px-3 py-2 text-sm">{{ 'meeting.minutes.before_start'|trans }}</p>{% endif %}
         <form method="post" data-controller="autosave-form">
             <input type="hidden" name="_token" value="{{ csrf_token('meeting-minutes') }}">
             {% for item in meeting.agenda %}
-                <div class="mb-4">
-                    <label for="minutes-{{ item.id }}" class="mb-1 block font-medium">{{ 'meeting.agenda.number'|trans({'%n%': loop.index}) }}: {{ item.title }}</label>
-                    <textarea id="minutes-{{ item.id }}" name="minutes[{{ item.id }}]" rows="5" class="input">{{ item.minutes }}</textarea>
-                </div>
+                <section class="card mb-4 space-y-3 p-4" aria-labelledby="minutes-heading-{{ item.id }}">
+                    <h3 id="minutes-heading-{{ item.id }}" class="font-semibold">{{ 'meeting.agenda.number'|trans({'%n%': loop.index}) }}: {{ item.title }}</h3>
+                    {% if item.description %}
+                        {# worum es geht, ohne zurück zur Sitzung zu müssen #}
+                        <details class="text-sm">
+                            <summary class="cursor-pointer text-slate-600">{{ 'meeting.agenda.description'|trans }}</summary>
+                            <div class="markdown mt-2">{{ item.description|markdown }}</div>
+                        </details>
+                    {% endif %}
+                    {% for r in item.resolutions %}
+                        <p class="flex items-center gap-2 text-sm">{{ ux_icon('lucide:gavel', {class: 'size-4 shrink-0 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ path('resolution_show', {id: r.id}) }}">{{ 'resolution.single'|trans }} {{ r.number }}: {{ r.title }}</a> · {{ (r.adopted ? 'resolution.adopted' : 'resolution.rejected')|trans }}</p>
+                    {% endfor %}
+                    {% for task in item.tasks %}
+                        <p class="flex items-center gap-2 text-sm">{{ ux_icon('lucide:list-checks', {class: 'size-4 shrink-0 text-slate-500', 'aria-hidden': 'true'}) }}<a class="link" href="{{ path('calendar_item_show', {id: task.id}) }}">{{ task.title }}</a> · {{ task.status.label|trans }}</p>
+                    {% endfor %}
+                    {{ _self.editor('minutes-' ~ item.id, 'minutes[' ~ item.id ~ ']', 'meeting.minutes.title'|trans, item.minutes) }}
+                    <p class="flex flex-wrap gap-2">
+                        {% if meeting.organization.hasFeature('resolutions') %}
+                            <a href="{{ path('resolution_new', {agenda: item.id}) }}" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:gavel', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'resolution.new'|trans }}<span class="sr-only"> – {{ item.title }}</span></a>
+                        {% endif %}
+                        {% if meeting.organization.hasFeature('tasks') %}
+                            <a href="{{ path('calendar_item_new', {agenda: item.id}) }}" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:list-plus', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'task.create_from'|trans }}<span class="sr-only"> – {{ item.title }}</span></a>
+                        {% endif %}
+                    </p>
+                </section>
             {% else %}
                 <p class="mb-4 text-slate-500">{{ 'meeting.agenda.empty'|trans }}</p>
             {% endfor %}
-            <div class="mb-4">
-                <label for="minutes-notes" class="mb-1 block font-medium">{{ 'meeting.minutes.notes'|trans }}</label>
-                <textarea id="minutes-notes" name="notes" rows="4" class="input" aria-describedby="minutes-help">{{ meeting.minutesNotes }}</textarea>
-                <p id="minutes-help" class="mt-1 text-xs text-slate-500">{{ 'meeting.minutes.help'|trans }}</p>
+            <div class="card mb-4 p-4">
+                {{ _self.editor('minutes-notes', 'notes', 'meeting.minutes.notes'|trans, meeting.minutesNotes) }}
             </div>
             <div class="flex gap-2">
                 <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>

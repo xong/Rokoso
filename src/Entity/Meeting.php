@@ -76,6 +76,19 @@ class Meeting
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $invitedAt = null;
 
+    /** Start and place as announced with the last invitation, to notice later changes nobody was told about */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $announcedStartsAt = null;
+
+    #[ORM\Column(length: 511, nullable: true)]
+    private ?string $announcedPlace = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $cancelledAt = null;
+
+    #[ORM\Column(length: 500, nullable: true)]
+    private ?string $cancelReason = null;
+
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $minutesApprovedAt = null;
 
@@ -307,6 +320,8 @@ class Meeting
     public function markInvited(): static
     {
         $this->invitedAt = new \DateTimeImmutable();
+        $this->announcedStartsAt = $this->startsAt;
+        $this->announcedPlace = $this->getPlace();
         if (MeetingStatus::Planned === $this->status) {
             $this->status = MeetingStatus::Invited;
         }
@@ -314,10 +329,90 @@ class Meeting
         return $this;
     }
 
-    /** After attendance or minutes have been recorded. */
+    /** Location and video link in one line, for comparing and announcing. */
+    public function getPlace(): string
+    {
+        return implode(' · ', array_filter([$this->location, $this->videoUrl]));
+    }
+
+    /** Date or place differ from what the invited people were told last. */
+    public function hasUnannouncedChange(): bool
+    {
+        return null !== $this->announcedStartsAt && null === $this->cancelledAt
+            && ($this->announcedStartsAt->getTimestamp() !== $this->startsAt->getTimestamp() || $this->announcedPlace !== $this->getPlace());
+    }
+
+    public function getAnnouncedStartsAt(): ?\DateTimeImmutable
+    {
+        return $this->announcedStartsAt;
+    }
+
+    public function getAnnouncedPlace(): ?string
+    {
+        return $this->announcedPlace;
+    }
+
+    public function isCancelled(): bool
+    {
+        return null !== $this->cancelledAt;
+    }
+
+    public function getCancelledAt(): ?\DateTimeImmutable
+    {
+        return $this->cancelledAt;
+    }
+
+    public function getCancelReason(): ?string
+    {
+        return $this->cancelReason;
+    }
+
+    /** Before anything was recorded; afterwards the meeting took place. */
+    public function isCancellable(): bool
+    {
+        return !$this->isCancelled() && \in_array($this->status, [MeetingStatus::Planned, MeetingStatus::Invited], true);
+    }
+
+    public function cancel(?string $reason = null): static
+    {
+        $reason = mb_substr(trim((string) $reason), 0, 500);
+        $this->cancelledAt = new \DateTimeImmutable();
+        $this->cancelReason = '' === $reason ? null : $reason;
+
+        return $this;
+    }
+
+    /** Takes back the cancellation; people have to be invited again. */
+    public function reinstate(): static
+    {
+        $this->cancelledAt = null;
+        $this->cancelReason = null;
+        if (MeetingStatus::Invited === $this->status) {
+            $this->status = MeetingStatus::Planned;
+            $this->invitedAt = null;
+            $this->announcedStartsAt = null;
+            $this->announcedPlace = null;
+        }
+
+        return $this;
+    }
+
+    /** Translation key of the state shown to people. */
+    public function getStatusLabel(): string
+    {
+        return $this->isCancelled() ? 'meeting.status.cancelled' : $this->status->label();
+    }
+
+    /** The meeting is about to start, running or over: attendance and minutes are real records, not preparation. */
+    public function hasBegun(): bool
+    {
+        return $this->startsAt->modify('-30 minutes') <= new \DateTimeImmutable();
+    }
+
+    /** After attendance or minutes have been recorded; notes prepared before the meeting do not count. */
     public function markHeld(): static
     {
-        if (\in_array($this->status, [MeetingStatus::Planned, MeetingStatus::Invited], true)) {
+        if ($this->hasBegun() && !$this->isCancelled() && \in_array($this->status, [MeetingStatus::Planned, MeetingStatus::Invited], true)) {
             $this->status = MeetingStatus::Held;
         }
 
@@ -391,6 +486,21 @@ class Meeting
         }
 
         return $this;
+    }
+
+    /** Adds the agenda of another meeting (title, description, responsible, duration; no minutes, no attachments). */
+    public function copyAgendaFrom(self $other): int
+    {
+        $count = 0;
+        foreach ($other->getAgenda() as $item) {
+            $responsible = $item->getResponsible();
+            $this->addAgendaItem(new AgendaItem($this)->setTitle($item->getTitle())->setDescription($item->getDescription())
+                ->setResponsible(null !== $responsible && null !== $this->organization->getMembership($responsible) ? $responsible : null)
+                ->setDurationMinutes($item->getDurationMinutes()));
+            ++$count;
+        }
+
+        return $count;
     }
 
     public function removeAgendaItem(AgendaItem $item): static
@@ -504,8 +614,15 @@ class Meeting
     /** Answers are possible until the meeting is held (attendance recorded) or over. */
     public function isOpenForResponses(): bool
     {
-        return \in_array($this->status, [MeetingStatus::Planned, MeetingStatus::Invited], true)
+        return !$this->isCancelled() && \in_array($this->status, [MeetingStatus::Planned, MeetingStatus::Invited], true)
             && ($this->endsAt ?? $this->startsAt->modify('+3 hours')) > new \DateTimeImmutable();
+    }
+
+    /** Invited, still open for answers, and this member has not said anything yet. */
+    public function awaitsAnswer(User $user): bool
+    {
+        return null !== $this->invitedAt && $this->isOpenForResponses()
+            && null !== $this->organization->getMembership($user) && null === $this->getResponse($user);
     }
 
     /** Sets or changes the answer of a member; null removes it. */

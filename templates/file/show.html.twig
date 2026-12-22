@@ -49,18 +49,17 @@
                     <dt class="text-slate-500">{{ 'file.uploaded_by'|trans }}</dt>
                     <dd>{{ file.uploadedBy ? file.uploadedBy.name : 'mail.comments.deleted_user'|trans }}, <time datetime="{{ file.createdAt|date('c') }}">{{ file.createdAt|date('d.m.Y H:i') }}</time></dd>
                     {% if file.project %}
-                        <dt class="text-slate-500">{{ 'nav.projects'|trans }}</dt>
+                        <dt class="text-slate-500">{{ 'project.single'|trans }}</dt>
                         <dd><a class="link" href="{{ path('project_show', {id: file.project.id}) }}">{{ file.project.name }}</a></dd>
                     {% endif %}
                 </dl>
             </div>
 
+            {% if file.pdf %}
             <div class="flex flex-wrap gap-2">
-                <a href="{{ path('file_download', {id: file.id}) }}" class="btn-primary" data-turbo="false">{{ ux_icon('lucide:download', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'file.download'|trans }}</a>
-                {% if file.pdf %}
-                    <a href="{{ path('file_download', {id: file.id, inline: 1}) }}" class="btn-secondary" target="_blank" rel="noopener">{{ ux_icon('lucide:external-link', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'file.open'|trans }}</a>
-                {% endif %}
+                <a href="{{ path('file_download', {id: file.id, inline: 1}) }}" class="btn-secondary" target="_blank" rel="noopener">{{ ux_icon('lucide:external-link', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'file.open'|trans }}</a>
             </div>
+            {% endif %}
 
             {% if file.pdf %}
                 <section aria-labelledby="file-preview-heading">

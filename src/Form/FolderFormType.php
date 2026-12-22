@@ -33,7 +33,7 @@ final class FolderFormType extends AbstractType
             ]);
         }
         $builder->add('project', EntityType::class, [
-            'label' => 'nav.projects',
+            'label' => 'project.single',
             'class' => Project::class,
             'choices' => $options['projects'],
             'choice_label' => static fn (Project $p): string => $p->getName().' ('.$p->getOrganization()?->getName().')',

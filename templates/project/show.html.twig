@@ -62,7 +62,7 @@
                 </div>
             {% endblock %}
 
-            <div class="grid gap-6 lg:grid-cols-2">
+            <div class="grid gap-6 2xl:grid-cols-2">
                 {% if uses.calendar %}
                     <section aria-labelledby="project-events-heading">
                         <div class="mb-2 flex items-center justify-between gap-2">
@@ -76,7 +76,7 @@
                                 {% for o in upcoming_events %}
                                     <li>
                                         <a href="{{ path('calendar_item_show', {id: o.item.id, date: o.day}) }}" class="flex items-baseline gap-3 px-3 py-2 hover:bg-slate-50">
-                                            <time datetime="{{ o.start|date('c') }}" class="w-28 shrink-0 text-xs text-slate-500 tabular-nums">{{ o.start|date(o.item.allDay ? 'd.m.Y' : 'd.m.Y H:i') }}</time>
+                                            <time datetime="{{ o.start|date('c') }}" class="w-28 shrink-0 text-xs text-slate-500 tabular-nums">{{ o.start|short_date }}</time>
                                             <span class="min-w-0 flex-1 truncate">{{ o.title }}</span>
                                         </a>
                                     </li>
@@ -105,6 +105,33 @@
                     </section>
                 {% endif %}
             </div>
+
+            {# Entscheidungswege zum Projekt: wann wurde darüber gesprochen, was wurde beschlossen? #}
+            {% if meetings is not empty or resolutions is not empty or polls is not empty %}
+                <section aria-labelledby="project-decisions-heading">
+                    <h2 id="project-decisions-heading" class="mb-2 text-sm font-semibold">{{ 'project.decisions'|trans }}</h2>
+                    <ul role="list" class="card divide-y divide-slate-100 text-sm">
+                        {% for m in meetings %}
+                            <li><a href="{{ path('meeting_show', {id: m.id}) }}" class="flex items-center gap-3 px-3 py-2 hover:bg-slate-50">
+                                {{ ux_icon('lucide:presentation', {class: 'size-4 shrink-0 text-slate-500', 'aria-hidden': 'true'}) }}<span class="sr-only">{{ 'meeting.single'|trans }}:</span>
+                                <span class="min-w-0 flex-1 truncate">{{ m.title }}</span><span class="shrink-0 text-xs text-slate-500">{{ m.startsAt|date('d.m.Y') }} · {{ m.statusLabel|trans }}</span>
+                            </a></li>
+                        {% endfor %}
+                        {% for r in resolutions %}
+                            <li><a href="{{ path('resolution_show', {id: r.id}) }}" class="flex items-center gap-3 px-3 py-2 hover:bg-slate-50">
+                                {{ ux_icon('lucide:gavel', {class: 'size-4 shrink-0 text-slate-500', 'aria-hidden': 'true'}) }}<span class="sr-only">{{ 'resolution.single'|trans }}:</span>
+                                <span class="min-w-0 flex-1 truncate">{{ r.number }} · {{ r.title }}</span><span class="shrink-0 text-xs text-slate-500">{{ r.decidedOn|date('d.m.Y') }} · {{ (r.adopted ? 'resolution.adopted' : 'resolution.rejected')|trans }}</span>
+                            </a></li>
+                        {% endfor %}
+                        {% for p in polls %}
+                            <li><a href="{{ path('poll_show', {id: p.id}) }}" class="flex items-center gap-3 px-3 py-2 hover:bg-slate-50">
+                                {{ ux_icon(p.kind.icon, {class: 'size-4 shrink-0 text-slate-500', 'aria-hidden': 'true'}) }}<span class="sr-only">{{ 'poll.single'|trans }}:</span>
+                                <span class="min-w-0 flex-1 truncate">{{ p.title }}</span><span class="shrink-0 text-xs text-slate-500">{{ (p.ended ? 'poll.status_ended' : 'poll.status_running')|trans }}</span>
+                            </a></li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
 
             <section aria-labelledby="project-messages-heading">
                 <h2 id="project-messages-heading" class="mb-2 text-sm font-semibold">{{ 'project.recent_messages'|trans }}</h2>

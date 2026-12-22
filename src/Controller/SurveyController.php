@@ -207,7 +207,7 @@ final class SurveyController extends AbstractController
         if ($survey->getQuestions()->isEmpty()) {
             $this->addFlash('error', 'survey.no_questions');
         } else {
-            $survey->open();
+            $survey->start();
             $this->em->flush();
             $this->addFlash('success', 'survey.opened');
         }

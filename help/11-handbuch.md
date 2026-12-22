@@ -7,7 +7,8 @@ feature: wiki
 Das Handbuch ist das gemeinsame Gedächtnis eurer Organisation: Abläufe („Wie beantragen wir Zuschüsse?“), Ansprechpartner bei Stadt und Schulen, Vorlagen und Satzung. Anders als diese Hilfe schreibt ihr es selbst.
 
 - Seiten gehören einer Organisation und lassen sich in **Unterseiten** gliedern.
-- Formatiert wird mit Markdown: `# Überschrift`, `**fett**`, Listen mit „-“, `[Link](https://…)`.
+- Formatiert wird über die Leiste am Textfeld: Überschriften, Fett, Listen, Links. Wer lieber Markdown schreibt, schaltet mit **Markdown** um; Seiten mit Tabellen öffnen sich gleich so.
+- **Zuletzt geändert** auf der Startseite des Handbuchs zeigt, woran gerade gearbeitet wurde.
 - Jede Bearbeitung wird als **Version** gespeichert – auch wenn Rokoso zwischendurch automatisch speichert, entsteht pro Bearbeitung nur eine Version. Frühere Stände lassen sich ansehen und wiederherstellen.
 - Das Suchfeld über der Liste durchsucht alle Seiten; die globale Suche findet sie ebenfalls.
 

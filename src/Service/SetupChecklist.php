@@ -93,8 +93,8 @@ final readonly class SetupChecklist
     private function adminSteps(User $user, array $admin): array
     {
         $first = $admin[0] ?? null;
-        $show = null !== $first ? $this->urls->generate('organization_show', ['id' => $first->getId(), 'tab' => 'members']) : null;
 
+        // the following steps need an organization: until there is one they are shown without a link
         return [
             [
                 'key' => 'organization',
@@ -104,7 +104,7 @@ final readonly class SetupChecklist
             [
                 'key' => 'members',
                 'done' => [] !== array_filter($admin, fn (Organization $o): bool => \count($o->getMembers()) > 1 || [] !== $this->invitations->findPending($o)),
-                'url' => $show.'#members-heading',
+                'url' => null !== $first ? $this->urls->generate('organization_show', ['id' => $first->getId(), 'tab' => 'members']).'#members-heading' : '',
             ],
             [
                 'key' => 'mail_account',
@@ -115,7 +115,7 @@ final readonly class SetupChecklist
                 'key' => 'board',
                 // a forum taken over into the forum of the public page counts as set up
                 'done' => [] !== $this->boards->findVisibleFor($user) || [] !== array_filter($admin, static fn (Organization $o): bool => null !== $o->getForumMergedAt()),
-                'url' => $this->urls->generate('forum_board_new'),
+                'url' => null !== $first ? $this->urls->generate('forum_board_new') : '',
             ],
             [
                 'key' => 'event',

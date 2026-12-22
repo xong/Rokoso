@@ -3,8 +3,8 @@
 
 {% block detail_title %}{{ (item ? 'calendar.edit' : 'calendar.new')|trans }}{% endblock %}
 
-{% macro people(field, label) %}
-    <fieldset class="mb-4" data-controller="picker">
+{% macro people(field, label, class = '') %}
+    <fieldset class="mb-4 {{ class }}" data-controller="picker">
         <legend class="label">{{ label|trans }}</legend>
         <input type="search" class="input mb-2 py-1.5" aria-label="{{ 'mail.assignees.search'|trans }}" placeholder="{{ 'mail.assignees.search'|trans }}"
                data-picker-target="search" data-action="input->picker#filter keydown.enter->picker#preventSubmit">
@@ -21,7 +21,7 @@
 {% endmacro %}
 
 {% block detail %}
-    <div class="group/item mx-auto max-w-2xl p-4 lg:p-6">
+    <div data-item-form class="mx-auto max-w-2xl p-4 lg:p-6">
         {% set recurrence_labels = {} %}
         {% for key in ['weekly', 'monthly', 'monthly_weekday', 'monthly_last'] %}
             {% set recurrence_labels = recurrence_labels|merge({(key|upper): ('calendar.recurrence.show.' ~ key)|trans({'%count%': 1})}) %}
@@ -42,8 +42,8 @@
             {{ form_errors(form) }}
             {% if not item %}
                 {# follows the chosen type without a reload #}
-                {{ ui.intro('calendar.new_intro', 'group-has-[input[value=task]:checked]/item:hidden') }}
-                {{ ui.intro('task.new_intro', 'hidden group-has-[input[value=task]:checked]/item:block') }}
+                {{ ui.intro('calendar.new_intro', 'as-task:hidden') }}
+                {{ ui.intro('task.new_intro', 'as-event:hidden') }}
             {% endif %}
             {% if source is defined and source %}
                 <p class="mb-4 flex items-center gap-2 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-600">
@@ -63,25 +63,23 @@
             {{ form_row(form.title) }}
             <div class="grid gap-x-4 sm:grid-cols-2">
                 {# tasks have a due date only: label follows the chosen type, the end is hidden (and ignored, CalendarItem::setEndsAt) #}
-                {% set task_checked = 'group-has-[input[value=task]:checked]/item' %}
-                {% set start_label %}<span class="{{ task_checked }}:hidden">{{ 'calendar.starts_at'|trans }}</span><span class="hidden {{ task_checked }}:inline">{{ 'task.due'|trans }}</span>{% endset %}
-                {% set start_help %}<span class="hidden {{ task_checked }}:inline">{{ 'calendar.starts_at_help'|trans }}</span>{% endset %}
+                {% set start_label %}<span class="as-task:hidden">{{ 'calendar.starts_at'|trans }}</span><span class="as-event:hidden">{{ 'task.due'|trans }}</span>{% endset %}
+                {% set start_help %}<span class="as-event:hidden">{{ 'calendar.starts_at_help'|trans }}</span>{% endset %}
                 {{ form_row(form.startsAt, {label: start_label, label_html: true, help: start_help, help_html: true, attr: {
                     'data-recurrence-target': 'start', 'data-event-end-target': 'start', 'data-action': 'recurrence#update change->event-end#follow',
                 }}) }}
-                {{ form_row(form.endsAt, {help: 'calendar.ends_at_help', row_attr: {class: task_checked ~ ':hidden'}, attr: {'data-event-end-target': 'end'}}) }}
+                {{ form_row(form.endsAt, {help: 'calendar.ends_at_help', row_attr: {class: 'as-task:hidden'}, attr: {'data-event-end-target': 'end'}}) }}
             </div>
             {{ form_row(form.allDay) }}
-            {{ form_row(form.location) }}
+            {{ form_row(form.location, {row_attr: {class: 'as-task:hidden'}}) }}
             <div class="grid gap-x-4 sm:grid-cols-2">
                 {{ form_row(form.organization) }}
                 {{ form_row(form.project) }}
             </div>
             {{ form_row(form.description) }}
-            {{ form_row(form.url) }}
             {% if form.assignees|length > 0 %}
                 {{ _self.people(form.assignees, 'calendar.assignees') }}
-                {{ _self.people(form.participants, 'calendar.participants') }}
+                {{ _self.people(form.participants, 'calendar.participants', 'as-task:hidden') }}
             {% endif %}
             <fieldset class="card mb-4 p-4">
                 <legend class="px-1 font-semibold">{{ 'calendar.recurrence.title'|trans }}</legend>
@@ -104,16 +102,31 @@
                 </div>
             </fieldset>
             <div class="grid gap-x-4 sm:grid-cols-2">
-                {{ form_row(form.status, {help: 'task.status.help'}) }}
                 {{ form_row(form.reminderMinutes) }}
+                {{ form_row(form.status, {row_attr: {class: 'as-event:hidden'}}) }}
             </div>
-            {{ form_row(form.guestEmails) }}
-            <fieldset class="card mb-4 p-4">
-                <legend class="px-1 font-semibold">{{ 'calendar.public_title'|trans }}</legend>
-                {{ form_row(form.public) }}
-                {{ form_row(form.signup) }}
-                {{ form_row(form.signupLimit, {row_attr: {class: 'mb-0 max-w-48'}}) }}
-            </fieldset>
+            {# selten gebraucht: zugeklappt, solange nichts davon ausgefüllt ist #}
+            {% set extras = [form.url, form.guestEmails, form.public, form.signup, form.signupLimit] %}
+            {% set extras_used = form.url.vars.value or form.guestEmails.vars.value or form.public.vars.checked or form.signup.vars.checked or extras|filter(f => not f.vars.valid) is not empty %}
+            <details class="card mb-4 p-4"{% if extras_used %} open{% endif %}>
+                <summary class="cursor-pointer font-semibold">
+                    {{ 'calendar.extras'|trans }}
+                    <span class="block text-xs font-normal text-slate-500 as-task:hidden">{{ 'calendar.extras_event'|trans }}</span>
+                    <span class="block text-xs font-normal text-slate-500 as-event:hidden">{{ 'calendar.extras_task'|trans }}</span>
+                </summary>
+                <div class="mt-4">
+                    {{ form_row(form.url) }}
+                    <div class="as-task:hidden">
+                        {{ form_row(form.guestEmails) }}
+                        <fieldset>
+                            <legend class="mb-2 font-semibold">{{ 'calendar.public_title'|trans }}</legend>
+                            {{ form_row(form.public) }}
+                            {{ form_row(form.signup) }}
+                            {{ form_row(form.signupLimit, {row_attr: {class: 'mb-0 max-w-48'}}) }}
+                        </fieldset>
+                    </div>
+                </div>
+            </details>
             {{ form_rest(form) }}
             <div class="flex gap-2">
                 <button type="submit" class="btn-primary">{{ 'action.save'|trans }}</button>

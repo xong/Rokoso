@@ -179,7 +179,7 @@ final class CalendarTest extends AppTestCase
     public function testTaskHasADueDateOnly(): void
     {
         $crawler = $this->client->request('GET', '/calendar/new?type=task');
-        self::assertCount(1, $crawler->filter('div[class*="input[value=task]:checked]/item:hidden"] > #calendar_item_form_endsAt'));
+        self::assertCount(1, $crawler->filter('[data-item-form] div[class*="as-task:hidden"] > #calendar_item_form_endsAt'));
         $this->client->submitForm('Speichern', [
             'calendar_item_form[type]' => CalendarItemType::Task->value,
             'calendar_item_form[title]' => 'Antrag stellen',
