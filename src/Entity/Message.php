@@ -8,6 +8,7 @@ use App\Enum\MessageEventType;
 use App\Enum\MessageFolder;
 use App\Enum\MessageType;
 use App\Repository\MessageRepository;
+use App\Search\Excerpt;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -25,6 +26,11 @@ class Message
 {
     /** Message-ID prefix of requests from the public contact form (`PublicSubmissionHandler`). */
     public const string PUBLIC_ID_PREFIX = '<public-';
+
+    private const int SNIPPET_LENGTH = 255;
+
+    /** Characters of the text the snippet is taken from. */
+    private const int SNIPPET_SOURCE = 10000;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -360,19 +366,27 @@ class Message
     }
 
     /**
-     * Sets the bodies and derives the list snippet (plain text, collapsed whitespace).
+     * Sets the bodies and derives the list snippet (running text without Markdown).
      */
     public function setBody(?string $text, ?string $html = null): static
     {
         $this->textBody = $text;
         $this->htmlBody = $html;
-        $plain = $text;
-        if ((null === $plain || '' === trim($plain)) && null !== $html) {
+        if ((null === $text || '' === trim($text)) && null !== $html) {
             $plain = html_entity_decode(strip_tags((string) preg_replace('#<(style|script|head)\b.*?</\1>#is', '', $html)), \ENT_QUOTES | \ENT_HTML5);
+            $this->snippet = mb_substr(trim((string) preg_replace('/\s+/u', ' ', $plain)), 0, self::SNIPPET_LENGTH);
+        } else {
+            $this->snippet = self::snippetOf((string) $text);
         }
-        $this->snippet = mb_substr(trim((string) preg_replace('/\s+/u', ' ', (string) $plain)), 0, 255);
 
         return $this;
+    }
+
+    /** Snippet of a text body; own messages are written in Markdown, many programs also send it as text part. */
+    public static function snippetOf(string $text): string
+    {
+        // the beginning is enough, long link addresses included
+        return mb_substr(Excerpt::plain(mb_substr($text, 0, self::SNIPPET_SOURCE)), 0, self::SNIPPET_LENGTH);
     }
 
     public function getDate(): \DateTimeImmutable
