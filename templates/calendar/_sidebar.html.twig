@@ -88,7 +88,7 @@
     {% if projects is not empty %}
         <form method="get" action="{{ path(here, app.request.attributes.get('_route_params')) }}" class="mt-3" data-controller="autosubmit">
             {% for name, value in app.request.query.all|filter((v, k) => k not in ['project', 'pick']) %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
-            <label for="calendar-project" class="sr-only">{{ 'nav.projects'|trans }}</label>
+            <label for="calendar-project" class="sr-only">{{ 'project.single'|trans }}</label>
             <select id="calendar-project" name="project" class="input py-1.5" data-action="autosubmit#submit">
                 <option value="">{{ 'mail.filter.all_projects'|trans }}</option>
                 {% for p in projects %}<option value="{{ p.id }}" {{ project_filter == p.id ? 'selected' }}>{{ p.name }}</option>{% endfor %}

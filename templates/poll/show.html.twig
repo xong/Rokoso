@@ -43,7 +43,7 @@
 
 {% macro when(option) %}
     {%- if option.startsAt -%}
-        {{ ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][option.startsAt|date('w')] }}, {{ option.startsAt|date('d.m.Y H:i') }}{% if option.endsAt %}–{{ option.endsAt|date('H:i') }}{% endif %}
+        {{ option.startsAt|weekday_date(option.endsAt) }}
     {%- else -%}{{ option.label }}{%- endif -%}
 {% endmacro %}
 

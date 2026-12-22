@@ -116,7 +116,7 @@ final class HomeController extends AbstractController
                 static fn (CalendarItem $t): bool => null === $t->getStartsAt() || $t->getStartsAt() < $now->modify('+8 days'),
             )), 0, self::LIMIT),
             'events' => \array_slice(array_values($events), 0, self::LIMIT),
-            'meetings' => $meetings->findForUser($user, false, $organization?->getId(), null, 3),
+            'meetings' => $meetings->findForUser($user, false, $organization?->getId(), null, 3, false),
             'polls' => \array_slice($keep($polls->findAwaitingVote($user)), 0, self::LIMIT),
             'topics' => \array_slice($keep(array_filter($recentTopics, static fn ($t): bool => \in_array($t->getId(), $unreadTopics, true))), 0, self::LIMIT),
             'mentions' => \array_slice(array_values($mentions), 0, self::LIMIT),

@@ -4,7 +4,7 @@ feature: projects
 ---
 # Projekte
 
-Ein Projekt bündelt alles zu einem Thema: Nachrichten, Termine, Aufgaben, Dateien und Forenthemen, z. B. „Schulwegsicherheit“ oder „Elternabend Herbst“. Die Projektseite zeigt den Stand auf einen Blick.
+Ein Projekt bündelt alles zu einem Thema: Nachrichten, Termine, Aufgaben, Dateien und Forenthemen, z. B. „Schulwegsicherheit“ oder „Elternabend Herbst“. Die Projektseite zeigt den Stand auf einen Blick, auch die zugehörigen Sitzungen, Beschlüsse und Abstimmungen.
 
 ## Projekte anlegen
 

@@ -8,7 +8,11 @@
 {% block detail %}
     <div class="mx-auto max-w-3xl p-4 lg:p-6">
         <p class="mb-4 text-sm text-slate-600">{{ 'internal.intro'|trans }} <a href="{{ path('forum_index') }}" class="text-brand-700 hover:underline">{{ 'internal.forum_hint'|trans }}</a></p>
-        {{ form_start(form) }}
+        {{ form_start(form, {attr: {
+            'data-controller': 'attachment-reminder',
+            'data-attachment-reminder-question-value': 'compose.attachment_forgotten'|trans,
+            'data-action': 'submit->attachment-reminder#check',
+        }}) }}
             {{ form_errors(form) }}
 
             <fieldset class="card mb-4 p-4" data-controller="picker">
@@ -35,7 +39,7 @@
             </fieldset>
 
             {{ form_row(form.subject) }}
-            {{ form_row(form.body) }}
+            {{ form_row(form.body, {attr: form.body.vars.attr|merge({'data-attachment-reminder-target': 'text'})}) }}
             {{ form_row(form.files) }}
             {{ form_rest(form) }}
             <div class="flex gap-2">

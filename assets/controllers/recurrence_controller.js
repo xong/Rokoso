@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { afterMorph } from '../after_morph.js';
 
 /*
  * Beschriftet die Wiederholungs-Auswahl passend zum Beginn („Monatlich am 2. Donnerstag“) und blendet „am letzten …“ aus, wenn der Beginn nicht in der letzten Woche des Monats liegt.
@@ -9,8 +10,21 @@ export default class extends Controller {
     static values = { labels: Object, weekdays: Array, units: Object };
 
     connect() {
-        this.selectTarget.querySelectorAll('option').forEach((option) => { option.dataset.label ??= option.textContent; });
+        this.remember();
         this.update();
+        // nach dem Morphing stehen wieder die Texte des Servers in der Auswahl
+        this.stopMorph = afterMorph(() => {
+            this.remember();
+            this.update();
+        });
+    }
+
+    disconnect() {
+        this.stopMorph();
+    }
+
+    remember() {
+        this.selectTarget.querySelectorAll('option').forEach((option) => { option.dataset.label ??= option.textContent; });
     }
 
     update() {

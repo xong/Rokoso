@@ -27,6 +27,9 @@ enum NotificationType: string
     case FacilityReport = 'facility_report';
     case Message = 'message';
     case Meeting = 'meeting';
+    /** Date or place of an announced meeting changed */
+    case MeetingChanged = 'meeting_changed';
+    case MeetingCancelled = 'meeting_cancelled';
     case Acknowledge = 'acknowledge';
     /** Contact request or assigned email unanswered for three days (`WaitingRequests`). */
     case Waiting = 'waiting';
@@ -49,7 +52,7 @@ enum NotificationType: string
             self::Confidential => PushCategory::Confidential,
             self::Invitation, self::JoinRequest => PushCategory::Invitation,
             self::Message => PushCategory::Message,
-            self::Meeting => PushCategory::Meeting,
+            self::Meeting, self::MeetingChanged, self::MeetingCancelled => PushCategory::Meeting,
         };
     }
 
@@ -67,7 +70,8 @@ enum NotificationType: string
             self::Confidential => 'lucide:lock',
             self::Invitation, self::JoinRequest => 'lucide:user-plus',
             self::Message => 'lucide:mail',
-            self::Meeting => 'lucide:calendar-check',
+            self::Meeting, self::MeetingChanged => 'lucide:calendar-check',
+            self::MeetingCancelled => 'lucide:calendar-x',
             self::Acknowledge => 'lucide:book-check',
             self::Waiting => 'lucide:hourglass',
         };

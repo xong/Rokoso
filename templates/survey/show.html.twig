@@ -10,11 +10,14 @@
 
 {% block detail_actions %}
     {% if can_manage %}
-        <a href="{{ path('survey_edit', {id: survey.id}) }}" class="btn-icon" aria-label="{{ 'action.edit'|trans }}" title="{{ 'action.edit'|trans }}">
-            {{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}
-        </a>
-        {{ ui.post_button(path('survey_delete', {id: survey.id}), 'survey-delete', 'survey.delete',
-            {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'survey.delete_confirm'}) }}
+        <a href="{{ path('survey_edit', {id: survey.id}) }}" class="btn-secondary max-sm:px-2.5">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'action.edit'|trans }}</span></a>
+        {% embed '_partials/more_menu.html.twig' with {menu_id: 'survey-more'} %}
+            {% block items %}
+                {% import '_partials/ui.html.twig' as ui %}
+                {{ ui.post_button(path('survey_delete', {id: survey.id}), 'survey-delete', 'survey.delete',
+                    {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'survey.delete_confirm'}) }}
+            {% endblock %}
+        {% endembed %}
     {% endif %}
 {% endblock %}
 

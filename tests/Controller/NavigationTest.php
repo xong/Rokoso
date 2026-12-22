@@ -148,7 +148,7 @@ final class NavigationTest extends AppTestCase
         $pages = [
             '/mail/new' => 'gemeinsamen Eingang',
             '/meetings/new' => 'Tagesordnung',
-            '/polls/new' => 'Umlaufbeschluss',
+            '/polls/new' => 'offen oder geheim',
             '/surveys/new' => 'ohne Konto',
         ];
         foreach ($pages as $url => $text) {
@@ -160,7 +160,7 @@ final class NavigationTest extends AppTestCase
         // both intros are rendered, CSS shows the one of the chosen type
         $crawler = $this->client->request('GET', '/calendar/new?type=task');
         self::assertCount(2, $crawler->filter('main p.max-w-prose'));
-        self::assertSelectorTextContains('main p.max-w-prose.hidden', 'Verantwortliche werden benachrichtigt');
+        self::assertSelectorTextContains('main p.max-w-prose[class~="as-event:hidden"]', 'Verantwortliche werden benachrichtigt');
     }
 
     public function testEmptyStatesOfferNextStep(): void
@@ -177,6 +177,8 @@ final class NavigationTest extends AppTestCase
         $this->client->request('GET', '/');
         self::assertSelectorTextContains('section[aria-labelledby="setup-heading"]', '0 von 5');
         self::assertSelectorExists('section[aria-labelledby="setup-heading"] a[href="/organizations/new"]');
+        // the steps that need an organization lead nowhere yet
+        self::assertCount(0, $this->client->getCrawler()->filter('section[aria-labelledby="setup-heading"] li a[href^="#"], section[aria-labelledby="setup-heading"] li a[href="/forum/board/new"]'));
 
         $org = $this->createOrganization($user);
         $event = (new CalendarItem($user))->setTitle('Treffen')->setOrganization($org)->setStartsAt(new \DateTimeImmutable('tomorrow 18:00'));

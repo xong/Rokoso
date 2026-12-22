@@ -31,7 +31,7 @@
 <body>
     <header>
         <strong class="grow">{{ meeting.title }}</strong>
-        <span class="muted">{{ meeting.organization.name }} · {{ meeting.startsAt|date('d.m.Y H:i') }}{% if meeting.location %} · {{ meeting.location }}{% endif %}</span>
+        <span class="muted">{{ meeting.organization.name }} · {{ meeting.startsAt|weekday_date }}{% if meeting.location %} · {{ meeting.location }}{% endif %}</span>
         <a href="{{ path('meeting_show', {id: meeting.id}) }}">{{ 'meeting.present.close'|trans }}</a>
     </header>
     <main>

@@ -6,11 +6,14 @@
 {% block title %}{{ query ? 'search.title_for'|trans({'%q%': query}) : 'search.title'|trans }}{% endblock %}
 {% block detail_title %}{{ 'search.title'|trans }}{% endblock %}
 
-{% macro result(url, title, subtitle, snippet = null) %}
+{% set words = corrected ?? query %}
+
+{# snippet: Textstelle mit dem Treffer (text_snippet), source: woraus sie stammt, wenn nicht aus dem Eintrag selbst #}
+{% macro result(words, url, title, subtitle, snippet = null, source = null) %}
     <li><a href="{{ url }}" class="block px-4 py-2 hover:bg-slate-50">
-        <span class="block truncate font-medium">{{ title }}</span>
-        {% if subtitle %}<span class="block truncate text-xs text-slate-500">{{ subtitle }}</span>{% endif %}
-        {% if snippet %}<span class="mt-0.5 line-clamp-2 block text-xs text-slate-600" data-test="text-snippet">{{ snippet }}</span>{% endif %}
+        <span class="block truncate font-medium">{{ title|search_mark(words) }}</span>
+        {% if subtitle %}<span class="block truncate text-xs text-slate-500">{{ subtitle|search_mark(words) }}</span>{% endif %}
+        {% if snippet %}<span class="mt-0.5 line-clamp-2 block text-xs text-slate-600" data-test="text-snippet">{% if source %}{{ ux_icon('lucide:paperclip', {class: 'mr-0.5 inline size-3', 'aria-hidden': 'true'}) }}{{ source }}: {% endif %}{{ snippet }}</span>{% endif %}
     </a></li>
 {% endmacro %}
 
@@ -49,23 +52,31 @@
                     <ul role="list" class="divide-y divide-slate-100">
                         {% for r in results %}
                             {% if area == 'messages' %}
-                                {{ _self.result(path('mail_show', {folder: 'all', id: r.id}), r.subject ?: 'mail.no_subject'|trans, (r.fromName ?: r.fromAddress) ~ ' · ' ~ r.date|short_date) }}
+                                {% set snippet = text_snippet(r.textBody ?? r.snippet, words) %}
+                                {% set source = null %}
+                                {% for attachment in snippet ? [] : r.visibleAttachments|filter(a => a.textContent) %}
+                                    {% if not snippet %}
+                                        {% set snippet = text_snippet(attachment.textContent, words) %}
+                                        {% set source = snippet ? attachment.filename : null %}
+                                    {% endif %}
+                                {% endfor %}
+                                {{ _self.result(words, path('mail_show', {folder: 'all', id: r.id}), r.subject ?: 'mail.no_subject'|trans, (r.fromName ?: r.fromAddress) ~ ' · ' ~ r.date|short_date, snippet, source) }}
                             {% elseif area == 'files' %}
-                                {{ _self.result(path('file_show', {id: r.id}), r.filename, r.folder.name, text_snippet(r.textContent, corrected ?? query)) }}
+                                {{ _self.result(words, path('file_show', {id: r.id}), r.filename, r.folder.name, text_snippet(r.textContent, words)) }}
                             {% elseif area == 'topics' %}
-                                {{ _self.result(path('forum_topic_show', {id: r.id}), r.title, r.board.name ~ ' · ' ~ r.lastPostAt|short_date) }}
+                                {{ _self.result(words, path('forum_topic_show', {id: r.id}), r.title, r.board.name ~ ' · ' ~ r.lastPostAt|short_date, text_snippet(r.posts|map(p => p.body), words)) }}
                             {% elseif area == 'contacts' %}
-                                {{ _self.result(path('contact_show', {id: r.id}), r.displayName, [r.company, r.email]|filter(v => v)|join(' · ')) }}
+                                {{ _self.result(words, path('contact_show', {id: r.id}), r.displayName, [r.company, r.email]|filter(v => v)|join(' · ')) }}
                             {% elseif area == 'facilities' %}
-                                {{ _self.result(path('facility_show', {id: r.id}), r.name, [r.representative ? r.representative.displayName : 'facility.nobody'|trans, r.district]|filter(v => v)|join(' · ')) }}
+                                {{ _self.result(words, path('facility_show', {id: r.id}), r.name, [r.representative ? r.representative.displayName : 'facility.nobody'|trans, r.district]|filter(v => v)|join(' · ')) }}
                             {% elseif area == 'events' %}
-                                {{ _self.result(path('calendar_item_show', {id: r.id}), r.title, r.startsAt ? r.startsAt|short_date : 'today.no_due'|trans) }}
+                                {{ _self.result(words, path('calendar_item_show', {id: r.id}), r.title, r.startsAt ? r.startsAt|short_date : 'today.no_due'|trans, text_snippet([r.description, r.location], words)) }}
                             {% elseif area == 'resolutions' %}
-                                {{ _self.result(path('resolution_show', {id: r.id}), r.number ~ ' ' ~ r.title, r.decidedOn|date('d.m.Y')) }}
+                                {{ _self.result(words, path('resolution_show', {id: r.id}), r.number ~ ' ' ~ r.title, r.decidedOn|date('d.m.Y'), text_snippet(r.text, words)) }}
                             {% elseif area == 'wiki' %}
-                                {{ _self.result(path('wiki_show', {id: r.id}), r.title, r.updatedAt|short_date) }}
+                                {{ _self.result(words, path('wiki_show', {id: r.id}), r.title, r.updatedAt|short_date, text_snippet(r.body, words)) }}
                             {% elseif area == 'help' %}
-                                {{ _self.result(path('help_show', {slug: r.slug}), r.title, r.summary) }}
+                                {{ _self.result(words, path('help_show', {slug: r.slug}), r.title, r.summary) }}
                             {% endif %}
                         {% endfor %}
                     </ul>

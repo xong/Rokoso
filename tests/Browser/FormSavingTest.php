@@ -47,6 +47,24 @@ final class FormSavingTest extends BrowserTestCase
         self::assertSame('2026-10-15T20:30', $end());
     }
 
+    /** After a rejected form the page is morphed: the chosen parts stay visible and the first mistake gets the focus. */
+    public function testRejectedFormKeepsTheChoiceAndLeadsToTheMistake(): void
+    {
+        $user = $this->createUser();
+        $this->createOrganization($user);
+        $this->login($user);
+
+        $this->client->request('GET', '/polls/new');
+        $this->client->waitFor('input[value="schedule"]');
+        $this->client->findElement(WebDriverBy::cssSelector('input[value="schedule"]'))->click();
+        $this->client->findElement(WebDriverBy::id('poll_form_title'))->sendKeys('Ortsbegehung');
+        $this->client->findElement(WebDriverBy::cssSelector('main form[name="poll_form"] button[type="submit"]'))->click();
+        $this->client->waitForElementToContain('main form[name="poll_form"]', 'mindestens einen Terminvorschlag');
+        $this->client->waitForVisibility('#poll_form_slot1');
+        self::assertSame('poll_form_slot1', $this->client->executeScript('return document.activeElement.id'));
+        self::assertFalse($this->client->findElement(WebDriverBy::cssSelector('fieldset[data-kinds*="ranking"]'))->isDisplayed());
+    }
+
     public function testNewEntryIsRestoredAfterReloadAndTextareaGrows(): void
     {
         $user = $this->createUser();

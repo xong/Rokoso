@@ -9,6 +9,7 @@ use App\Calendar\CalendarService;
 use App\Calendar\Occurrence;
 use App\Entity\AgendaItem;
 use App\Entity\CalendarItem;
+use App\Entity\Comment;
 use App\Entity\CommunityTopic;
 use App\Entity\Resolution;
 use App\Entity\User;
@@ -18,6 +19,7 @@ use App\EventListener\AutosaveListener;
 use App\Form\CalendarExceptionFormType;
 use App\Form\CalendarItemFormType;
 use App\Notification\ActivityNotifier;
+use App\Repository\CommentRepository;
 use App\Repository\ForumTopicRepository;
 use App\Repository\MembershipRepository;
 use App\Repository\MessageRepository;
@@ -84,7 +86,13 @@ final class CalendarController extends AbstractController
         $item = new CalendarItem($user);
         $date = self::parseDate($request->query->getString('date'));
         if (null !== $date) {
-            $item->setStartsAt($date->setTime(9, 0));
+            // a click into the timeline names the time as well
+            $time = $request->query->getString('time');
+            if (1 === preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $time)) {
+                $item->setStartsAt($date->modify($time))->setEndsAt($date->modify($time)->modify('+1 hour'));
+            } else {
+                $item->setStartsAt($date->setTime(9, 0));
+            }
         }
         if ('task' === $request->query->getString('type')) {
             $item->setType(CalendarItemType::Task);
@@ -143,7 +151,7 @@ final class CalendarController extends AbstractController
 
     #[Route('/item/{id<\d+>}', name: 'calendar_item_show')]
     #[IsGranted(CalendarItemVoter::EDIT, 'item')]
-    public function show(Request $request, CalendarItem $item, #[CurrentUser] User $user): Response
+    public function show(Request $request, CalendarItem $item, #[CurrentUser] User $user, CommentRepository $comments): Response
     {
         $date = self::parseDate($request->query->getString('date'));
         $occurrence = null === $date ? null : $this->calendar->occurrenceOn($item, $date);
@@ -151,6 +159,7 @@ final class CalendarController extends AbstractController
         return $this->render('calendar/show.html.twig', [
             'item' => $item,
             'occurrence' => $occurrence,
+            'comments' => $comments->forTarget($item),
         ] + $this->sidebarContext($request, $user, $date ?? $item->getDate()));
     }
 
@@ -257,12 +266,42 @@ final class CalendarController extends AbstractController
     #[Route('/item/{id<\d+>}/done', name: 'calendar_item_done', methods: ['POST'])]
     #[IsGranted(CalendarItemVoter::EDIT, 'item')]
     #[IsCsrfTokenValid('calendar-item')]
-    public function done(Request $request, CalendarItem $item): Response
+    public function done(Request $request, CalendarItem $item, #[CurrentUser] User $user): Response
     {
-        $item->setDone(!$item->isDone());
+        $item->setDone(!$item->isDone(), $user);
         $this->em->flush();
 
         return $this->redirect($this->safeReturnUrl($request) ?? $this->generateUrl('calendar_item_show', ['id' => $item->getId()]));
+    }
+
+    #[Route('/item/{id<\d+>}/comment', name: 'calendar_item_comment', methods: ['POST'])]
+    #[IsGranted(CalendarItemVoter::EDIT, 'item')]
+    #[IsCsrfTokenValid('calendar-item-comment')]
+    public function comment(Request $request, CalendarItem $item, #[CurrentUser] User $user): Response
+    {
+        $comment = Comment::onCalendarItem($item, $user)->setBody($request->getPayload()->getString('body'));
+        if ('' !== $comment->getBody()) {
+            $this->em->persist($comment);
+            $this->em->flush();
+            $this->notifier->commentAdded($comment, $user);
+            $this->em->flush();
+        }
+
+        return $this->redirectToRoute('calendar_item_show', ['id' => $item->getId(), '_fragment' => 'comments']);
+    }
+
+    #[Route('/item/{id<\d+>}/comment/{comment<\d+>}/delete', name: 'calendar_item_comment_delete', methods: ['POST'])]
+    #[IsGranted(CalendarItemVoter::EDIT, 'item')]
+    #[IsCsrfTokenValid('calendar-item-comment')]
+    public function deleteComment(CalendarItem $item, Comment $comment, #[CurrentUser] User $user): Response
+    {
+        if ($comment->getCalendarItem() !== $item || $comment->getAuthor() !== $user) {
+            throw $this->createAccessDeniedException();
+        }
+        $this->em->remove($comment);
+        $this->em->flush();
+
+        return $this->redirectToRoute('calendar_item_show', ['id' => $item->getId(), '_fragment' => 'comments']);
     }
 
     #[Route('/item/{id<\d+>}/delete', name: 'calendar_item_delete', methods: ['POST'])]
@@ -298,6 +337,7 @@ final class CalendarController extends AbstractController
             if (null !== $item->getProject()) {
                 $item->setOrganization($item->getProject()->getOrganization());
             }
+            $item->completeDoneBy($user);
             $this->em->persist($item);
             $this->em->flush();
             if (!AutosaveListener::isAutosave($request)) {

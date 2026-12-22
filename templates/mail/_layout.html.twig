@@ -36,7 +36,7 @@
                 {% endfor %}
             </select>
             {% if projects is not empty %}
-                <label for="mail-project" class="sr-only">{{ 'nav.projects'|trans }}</label>
+                <label for="mail-project" class="sr-only">{{ 'project.single'|trans }}</label>
                 <select id="mail-project" name="project" class="input min-w-0 flex-1 py-1.5" data-action="autosubmit#submit">
                     <option value="">{{ 'mail.filter.all_projects'|trans }}</option>
                     {% for p in projects %}

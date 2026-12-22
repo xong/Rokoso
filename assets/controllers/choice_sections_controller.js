@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { afterMorph } from '../after_morph.js';
 
 /* Zeigt nur die Abschnitte, die zur gewählten Option der Radiogruppe passen (data-kinds="choice schedule"); verborgene Felder werden deaktiviert. */
 export default class extends Controller {
@@ -6,6 +7,11 @@ export default class extends Controller {
 
     connect() {
         this.toggle();
+        this.stopMorph = afterMorph(() => this.toggle());
+    }
+
+    disconnect() {
+        this.stopMorph();
     }
 
     toggle() {

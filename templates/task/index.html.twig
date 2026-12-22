@@ -39,7 +39,7 @@
             <form method="get" action="{{ path('task_index') }}" class="flex flex-wrap items-center gap-2 text-sm" data-controller="autosubmit" data-turbo-action="replace" data-backup="off">
                 <input type="hidden" name="scope" value="{{ params.scope }}">
                 <input type="hidden" name="view" value="{{ params.view }}">
-                <label for="task-project" class="sr-only">{{ 'nav.projects'|trans }}</label>
+                <label for="task-project" class="sr-only">{{ 'project.single'|trans }}</label>
                 <select id="task-project" name="project" class="input w-auto py-1.5" data-action="autosubmit#submit">
                     <option value="">{{ 'task.all_projects'|trans }}</option>
                     {% for p in projects %}

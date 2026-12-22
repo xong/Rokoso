@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Twig;
 
+use App\Mail\MessageFilter;
+use App\Search\Excerpt;
 use App\Util\Initials;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
+use Twig\Markup;
 
 final class AppExtension
 {
@@ -54,7 +57,7 @@ final class AppExtension
 
     /**
      * Compact list date: "14:05" today, "Mo 14:05" this week, "03.10." this year, else "03.10.2025".
-     * Future dates always carry the day: "Morgen 19:30", "Di 19:30" within six days, then "29.12. 19:00".
+     * Future dates always carry the day: "Morgen 19:30", "Di 19:30" within six days, then "Di 29.12. 19:00".
      */
     #[AsTwigFilter('short_date')]
     public function shortDate(\DateTimeInterface $date): string
@@ -66,8 +69,7 @@ final class AppExtension
             $day = match (true) {
                 1 === $days => $this->translator->trans('date.tomorrow'),
                 $days < 7 => $this->translator->trans('date.weekday.'.$local->format('w')),
-                $local->format('Y') === date('Y') => $local->format('d.m.'),
-                default => $local->format('d.m.Y'),
+                default => $this->translator->trans('date.weekday.'.$local->format('w')).' '.$local->format($local->format('Y') === date('Y') ? 'd.m.' : 'd.m.Y'),
             };
 
             return $day.' '.$local->format('H:i');
@@ -78,6 +80,26 @@ final class AppExtension
             'yesterday', 'week' => $this->translator->trans('date.weekday.'.$local->format('w')).' '.$local->format('H:i'),
             default => $local->format('Y') === date('Y') ? $local->format('d.m.') : $local->format('d.m.Y'),
         };
+    }
+
+    /**
+     * Full date with weekday for appointments: "Do 14.01.2027 19:00", with an end "… 19:00 – 21:00" (its date only if it differs).
+     */
+    #[AsTwigFilter('weekday_date')]
+    public function weekdayDate(\DateTimeInterface $date, ?\DateTimeInterface $end = null, bool $time = true): string
+    {
+        $tz = new \DateTimeZone('Europe/Berlin');
+        $format = fn (\DateTimeImmutable $d): string => $this->translator->trans('date.weekday.'.$d->format('w')).' '.$d->format($time ? 'd.m.Y H:i' : 'd.m.Y');
+        $from = \DateTimeImmutable::createFromInterface($date)->setTimezone($tz);
+        if (null === $end) {
+            return $format($from);
+        }
+        $to = \DateTimeImmutable::createFromInterface($end)->setTimezone($tz);
+        if ($from->format('Y-m-d') !== $to->format('Y-m-d')) {
+            return $format($from).' – '.$format($to);
+        }
+
+        return $format($from).($time ? ' – '.$to->format('H:i') : '');
     }
 
     /**
@@ -98,22 +120,42 @@ final class AppExtension
     }
 
     /**
-     * Search result: the part of a long text (e.g. of a PDF) around the first hit; null when the text has no hit.
+     * Search result: the part of a long text (email, wiki page, text of a PDF) around the first hit with the search words
+     * marked; null when none of the texts has a hit.
+     *
+     * @param string|iterable<?string>|null $texts
      */
     #[AsTwigFunction('text_snippet')]
-    public function textSnippet(?string $text, string $query, int $length = 160): ?string
+    public function textSnippet(string|iterable|null $texts, string $query, int $length = 160): ?Markup
     {
-        $position = '' === trim($query) || null === $text ? false : mb_stripos($text, trim($query));
-        if (false === $position) {
-            return null;
-        }
-        $start = max(0, $position - 50);
-        if ($start > 0) {
-            // begin after a space so no word is cut
-            $space = mb_strpos($text, ' ', $start);
-            $start = false !== $space && $space < $position ? $space + 1 : $start;
+        $words = self::searchWords($query);
+        foreach (is_iterable($texts) ? $texts : [$texts] as $text) {
+            $snippet = null === $text ? null : Excerpt::around(Excerpt::plain($text), $words, $length);
+            if (null !== $snippet) {
+                return new Markup(Excerpt::mark($snippet, $words), 'UTF-8');
+            }
         }
 
-        return (0 < $start ? '…' : '').mb_substr($text, $start, $length).($start + $length < mb_strlen($text) ? '…' : '');
+        return null;
+    }
+
+    /** Title of a search result with the search words marked (escaped HTML). */
+    #[AsTwigFilter('search_mark', isSafe: ['html'])]
+    public function searchMark(?string $text, string $query): string
+    {
+        return Excerpt::mark((string) $text, self::searchWords($query));
+    }
+
+    /**
+     * The search as typed first (most areas look for it as a whole), then its words and "phrases" (emails).
+     *
+     * @return list<string>
+     */
+    private static function searchWords(string $query): array
+    {
+        $query = trim($query);
+        $terms = array_filter(new MessageFilter('all', query: $query)->terms(), static fn (string $t): bool => mb_strlen($t) > 2);
+
+        return array_values(array_unique('' === $query ? [] : [$query, ...$terms]));
     }
 }

@@ -32,4 +32,23 @@ final class TemplateLintTest extends TestCase
 
         self::assertSame([], $offenders, 'Use the class tabs-scroll instead of overflow-x-auto for scrolling bars.');
     }
+
+    /**
+     * The public pages answer a form with a page of thanks (status 200) instead of a redirect. Turbo drops such an answer
+     * and the visitor sees nothing happen, so these forms are sent without Turbo.
+     */
+    public function testPublicFormsAreSentWithoutTurbo(): void
+    {
+        $offenders = [];
+        foreach ((new Finder())->files()->in(\dirname(__DIR__, 2).'/templates/public')->name('*.twig') as $file) {
+            preg_match_all('/<form\b[^>]*>|form_start\((?:[^()]|\([^()]*\))*\)/s', $file->getContents(), $matches);
+            foreach ($matches[0] as $form) {
+                if (!str_contains($form, 'data-turbo') && 1 !== preg_match('/method="get"/i', $form)) {
+                    $offenders[] = $file->getRelativePathname().': '.$form;
+                }
+            }
+        }
+
+        self::assertSame([], $offenders, 'Add data-turbo="false" to forms of the public pages.');
+    }
 }

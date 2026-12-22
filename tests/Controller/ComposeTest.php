@@ -45,6 +45,20 @@ final class ComposeTest extends AppTestCase
         self::assertSelectorTextContains('main', 'Treffen am Montag');
     }
 
+    public function testTextPartIsFreeOfMarkdownEscapes(): void
+    {
+        $this->client->request('GET', '/mail/new');
+        $this->client->submitForm('Senden', [
+            'compose_form[to]' => 'eva@example.org',
+            'compose_form[subject]' => 'Formatiert',
+            'compose_form[body]' => "**Wichtig:** 5 \\* 3\n\n&nbsp;\n\nListe \\[1\\]\nZeile 2",
+        ]);
+        $sent = $this->em()->getRepository(Message::class)->findOneBy(['subject' => 'Formatiert']);
+        self::assertSame("**Wichtig:** 5 * 3\n\n\n\nListe [1]\nZeile 2", $sent?->getTextBody());
+        self::assertStringContainsString('<strong>Wichtig:</strong> 5 * 3', (string) $sent->getHtmlBody());
+        self::assertStringContainsString("Liste [1]<br>\nZeile 2", (string) $sent->getHtmlBody());
+    }
+
     public function testInvalidAddressIsRejected(): void
     {
         $this->client->request('GET', '/mail/new');

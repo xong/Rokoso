@@ -14,6 +14,7 @@ use App\Enum\Feature;
 use App\Enum\MeetingAnswer;
 use App\Form\AgendaItemFormType;
 use App\Form\MeetingFormType;
+use App\Mail\MailboxDelivery;
 use App\Meeting\MeetingService;
 use App\Repository\MeetingRepository;
 use App\Repository\MembershipRepository;
@@ -77,7 +78,18 @@ final class MeetingController extends AbstractController
             }
         }
 
-        return $this->handleForm($request, $user, $meeting, ['organizations' => $choices, 'users' => $memberships->colleaguesOf($user)]);
+        // "Next meeting like this one": same frame and agenda, date to be chosen
+        $template = $this->meetings->find($request->query->getInt('from'));
+        if (null !== $template && $this->isGranted(MeetingVoter::VIEW, $template)) {
+            $meeting->setOrganization($template->getOrganization())->setTitle($template->getTitle())->setProject($template->getProject())
+                ->setLocation($template->getLocation())->setVideoUrl($template->getVideoUrl())->setDescription($template->getDescription())
+                ->setGuestEmails($template->getGuestEmails())->setMinuteTaker($template->getMinuteTaker())
+                ->setStartsAt($meeting->getStartsAt()->setTime((int) $template->getStartsAt()->format('H'), (int) $template->getStartsAt()->format('i')));
+        } else {
+            $template = null;
+        }
+
+        return $this->handleForm($request, $user, $meeting, ['organizations' => $choices, 'users' => $memberships->colleaguesOf($user)], $template);
     }
 
     #[Route('/{id<\d+>}', name: 'meeting_show')]
@@ -87,7 +99,9 @@ final class MeetingController extends AbstractController
         return $this->render('meeting/show.html.twig', [
             'meeting' => $meeting,
             'polls' => $polls->forMeeting($meeting),
-            'can_manage' => $this->isGranted(MeetingVoter::MANAGE, $meeting),
+            'can_manage' => $canManage = $this->isGranted(MeetingVoter::MANAGE, $meeting),
+            'agenda_sources' => $canManage && !$meeting->isMinutesApproved() ? $this->meetings->findWithAgenda($meeting) : [],
+            'postponed' => $canManage && $meeting->isPlannable() ? $this->meetings->findPostponedItems($meeting) : [],
         ] + $this->listContext($request, $user, $meeting));
     }
 
@@ -95,6 +109,10 @@ final class MeetingController extends AbstractController
     #[IsGranted(MeetingVoter::MANAGE, 'meeting')]
     public function edit(Request $request, Meeting $meeting, #[CurrentUser] User $user): Response
     {
+        if (null !== $locked = $this->lockedByMinutes($meeting)) {
+            return $locked;
+        }
+
         return $this->handleForm($request, $user, $meeting, [
             'organizations' => [$meeting->getOrganization()],
             'users' => $meeting->getOrganization()->getMembers(),
@@ -123,16 +141,73 @@ final class MeetingController extends AbstractController
     #[IsCsrfTokenValid('meeting-invite')]
     public function invite(Meeting $meeting, #[CurrentUser] User $user, TranslatorInterface $translator): Response
     {
-        ['members' => $members, 'guests' => $guests] = $this->service->invite($meeting, $user);
-        $this->em->flush();
-        $account = $members->account ?? $guests->account;
-        if (null === $account) {
-            // no mailbox: nobody got an email, members see the invitation under their notifications
-            $this->addFlash('error', 'meeting.invited_no_mailbox');
+        if ($meeting->isCancelled()) {
+            $this->addFlash('error', 'meeting.cancel.is_cancelled');
+        } else {
+            $delivery = $this->service->invite($meeting, $user);
+            $this->em->flush();
+            $this->flashDelivery($delivery, 'meeting.invited_flash', 'meeting.invited_no_mailbox', $translator);
+        }
+
+        return $this->redirectToRoute('meeting_show', ['id' => $meeting->getId()]);
+    }
+
+    /**
+     * Cancels a meeting with an optional reason: it stays visible as cancelled, everyone invited is told.
+     */
+    #[Route('/{id<\d+>}/cancel', name: 'meeting_cancel')]
+    #[IsGranted(MeetingVoter::MANAGE, 'meeting')]
+    public function cancel(Request $request, Meeting $meeting, #[CurrentUser] User $user, TranslatorInterface $translator): Response
+    {
+        if (!$meeting->isCancellable()) {
+            $this->addFlash('error', 'meeting.cancel.not_possible');
 
             return $this->redirectToRoute('meeting_show', ['id' => $meeting->getId()]);
         }
-        $this->addFlash('success', $translator->trans('meeting.invited_flash', [
+        if ($request->isMethod('POST')) {
+            $this->assertToken($request, 'meeting-cancel');
+            $delivery = $this->service->cancel($meeting, $user, $request->getPayload()->getString('reason'));
+            $this->em->flush();
+            if (null === $delivery) {
+                $this->addFlash('success', 'meeting.cancel.done');
+            } else {
+                $this->flashDelivery($delivery, 'meeting.cancel.done_mailed', 'meeting.cancel.done_no_mailbox', $translator);
+            }
+
+            return $this->redirectToRoute('meeting_show', ['id' => $meeting->getId()]);
+        }
+
+        return $this->render('meeting/cancel.html.twig', ['meeting' => $meeting] + $this->listContext($request, $user, $meeting));
+    }
+
+    /** Takes back a cancellation; people are invited again with the usual button. */
+    #[Route('/{id<\d+>}/reinstate', name: 'meeting_reinstate', methods: ['POST'])]
+    #[IsGranted(MeetingVoter::MANAGE, 'meeting')]
+    #[IsCsrfTokenValid('meeting-cancel')]
+    public function reinstate(Meeting $meeting): Response
+    {
+        $meeting->reinstate();
+        $this->service->syncCalendar($meeting);
+        $this->em->flush();
+        $this->addFlash('success', 'meeting.cancel.reinstated');
+
+        return $this->redirectToRoute('meeting_show', ['id' => $meeting->getId()]);
+    }
+
+    /**
+     * @param array{members: MailboxDelivery, guests: MailboxDelivery} $delivery
+     */
+    private function flashDelivery(array $delivery, string $success, string $noMailbox, TranslatorInterface $translator): void
+    {
+        ['members' => $members, 'guests' => $guests] = $delivery;
+        $account = $members->account ?? $guests->account;
+        if (null === $account) {
+            // no mailbox: nobody got an email, members see it under their notifications
+            $this->addFlash('error', $noMailbox);
+
+            return;
+        }
+        $this->addFlash('success', $translator->trans($success, [
             '%count%' => $members->mailed + $guests->mailed,
             '%account%' => $account->getEmailAddress(),
         ]));
@@ -141,6 +216,15 @@ final class MeetingController extends AbstractController
                 $this->addFlash('error', $translator->trans(...$problem));
             }
         }
+    }
+
+    /** Approved minutes include the agenda and attendance: both stay as they are until the approval is withdrawn. */
+    private function lockedByMinutes(Meeting $meeting): ?Response
+    {
+        if (!$meeting->isMinutesApproved()) {
+            return null;
+        }
+        $this->addFlash('error', 'meeting.minutes_locked');
 
         return $this->redirectToRoute('meeting_show', ['id' => $meeting->getId()]);
     }
@@ -236,6 +320,9 @@ final class MeetingController extends AbstractController
     #[IsGranted(MeetingVoter::MANAGE, 'meeting')]
     public function attendance(Request $request, Meeting $meeting, #[CurrentUser] User $user): Response
     {
+        if (null !== $locked = $this->lockedByMinutes($meeting)) {
+            return $locked;
+        }
         if ($request->isMethod('POST')) {
             $this->assertToken($request, 'meeting-attendance');
             $input = $request->getPayload()->all('attendance');
@@ -272,17 +359,17 @@ final class MeetingController extends AbstractController
     #[IsGranted(MeetingVoter::MANAGE, 'meeting')]
     public function minutes(Request $request, Meeting $meeting, #[CurrentUser] User $user): Response
     {
-        if ($meeting->isMinutesApproved()) {
-            $this->addFlash('error', 'meeting.minutes_locked');
-
-            return $this->redirectToRoute('meeting_show', ['id' => $meeting->getId()]);
+        if (null !== $locked = $this->lockedByMinutes($meeting)) {
+            return $locked;
         }
         if ($request->isMethod('POST')) {
             $this->assertToken($request, 'meeting-minutes');
             $input = $request->getPayload()->all('minutes');
+            $postponed = $request->getPayload()->all('postponed');
             foreach ($meeting->getAgenda() as $item) {
                 $text = trim((string) ($input[$item->getId() ?? 0] ?? ''));
                 $item->setMinutes('' === $text ? null : mb_substr($text, 0, 50000));
+                $item->setPostponed(isset($postponed[$item->getId() ?? 0]));
             }
             $notes = trim($request->getPayload()->getString('notes'));
             $meeting->setMinutesNotes('' === $notes ? null : mb_substr($notes, 0, 20000));
@@ -303,6 +390,10 @@ final class MeetingController extends AbstractController
     {
         if ($meeting->isMinutesApproved()) {
             $meeting->reopenMinutes();
+        } elseif ($meeting->isCancelled() || !$meeting->hasBegun()) {
+            $this->addFlash('error', 'meeting.minutes.approve_too_early');
+
+            return $this->redirectToRoute('meeting_show', ['id' => $meeting->getId()]);
         } else {
             $meeting->approveMinutes($user);
         }
@@ -327,6 +418,9 @@ final class MeetingController extends AbstractController
     #[IsGranted(MeetingVoter::VIEW, 'meeting')]
     public function agendaNew(Request $request, Meeting $meeting, #[CurrentUser] User $user, StoredFileRepository $files): Response
     {
+        if (null !== $locked = $this->lockedByMinutes($meeting)) {
+            return $locked;
+        }
         $item = new AgendaItem($meeting);
         if (!$this->isGranted(MeetingVoter::MANAGE, $meeting)) {
             $item->propose($user);
@@ -335,10 +429,84 @@ final class MeetingController extends AbstractController
         return $this->handleAgendaForm($request, $user, $item, $files);
     }
 
+    /**
+     * Fills the agenda in one go: several titles (one per line) and/or the agenda of another meeting of the organization.
+     */
+    #[Route('/{id<\d+>}/agenda/fill', name: 'meeting_agenda_fill', methods: ['POST'])]
+    #[IsGranted(MeetingVoter::MANAGE, 'meeting')]
+    #[IsCsrfTokenValid('meeting-agenda')]
+    public function agendaFill(Request $request, Meeting $meeting, TranslatorInterface $translator): Response
+    {
+        if (null !== $locked = $this->lockedByMinutes($meeting)) {
+            return $locked;
+        }
+        $count = 0;
+        // getString: "– keine –" sends an empty value, which getInt() rejects
+        $source = $this->meetings->find((int) $request->getPayload()->getString('from'));
+        if (null !== $source && $source !== $meeting && $source->getOrganization() === $meeting->getOrganization()) {
+            $count += $meeting->copyAgendaFrom($source);
+        }
+        foreach (preg_split('/\R/', $request->getPayload()->getString('titles')) ?: [] as $line) {
+            // numbering pasted along ("1.", "TOP 2:") would double the one shown anyway
+            $title = trim((string) preg_replace('/^\s*(?:TOP\s*\d+\s*[:.)]?|\d+\s*[.)]|[-*•])\s+/iu', '', $line));
+            if ('' !== $title && $count < 100) {
+                $meeting->addAgendaItem(new AgendaItem($meeting)->setTitle(mb_substr($title, 0, 200)));
+                ++$count;
+            }
+        }
+        $this->em->flush();
+        $this->addFlash(0 === $count ? 'error' : 'success', $translator->trans('meeting.agenda.filled', ['%count%' => $count]));
+
+        return $this->redirectToRoute('meeting_show', ['id' => $meeting->getId(), '_fragment' => 'agenda']);
+    }
+
+    /**
+     * Postponed items of earlier meetings: puts the chosen ones on this agenda or stops offering them.
+     */
+    #[Route('/{id<\d+>}/agenda/carry', name: 'meeting_agenda_carry', methods: ['POST'])]
+    #[IsGranted(MeetingVoter::MANAGE, 'meeting')]
+    #[IsCsrfTokenValid('meeting-agenda')]
+    public function agendaCarry(Request $request, Meeting $meeting, TranslatorInterface $translator): Response
+    {
+        $drop = 'drop' === $request->getPayload()->getString('action');
+        $chosen = array_map(intval(...), $request->getPayload()->all('items'));
+        $count = 0;
+        foreach ($meeting->isPlannable() ? $this->meetings->findPostponedItems($meeting) : [] as $item) {
+            if (\in_array($item->getId(), $chosen, true)) {
+                $drop ? $item->dropCarry() : $meeting->carryOver($item);
+                ++$count;
+            }
+        }
+        $this->em->flush();
+        $this->addFlash(0 === $count ? 'error' : 'success', $translator->trans($drop ? 'meeting.agenda.carry.dropped' : 'meeting.agenda.filled', ['%count%' => $count]));
+
+        return $this->redirectToRoute('meeting_show', ['id' => $meeting->getId(), '_fragment' => 'agenda']);
+    }
+
+    /** Marks an agenda item as postponed to the next meeting or takes that back. */
+    #[Route('/agenda/{id<\d+>}/postpone', name: 'meeting_agenda_postpone', methods: ['POST'])]
+    #[IsGranted(MeetingVoter::MANAGE, 'item')]
+    #[IsCsrfTokenValid('meeting-agenda')]
+    public function agendaPostpone(AgendaItem $item): Response
+    {
+        if (null !== $locked = $this->lockedByMinutes($item->getMeeting())) {
+            return $locked;
+        }
+        $item->setPostponed(!$item->isPostponed());
+        $this->em->flush();
+        $this->addFlash('success', $item->isPostponed() ? 'meeting.agenda.postpone.done' : 'meeting.agenda.postpone.undone');
+
+        return $this->redirectToRoute('meeting_show', ['id' => $item->getMeeting()->getId(), '_fragment' => 'agenda-'.$item->getId()]);
+    }
+
     #[Route('/agenda/{id<\d+>}/edit', name: 'meeting_agenda_edit')]
     #[IsGranted(MeetingVoter::MANAGE, 'item')]
     public function agendaEdit(Request $request, AgendaItem $item, #[CurrentUser] User $user, StoredFileRepository $files): Response
     {
+        if (null !== $locked = $this->lockedByMinutes($item->getMeeting())) {
+            return $locked;
+        }
+
         return $this->handleAgendaForm($request, $user, $item, $files);
     }
 
@@ -348,6 +516,9 @@ final class MeetingController extends AbstractController
     public function agendaDelete(AgendaItem $item): Response
     {
         $meeting = $item->getMeeting();
+        if (null !== $locked = $this->lockedByMinutes($meeting)) {
+            return $locked;
+        }
         $meeting->removeAgendaItem($item);
         $this->em->flush();
         $this->addFlash('success', 'flash.deleted');
@@ -362,6 +533,9 @@ final class MeetingController extends AbstractController
     public function agendaMove(Request $request, AgendaItem $item): Response
     {
         $meeting = $item->getMeeting();
+        if (null !== $locked = $this->lockedByMinutes($meeting)) {
+            return $locked;
+        }
         $agenda = $meeting->getAgenda();
         $index = array_search($item, $agenda, true);
         $target = false === $index ? null : ($agenda[$index + ('up' === $request->getPayload()->getString('direction') ? -1 : 1)] ?? null);
@@ -380,6 +554,9 @@ final class MeetingController extends AbstractController
     #[IsCsrfTokenValid('meeting-agenda')]
     public function agendaAccept(AgendaItem $item): Response
     {
+        if (null !== $locked = $this->lockedByMinutes($item->getMeeting())) {
+            return $locked;
+        }
         $item->accept()->setPosition($item->getMeeting()->nextPosition());
         $this->em->flush();
         $this->addFlash('success', 'meeting.agenda.accepted');
@@ -390,7 +567,7 @@ final class MeetingController extends AbstractController
     /**
      * @param array<string, mixed> $options
      */
-    private function handleForm(Request $request, User $user, Meeting $meeting, array $options): Response
+    private function handleForm(Request $request, User $user, Meeting $meeting, array $options, ?Meeting $template = null): Response
     {
         $isNew = null === $meeting->getId();
         $form = $this->createForm(MeetingFormType::class, $meeting, $options + ['projects' => $this->projects->findVisibleFor($user, $meeting->getProject())]);
@@ -405,6 +582,9 @@ final class MeetingController extends AbstractController
             }
             if ($isNew) {
                 $this->em->persist($meeting);
+                if (null !== $template && $template->getOrganization() === $meeting->getOrganization()) {
+                    $meeting->copyAgendaFrom($template);
+                }
             }
             $this->service->syncCalendar($meeting);
             $this->em->flush();
@@ -416,6 +596,7 @@ final class MeetingController extends AbstractController
         return $this->render('meeting/form.html.twig', [
             'form' => $form,
             'meeting' => $isNew ? null : $meeting,
+            'template' => $template,
         ] + $this->listContext($request, $user, $isNew ? null : $meeting));
     }
 

@@ -25,7 +25,7 @@ final class ForumTopicFormType extends AbstractType
         $builder
             ->add('title', TextType::class, ['label' => 'forum.topic_title', 'attr' => ['autofocus' => true]])
             ->add('project', EntityType::class, [
-                'label' => 'nav.projects',
+                'label' => 'project.single',
                 'class' => Project::class,
                 'choices' => $options['projects'],
                 'choice_label' => 'name',

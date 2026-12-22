@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { afterMorph } from '../after_morph.js';
 import { generateCsrfHeaders, generateCsrfToken, removeCsrfToken } from './csrf_protection_controller.js';
 
 /*
@@ -14,9 +15,12 @@ export default class extends Controller {
         this.pending = null;
         this.dirty = false;
         this.submitting = false;
+        // Senden abgelehnt (Formularfehler): der Entwurf wird weiter gesichert
+        this.stopMorph = afterMorph(() => { this.submitting = false; });
     }
 
     disconnect() {
+        this.stopMorph();
         clearTimeout(this.timer);
     }
 

@@ -46,7 +46,7 @@ final class TopicType extends AbstractType
             ->add('body', TextareaType::class, BodyField::options($options['mentions']));
         if ([] !== $options['projects']) {
             $builder->add('project', EntityType::class, [
-                'label' => 'nav.projects',
+                'label' => 'project.single',
                 'class' => Project::class,
                 'choices' => $options['projects'],
                 'choice_label' => 'name',

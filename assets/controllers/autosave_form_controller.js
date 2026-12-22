@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { generateCsrfHeaders, generateCsrfToken, removeCsrfToken } from './csrf_protection_controller.js';
+import { afterMorph } from '../after_morph.js';
 import { formText } from '../form_texts.js';
 
 /*
@@ -20,8 +21,12 @@ export default class extends Controller {
         this.status = document.createElement('p');
         this.status.className = 'self-center text-xs text-slate-500';
         this.status.setAttribute('role', 'status');
-        const submit = this.element.querySelector('[type="submit"]');
-        (submit?.parentElement ?? this.element).append(this.status);
+        this.placeStatus();
+        // Formularfehler: gleiche Seite, gleicher Controller – Statuszeile wieder einsetzen und weiter speichern
+        this.stopMorph = afterMorph(() => {
+            this.submitting = false;
+            this.placeStatus();
+        });
 
         this.onChange = (event) => this.changed(event);
         this.onSubmit = () => this.submitted();
@@ -35,6 +40,7 @@ export default class extends Controller {
     }
 
     disconnect() {
+        this.stopMorph();
         this.element.removeEventListener('input', this.onChange);
         this.element.removeEventListener('change', this.onChange);
         this.element.removeEventListener('submit', this.onSubmit);
@@ -42,6 +48,13 @@ export default class extends Controller {
         window.removeEventListener('pagehide', this.onHide);
         this.status.remove();
         this.save(true);
+    }
+
+    placeStatus() {
+        if (!this.status.isConnected) {
+            const submit = this.element.querySelector('[type="submit"]');
+            (submit?.parentElement ?? this.element).append(this.status);
+        }
     }
 
     changed(event) {

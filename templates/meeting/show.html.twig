@@ -4,6 +4,8 @@
 {% set has_detail = true %}
 {% set quorum = meeting.quorum %}
 {% set agenda = meeting.agenda %}
+{# genehmigtes Protokoll: Tagesordnung und Anwesenheit gehören dazu und bleiben, wie sie sind #}
+{% set editable = can_manage and not meeting.minutesApproved %}
 
 {% block title %}{{ meeting.title }} · {{ parent() }}{% endblock %}
 {% block detail_title %}{{ meeting.title }}{% endblock %}
@@ -11,7 +13,7 @@
 {% block detail_actions %}
     {# Zwei Hauptaktionen mit Text, der Rest im „…“-Menü (Entscheidung 118) #}
     <a href="{{ path('meeting_present', {id: meeting.id}) }}" class="btn-secondary max-sm:px-2.5" title="{{ 'meeting.present.open'|trans }}" data-turbo="false" target="_blank">{{ ux_icon('lucide:monitor-play', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'meeting.present.title'|trans }}</span></a>
-    {% if can_manage %}
+    {% if editable %}
         <a href="{{ path('meeting_edit', {id: meeting.id}) }}" class="btn-secondary max-sm:px-2.5">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'action.edit'|trans }}</span></a>
     {% endif %}
     {% embed '_partials/more_menu.html.twig' with {menu_id: 'meeting-more'} %}
@@ -20,8 +22,12 @@
             <a href="{{ path('meeting_pack', {id: meeting.id}) }}" class="menu-item" data-turbo="false">{{ ux_icon('lucide:folder-down', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'meeting.pack.download'|trans }}</a>
             <a href="{{ path('meeting_print', {id: meeting.id}) }}" class="menu-item" data-turbo="false">{{ ux_icon('lucide:printer', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'meeting.print'|trans }}</a>
             <a href="{{ path('meeting_ics', {id: meeting.id}) }}" class="menu-item" data-turbo="false">{{ ux_icon('lucide:calendar-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'meeting.ics'|trans }}</a>
+            <a href="{{ path('meeting_new', {from: meeting.id}) }}" class="menu-item">{{ ux_icon('lucide:copy', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'meeting.repeat'|trans }}</a>
             {% if can_manage %}
                 <div class="border-t border-slate-100 pt-0.5">
+                    {% if meeting.cancellable %}
+                        <a href="{{ path('meeting_cancel', {id: meeting.id}) }}" class="menu-item">{{ ux_icon('lucide:calendar-x', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'meeting.cancel.title'|trans }}</a>
+                    {% endif %}
                     {{ ui.post_button(path('meeting_delete', {id: meeting.id}), 'meeting-delete', 'meeting.delete',
                         {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'meeting.delete_confirm'}) }}
                 </div>
@@ -38,11 +44,22 @@
     <div class="mx-auto max-w-3xl space-y-6 p-4 lg:p-6">
         <div>
             <p class="flex flex-wrap items-center gap-2 text-sm">
-                <span class="badge bg-brand-50 text-brand-700">{{ meeting.status.label|trans }}</span>
+                <span class="badge {{ meeting.cancelled ? 'bg-red-50 text-red-700' : 'bg-brand-50 text-brand-700' }}">{{ meeting.statusLabel|trans }}</span>
                 {% if meeting.invitedAt %}<span class="text-slate-500">{{ 'meeting.invited_at'|trans({'%date%': meeting.invitedAt|date('d.m.Y H:i')}) }}</span>{% endif %}
             </p>
-            <p class="mt-2 text-lg font-semibold">{{ ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][meeting.startsAt|date('w')] }}, {{ meeting.startsAt|date('d.m.Y H:i') }}{% if meeting.endsAt %} – {{ meeting.endsAt|date(meeting.endsAt|date('Y-m-d') == meeting.startsAt|date('Y-m-d') ? 'H:i' : 'd.m.Y H:i') }}{% endif %}</p>
+            <p class="mt-2 text-lg font-semibold">{{ meeting.startsAt|weekday_date(meeting.endsAt) }}</p>
         </div>
+
+        {% if meeting.cancelled %}
+            <div class="flex flex-wrap items-start gap-3 rounded-lg bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200">
+                {{ ux_icon('lucide:calendar-x', {class: 'mt-0.5 size-5 shrink-0', 'aria-hidden': 'true'}) }}
+                <div class="min-w-0 flex-1">
+                    <p class="font-semibold">{{ 'meeting.cancel.banner'|trans({'%date%': meeting.cancelledAt|date('d.m.Y')}) }}</p>
+                    {% if meeting.cancelReason %}<p class="mt-1 whitespace-pre-line">{{ meeting.cancelReason }}</p>{% endif %}
+                </div>
+                {% if can_manage %}{{ ui.post_button(path('meeting_reinstate', {id: meeting.id}), 'meeting-cancel', 'meeting.cancel.undo', {icon: 'lucide:undo-2', confirm: 'meeting.cancel.undo_confirm'}) }}{% endif %}
+            </div>
+        {% endif %}
 
         <dl class="card divide-y divide-slate-100 px-4">
             {{ _self.row('meeting.organization', meeting.organization.name) }}
@@ -51,7 +68,7 @@
                 <div class="grid grid-cols-[9rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'meeting.video_url'|trans }}</dt><dd class="break-all"><a class="link" href="{{ meeting.videoUrl }}" target="_blank" rel="noopener noreferrer">{{ meeting.videoUrl }}</a></dd></div>
             {% endif %}
             {% if meeting.project %}
-                <div class="grid grid-cols-[9rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'nav.projects'|trans }}</dt><dd><a class="link" href="{{ path('project_show', {id: meeting.project.id}) }}">{{ meeting.project.name }}</a></dd></div>
+                <div class="grid grid-cols-[9rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'project.single'|trans }}</dt><dd><a class="link" href="{{ path('project_show', {id: meeting.project.id}) }}">{{ meeting.project.name }}</a></dd></div>
             {% endif %}
             {{ _self.row('meeting.minute_taker', meeting.minuteTaker ? meeting.minuteTaker.name : 'meeting.minute_taker_none'|trans) }}
             {% if meeting.guestEmailList is not empty %}{{ _self.row('meeting.guests', meeting.guestEmailList|join(', ')) }}{% endif %}
@@ -60,7 +77,7 @@
 
         {% if meeting.description %}<div class="markdown">{{ meeting.description|markdown }}</div>{% endif %}
 
-        {% if can_manage %}
+        {% if can_manage and not meeting.cancelled %}
             <section aria-labelledby="workflow-heading" class="card space-y-3 p-4">
                 <h3 id="workflow-heading" class="font-semibold">{{ 'meeting.workflow'|trans }}</h3>
                 {% set open = meeting.status.value in ['planned', 'invited'] %}
@@ -69,6 +86,13 @@
                     <p class="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800" role="note">
                         {{ ux_icon('lucide:triangle-alert', {class: 'mt-0.5 size-4 shrink-0', 'aria-hidden': 'true'}) }}
                         {{ 'meeting.notice_too_short'|trans({'%days%': meeting.organization.invitationDays}) }}
+                    </p>
+                {% endif %}
+                {% if open and meeting.unannouncedChange %}
+                    {# seit der Einladung verschoben oder verlegt: das weiß noch niemand #}
+                    <p class="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800" role="note">
+                        {{ ux_icon('lucide:triangle-alert', {class: 'mt-0.5 size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                        {{ 'meeting.changed_since_invitation'|trans({'%date%': meeting.announcedStartsAt|weekday_date, '%place%': meeting.announcedPlace ?: '–'}) }}
                     </p>
                 {% endif %}
                 {% if open %}
@@ -81,19 +105,19 @@
                 <div class="flex flex-wrap gap-2">
                     {% if open %}
                     <form method="post" action="{{ path('meeting_invite', {id: meeting.id}) }}"
-                          data-turbo-confirm="{{ short ? 'meeting.invite_confirm_short'|trans({'%days%': meeting.organization.invitationDays}) : 'meeting.invite_confirm'|trans }}">
+                          data-turbo-confirm="{{ meeting.unannouncedChange ? 'meeting.invite_changed_confirm'|trans : short ? 'meeting.invite_confirm_short'|trans({'%days%': meeting.organization.invitationDays}) : 'meeting.invite_confirm'|trans }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('meeting-invite') }}">
-                        <button type="submit" class="{{ meeting.invitedAt ? 'btn-secondary' : 'btn-primary' }}">
+                        <button type="submit" class="{{ meeting.invitedAt and not meeting.unannouncedChange ? 'btn-secondary' : 'btn-primary' }}">
                             {{ ux_icon('lucide:send', {class: 'size-4', 'aria-hidden': 'true'}) }}
-                            {{ meeting.invitedAt ? 'meeting.invite_again'|trans : 'meeting.invite'|trans }}
+                            {{ (meeting.unannouncedChange ? 'meeting.invite_changed' : (meeting.invitedAt ? 'meeting.invite_again' : 'meeting.invite'))|trans }}
                         </button>
                     </form>
                     {% endif %}
-                    <a href="{{ path('meeting_attendance', {id: meeting.id}) }}" class="btn-secondary">{{ ux_icon('lucide:user-check', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'meeting.attendance.title'|trans }}</a>
-                    {% if not meeting.minutesApproved %}
+                    {% if editable %}
+                        <a href="{{ path('meeting_attendance', {id: meeting.id}) }}" class="btn-secondary">{{ ux_icon('lucide:user-check', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'meeting.attendance.title'|trans }}</a>
                         <a href="{{ path('meeting_minutes', {id: meeting.id}) }}" class="btn-secondary">{{ ux_icon('lucide:notebook-pen', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'meeting.minutes.write'|trans }}</a>
                     {% endif %}
-                    {% if meeting.status.value in ['held', 'approved'] %}
+                    {% if meeting.begun %}
                         {{ ui.post_button(path('meeting_approve', {id: meeting.id}), 'meeting-approve',
                             meeting.minutesApproved ? 'meeting.minutes.reopen' : 'meeting.minutes.approve',
                             {icon: meeting.minutesApproved ? 'lucide:lock-open' : 'lucide:stamp', confirm: meeting.minutesApproved ? null : 'meeting.minutes.approve_confirm'}) }}
@@ -182,10 +206,58 @@
         <section id="agenda" aria-labelledby="agenda-heading">
             <div class="mb-3 flex items-center gap-2">
                 <h3 id="agenda-heading" class="font-semibold">{{ 'meeting.agenda.title_plural'|trans }}</h3>
-                <a href="{{ path('meeting_agenda_new', {id: meeting.id}) }}" class="btn-secondary ml-auto py-1 text-xs">
-                    {{ ux_icon('lucide:plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ can_manage ? 'meeting.agenda.new'|trans : 'meeting.agenda.propose'|trans }}
-                </a>
+                {% if not meeting.minutesApproved %}
+                    <a href="{{ path('meeting_agenda_new', {id: meeting.id}) }}" class="btn-secondary ml-auto py-1 text-xs">
+                        {{ ux_icon('lucide:plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ can_manage ? 'meeting.agenda.new'|trans : 'meeting.agenda.propose'|trans }}
+                    </a>
+                {% endif %}
             </div>
+            {% if postponed is not empty %}
+                {# vertagte Punkte früherer Sitzungen: übernehmen oder nicht mehr anbieten #}
+                <form method="post" action="{{ path('meeting_agenda_carry', {id: meeting.id}) }}" class="card mb-3 border-l-4 border-l-amber-400 p-4" data-backup="off" aria-labelledby="carry-heading">
+                    <input type="hidden" name="_token" value="{{ csrf_token('meeting-agenda') }}">
+                    <h4 id="carry-heading" class="text-sm font-semibold">{{ 'meeting.agenda.carry.title'|trans }}</h4>
+                    <ul role="list" class="my-3 space-y-2 text-sm">
+                        {% for item in postponed %}
+                            <li>
+                                <label class="flex items-start gap-2">
+                                    <input type="checkbox" name="items[]" value="{{ item.id }}" class="mt-0.5 size-4 accent-brand-600" checked>
+                                    <span class="min-w-0">{{ item.title }}
+                                        <span class="block text-xs text-slate-500">{{ item.meeting.title }} · {{ item.meeting.startsAt|date('d.m.Y') }}</span></span>
+                                </label>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="submit" name="action" value="add" class="btn-primary py-1 text-xs">{{ ux_icon('lucide:list-plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'meeting.agenda.carry.add'|trans }}</button>
+                        <button type="submit" name="action" value="drop" class="btn-secondary py-1 text-xs">{{ 'meeting.agenda.carry.drop'|trans }}</button>
+                    </div>
+                </form>
+            {% endif %}
+            {% if editable %}
+                {# ganze Tagesordnung in einem Zug; solange sie leer ist, aufgeklappt #}
+                <details class="card mb-3 p-4"{% if agenda is empty %} open{% endif %}>
+                    <summary class="cursor-pointer text-sm font-medium">{{ 'meeting.agenda.fill'|trans }}</summary>
+                    <form method="post" action="{{ path('meeting_agenda_fill', {id: meeting.id}) }}" class="mt-3 space-y-3">
+                        <input type="hidden" name="_token" value="{{ csrf_token('meeting-agenda') }}">
+                        {% if agenda_sources is not empty %}
+                            <div>
+                                <label for="agenda-from" class="label">{{ 'meeting.agenda.copy_from'|trans }}</label>
+                                <select id="agenda-from" name="from" class="input" aria-describedby="agenda-from-help">
+                                    <option value="">{{ 'meeting.agenda.copy_none'|trans }}</option>
+                                    {% for source in agenda_sources %}<option value="{{ source.id }}">{{ source.title }} · {{ source.startsAt|date('d.m.Y') }}</option>{% endfor %}
+                                </select>
+                                <p id="agenda-from-help" class="help">{{ 'meeting.agenda.copy_help'|trans }}</p>
+                            </div>
+                        {% endif %}
+                        <div>
+                            <label for="agenda-titles" class="label">{{ 'meeting.agenda.bulk'|trans }}</label>
+                            <textarea id="agenda-titles" name="titles" rows="4" class="input" placeholder="{{ 'meeting.agenda.bulk_placeholder'|trans }}"></textarea>
+                        </div>
+                        <button type="submit" class="btn-secondary">{{ ux_icon('lucide:list-plus', {class: 'size-4', 'aria-hidden': 'true'}) }} {{ 'meeting.agenda.fill_submit'|trans }}</button>
+                    </form>
+                </details>
+            {% endif %}
             {% if agenda is empty %}
                 <p class="card p-4 text-slate-500">{{ 'meeting.agenda.empty'|trans }}</p>
             {% else %}
@@ -194,13 +266,12 @@
                         <li id="agenda-{{ item.id }}" class="card scroll-mt-4 p-4">
                             <div class="flex flex-wrap items-start gap-2">
                                 <h4 class="min-w-0 flex-1 font-semibold">{{ 'meeting.agenda.number'|trans({'%n%': loop.index}) }}: {{ item.title }}</h4>
-                                {% if can_manage %}
+                                {% if item.postponed %}<span class="badge bg-amber-50 text-amber-700">{{ 'meeting.agenda.postpone.badge'|trans }}</span>{% endif %}
+                                {% if editable %}
                                     <div class="flex shrink-0">
                                         {% if not loop.first %}{{ ui.post_button(path('meeting_agenda_move', {id: item.id}), 'meeting-agenda', 'meeting.agenda.move_up', {label_params: {'%title%': item.title}, class: 'btn-icon', icon: 'lucide:arrow-up', icon_only: true, fields: {direction: 'up'}}) }}{% endif %}
                                         {% if not loop.last %}{{ ui.post_button(path('meeting_agenda_move', {id: item.id}), 'meeting-agenda', 'meeting.agenda.move_down', {label_params: {'%title%': item.title}, class: 'btn-icon', icon: 'lucide:arrow-down', icon_only: true, fields: {direction: 'down'}}) }}{% endif %}
                                         <a href="{{ path('meeting_agenda_edit', {id: item.id}) }}" class="btn-icon" aria-label="{{ 'meeting.agenda.edit_named'|trans({'%title%': item.title}) }}" title="{{ 'action.edit'|trans }}">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
-                                        {{ ui.post_button(path('meeting_agenda_delete', {id: item.id}), 'meeting-agenda', 'meeting.agenda.delete_named',
-                                            {label_params: {'%title%': item.title}, class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: 'meeting.agenda.delete_confirm'}) }}
                                     </div>
                                 {% endif %}
                             </div>
@@ -210,6 +281,10 @@
                                     {% if item.responsible and item.durationMinutes %} · {% endif %}
                                     {% if item.durationMinutes %}{{ 'meeting.minutes_count'|trans({'%count%': item.durationMinutes}) }}{% endif %}
                                 </p>
+                            {% endif %}
+                            {% if item.carriedFrom %}
+                                {% set origin = item.carriedFrom.meeting %}
+                                <p class="mt-1 text-sm text-slate-600">{{ 'meeting.agenda.carry.from'|trans }} <a class="link" href="{{ path('meeting_show', {id: origin.id, _fragment: 'agenda-' ~ item.carriedFrom.id}) }}">{{ origin.title }}, {{ origin.startsAt|date('d.m.Y') }}</a></p>
                             {% endif %}
                             {% if item.description %}<div class="markdown mt-2 text-sm">{{ item.description|markdown }}</div>{% endif %}
                             {% if item.attachments is not empty %}
@@ -222,7 +297,7 @@
                             {% if item.minutes %}
                                 <div class="mt-3 border-l-2 border-brand-200 pl-3">
                                     <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">{{ 'meeting.minutes.title'|trans }}</p>
-                                    <div class="markdown text-sm">{{ item.minutes|markdown }}</div>
+                                    <div class="markdown text-sm">{{ item.minutes|markdown(breaks: true) }}</div>
                                 </div>
                             {% endif %}
                             {% if item.resolutions is not empty or item.tasks is not empty %}
@@ -247,12 +322,29 @@
                                 {% if can_manage and meeting.organization.hasFeature('resolutions') %}
                                     <a href="{{ path('resolution_new', {agenda: item.id}) }}" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:gavel', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'resolution.new'|trans }}<span class="sr-only"> – {{ item.title }}</span></a>
                                 {% endif %}
-                                {% if meeting.organization.hasFeature('polls') %}
-                                    <a href="{{ path('poll_new', {agenda: item.id}) }}" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:vote', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'poll.start_here'|trans }}<span class="sr-only"> – {{ item.title }}</span></a>
-                                    <a href="{{ path('poll_new', {agenda: item.id, kind: 'election'}) }}" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:user-check', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'poll.election.start'|trans }}<span class="sr-only"> – {{ item.title }}</span></a>
-                                {% endif %}
                                 {% if meeting.organization.hasFeature('tasks') %}
                                     <a href="{{ path('calendar_item_new', {agenda: item.id}) }}" class="btn-secondary py-1 text-xs">{{ ux_icon('lucide:list-plus', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'task.create_from'|trans }}<span class="sr-only"> – {{ item.title }}</span></a>
+                                {% endif %}
+                                {# seltener gebraucht: im „…“-Menü des Punkts #}
+                                {% set has_polls = meeting.organization.hasFeature('polls') %}
+                                {% if has_polls or editable %}
+                                    {% embed '_partials/more_menu.html.twig' with {menu_label: 'meeting.agenda.more_named'|trans({'%title%': item.title})} %}
+                                        {% block items %}
+                                            {% import '_partials/ui.html.twig' as ui %}
+                                            {% if has_polls %}
+                                                <a href="{{ path('poll_new', {agenda: item.id}) }}" class="menu-item">{{ ux_icon('lucide:vote', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'poll.start_here'|trans }}</a>
+                                                <a href="{{ path('poll_new', {agenda: item.id, kind: 'election'}) }}" class="menu-item">{{ ux_icon('lucide:user-check', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'poll.election.start'|trans }}</a>
+                                            {% endif %}
+                                            {% if editable %}
+                                                {{ ui.post_button(path('meeting_agenda_postpone', {id: item.id}), 'meeting-agenda', item.postponed ? 'meeting.agenda.postpone.undo' : 'meeting.agenda.postpone.action',
+                                                    {class: 'menu-item', form_class: 'block', icon: 'lucide:forward'}) }}
+                                                <div class="border-t border-slate-100 pt-0.5">
+                                                    {{ ui.post_button(path('meeting_agenda_delete', {id: item.id}), 'meeting-agenda', 'meeting.agenda.delete',
+                                                        {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: 'meeting.agenda.delete_confirm'}) }}
+                                                </div>
+                                            {% endif %}
+                                        {% endblock %}
+                                    {% endembed %}
                                 {% endif %}
                             </div>
                         </li>
@@ -280,7 +372,7 @@
                                 <p class="text-xs text-slate-500">{{ 'meeting.agenda.proposed_by'|trans({'%name%': item.proposedBy ? item.proposedBy.name : '–'}) }}</p>
                                 {% if item.description %}<div class="markdown mt-1 text-sm">{{ item.description|markdown }}</div>{% endif %}
                             </div>
-                            {% if can_manage %}
+                            {% if editable %}
                                 {{ ui.post_button(path('meeting_agenda_accept', {id: item.id}), 'meeting-agenda', 'meeting.agenda.accept', {icon: 'lucide:check', class: 'btn-secondary py-1 text-xs'}) }}
                                 {{ ui.post_button(path('meeting_agenda_delete', {id: item.id}), 'meeting-agenda', 'meeting.agenda.reject', {icon: 'lucide:x', class: 'btn-secondary py-1 text-xs', confirm: 'meeting.agenda.delete_confirm'}) }}
                             {% endif %}
@@ -293,7 +385,7 @@
         {% if meeting.minutesNotes %}
             <section aria-labelledby="notes-heading">
                 <h3 id="notes-heading" class="mb-2 font-semibold">{{ 'meeting.minutes.notes'|trans }}</h3>
-                <div class="markdown">{{ meeting.minutesNotes|markdown }}</div>
+                <div class="markdown">{{ meeting.minutesNotes|markdown(breaks: true) }}</div>
             </section>
         {% endif %}
         {% if meeting.minutesApproved %}

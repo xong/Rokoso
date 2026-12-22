@@ -45,7 +45,7 @@ final readonly class WeekAhead
             static fn (Occurrence $o): bool => CalendarItemType::Task !== $o->item->getType() && !$o->isCancelled(),
         ));
         $meetings = array_filter(
-            $this->meetings->findForUser($user),
+            $this->meetings->findForUser($user, withCancelled: false),
             static fn ($m): bool => $m->getStartsAt() >= $now && $m->getStartsAt() < $until,
         );
         $tasks = array_filter(

@@ -16,10 +16,13 @@ use App\Notification\ActivityNotifier;
 use App\Repository\CalendarItemRepository;
 use App\Repository\CommentRepository;
 use App\Repository\ForumTopicRepository;
+use App\Repository\MeetingRepository;
 use App\Repository\MembershipRepository;
 use App\Repository\MessageRepository;
 use App\Repository\OrganizationRepository;
+use App\Repository\PollRepository;
 use App\Repository\ProjectRepository;
+use App\Repository\ResolutionRepository;
 use App\Repository\StoredFileRepository;
 use App\Security\Voter\CommunityTopicVoter;
 use App\Security\Voter\OrganizationVoter;
@@ -82,7 +85,7 @@ final class ProjectController extends AbstractController
 
     #[Route('/{id<\d+>}', name: 'project_show')]
     #[IsGranted(ProjectVoter::VIEW, 'project')]
-    public function show(Request $request, Project $project, #[CurrentUser] User $user, MessageRepository $messages, CommentRepository $comments, StoredFileRepository $files, ForumTopicRepository $topics, CalendarService $calendar, CalendarItemRepository $items): Response
+    public function show(Request $request, Project $project, #[CurrentUser] User $user, MessageRepository $messages, CommentRepository $comments, StoredFileRepository $files, ForumTopicRepository $topics, CalendarService $calendar, CalendarItemRepository $items, MeetingRepository $meetings, ResolutionRepository $resolutions, PollRepository $polls): Response
     {
         $forumTopics = $topics->forProject($project, $user);
         $now = new \DateTimeImmutable();
@@ -101,6 +104,13 @@ final class ProjectController extends AbstractController
                 $this->em->getRepository(CommunityTopic::class)->findBy(['project' => $project, 'deletedAt' => null], ['lastPostAt' => 'DESC'], 20),
                 fn (CommunityTopic $t): bool => $this->isGranted(CommunityTopicVoter::INTERNAL, $t),
             )),
+            // the next meetings first, then the latest ones
+            'meetings' => \array_slice([
+                ...$meetings->findForUser($user, false, projectId: $project->getId(), limit: 3),
+                ...$meetings->findForUser($user, true, projectId: $project->getId(), limit: 5),
+            ], 0, 5),
+            'resolutions' => $resolutions->search($user, projectId: $project->getId(), limit: 5),
+            'polls' => $polls->forProject($project, $user),
             'project' => $project,
             'comments' => $comments->forTarget($project),
             'files' => $files->forProject($project),

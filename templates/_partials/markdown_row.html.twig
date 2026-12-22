@@ -1,0 +1,18 @@
+{#
+    Formularfeld mit Markdown-Text: formatierter Editor mit Werkzeugleiste und Umschalter statt des bloßen Textfelds.
+    Variablen: field (FormView eines Textfelds), headings (Überschriften anbieten, optional)
+#}
+<div data-controller="markdown-toolbar rich-text" class="mb-6" {{ include('_partials/rich_text_values.html.twig') }}>
+    <div class="mb-1 flex flex-wrap items-end gap-2">
+        <span class="mr-auto">{{ form_label(field) }}</span>
+        {{ include('_partials/markdown_toolbar.html.twig', {controls: field.vars.id}) }}
+        {{ include('_partials/rich_text_toggle.html.twig') }}
+    </div>
+    {{ form_widget(field, {attr: field.vars.attr|merge({
+        'data-markdown-toolbar-target': 'input',
+        'data-rich-text-target': 'input',
+        'data-action': field.vars.attr['data-action']|default('') ~ ' keydown->markdown-toolbar#shortcut',
+    })}) }}
+    {{ form_help(field) }}
+    {{ form_errors(field) }}
+</div>

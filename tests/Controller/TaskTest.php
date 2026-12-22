@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Entity\CalendarItem;
+use App\Entity\Comment;
 use App\Entity\ForumBoard;
 use App\Entity\ForumPost;
 use App\Entity\ForumTopic;
+use App\Entity\Meeting;
+use App\Entity\Notification;
 use App\Entity\Organization;
+use App\Entity\Poll;
 use App\Entity\Project;
 use App\Entity\User;
 use App\Enum\CalendarItemType;
@@ -188,6 +192,63 @@ final class TaskTest extends AppTestCase
         self::assertNotNull($task);
         self::assertSame($topic->getId(), $task->getSourceTopic()?->getId());
         self::assertTrue($task->isTask());
+    }
+
+    public function testTasksCanBeDiscussed(): void
+    {
+        $task = $this->task('Einladung schreiben', $this->member);
+
+        $this->login($this->admin);
+        $this->client->request('GET', '/calendar/item/'.$task->getId());
+        $this->client->submitForm('Kommentieren', ['body' => 'Bis Freitag?']);
+        self::assertResponseRedirects('/calendar/item/'.$task->getId().'#comments');
+        // the person responsible hears about it
+        self::assertSame(1, $this->em()->getRepository(Notification::class)->count(['recipient' => $this->member->getId()]));
+
+        $this->login($this->member);
+        $this->client->request('GET', '/calendar/item/'.$task->getId());
+        self::assertSelectorTextContains('#comments', 'Bis Freitag?');
+        $this->client->submitForm('Kommentieren', ['body' => 'Ist fertig.']);
+        self::assertSame(1, $this->em()->getRepository(Notification::class)->count(['recipient' => $this->admin->getId()]));
+        $comment = $this->em()->getRepository(Comment::class)->findOneBy(['body' => 'Bis Freitag?']);
+        self::assertNotNull($comment);
+
+        // others cannot take part
+        $this->login($this->createUser('other@example.org', 'Otto Außen'));
+        $this->client->request('POST', '/calendar/item/'.$task->getId().'/comment', ['body' => 'Hallo']);
+        self::assertSame(2, $this->em()->getRepository(Comment::class)->count([]));
+    }
+
+    public function testDoneTaskSaysWhoDidIt(): void
+    {
+        $task = $this->task('Kasse prüfen', $this->admin);
+        $this->login($this->member);
+        $this->client->request('GET', '/calendar/item/'.$task->getId());
+        $this->client->submitForm('Erledigt');
+        $this->client->request('GET', '/calendar/item/'.$task->getId());
+        self::assertSelectorTextContains('main', 'Erledigt von');
+        $this->em()->clear();
+        $task = $this->em()->find(CalendarItem::class, $task->getId());
+        self::assertNotNull($task);
+        self::assertSame($this->member->getId(), $task->getDoneBy()?->getId());
+
+        $task->setStatus(TaskStatus::Open, null);
+        self::assertNull($task->getDoneAt());
+        self::assertNull($task->getDoneBy());
+    }
+
+    public function testProjectPageLeadsToDecisions(): void
+    {
+        $project = (new Project($this->admin))->setName('Schulwege')->setOrganization($this->org);
+        $this->em()->persist($project);
+        $this->em()->persist((new Meeting($this->org, $this->admin))->setTitle('Runde Schulweg')->setProject($project)->setStartsAt(new \DateTimeImmutable('+5 days 19:00')));
+        $this->em()->persist((new Poll($this->org, $this->admin))->setTitle('Zebrastreifen beantragen?')->setProject($project));
+        $this->em()->flush();
+
+        $this->login($this->member);
+        $this->client->request('GET', '/projects/'.$project->getId());
+        self::assertSelectorTextContains('section[aria-labelledby="project-decisions-heading"]', 'Runde Schulweg');
+        self::assertSelectorTextContains('section[aria-labelledby="project-decisions-heading"]', 'Zebrastreifen beantragen?');
     }
 
     public function testProjectPageShowsEventsAndTasks(): void

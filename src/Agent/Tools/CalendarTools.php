@@ -245,7 +245,7 @@ final readonly class CalendarTools implements ToolProvider
             $item->setEndsAt($args->date('end'));
         }
         if ($args->has('status')) {
-            $item->setStatus(TaskStatus::from((string) $args->choice('status', self::STATUS)));
+            $item->setStatus(TaskStatus::from((string) $args->choice('status', self::STATUS)), $user);
         }
         if ($args->has('recurrence')) {
             $item->setRecurrence(self::recurrence($args->string('recurrence')));

@@ -168,7 +168,7 @@ final class PublicTest extends AppTestCase
         $this->client->request('GET', '/p/sev-test/survey/'.$survey->getToken());
         self::assertResponseStatusCodeSame(404, 'drafts are not public');
 
-        $survey->open();
+        $survey->start();
         $this->em()->flush();
         $crawler = $this->client->request('GET', '/p/sev-test/survey/'.$survey->getToken());
         self::assertResponseIsSuccessful();

@@ -213,7 +213,7 @@
                         <ul role="list" class="divide-y divide-slate-100">
                             {% for meeting in meetings %}
                                 <li><a href="{{ path('meeting_show', {id: meeting.id}) }}" class="block px-4 py-2 hover:bg-slate-50">
-                                    <span class="block truncate font-medium">{{ meeting.title }}</span>
+                                    <span class="flex items-center gap-2"><span class="truncate font-medium">{{ meeting.title }}</span>{% if meeting.awaitsAnswer(app.user) %}<span class="badge shrink-0 bg-amber-50 text-amber-800">{{ 'meeting.rsvp.missing'|trans }}</span>{% endif %}</span>
                                     <span class="block truncate text-xs text-slate-500"><time datetime="{{ meeting.startsAt|date('c') }}">{{ meeting.startsAt|short_date }}</time> · {{ meeting.organization.name }}</span>
                                 </a></li>
                             {% endfor %}

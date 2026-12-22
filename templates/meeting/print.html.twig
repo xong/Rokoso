@@ -24,9 +24,9 @@
     {% endif %}
     <main>
         <h1>{{ meeting.title }}</h1>
-        <p class="muted">{{ meeting.organization.name }} · {{ meeting.status.label|trans }}</p>
+        <p class="muted">{{ meeting.organization.name }} · {{ meeting.statusLabel|trans }}</p>
         <dl>
-            <dt>{{ 'meeting.starts_at'|trans }}</dt><dd>{{ meeting.startsAt|date('d.m.Y H:i') }}{% if meeting.endsAt %} – {{ meeting.endsAt|date('H:i') }}{% endif %}</dd>
+            <dt>{{ 'meeting.starts_at'|trans }}</dt><dd>{{ meeting.startsAt|weekday_date(meeting.endsAt) }}</dd>
             {% if meeting.location %}<dt>{{ 'meeting.location'|trans }}</dt><dd>{{ meeting.location }}</dd>{% endif %}
             {% if meeting.videoUrl %}<dt>{{ 'meeting.video_url'|trans }}</dt><dd>{{ meeting.videoUrl }}</dd>{% endif %}
             {% if meeting.minuteTaker %}<dt>{{ 'meeting.minute_taker'|trans }}</dt><dd>{{ meeting.minuteTaker.name }}</dd>{% endif %}
@@ -54,6 +54,7 @@
                     <p class="muted">{{ 'meeting.agenda.attachments'|trans }}: {% for file in item.attachments %}{% if pack ?? false %}TOP{{ '%02d'|format(loop.parent.loop.index) }}/{{ file.filename }}{% else %}<a href="{{ url('file_show', {id: file.id}) }}">{{ file.filename }}</a>{% endif %}{{ not loop.last ? ', ' }}{% endfor %}</p>
                 {% endif %}
                 {% if item.minutes %}<div class="box">{{ item.minutes|markdown }}</div>{% endif %}
+                {% if item.postponed %}<p class="muted">{{ 'meeting.agenda.postpone.note'|trans }}</p>{% endif %}
                 {% for r in item.resolutions %}
                     <div class="box">
                         <strong>{{ 'resolution.single'|trans }} {{ r.number }}: {{ r.title }}</strong> – {{ (r.adopted ? 'resolution.adopted' : 'resolution.rejected')|trans }}

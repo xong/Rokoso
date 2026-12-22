@@ -14,6 +14,7 @@ use App\Entity\Project;
 use App\Repository\CommunityMemberRepository;
 use App\Repository\CommunityPostRepository;
 use App\Repository\PublicSettingsRepository;
+use App\Search\Excerpt;
 use App\Service\MarkdownRenderer;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Attribute\AsTwigFilter;
@@ -94,43 +95,17 @@ final readonly class CommunityExtension
     #[AsTwigFilter('community_highlight', isSafe: ['html'])]
     public function highlight(string $text, string $query): string
     {
-        $words = CommunityPostRepository::searchWords($query);
-        if ([] === $words) {
-            return htmlspecialchars($text, \ENT_QUOTES);
-        }
-        $pattern = '/('.implode('|', array_map(static fn (string $w): string => preg_quote($w, '/'), $words)).')/iu';
-        $parts = preg_split($pattern, $text, -1, \PREG_SPLIT_DELIM_CAPTURE) ?: [$text];
-        $html = '';
-        foreach ($parts as $i => $part) {
-            $part = htmlspecialchars($part, \ENT_QUOTES);
-            $html .= 1 === $i % 2 ? '<mark class="community-mark">'.$part.'</mark>' : $part;
-        }
-
-        return $html;
+        return Excerpt::mark($text, CommunityPostRepository::searchWords($query));
     }
 
     /** Search result: the part of the post around the first hit, with the words marked (like Discourse). */
     #[AsTwigFilter('community_snippet', isSafe: ['html'])]
     public function snippet(CommunityPost $post, string $query, int $length = 220): string
     {
+        $words = CommunityPostRepository::searchWords($query);
         $text = $post->getExcerpt(\PHP_INT_MAX);
-        $first = null;
-        foreach (CommunityPostRepository::searchWords($query) as $word) {
-            $position = mb_stripos($text, $word);
-            if (false !== $position && (null === $first || $position < $first)) {
-                $first = $position;
-            }
-        }
-        $start = 0;
-        if (null !== $first && $first > 60) {
-            // begin at a word boundary a bit before the hit
-            $start = $first - 60;
-            $space = mb_strpos($text, ' ', $start);
-            $start = false !== $space && $space < $first ? $space + 1 : $start;
-        }
-        $snippet = mb_substr($text, $start, $length);
 
-        return (0 < $start ? '…' : '').$this->highlight($snippet, $query).($start + $length < mb_strlen($text) ? '…' : '');
+        return Excerpt::mark(Excerpt::around($text, $words, $length, 60) ?? $post->getExcerpt($length), $words);
     }
 
     /** Steady colour per user name (avatar with initials). */

@@ -44,6 +44,25 @@ final class ContactTest extends AppTestCase
         self::assertSelectorTextContains('main ul', 'EM');
     }
 
+    /** Contacts without a last name are listed under the name they are shown with, each letter once. */
+    public function testListIsSortedByTheNameShown(): void
+    {
+        $user = $this->login();
+        $org = $this->createOrganization($user);
+        foreach ([['Eva', 'Zimmer', ''], ['Mia', '', ''], ['', '', 'Schulamt'], ['Ina', 'Änis', ''], ['Ada', 'Adler', '']] as [$first, $last, $company]) {
+            $this->em()->persist((new Contact($user))->setFirstName($first)->setLastName($last)->setCompany($company)->setOrganization($org));
+        }
+        $this->em()->flush();
+
+        $this->client->request('GET', '/contacts');
+        $text = $this->client->getCrawler()->filter('main')->text();
+        $positions = array_map(static fn (string $name): int|false => mb_strpos($text, $name), ['Ada Adler', 'Ina Änis', 'Mia', 'Schulamt', 'Eva Zimmer']);
+        self::assertNotContains(false, $positions);
+        $sorted = $positions;
+        sort($sorted);
+        self::assertSame($sorted, $positions);
+    }
+
     public function testContactNeedsAName(): void
     {
         $this->login();

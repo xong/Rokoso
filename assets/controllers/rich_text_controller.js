@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { joinMail, splitMail } from '../mail_text.js';
 
 /*
  * Formatierter Editor (WYSIWYG, TipTap) über einem Markdown-Textfeld.
@@ -8,9 +9,15 @@ import { Controller } from '@hotwired/stimulus';
  * Code den Wert und löst "input" aus (Zitat, Bild, Entwurf), übernimmt der Editor ihn.
  *
  * Andere Controller sprechen den Editor über `textarea.richText` an (Werkzeugleiste, Erwähnungen, Bilder).
+ * In E-Mails (data-rich-text-mail-value) bearbeitet der Editor nur den eigenen Text. Signatur und zitierte Nachricht
+ * stehen unverändert darunter: Fremder Text käme nicht heil durch Markdown → Editor → Markdown.
+ *
  * Mit dem Umschalter wechselt man zum reinen Markdown-Text; die Wahl merkt sich der Browser.
  */
 const MODE_KEY = 'rich-text-mode';
+// Was der Editor nicht kennt und beim Schreiben verlieren würde: Tabellen, Überschriften außer ## und ###, Aufgabenlisten, Fußnoten.
+// Solcher Text bleibt im Markdown-Textfeld.
+const UNSUPPORTED = /^\s*\|.*\|\s*$|^\s{0,3}#(?:#{3,5})?\s|^\s*[-*+]\s+\[[ xX]\]\s|^\[\^[^\]]+\]:|^.+\n(?:=+|-{2,})\s*$/m;
 // TipTap ist ein eigenes Bündel (build/editor.js, Adresse mit Hash vom Server) und wird nur auf Seiten mit Editor geladen
 let editorModule = null;
 const loadEditor = (url) => {
@@ -20,7 +27,7 @@ const loadEditor = (url) => {
 
 export default class extends Controller {
     static targets = ['input', 'toggle'];
-    static values = { module: String, rich: String, richTitle: String, plain: String, plainTitle: String, linkPrompt: String };
+    static values = { module: String, rich: String, richTitle: String, plain: String, plainTitle: String, linkPrompt: String, mail: Boolean, quote: String, quoteRemove: String };
 
     connect() {
         this.input = this.inputTarget;
@@ -77,6 +84,11 @@ export default class extends Controller {
         if (this.editor || this.loading) {
             return;
         }
+        if (!this.supported()) {
+            this.updateToggle();
+
+            return;
+        }
         this.loading = true;
         let module;
         try {
@@ -98,7 +110,7 @@ export default class extends Controller {
         input.classList.add('rich-text-source');
         input.tabIndex = -1;
         input.setAttribute('aria-hidden', 'true');
-        this.lastMarkdown = input.value;
+        this.lastValue = input.value;
 
         const label = input.id ? document.querySelector(`label[for="${input.id}"]`) : null;
         if (label && !label.id) {
@@ -116,7 +128,7 @@ export default class extends Controller {
         const hadFocus = document.activeElement === input;
         this.editor = module.createEditor({
             element: this.mount,
-            markdown: input.value,
+            markdown: this.read(),
             placeholder: input.placeholder || '',
             attributes,
             handlers: {
@@ -127,6 +139,7 @@ export default class extends Controller {
                 blur: () => input.dispatchEvent(new FocusEvent('blur')),
             },
         });
+        this.showRest();
         this.updateToggle();
         if (hadFocus) {
             this.editor.commands.focus('end');
@@ -149,6 +162,7 @@ export default class extends Controller {
         this.editor = null;
         this.mount?.remove();
         this.mount = null;
+        this.rest = null;
         this.input.classList.remove('rich-text-source');
         this.input.removeAttribute('tabindex');
         this.input.removeAttribute('aria-hidden');
@@ -162,7 +176,7 @@ export default class extends Controller {
         if (!this.mount.isConnected || !this.input.classList.contains('rich-text-source')) {
             this.destroy();
             this.build();
-        } else if (this.input.value !== this.lastMarkdown) {
+        } else if (this.input.value !== this.lastValue) {
             this.external();
         }
     }
@@ -170,21 +184,72 @@ export default class extends Controller {
     // Editor → Textfeld
     sync() {
         const markdown = this.editor.isEmpty ? '' : this.editor.getMarkdown();
-        if (markdown === this.lastMarkdown) {
+        const value = this.mailValue ? joinMail({ ...this.mail, own: markdown }) : markdown;
+        if (value === this.lastValue) {
             return;
         }
-        this.lastMarkdown = markdown;
-        this.input.value = markdown;
+        this.lastValue = value;
+        this.input.value = value;
         this.input.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
     // Textfeld → Editor (Wert von außen gesetzt)
     external() {
-        if (!this.editor || this.input.value === this.lastMarkdown) {
+        if (!this.editor || this.input.value === this.lastValue) {
             return;
         }
-        this.lastMarkdown = this.input.value;
-        this.editor.commands.setContent(this.input.value, { contentType: 'markdown', emitUpdate: false });
+        this.lastValue = this.input.value;
+        this.editor.commands.setContent(this.read(), { contentType: 'markdown', emitUpdate: false });
+        this.showRest();
+    }
+
+    supported() {
+        return !UNSUPPORTED.test(this.mailValue ? splitMail(this.input.value).own : this.input.value);
+    }
+
+    // was der Editor bearbeitet; den Rest einer E-Mail merkt er sich
+    read() {
+        if (!this.mailValue) {
+            return this.input.value;
+        }
+        this.mail = splitMail(this.input.value);
+
+        return this.mail.own;
+    }
+
+    // Signatur und zitierte Nachricht unter dem Editor
+    showRest() {
+        this.rest?.remove();
+        this.rest = null;
+        if (!this.mailValue || (this.mail.signature === '' && this.mail.quote === '')) {
+            return;
+        }
+        this.rest = document.createElement('div');
+        this.rest.className = 'rich-text-rest';
+        if (this.mail.signature !== '') {
+            const signature = document.createElement('p');
+            signature.textContent = this.mail.signature;
+            this.rest.append(signature);
+        }
+        if (this.mail.quote !== '') {
+            const details = document.createElement('details');
+            const summary = document.createElement('summary');
+            summary.textContent = this.quoteValue;
+            const text = document.createElement('div');
+            text.textContent = this.mail.quote;
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'btn-secondary mt-2 py-1 text-xs';
+            remove.textContent = this.quoteRemoveValue;
+            remove.addEventListener('click', () => {
+                this.input.value = joinMail({ ...this.mail, quote: '' });
+                this.input.dispatchEvent(new Event('input', { bubbles: true }));
+                this.editor.commands.focus();
+            });
+            details.append(summary, text, remove);
+            this.rest.append(details);
+        }
+        this.mount.append(this.rest);
     }
 
     // Tasten auch an die Aktionen am Textfeld geben (Erwähnungen, Strg+Enter, Esc …); wer sie behandelt, verhindert den Standard
@@ -214,7 +279,8 @@ export default class extends Controller {
             return;
         }
         const rich = Boolean(this.editor);
-        this.toggleTarget.hidden = false;
+        // Text, den der Editor verändern würde: kein Umschalter, der nichts bewirkt
+        this.toggleTarget.hidden = !rich && !this.supported();
         this.toggleTarget.textContent = rich ? this.plainValue : this.richValue;
         this.toggleTarget.title = rich ? this.plainTitleValue : this.richTitleValue;
     }
@@ -252,6 +318,9 @@ export default class extends Controller {
                 break;
             case 'orderedList':
                 chain.toggleOrderedList().run();
+                break;
+            case 'heading':
+                chain.toggleHeading({ level: 2 }).run();
                 break;
             case 'blockquote':
                 chain.toggleBlockquote().run();

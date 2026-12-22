@@ -1,7 +1,8 @@
 import { Controller } from '@hotwired/stimulus';
+import { joinMail, splitMail } from '../mail_text.js';
 
 /*
- * Tauscht beim Wechsel des Absenders die Signatur im Text aus (Block nach "-- ").
+ * Tauscht beim Wechsel des Absenders die Signatur im Text aus (Block nach "-- ", über dem Zitat).
  */
 export default class extends Controller {
     static targets = ['account', 'input'];
@@ -18,16 +19,14 @@ export default class extends Controller {
         if (previous === next) {
             return;
         }
+        const normalize = (text) => text.replace(/\r\n/g, '\n').trimEnd();
         const input = this.inputTarget;
-        const oldBlock = `-- \n${previous}`;
-        if (previous !== '' && input.value.includes(oldBlock)) {
-            input.value = next === ''
-                ? input.value.replace(`\n\n${oldBlock}`, '').replace(oldBlock, '')
-                : input.value.replace(oldBlock, `-- \n${next}`);
-        } else if (next !== '') {
-            const rest = input.value.replace(/^\n+/, '');
-            input.value = `\n\n-- \n${next}${rest === '' ? '\n' : `\n\n${rest}`}`;
+        const mail = splitMail(input.value);
+        // von Hand geänderte Signatur: nicht überschreiben
+        if (mail.signature !== '' && mail.signature !== normalize(previous)) {
+            return;
         }
+        input.value = joinMail({ ...mail, signature: normalize(next) });
         input.dispatchEvent(new Event('input', { bubbles: true }));
     }
 }

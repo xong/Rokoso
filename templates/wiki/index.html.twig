@@ -1,8 +1,29 @@
 {% extends 'wiki/_layout.html.twig' %}
 
 {% block detail %}
-    <div class="flex h-full flex-col items-center justify-center gap-2 p-8 text-center text-slate-500">
-        {{ ux_icon('lucide:book-open', {class: 'size-10 text-slate-300', 'aria-hidden': 'true'}) }}
-        <p>{{ 'wiki.intro'|trans }}</p>
-    </div>
+    {% if recent is empty %}
+        <div class="flex h-full flex-col items-center justify-center gap-2 p-8 text-center text-slate-500">
+            {{ ux_icon('lucide:book-open', {class: 'size-10 text-slate-300', 'aria-hidden': 'true'}) }}
+            <p>{{ 'wiki.intro'|trans }}</p>
+        </div>
+    {% else %}
+        <div class="max-w-3xl space-y-6 p-4 lg:p-6">
+            <p class="text-slate-600">{{ 'wiki.intro'|trans }}</p>
+            <section aria-labelledby="recent-heading">
+                <h2 id="recent-heading" class="mb-2 text-sm font-semibold">{{ 'wiki.recent'|trans }}</h2>
+                <ul role="list" class="card divide-y divide-slate-100">
+                    {% for p in recent %}
+                        <li>
+                            <a href="{{ path('wiki_show', {id: p.id}) }}" class="flex items-center gap-3 px-3 py-2 text-sm hover:bg-slate-50">
+                                {{ ux_icon(p.statement ? 'lucide:file-pen-line' : 'lucide:file-text', {class: 'size-4 shrink-0 text-slate-400', 'aria-hidden': 'true'}) }}
+                                <span class="min-w-0 flex-1 truncate">{{ p.title }}</span>
+                                {% if p.updatedBy %}<span class="shrink-0 text-xs text-slate-500 max-sm:hidden">{{ p.updatedBy.name }}</span>{% endif %}
+                                <time class="shrink-0 text-xs text-slate-500" datetime="{{ p.updatedAt|date('c') }}">{{ p.updatedAt|short_date }}</time>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </div>
+    {% endif %}
 {% endblock %}

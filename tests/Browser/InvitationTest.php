@@ -21,11 +21,12 @@ final class InvitationTest extends BrowserTestCase
         $this->em()->flush();
 
         $this->login($owner);
-        $this->client->request('GET', '/organizations/'.$org->getId());
-        $this->client->waitFor('[data-controller="copy"] button');
-        $this->client->executeScript('document.querySelector("[data-controller=copy] button").click();');
-        $this->client->waitForElementToContain('[data-copy-target="label"]', 'Link kopiert');
+        $this->client->request('GET', '/organizations/'.$org->getId().'/invitations/'.$invitation->getId());
+        // the page offers the text of the invitation first, then the link
+        $this->client->waitFor('[data-controller="copy"] + [data-controller="copy"] button');
+        $this->client->executeScript('document.querySelector("[data-controller=copy] + [data-controller=copy] button").click();');
+        $this->client->waitForElementToContain('[data-controller="copy"] + [data-controller="copy"] [data-copy-target="label"]', 'Link kopiert');
 
-        self::assertSame('Link kopiert', $this->client->executeScript('return document.querySelector("[data-copy-target=status]").textContent;'));
+        self::assertSame('Link kopiert', $this->client->executeScript('return document.querySelector("[data-controller=copy] + [data-controller=copy] [data-copy-target=status]").textContent;'));
     }
 }

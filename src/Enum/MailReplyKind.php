@@ -14,6 +14,8 @@ enum MailReplyKind: string
     case FileComment = 'file_comment';
     case ContactComment = 'contact_comment';
     case WikiComment = 'wiki_comment';
+    /** Comment on a task or event */
+    case CalendarComment = 'calendar_comment';
     /** Reply in a topic of the internal forum (or the topic it was taken over to) */
     case ForumTopic = 'forum_topic';
     /** Reply to a post in the forum of the public page */

@@ -31,7 +31,7 @@ final class FileFormType extends AbstractType
                 'choice_label' => static fn (Folder $f): string => implode(' / ', array_map(static fn (Folder $p): string => $p->getName(), $f->getPath())),
             ])
             ->add('project', EntityType::class, [
-                'label' => 'nav.projects',
+                'label' => 'project.single',
                 'class' => Project::class,
                 'choices' => $options['projects'],
                 'choice_label' => 'name',

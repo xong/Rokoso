@@ -87,6 +87,7 @@ final readonly class MailSender
         $cc = array_map(Address::create(...), ComposeData::splitAddresses($data->cc));
         $bcc = array_map(Address::create(...), ComposeData::splitAddresses($data->bcc));
         $html = '<div style="font-family: sans-serif; font-size: 14px; line-height: 1.5">'.$this->markdown->renderEmail($data->body).'</div>';
+        $text = $this->markdown->renderEmailText($data->body);
         $original = $data->original;
         $isReply = null !== $original && !$data->forward && null !== $original->getMessageIdHeader();
 
@@ -98,7 +99,7 @@ final readonly class MailSender
             ->setToRecipients(self::recipients($to))
             ->setCcRecipients(self::recipients($cc))
             ->setSubject($data->subject)
-            ->setBody($data->body, $html)
+            ->setBody($text, $html)
             ->setCircular($data->circular)
             ->setInReplyTo($isReply ? $original->getMessageIdHeader() : null);
         if (null !== $data->project) {
@@ -130,7 +131,7 @@ final readonly class MailSender
                 ->from(new Address($account->getEmailAddress(), $account->getSenderName() ?? ''))
                 ->to(...$recipients)
                 ->subject($data->subject)
-                ->text($data->body)
+                ->text($text)
                 ->html($html);
             if (!$data->circular && [] !== $cc) {
                 $email->cc(...$cc);

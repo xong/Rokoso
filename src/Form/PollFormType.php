@@ -96,7 +96,7 @@ final class PollFormType extends AbstractType
             ->add('reasonForNo', CheckboxType::class, ['label' => 'poll.reason.for_no', 'help' => 'poll.reason.for_no_help', 'required' => false])
             ->add('deadline', DateTimeType::class, ['label' => 'poll.deadline', 'widget' => 'single_text', 'input' => 'datetime_immutable', 'required' => false])
             ->add('project', EntityType::class, [
-                'label' => 'nav.projects',
+                'label' => 'project.single',
                 'class' => Project::class,
                 'choices' => $options['projects'],
                 'choice_label' => 'name',

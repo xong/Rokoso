@@ -28,7 +28,7 @@ final class AccessibilityTest extends BrowserTestCase
 {
     private const string AXE_VERSION = '4.11.0';
 
-    private const array PAGES = ['/', '/mail', '/mail/spam', '/mail/new', '/calendar', '/tasks', '/meetings', '/polls', '/forum', '/files', '/contacts', '/contacts/facilities', '/projects', '/knowledge', '/notifications', '/confidential', '/profile', '/profile/security', '/profile/notifications', '/profile/changelog', '/profile/agents', '/foren', '/organizations', '/search?q=Eltern', '/admin', '/admin/organizations', '/admin/log', '/help', '/help/rundschreiben', '/help/ki-agenten'];
+    private const array PAGES = ['/', '/mail', '/mail/spam', '/mail/new', '/calendar', '/calendar/new?type=task', '/tasks', '/meetings', '/meetings/new', '/resolutions', '/polls', '/polls/new', '/surveys', '/forum', '/files', '/contacts', '/contacts/facilities', '/projects', '/knowledge', '/notifications', '/confidential', '/profile', '/profile/security', '/profile/notifications', '/profile/changelog', '/profile/agents', '/foren', '/organizations', '/search?q=Eltern', '/admin', '/admin/organizations', '/admin/log', '/help', '/help/rundschreiben', '/help/ki-agenten'];
 
     public function testMainPagesHaveNoSeriousViolations(): void
     {

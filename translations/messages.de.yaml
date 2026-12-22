@@ -28,7 +28,7 @@ nav:
     mail: E-Mails
     mail_inbox: Eingang
     mail_all: Alle E-Mails
-    mail_sent: Ausgang
+    mail_sent: Gesendet
     mail_drafts: Entwürfe
     mail_done: Erledigt
     mail_snoozed: Wiedervorlage
@@ -481,6 +481,8 @@ email:
         expires: Der Link ist eine Stunde gültig. Wenn du das nicht angefordert hast, ignoriere diese E-Mail.
     meeting:
         text: '%sender% lädt dich im Namen von „%organization%“ zur Sitzung „%title%“ ein.'
+        changed: '%sender% teilt im Namen von „%organization%“ mit, dass sich Termin oder Ort der Sitzung „%title%“ geändert haben. Jetzt gilt:'
+        cancelled: '%sender% sagt im Namen von „%organization%“ die Sitzung „%title%“ am %date% ab.'
         in_rokoso: 'Tagesordnung, Unterlagen und Rückmeldung in Rokoso:'
     guest:
         ics_hint: Den Termin kannst du über den Anhang in deinen Kalender übernehmen.
@@ -677,6 +679,7 @@ handover:
     done_flash: '{0}Übergabe von %from% an %to%: nichts zu übertragen.|{1}Übergabe von %from% an %to%: 1 Eintrag übertragen.|]1,Inf[Übergabe von %from% an %to%: %count% Einträge übertragen.'
 
 wiki:
+    recent: Zuletzt geändert
     intro: Das Handbuch sammelt Wissen der Organisation – Abläufe, Ansprechpartner, Vorlagen. Wähle links eine Seite oder lege eine neue an.
     none: Noch keine Seiten.
     no_organization: Das Handbuch steht Mitgliedern einer Organisation zur Verfügung.
@@ -846,6 +849,8 @@ invitation:
             %inviter%
 
 project:
+    single: Projekt
+    decisions: Sitzungen, Beschlüsse und Abstimmungen
     new: Projekt anlegen
     edit: Projekt bearbeiten
     delete: Projekt löschen
@@ -1182,7 +1187,10 @@ compose:
     no_account: Zum Schreiben brauchst du ein E-Mail-Konto in einer deiner Organisationen.
     reply_header: 'Am %date% schrieb %from%:'
     forward_header: "---------- Weitergeleitete Nachricht ----------\nVon: %from%\nDatum: %date%\nBetreff: %subject%"
-    body_help: 'Markdown möglich: **fett**, _kursiv_, Listen mit „-“, Links. Empfänger erhalten Text und formatierte Fassung.'
+    body_help: Empfänger erhalten eine formatierte und eine reine Textfassung. Signatur und zitierte Nachricht bleiben, wie sie sind – ändern kannst du sie über den Knopf „Markdown“.
+    quoted: Zitierte Nachricht
+    attachment_forgotten: Im Text ist von einem Anhang die Rede, es ist aber keine Datei angehängt. Trotzdem senden?
+    quoted_remove: Zitat entfernen
     draft_saved: Entwurf gespeichert.
     circular: Als Rundschreiben einzeln versenden
     circular_help: Jede Adresse unter „An“ erhält eine eigene E-Mail und sieht die anderen Empfänger nicht.
@@ -1246,6 +1254,8 @@ internal:
 
 contact:
     new: Kontakt anlegen
+    new_short: Neu
+    more: Weitere Aktionen für Kontakte
     edit: Kontakt bearbeiten
     delete: Kontakt löschen
     delete_confirm: Kontakt wirklich löschen?
@@ -1424,6 +1434,11 @@ calendar:
     new_intro: Termine einer Organisation sehen alle ihre Mitglieder im Kalender, persönliche Termine nur du. Du kannst eine Wiederholung, Teilnehmende und eine Erinnerung festlegen und Gäste ohne Konto über das Postfach der Organisation mit Kalenderdatei einladen.
     timeline_region: Tagesablauf (scrollbar)
     today: Heute
+    created_by: Angelegt von
+    done_by: Erledigt von
+    extras: Weitere Angaben
+    extras_event: 'Link, Gäste ohne Konto, öffentliche Seite mit Anmeldung'
+    extras_task: Link
     public_title: Öffentlich
     public: Öffentlich
     public_help: Der Termin erscheint auf der öffentlichen Seite der Organisation.
@@ -1644,6 +1659,7 @@ feature:
     agents: KI-Agenten
     agents_help: Mitglieder dürfen KI-Assistenten (z. B. Claude) über die Schnittstelle auf die Inhalte dieser Organisation zugreifen lassen – mit ihren eigenen Rechten. Standardmäßig aus.
 file:
+    recent: Zuletzt hochgeladen
     upload: Dateien hochladen
     upload_submit: Hochladen
     uploaded: Dateien hochgeladen.
@@ -1884,6 +1900,8 @@ notification:
         facility_report: 'Wahlergebnis gemeldet: „%subject%“'
         message: '%actor% hat dir eine Nachricht geschickt: „%subject%“'
         meeting: '%actor% lädt zur Sitzung „%subject%“ ein'
+        meeting_changed: 'Sitzung geändert: „%subject%“ (%actor%)'
+        meeting_cancelled: 'Sitzung abgesagt: „%subject%“ (%actor%)'
         acknowledge: '%actor% bittet dich, „%subject%“ zur Kenntnis zu nehmen'
         waiting: 'Seit drei Tagen ohne Antwort: „%subject%“'
     email:
@@ -1997,7 +2015,6 @@ task:
     from_topic: aus dem Forum
     status:
         label: Status
-        help: Nur für Aufgaben.
         open: Offen
         in_progress: In Arbeit
         done: Erledigt
@@ -2019,6 +2036,27 @@ meeting:
     ends_at_help: Leer lassen, um die geplante Dauer der Tagesordnung zu verwenden.
     location: Ort
     video_url: Videokonferenz-Link
+    repeat: Neue Sitzung nach dieser Vorlage
+    repeat_intro: 'Übernommen aus „%title%“ vom %date% – auch die Tagesordnung (ohne Protokoll und Unterlagen). Prüfe vor allem Datum und Titel.'
+    changed_since_invitation: 'Seit der Einladung geändert – mitgeteilt war: %date%, %place%. Die Eingeladenen wissen davon noch nichts.'
+    cancelled_title: 'Abgesagt: %title%'
+    cancel:
+        title: Sitzung absagen
+        submit: Sitzung absagen
+        reason: Grund (optional)
+        reason_placeholder: Zum Beispiel, wann der Ersatztermin ist
+        told_mail: 'Alle Mitglieder und Gäste erfahren davon: per E-Mail über %account% und unter den Benachrichtigungen. Die Sitzung bleibt sichtbar und ist als abgesagt markiert.'
+        told_no_mailbox: Die Mitglieder sehen die Absage unter ihren Benachrichtigungen. E-Mails werden nicht verschickt, weil kein E-Mail-Postfach eingerichtet ist – Gästen sagst du bitte selbst ab.
+        told_nobody: Es wurde noch niemand eingeladen, daher wird auch niemand benachrichtigt. Die Sitzung bleibt sichtbar und ist als abgesagt markiert.
+        done: Die Sitzung ist abgesagt.
+        done_mailed: '{0}Die Sitzung ist abgesagt.|{1}Die Sitzung ist abgesagt. Absage an 1 Person über %account% verschickt.|]1,Inf[Die Sitzung ist abgesagt. Absage an %count% Personen über %account% verschickt.'
+        done_no_mailbox: Die Sitzung ist abgesagt. E-Mails wurden nicht verschickt, weil kein E-Mail-Postfach eingerichtet ist; die Mitglieder sehen es unter ihren Benachrichtigungen.
+        banner: 'Diese Sitzung wurde am %date% abgesagt.'
+        undo: Absage zurücknehmen
+        undo_confirm: Absage zurücknehmen? Die Sitzung ist danach wieder geplant; eine neue Einladung verschickst du selbst.
+        reinstated: Die Sitzung findet wieder statt. Verschicke die Einladung neu, damit alle davon erfahren.
+        is_cancelled: Die Sitzung ist abgesagt. Nimm die Absage erst zurück.
+        not_possible: Die Sitzung kann nicht mehr abgesagt werden, weil sie schon stattgefunden hat oder bereits abgesagt ist.
     minute_taker: Protokoll
     minute_taker_none: '– noch offen –'
     description: Hinweise
@@ -2038,6 +2076,8 @@ meeting:
     workflow: Ablauf
     invite: Einladung verschicken
     invite_again: Einladung erneut verschicken
+    invite_changed: Änderung mitteilen
+    invite_changed_confirm: Geänderten Termin jetzt allen Mitgliedern und Gästen mitteilen?
     invite_confirm: Einladung jetzt an alle Mitglieder und Gäste verschicken?
     invite_confirm_short: 'Die Ladungsfrist von %days% Tagen wird unterschritten. Trotzdem einladen?'
     notice_too_short: 'Achtung: Die Ladungsfrist von %days% Tagen ist nicht mehr einzuhalten.'
@@ -2046,14 +2086,19 @@ meeting:
     invited_no_mailbox: Keine E-Mails verschickt, weil für die Organisation kein E-Mail-Postfach eingerichtet ist. Die Mitglieder sehen die Einladung unter ihren Benachrichtigungen; Gäste lädst du bitte selbst ein.
     invitation:
         subject: 'Einladung: %title% am %date%'
-    minutes_locked: Das Protokoll ist genehmigt und kann nicht mehr geändert werden.
+        subject_changed: 'Geändert: %title% am %date%'
+        subject_cancelled: 'Abgesagt: %title% am %date%'
+    minutes_locked: Das Protokoll ist genehmigt. Damit stehen auch Tagesordnung und Anwesenheit fest – zum Ändern hebe zuerst die Genehmigung auf.
     status:
         planned: geplant
         invited: eingeladen
         held: durchgeführt
         approved: Protokoll genehmigt
+        cancelled: abgesagt
     attendance:
         title: Anwesenheit
+        rest_present: Alle übrigen anwesend
+        before_start: Die Sitzung hat noch nicht begonnen. Was du hier einträgst, ist Vorbereitung – Mitglieder können weiter zu- und absagen.
         present: anwesend
         excused: entschuldigt
         absent: abwesend
@@ -2075,6 +2120,7 @@ meeting:
     rsvp:
         title: Teilnahme
         question: Kommst du?
+        missing: Deine Antwort fehlt
         answer:
             'yes': Ich komme
             deputy: Meine Stellvertretung kommt
@@ -2094,7 +2140,7 @@ meeting:
         withdrawn: Deine Antwort ist zurückgezogen.
         closed: Für diese Sitzung sind keine Antworten mehr möglich.
         expected_reached: 'Voraussichtlich beschlussfähig: %expected% von %voting% Stimmberechtigten kommen oder schicken ihre Stellvertretung (nötig: %required%).'
-        expected_missed: 'Voraussichtlich noch nicht beschlussfähig: %expected% von %voting% Stimmberechtigten haben zugesagt, nötig sind %required%. Von den Stimmberechtigten haben %open% noch nicht geantwortet, %maybe% vielleicht.'
+        expected_missed: 'Voraussichtlich noch nicht beschlussfähig: %expected% von %voting% Stimmberechtigten zugesagt, mindestens %required% nötig. Noch ohne Antwort: %open%, vielleicht: %maybe%.'
         open: Noch ohne Antwort
         prefilled: Vorbefüllt aus den Antworten vor der Sitzung – bitte am Sitzungstag prüfen.
     agenda:
@@ -2106,6 +2152,30 @@ meeting:
         duration: Dauer (Minuten)
         attachments: Unterlagen
         attachments_help: Dateien der Organisation.
+        fill: Mehrere Punkte auf einmal hinzufügen
+        fill_submit: Hinzufügen
+        filled: '{0}Keine Tagesordnungspunkte hinzugefügt.|{1}1 Tagesordnungspunkt hinzugefügt.|]1,Inf[%count% Tagesordnungspunkte hinzugefügt.'
+        copy_from: Aus einer anderen Sitzung übernehmen
+        copy_none: '– keine –'
+        copy_help: Übernimmt Titel, Beschreibung, Verantwortliche und Dauer, nicht aber Protokoll und Unterlagen.
+        postpone:
+            label: 'Vertagt: in die nächste Sitzung mitnehmen'
+            action: In die nächste Sitzung vertagen
+            undo: Nicht mehr vertagen
+            badge: vertagt
+            note: Vertagt auf die nächste Sitzung.
+            done: Vertagt. Der Punkt wird in der nächsten Sitzung zum Übernehmen angeboten.
+            undone: Der Punkt wird nicht mehr in die nächste Sitzung mitgenommen.
+        carry:
+            title: Offen aus früheren Sitzungen
+            add: In die Tagesordnung übernehmen
+            drop: Nicht mehr anbieten
+            dropped: '{0}Kein Punkt ausgewählt.|{1}1 Punkt wird nicht mehr angeboten.|]1,Inf[%count% Punkte werden nicht mehr angeboten.'
+            from: Vertagt aus
+        bulk: Eigene Punkte, einer pro Zeile
+        bulk_placeholder: "Begrüßung\nBericht aus dem Vorstand\nVerschiedenes"
+        delete: Tagesordnungspunkt löschen
+        more_named: 'Weitere Aktionen für „%title%“'
         number: 'TOP %n%'
         new: Tagesordnungspunkt hinzufügen
         edit: Tagesordnungspunkt bearbeiten
@@ -2127,7 +2197,8 @@ meeting:
         title: Protokoll
         write: Protokoll schreiben
         notes: Allgemeine Notizen
-        help: Markdown möglich. Beschlüsse und Aufgaben legst du direkt am Tagesordnungspunkt an.
+        before_start: Die Sitzung hat noch nicht begonnen. Du kannst das Protokoll schon vorbereiten; als durchgeführt gilt die Sitzung erst ab ihrem Beginn.
+        approve_too_early: Ein Protokoll lässt sich erst genehmigen, wenn die Sitzung stattgefunden hat.
         approve: Protokoll genehmigen
         approve_confirm: Protokoll genehmigen? Danach ist es schreibgeschützt.
         reopen: Genehmigung aufheben
@@ -2205,7 +2276,7 @@ poll:
         from: 'Vorlage „%title%“: Titel, Art, Antwortmöglichkeiten und Einstellungen sind übernommen. Termine und Frist trägst du neu ein.'
         list: '{1}Aus einer Vorlage starten (1)|]1,Inf[Aus einer Vorlage starten (%count%)'
         list_help: Vorlagen speichert ihr über „… → Als Vorlage speichern“ bei einer Abstimmung.
-    new_intro: Mit einer Abstimmung entscheiden die Mitglieder eurer Organisation – als Entscheidung (Ja, Nein, Enthaltung), als Auswahl aus eigenen Antworten, als Wahl von Personen, als Rangfolge, mit verteilten Punkten oder als Terminfindung, offen oder geheim. Mit „Wer macht mit?“ sammelt ihr Freiwillige für Aufgaben und Schichten. Als Umlaufbeschluss wird das Ergebnis beim Beenden in die Beschlusssammlung eingetragen. Fragen an Außenstehende stellt ihr mit einer Umfrage.
+    new_intro: Mit einer Abstimmung entscheiden die Mitglieder eurer Organisation, offen oder geheim. Fragen an Außenstehende stellt ihr mit einer Umfrage.
     single: Abstimmung
     new: Neue Abstimmung
     start: Abstimmung starten
@@ -2236,6 +2307,14 @@ poll:
         ranking: Rangfolge
         signup: Wer macht mit?
         points: Punkte verteilen
+    kind_help:
+        decision: 'Für einen klaren Antrag: Alle stimmen mit Ja, Nein oder Enthaltung. Auf Wunsch wird das Ergebnis als Umlaufbeschluss eingetragen.'
+        choice: 'Für Fragen mit eigenen Antworten, zum Beispiel „Welches Motto?“ – eine oder mehrere Antworten pro Person.'
+        schedule: 'Sucht einen gemeinsamen Termin: Ihr gebt bis zu sechs Vorschläge an, alle antworten je Vorschlag mit Ja, Vielleicht oder Nein.'
+        election: 'Wählt Personen in ein oder mehrere Ämter. Gewählt sind die mit den meisten Stimmen; bei Gleichstand gibt es Stichwahl oder Los.'
+        ranking: 'Alle bringen die Möglichkeiten in ihre Reihenfolge. Gut, um Prioritäten zu setzen.'
+        signup: 'Keine Abstimmung, sondern eine Liste zum Eintragen für Aufgaben oder Schichten – auf Wunsch mit Höchstzahl.'
+        points: 'Jede Person verteilt eine feste Zahl Punkte. Gut, wenn nicht alles gleich wichtig ist.'
     election:
         start: Wahl durchführen
         abstain: Enthaltung
@@ -2830,7 +2909,7 @@ setup:
             help: Die Organisation steht für euer Gremium, z. B. die Stadtelternvertretung – darin liegen Mitglieder, E-Mail-Konten, Forum und Kalender.
         members:
             label: Mitglieder einladen
-            help: Ladet die anderen per E-Mail ein; sie legen beim ersten Aufruf ihr Passwort fest.
+            help: Teilt einen Beitrittslink oder legt persönliche Einladungen an und gebt den Link weiter – die anderen legen beim ersten Aufruf ihr Passwort fest.
         mail_account:
             label: Gemeinsames E-Mail-Konto verbinden
             help: Mit IMAP-/SMTP-Zugangsdaten landen eingehende E-Mails im gemeinsamen Eingang.

@@ -38,7 +38,7 @@ final class ResolutionFormType extends AbstractType
             ->add('votesNo', IntegerType::class, ['label' => 'resolution.votes_no'] + $votes)
             ->add('votesAbstain', IntegerType::class, ['label' => 'resolution.votes_abstain'] + $votes)
             ->add('project', EntityType::class, [
-                'label' => 'nav.projects',
+                'label' => 'project.single',
                 'class' => Project::class,
                 'choices' => $options['projects'],
                 'choice_label' => 'name',

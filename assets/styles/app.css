@@ -7,6 +7,9 @@
 /* Zustände des App-Rahmens (gesetzt per Stimulus am Element mit data-controller="shell") */
 @custom-variant collapsed (&:where([data-collapsed="true"] *));
 @custom-variant nav-open (&:where([data-nav-open="true"] *));
+/* Formular für Termin und Aufgabe: folgt der gewählten Art ohne Neuladen (data-item-form am Rahmen) */
+@custom-variant as-task (&:where([data-item-form]:has(input[value="task"]:checked) *));
+@custom-variant as-event (&:where([data-item-form]:not(:has(input[value="task"]:checked)) *));
 
 /* Dunkles Farbschema: data-theme="dark" oder data-theme="system" bei dunklem Betriebssystem (gesetzt in base.html.twig) */
 @custom-variant dark {
@@ -155,6 +158,12 @@
 
 /* Wiederkehrende Bausteine – Formulare, Buttons, Karten */
 @layer components {
+    /* Fortschrittsbalken in der Markenfarbe statt im Aussehen des Browsers */
+    progress { appearance: none; overflow: hidden; border: 0; border-radius: 9999px; background-color: var(--color-slate-200); }
+    progress::-webkit-progress-bar { background-color: transparent; }
+    progress::-webkit-progress-value { border-radius: 9999px; background-color: var(--color-brand-600); }
+    progress::-moz-progress-bar { border-radius: 9999px; background-color: var(--color-brand-600); }
+
     .btn-primary { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50 bg-brand-600 text-white hover:bg-brand-700 dark:hover:bg-brand-500; }
     .btn-secondary { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50 bg-surface text-slate-700 shadow-xs ring-1 ring-slate-300 ring-inset hover:bg-slate-50; }
     .btn-danger { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50 bg-red-600 text-white hover:bg-red-700 dark:hover:bg-red-500; }
@@ -243,6 +252,10 @@
     .rich-text-content { @apply block cursor-text overflow-y-auto; max-height: 70dvh; white-space: pre-wrap; overflow-wrap: anywhere; }
     .rich-text-content > * + * { @apply mt-2; }
     .rich-text-content p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; @apply text-slate-400; }
+    /* E-Mail: Signatur und Zitat unter dem Editor */
+    .rich-text-rest { @apply mt-2 space-y-2 px-3 text-sm text-slate-600; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .rich-text-rest summary { @apply cursor-pointer text-brand-700; }
+    .rich-text-rest details > div { @apply mt-2 max-h-80 overflow-y-auto border-l-2 border-slate-200 pl-3; }
     [data-rich-format][aria-pressed="true"] { @apply bg-brand-50 text-brand-700; }
     .rich-text-content img.ProseMirror-selectednode { @apply outline-2 outline-brand-600; }
     .community-composer:is([data-state="open"], [data-state="max"]) .community-composer-write .rich-text { height: 100%; }
@@ -348,7 +361,7 @@
     @keyframes community-pill-in { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
 
     /* Suchtreffer markiert */
-    .community-mark { border-radius: 0.125rem; background: var(--color-amber-100); color: inherit; padding-inline: 0.0625rem; }
+    .search-mark { border-radius: 0.125rem; background: var(--color-amber-100); color: var(--color-slate-800); padding-inline: 0.0625rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

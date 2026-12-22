@@ -6,7 +6,7 @@
     <h1 class="mb-2 text-2xl font-semibold"><bdi>{{ survey.title }}</bdi></h1>
     {% if survey.description %}<div class="markdown mb-4">{{ survey.description|markdown }}</div>{% endif %}
     <p class="mb-6 text-sm text-slate-600">{{ (survey.anonymous ? 'public.survey.anonymous_hint' : 'public.survey.named_hint')|trans }}</p>
-    {{ form_start(form, {attr: {class: 'card p-6'}}) }}
+    {{ form_start(form, {attr: {class: 'card p-6', 'data-turbo': 'false'}}) }}
         {{ form_errors(form) }}
         {% for question in survey.questions %}
             {{ form_row(form['q' ~ question.id]) }}

@@ -77,6 +77,29 @@ class StoredFileRepository extends ServiceEntityRepository
     }
 
     /**
+     * The files uploaded last in the given folders (a new version counts as an upload).
+     *
+     * @param list<Folder> $folders
+     *
+     * @return list<StoredFile>
+     */
+    public function recentInFolders(array $folders, int $limit = 8): array
+    {
+        if ([] === $folders) {
+            return [];
+        }
+
+        /* @var list<StoredFile> */
+        return $this->createQueryBuilder('f')
+            ->andWhere('f.folder IN (:folders)')
+            ->setParameter('folders', $folders)
+            ->orderBy('f.createdAt', \SortDirection::Descending)
+            ->addOrderBy('f.id', \SortDirection::Descending)
+            ->setMaxResults($limit)
+            ->getQuery()->getResult();
+    }
+
+    /**
      * Files in the given folders whose name or text (PDF, see FileTextIndexer) contains the query.
      *
      * @param list<Folder> $folders

@@ -34,15 +34,22 @@ class ContactRepository extends ServiceEntityRepository
             ->setParameter('viewer', $user);
     }
 
+    /** By the name the lists are grouped by: last name, else the institution, else the first name. */
+    private function sortByName(QueryBuilder $qb): QueryBuilder
+    {
+        return $qb
+            ->addSelect("COALESCE(NULLIF(c.lastName, ''), NULLIF(c.company, ''), c.firstName) AS HIDDEN sortName")
+            ->addOrderBy('sortName', \SortDirection::Ascending)
+            ->addOrderBy('c.firstName', \SortDirection::Ascending)
+            ->addOrderBy('c.id', \SortDirection::Ascending);
+    }
+
     /**
      * @return list<Contact>
      */
     public function search(User $user, string $query = '', ?ContactGroup $group = null): array
     {
-        $qb = $this->visibleQuery($user)
-            ->addOrderBy('c.lastName')
-            ->addOrderBy('c.company')
-            ->addOrderBy('c.firstName');
+        $qb = $this->sortByName($this->visibleQuery($user));
         if ('' !== $query) {
             $qb->andWhere('c.firstName LIKE :q OR c.lastName LIKE :q OR c.company LIKE :q OR c.email LIKE :q OR c.position LIKE :q OR c.tags LIKE :q OR c.city LIKE :q')
                 ->setParameter('q', '%'.addcslashes($query, '%_\\').'%');
@@ -62,12 +69,9 @@ class ContactRepository extends ServiceEntityRepository
     public function findInOrganization(Organization $organization): array
     {
         /* @var list<Contact> */
-        return $this->createQueryBuilder('c')
+        return $this->sortByName($this->createQueryBuilder('c'))
             ->andWhere('c.organization = :org')
             ->setParameter('org', $organization)
-            ->orderBy('c.lastName')
-            ->addOrderBy('c.company')
-            ->addOrderBy('c.firstName')
             ->getQuery()
             ->getResult();
     }

@@ -7,12 +7,23 @@
 {% block detail_title %}{{ item.title }}{% endblock %}
 
 {% block detail_actions %}
-    <a href="{{ path('calendar_item_edit', {id: item.id}) }}" class="btn-icon" aria-label="{{ 'action.edit'|trans }}" title="{{ 'action.edit'|trans }}">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}</a>
-    {{ ui.post_button(path('calendar_item_delete', {id: item.id}), 'delete-calendar-item-' ~ item.id, 'calendar.delete',
-        {class: 'btn-icon hover:text-red-600', icon: 'lucide:trash-2', icon_only: true, confirm: item.recurring ? 'calendar.delete_series_confirm' : 'calendar.delete_confirm'}) }}
+    {# eine Hauptaktion mit Text, der Rest im „…“-Menü (Entscheidung 118) #}
+    <a href="{{ path('calendar_item_edit', {id: item.id}) }}" class="btn-secondary max-sm:px-2.5">{{ ux_icon('lucide:pencil', {class: 'size-4', 'aria-hidden': 'true'}) }}<span class="max-sm:sr-only">{{ 'action.edit'|trans }}</span></a>
+    {% embed '_partials/more_menu.html.twig' with {menu_id: 'calendar-item-more'} %}
+        {% block items %}
+            {% import '_partials/ui.html.twig' as ui %}
+            {% if not item.task %}
+                <a href="{{ path('calendar_item_ics', {id: item.id}) }}" class="menu-item" data-turbo="false">{{ ux_icon('lucide:calendar-plus', {class: 'size-4', 'aria-hidden': 'true'}) }}{{ 'calendar.ics_download'|trans }}</a>
+            {% endif %}
+            {{ ui.post_button(path('calendar_item_delete', {id: item.id}), 'delete-calendar-item-' ~ item.id, 'calendar.delete',
+                {class: 'menu-item-danger', form_class: 'block', icon: 'lucide:trash-2', confirm: item.recurring ? 'calendar.delete_series_confirm' : 'calendar.delete_confirm'}) }}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}
 
 {% block detail %}
+    <div class="flex min-h-full flex-col xl:flex-row">
+    <div class="min-w-0 flex-1">
     <div class="mx-auto max-w-2xl space-y-5 p-4 lg:p-6">
         <div class="flex items-start gap-3">
             <span class="mt-1.5 size-3 shrink-0 rounded-full" style="background-color: {{ item.color }}" aria-hidden="true"></span>
@@ -26,9 +37,9 @@
                     {% if not item.startsAt %}
                         {{ 'task.no_due'|trans }}
                     {% elseif item.allDay %}
-                        {{ start|date('d.m.Y') }}{% if end and end|date('Y-m-d') != start|date('Y-m-d') %} – {{ end|date('d.m.Y') }}{% endif %} · {{ 'calendar.all_day'|trans }}
+                        {{ start|weekday_date(end, false) }} · {{ 'calendar.all_day'|trans }}
                     {% else %}
-                        {{ start|date('d.m.Y H:i') }}{% if end %} – {{ end|date(end|date('Y-m-d') == start|date('Y-m-d') ? 'H:i' : 'd.m.Y H:i') }}{% endif %}
+                        {{ start|weekday_date(end) }}
                     {% endif %}
                     {% if occurrence and occurrence.cancelled %}<span class="badge ml-1 bg-red-50 text-red-700">{{ 'calendar.occurrence.cancelled_badge'|trans }}</span>
                     {% elseif occurrence and occurrence.changed %}<span class="badge ml-1 bg-amber-50 text-amber-800">{{ 'calendar.occurrence.changed_badge'|trans }}</span>{% endif %}
@@ -53,7 +64,7 @@
             {% if location %}<div class="grid grid-cols-[8rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'calendar.location'|trans }}</dt><dd>{{ location }}</dd></div>{% endif %}
             {% if item.url %}<div class="grid grid-cols-[8rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'calendar.url'|trans }}</dt><dd class="break-all"><a class="link" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.url }}</a></dd></div>{% endif %}
             <div class="grid grid-cols-[8rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'calendar.organization'|trans }}</dt><dd>{{ item.organization ? item.organization.name : 'calendar.personal'|trans }}</dd></div>
-            {% if item.project %}<div class="grid grid-cols-[8rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'nav.projects'|trans }}</dt><dd><a class="link" href="{{ path('project_show', {id: item.project.id}) }}">{{ item.project.name }}</a></dd></div>{% endif %}
+            {% if item.project %}<div class="grid grid-cols-[8rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'project.single'|trans }}</dt><dd><a class="link" href="{{ path('project_show', {id: item.project.id}) }}">{{ item.project.name }}</a></dd></div>{% endif %}
             {% if item.sourceMessage and is_granted('MESSAGE_VIEW', item.sourceMessage) %}
                 <div class="grid grid-cols-[8rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'task.source'|trans }}</dt><dd><a class="link" href="{{ path('mail_show', {folder: 'all', id: item.sourceMessage.id}) }}">{{ item.sourceMessage.subject ?: 'mail.no_subject'|trans }}</a></dd></div>
             {% endif %}
@@ -82,6 +93,11 @@
                     </div>
                 {% endif %}
             {% endfor %}
+            {# wer hat es angelegt und wann wurde es erledigt – nachvollziehbar ohne Nachfragen #}
+            <div class="grid grid-cols-[8rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'calendar.created_by'|trans }}</dt><dd>{{ item.createdBy.name }}, {{ item.createdAt|date('d.m.Y') }}</dd></div>
+            {% if item.done and item.doneAt %}
+                <div class="grid grid-cols-[8rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'calendar.done_by'|trans }}</dt><dd>{{ item.doneBy ? item.doneBy.name ~ ', ' }}{{ item.doneAt|date('d.m.Y') }}</dd></div>
+            {% endif %}
             {% if item.public %}
                 <div class="grid grid-cols-[8rem_1fr] gap-2 py-2"><dt class="text-slate-500">{{ 'calendar.public'|trans }}</dt><dd><span class="badge bg-brand-50 text-brand-700">{{ ux_icon('lucide:globe', {class: 'size-3.5', 'aria-hidden': 'true'}) }} {{ 'calendar.public_badge'|trans }}</span></dd></div>
             {% endif %}
@@ -168,5 +184,16 @@
                 {% endif %}
             </section>
         {% endif %}
+    </div>
+    </div>
+
+        {{ include('_partials/comments.html.twig', {
+            comments: comments,
+            add_url: path('calendar_item_comment', {id: item.id}),
+            delete_route: 'calendar_item_comment_delete',
+            delete_params: {id: item.id},
+            token: 'calendar-item-comment',
+            mention_org: item.organization,
+        }) }}
     </div>
 {% endblock %}

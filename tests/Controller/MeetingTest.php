@@ -255,7 +255,7 @@ final class MeetingTest extends AppTestCase
         $this->client->request('GET', '/meetings/'.$meeting->getId().'/minutes');
         self::assertResponseRedirects();
         $this->client->followRedirect();
-        self::assertSelectorTextContains('body', 'nicht mehr geändert');
+        self::assertSelectorTextContains('body', 'zum Ändern hebe zuerst die Genehmigung auf');
         self::assertSelectorTextContains('main', 'Genehmigt von Eva Owner');
 
         $this->client->request('GET', '/meetings/'.$meeting->getId().'/print');
