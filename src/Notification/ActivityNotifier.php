@@ -7,6 +7,7 @@ namespace App\Notification;
 use App\Entity\CalendarItem;
 use App\Entity\Comment;
 use App\Entity\Contact;
+use App\Entity\Draft;
 use App\Entity\ForumPost;
 use App\Entity\ForumTopic;
 use App\Entity\MailAccount;
@@ -20,6 +21,7 @@ use App\Entity\WikiRevision;
 use App\Enum\MailReplyKind;
 use App\Enum\NotificationType;
 use App\Enum\PushCategory;
+use App\Locale\Locales;
 use App\Mail\ParticipantResolver;
 use App\Repository\CommentRepository;
 use App\Repository\WatchRepository;
@@ -227,6 +229,29 @@ final readonly class ActivityNotifier
             $url = 1 === \count($visible) ? $this->messageUrl($latest, 'inbox') : $this->urls->generate('mail_inbox');
             $this->center->push($member, PushCategory::Mail, new PushMessage($title, $url, 'rokoso-mail-'.$account->getId(), $body));
         }
+    }
+
+    /**
+     * Sending a queued email failed: it lies under drafts again, the person has usually moved on by then.
+     */
+    public function sendFailed(Draft $draft): void
+    {
+        $this->center->notify([$draft->getOwner()], NotificationType::Undelivered, $this->subject($draft->getSubject()),
+            $this->urls->generate('mail_compose', ['draft' => $draft->getId()]));
+    }
+
+    /**
+     * Some or all recipients of a sent email did not get it.
+     */
+    public function undelivered(Message $message): void
+    {
+        $this->center->notify([$message->getAuthor()], NotificationType::Undelivered, $this->subject($message->getSubject()),
+            $this->messageUrl($message, 'sent'), null, [MessageVoter::VIEW, $message]);
+    }
+
+    private function subject(string $subject): string
+    {
+        return '' !== $subject ? $subject : $this->translator->trans('mail.no_subject', locale: Locales::APP);
     }
 
     public function topicUrl(ForumTopic $topic): string

@@ -1,0 +1,7 @@
+{# Warum eine E-Mail nicht gesendet wurde: Ursache in einfachen Worten, darunter die Meldung des Servers. Variablen: error, title (optional) #}
+{% set hint = send_error_hint(error) %}
+<div class="min-w-0">
+    <p class="font-medium">{{ title|default('mail.delivery.not_sent')|trans }}</p>
+    {% if hint %}<p>{{ hint.label|trans }}</p>{% endif %}
+    <p class="text-xs break-words">{{ 'mail.delivery.server_says'|trans }} <span lang="en">{{ error }}</span></p>
+</div>

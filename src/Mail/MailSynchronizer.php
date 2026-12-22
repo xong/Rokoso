@@ -127,6 +127,8 @@ final readonly class MailSynchronizer
         $parentKey = null === $parsed->inReplyTo ? null : $this->messages->findThreadKey($account->getOrganization(), $parsed->inReplyTo);
         $message->setThreadKey($parentKey ?? $message->deriveThreadKey());
 
+        $this->applyDeliveryReport($account, $message, $parsed);
+
         // Spam is imported but only shown in the spam folder; rules and notifications are skipped
         if ($parsed->spamFlagged) {
             $message->setSpam(true)->log(MessageEventType::Spam, null, 'X-Spam-Flag');
@@ -144,6 +146,34 @@ final readonly class MailSynchronizer
         }
 
         return $message;
+    }
+
+    /**
+     * "Undelivered Mail Returned to Sender": noted at the mail it is about and told to its author.
+     * The report itself stays in the inbox, in the same conversation.
+     */
+    private function applyDeliveryReport(MailAccount $account, Message $message, ParsedMessage $parsed): void
+    {
+        $report = $parsed->deliveryReport;
+        $sent = null === $report ? null : $this->messages->findReported($account, $report);
+        if (null === $report || null === $sent) {
+            return;
+        }
+        $message->setThreadKey($sent->getThreadKey() ?? $message->getThreadKey());
+        $failed = false;
+        foreach ($report->recipients as $recipient) {
+            if ('failed' === $recipient['action']) {
+                $sent->addDeliveryProblem($recipient['address'], $recipient['reason'])->log(MessageEventType::Bounced, null, $recipient['address']);
+                $failed = true;
+            } elseif ('delayed' === $recipient['action']) {
+                $sent->addDeliveryProblem($recipient['address'], $recipient['reason'], false)->log(MessageEventType::Delayed, null, $recipient['address']);
+            } else {
+                $sent->clearDeliveryProblem($recipient['address']);
+            }
+        }
+        if ($failed) {
+            $this->notifier->undelivered($sent);
+        }
     }
 
     /**

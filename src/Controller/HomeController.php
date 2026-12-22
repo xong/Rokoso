@@ -127,7 +127,7 @@ final class HomeController extends AbstractController
             'acknowledge' => $acknowledgements->pendingFor($user),
             'waiting' => $waiting->for($user, $now),
             'release' => $changelog->unseenBy($user),
-            'sync_problems' => $mailAccounts->findWithSyncProblems($user),
+            'mail_problems' => $mailAccounts->findWithProblems($user),
             'now' => $now,
         ]);
         if ($request->query->has('org')) {

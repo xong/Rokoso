@@ -47,6 +47,17 @@ Unter **Profil → Abwesenheit** trägst du ein, bis wann du nicht da bist, und 
 
 Ein **Rundschreiben** geht einzeln an jede Adresse unter „An“. Niemand sieht die anderen Empfänger: [Rundschreiben verschicken](/help/rundschreiben).
 
+## Ist die E-Mail angekommen?
+
+Nach dem Senden zeigt Rokoso kurz, wie es ausgegangen ist:
+
+- **Gesendet:** Der Mailserver eures Postfachs hat die E-Mail angenommen. Sie liegt unter **Gesendet**; dort steht auch, wann er sie angenommen hat und was er geantwortet hat.
+- **Nicht gesendet:** Die E-Mail liegt mit der Ursache unter **Entwürfe**, und du bekommst eine Benachrichtigung. Nach der Korrektur schickst du sie von dort noch einmal ab.
+
+Angenommen heißt noch nicht zugestellt. Gibt es eine Adresse nicht oder ist ein Postfach voll, schickt der Mailserver eine Unzustellbar-Meldung an euer Postfach, manchmal erst nach Stunden. Rokoso erkennt sie beim Abruf, vermerkt Adresse und Grund an der gesendeten E-Mail und benachrichtigt dich. In der Liste **Gesendet** erkennst du solche E-Mails am roten Zeichen, der Filter **Nicht zugestellt** zeigt nur diese.
+
+Kommt eine E-Mail ohne jede Meldung nicht an, liegt sie meist im Spam-Ordner der Empfänger. Hilft das nicht weiter, kann euer E-Mail-Anbieter mit den Angaben unter „Vom Mailserver angenommen“ in seinen Protokollen nachsehen.
+
 ## Direktnachrichten
 
 **Verfassen → Direktnachricht** schreibt Personen in Rokoso direkt an. Die Nachricht verlässt Rokoso nicht. Diskussionen mit mehreren gehören ins [Forum](/help/forum).

@@ -33,6 +33,8 @@ enum NotificationType: string
     case Acknowledge = 'acknowledge';
     /** Contact request or assigned email unanswered for three days (`WaitingRequests`). */
     case Waiting = 'waiting';
+    /** An email of the recipient could not be sent, or a mail server reported it as undeliverable */
+    case Undelivered = 'undelivered';
 
     public function label(): string
     {
@@ -53,6 +55,7 @@ enum NotificationType: string
             self::Invitation, self::JoinRequest => PushCategory::Invitation,
             self::Message => PushCategory::Message,
             self::Meeting, self::MeetingChanged, self::MeetingCancelled => PushCategory::Meeting,
+            self::Undelivered => PushCategory::Undelivered,
         };
     }
 
@@ -74,6 +77,7 @@ enum NotificationType: string
             self::MeetingCancelled => 'lucide:calendar-x',
             self::Acknowledge => 'lucide:book-check',
             self::Waiting => 'lucide:hourglass',
+            self::Undelivered => 'lucide:circle-alert',
         };
     }
 }

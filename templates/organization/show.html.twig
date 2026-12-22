@@ -60,10 +60,14 @@
                                 {% if is_admin and account.enabled %}
                                     <p class="text-xs text-slate-500">
                                         {{ account.lastSyncAt ? 'mail_account.last_sync'|trans({'%date%': account.lastSyncAt|date('d.m.Y H:i')}) : 'mail_account.never_synced'|trans }}
+                                        {% if account.lastSentAt %} · {{ 'mail_account.last_sent'|trans({'%date%': account.lastSentAt|date('d.m.Y H:i')}) }}{% endif %}
                                         {% if account.syncProblem == 'stale' %} · <span class="text-amber-800">{{ 'mail_account.sync_stale'|trans }}</span>{% endif %}
                                     </p>
                                     {% if account.lastSyncError %}
                                         <p class="text-xs break-words text-red-700">{{ account.lastSyncError }}</p>
+                                    {% endif %}
+                                    {% if account.lastSendError %}
+                                        <p class="text-xs break-words text-red-700">{{ 'mail_account.send_error'|trans }} {{ account.lastSendError }}</p>
                                     {% endif %}
                                 {% endif %}
                             </div>

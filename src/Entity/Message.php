@@ -123,6 +123,23 @@ class Message
     #[ORM\Column]
     private bool $circular = false;
 
+    /** Sent mails: what the mailbox's SMTP server answered when it accepted the mail (contains its queue ID). */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $smtpReply = null;
+
+    /** Sent mails: the draft it was made from, to tell the person how sending ended (`mail_outbox_result`). */
+    #[ORM\Column(nullable: true)]
+    private ?int $draftId = null;
+
+    /**
+     * Sent mails: addresses the mail did not reach – refused while sending or reported back later
+     * (delivery report); final = false: the server still tries. Null when nothing is known.
+     *
+     * @var list<array{address: string, reason: string, at: string, final: bool}>|null
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $deliveryProblems = null;
+
     /** @var Collection<int, User> */
     #[ORM\ManyToMany(targetEntity: User::class)]
     #[ORM\JoinTable(name: 'message_assignee')]
@@ -534,6 +551,61 @@ class Message
     public function setCircular(bool $circular): static
     {
         $this->circular = $circular;
+
+        return $this;
+    }
+
+    public function getSmtpReply(): ?string
+    {
+        return $this->smtpReply;
+    }
+
+    public function setSmtpReply(?string $smtpReply): static
+    {
+        $this->smtpReply = null === $smtpReply ? null : mb_substr($smtpReply, 0, 255);
+
+        return $this;
+    }
+
+    public function getDraftId(): ?int
+    {
+        return $this->draftId;
+    }
+
+    public function setDraftId(?int $draftId): static
+    {
+        $this->draftId = $draftId;
+
+        return $this;
+    }
+
+    /** @return list<array{address: string, reason: string, at: string, final: bool}> */
+    public function getDeliveryProblems(): array
+    {
+        return $this->deliveryProblems ?? [];
+    }
+
+    /** At least one address will not get the mail (not just delayed). */
+    public function isUndelivered(): bool
+    {
+        return array_any($this->getDeliveryProblems(), static fn (array $p): bool => $p['final']);
+    }
+
+    /**
+     * The latest report about an address replaces an earlier one.
+     */
+    public function addDeliveryProblem(string $address, string $reason, bool $final = true): static
+    {
+        $this->clearDeliveryProblem($address);
+        $this->deliveryProblems[] = ['address' => $address, 'reason' => mb_substr($reason, 0, 500), 'at' => new \DateTimeImmutable()->format('c'), 'final' => $final];
+
+        return $this;
+    }
+
+    public function clearDeliveryProblem(string $address): static
+    {
+        $rest = array_values(array_filter($this->getDeliveryProblems(), static fn (array $p): bool => $p['address'] !== $address));
+        $this->deliveryProblems = [] === $rest ? null : $rest;
 
         return $this;
     }

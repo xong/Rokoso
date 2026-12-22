@@ -28,7 +28,7 @@
     </section>
 
     {% if mail %}
-        {% set failing = mail_accounts|filter(a => a.enabled and (a.lastSyncError or a.syncProblem)) %}
+        {% set failing = mail_accounts|filter(a => a.enabled and (a.lastSyncError or a.syncProblem or a.lastSendError)) %}
         <section class="card flex flex-col gap-2 p-4" aria-labelledby="overview-mailbox">
             <h3 id="overview-mailbox" class="flex items-center gap-2 font-semibold">{{ ux_icon('lucide:inbox', {class: 'size-4 text-slate-400', 'aria-hidden': 'true'}) }} {{ 'organization.tab.mailbox'|trans }}</h3>
             {% if mail_accounts is empty %}

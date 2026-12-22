@@ -4,6 +4,22 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.55.0 – 2026-12-22
+
+### Neu
+
+- **E-Mail nicht angekommen?** Nach dem Senden sagt Rokoso, ob der Mailserver die E-Mail angenommen hat. Klappt es nicht, erscheint ein Fehler mit der Ursache in einfachen Worten, die E-Mail liegt wieder unter „Entwürfe“, und du bekommst eine Benachrichtigung – auch wenn du inzwischen auf einer anderen Seite bist.
+- **Unzustellbare E-Mails:** Meldet ein Mailserver später, dass eine E-Mail nicht zugestellt werden konnte, steht das direkt an der gesendeten E-Mail, mit Adresse und Grund. Unter „Gesendet“ zeigt der Filter „Nicht zugestellt“ alle betroffenen E-Mails.
+- **Versandstatus:** Jede gesendete E-Mail zeigt, wann der Mailserver sie angenommen hat, samt seiner Antwort. Damit findet euer E-Mail-Anbieter sie in seinen Protokollen.
+
+### Verbessert
+
+- **E-Mail-Konto:** Administratoren sehen beim Konto, wann zuletzt gesendet wurde, und auf „Heute“, wenn der Versand über ein Postfach gestört ist.
+
+### Behoben
+
+- **Gespräche:** Antworten auf E-Mails aus Rokoso standen bei manchen E-Mail-Anbietern nicht im selben Gespräch wie die gesendete E-Mail. Das gilt für E-Mails ab dieser Version.
+
 ## 0.54.0 – 2026-12-22
 
 ### Neu

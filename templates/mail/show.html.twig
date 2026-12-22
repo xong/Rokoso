@@ -170,6 +170,9 @@
                         <span class="badge bg-sky-50 text-sky-700">{{ ux_icon('lucide:circle-dot', {class: 'size-3', 'aria-hidden': 'true'}) }}{{ 'mail.open'|trans }}</span>
                     {% endif %}
                 </div>
+                {% if not message.internal and message.folder.value == 'sent' %}
+                    {{ include('mail/_delivery.html.twig') }}
+                {% endif %}
                 {# Direktnachrichten an Personen: keine Projekte/Verantwortlichen (gehören keiner Organisation) #}
                 {% if message.organization %}
                     {{ include('mail/_pickers.html.twig') }}
