@@ -168,7 +168,8 @@ final class PublicTest extends AppTestCase
         self::assertSelectorExists('.markdown a[href="/privacy"]');
 
         // an own text replaces the default completely
-        $this->settings->setPrivacyNotice('Unser **eigener** Hinweis');
+        $settings = $this->em()->find(PublicSettings::class, $this->settings->getId()) ?? throw new \LogicException();
+        $settings->setPrivacyNotice('Unser **eigener** Hinweis');
         $this->em()->flush();
         $this->client->request('GET', '/p/sev-test/privacy');
         self::assertSelectorTextSame('.markdown', 'Unser eigener Hinweis');
