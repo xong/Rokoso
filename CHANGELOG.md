@@ -4,6 +4,12 @@ Was sich von Version zu Version ändert – in der App unter Profil → „Neuig
 Neue Version: oben einen Abschnitt `## <Version> – <JJJJ-MM-TT>` ergänzen (Nummerierung nach [SemVer](https://semver.org/lang/de/)).
 Der oberste Abschnitt ist die aktuelle Version; der Text richtet sich an die Nutzerinnen und Nutzer.
 
+## 0.55.3 – 2026-12-23
+
+### Verbessert
+
+- **Nie bestätigte Konten:** Wer sich registriert, aber die E-Mail-Adresse nicht bestätigt, dessen Konto löscht Rokoso nach 30 Tagen automatisch. Danach ist eine neue Registrierung mit derselben Adresse möglich. Einladungen bleiben unverändert gespeichert, bis sie angenommen oder zurückgezogen werden.
+
 ## 0.55.2 – 2026-12-22
 
 ### Verbessert
