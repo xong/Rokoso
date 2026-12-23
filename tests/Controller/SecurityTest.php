@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use App\Entity\Invitation;
 use App\Entity\Message;
 use App\Entity\Organization;
 use App\Entity\SecurityEvent;
@@ -223,6 +224,28 @@ final class SecurityTest extends AppTestCase
         $this->em()->clear();
         $subjects = array_map(static fn (Message $m): string => $m->getSubject(), $this->em()->getRepository(Message::class)->findAll());
         self::assertSame(['Frisch im Papierkorb'], $subjects);
+    }
+
+    public function testRetentionCleanerRemovesAccountsNeverConfirmed(): void
+    {
+        $admin = $this->createUser();
+        $organization = $this->createOrganization($admin);
+        $old = $this->createUser('alt@example.org', 'Alt Unbestätigt', false);
+        $this->em()->persist(new SecurityEvent('login_failed', $old));
+        $this->createUser('neu@example.org', 'Neu Unbestätigt', false);
+        $organization->addMember($this->createUser('mitglied@example.org', 'Mit Mitgliedschaft', false), OrganizationRole::Member);
+        $this->em()->persist(new Invitation($organization, 'eingeladen@example.org', OrganizationRole::Member, $admin));
+        $this->em()->flush();
+        $date = (new \DateTimeImmutable('-31 days'))->format('Y-m-d H:i:s');
+        $connection = $this->em()->getConnection();
+        $connection->executeStatement('UPDATE app_user SET created_at = ? WHERE email <> ?', [$date, 'neu@example.org']);
+        $connection->executeStatement('UPDATE invitation SET created_at = ?', [$date]);
+
+        self::assertSame(1, static::getContainer()->get(RetentionCleaner::class)->clean()['accounts']);
+        $this->em()->clear();
+        $emails = array_map(static fn (User $u): string => $u->getEmail(), $this->em()->getRepository(User::class)->findBy([], ['email' => 'ASC']));
+        self::assertSame(['anna@example.org', 'mitglied@example.org', 'neu@example.org'], $emails);
+        self::assertSame(1, $this->em()->getRepository(Invitation::class)->count(), 'expired invitations stay until they are withdrawn');
     }
 
     private static function totp(string $secret): string

@@ -16,6 +16,7 @@ use App\Repository\CommunityGroupRepository;
 use App\Repository\ConfidentialCaseRepository;
 use App\Repository\FacilityReportRepository;
 use App\Repository\SecurityEventRepository;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Psr\Clock\ClockInterface;
@@ -23,12 +24,15 @@ use Psr\Clock\ClockInterface;
 /**
  * Applies the deletion periods of each organization (trash, old messages, public submissions,
  * confidential conversations), drops security log entries after one year, unusable AI agent access and
- * processed election result reports after 30 days, closed forum groups twelve months after archiving.
+ * processed election result reports after 30 days, accounts never confirmed after 30 days, closed forum
+ * groups twelve months after archiving.
  * Called by `app:notify`.
  */
 final readonly class RetentionCleaner
 {
     private const int BATCH = 200;
+    /** Accounts whose email address was never confirmed */
+    private const string KEEP_UNCONFIRMED = '-30 days';
 
     public function __construct(
         private EntityManagerInterface $em,
@@ -37,6 +41,7 @@ final readonly class RetentionCleaner
         private ConfidentialCaseRepository $confidentialCases,
         private AgentTokenRepository $agentTokens,
         private FacilityReportRepository $facilityReports,
+        private UserRepository $users,
         private CommunityGroupRepository $communityGroups,
         private CommunityGroups $groupService,
         private ClockInterface $clock,
@@ -44,7 +49,7 @@ final readonly class RetentionCleaner
     }
 
     /**
-     * @return array{messages: int, submissions: int, confidential: int, security: int, agents: int, reports: int, groups: int}
+     * @return array{messages: int, submissions: int, confidential: int, security: int, agents: int, reports: int, accounts: int, groups: int}
      */
     public function clean(): array
     {
@@ -82,6 +87,7 @@ final readonly class RetentionCleaner
             'security' => $this->securityEvents->deleteOlderThan($now->modify('-1 year')),
             'agents' => $this->agentTokens->deleteUnusable($now),
             'reports' => $this->facilityReports->deleteProcessedBefore($now->modify(FacilityReportRepository::KEEP_PROCESSED)),
+            'accounts' => $this->users->deleteUnconfirmedBefore($now->modify(self::KEEP_UNCONFIRMED)),
             'groups' => 0,
         ];
         // closed forum groups twelve months after archiving (last: deleting clears the entity manager)
