@@ -274,7 +274,8 @@ Benachrichtigungsmails haben die Header `List-Unsubscribe` und `List-Unsubscribe
 - **Forum und geschlossene Gruppen:** Gruppen des öffentlichen Forums lesen nur ihre Mitglieder; Moderation und Administration der Organisation sehen nur Name, Größe und Leitung sowie gemeldete Beiträge. Push-Benachrichtigungen aus Gruppen nennen nur Gruppe und Absender, nicht den Inhalt (sie laufen über die Push-Dienste der Browser). Private Nachrichten zwischen Forumprofilen lesen nur die Beteiligten, die Moderation nur gemeldete einzelne Nachrichten; sie sind nicht in der Suche. Archivierte Gruppen löscht `app:notify` nach zwölf Monaten mit allen Beiträgen. Wer sich im Forum anmeldet, bestätigt, mindestens 16 Jahre alt zu sein. Ergänzt das Forum samt Gruppen in der Datenschutzerklärung der Organisation.
 - **KI-Agenten** (MCP unter `https://<domain>/mcp`) sind pro Organisation standardmäßig **aus**. Wer sie einschaltet, sollte das in der Datenschutzerklärung erwähnen: Was ein Agent liest, geht an den jeweiligen KI-Anbieter (z. B. Anthropic). Zugänge lassen sich im Profil widerrufen, „Überall abmelden“ beendet alle; abgelaufene Zugänge löscht `app:notify`. Ein zusätzlicher Cronjob ist nicht nötig. Damit Agenten durchkommen, muss der Webserver den `Authorization`-Header an PHP weitergeben (`public/.htaccess` erledigt das bei Apache); ein `BASIC_AUTH`-Passwortschutz gilt für `/mcp`, `/oauth/token`, `/oauth/register` und `/.well-known/` nicht.
 - **Auftragsverarbeitung (Art. 28 DSGVO):** Hoster und Versanddienst verarbeiten personenbezogene Daten im Auftrag, mit beiden ist ein Vertrag zur Auftragsverarbeitung (AVV) nötig. Der Versanddienst bekommt nur die Systemmails (Bestätigungen, Passwort-Links, Benachrichtigungen); E-Mails der Organisationen laufen über deren eigene Postfächer, den AVV mit diesem E-Mail-Anbieter schließt die jeweilige Organisation. Viele Anbieter machen ihn zum Teil ihrer AGB, bei anderen muss man ihn im Kundenbereich abschließen oder anfordern – je Anbieter prüfen und mit Datum im Verarbeitungsverzeichnis festhalten. Betreibt eine Einzelperson die Installation für eine Elternvertretung, braucht es zusätzlich einen AVV zwischen Elternvertretung (Verantwortliche) und dieser Person; Hoster und Versanddienst sind dann Unterauftragsverarbeiter.
-- Für den Betrieb sind ein Impressum und eine Datenschutzerklärung der betreibenden Stelle nötig. Beides pflegt ein Plattform-Admin unter `/admin/legal` (Markdown, dort auch der optionale Begrüßungstext der Anmeldeseite, z. B. für wen die Installation ist und wie man Zugang bekommt); veröffentlicht unter `/privacy` und `/imprint`, verlinkt auf den Anmeldeseiten, im Profil und im Fuß jeder Systemmail. Leere Texte werden nicht veröffentlicht. Muster: siehe unten. Versanddienste wie Mailjet verlangen eine öffentliche Datenschutzerklärung, auf die die Mails verlinken.
+- **Öffentliche Seiten der Organisationen** haben unter `/p/<kurzname>/privacy` einen eigenen Datenschutzhinweis. Ohne eigenen Text zeigt Rokoso einen Standardtext, der zu den eingeschalteten Bausteinen und den Löschfristen der Organisation passt (`templates/public/_privacy_default.html.twig`, in allen Sprachen). Anschrift und Kontakt der Organisation kennt er nicht: Wer das Kontaktformular nicht nutzt, sollte einen eigenen Text hinterlegen.
+- Für den Betrieb sind ein Impressum und eine Datenschutzerklärung der betreibenden Stelle nötig. Beides pflegt ein Plattform-Admin unter `/admin/legal` (Markdown, dort auch der optionale Begrüßungstext der Anmeldeseite, z. B. für wen die Installation ist und wie man Zugang bekommt); veröffentlicht unter `/privacy` und `/imprint`, verlinkt auf den Anmeldeseiten, im Profil und im Fuß jeder Systemmail. Leere Texte werden nicht veröffentlicht. Muster: siehe unten; es ist auf dem Stand der Version, mit der es ausgeliefert wird – nach größeren Updates mit dem eigenen Text vergleichen. Versanddienste wie Mailjet verlangen eine öffentliche Datenschutzerklärung, auf die die Mails verlinken.
 
 ## Fehlersuche
 
@@ -305,15 +306,15 @@ Vorlage für die betreibende Stelle – Angaben in eckigen Klammern ergänzen. D
 | **Verantwortliche Stelle** | [Name der Stadtelternvertretung / des Trägervereins, Anschrift, Kontakt] |
 | **Datenschutzbeauftragte*r** | [falls vorhanden, sonst „nicht benannt (nicht erforderlich)“] |
 | **Bezeichnung** | Kollaborationsplattform „Rokoso“ für die Gremienarbeit der Elternvertretung |
-| **Zwecke** | Kommunikation der Mitglieder (E-Mail-Postfach, interne Nachrichten, Forum), Organisation von Sitzungen, Beschlüssen, Abstimmungen, Terminen und Aufgaben, Ablage von Dokumenten, Kontakt zu Eltern und Institutionen, Beteiligung der Öffentlichkeit (Kontaktformular, Umfragen, Anmeldungen, Verteiler) |
-| **Rechtsgrundlagen** | Art. 6 Abs. 1 lit. e DSGVO i. V. m. [Landesschulgesetz, § … Elternvertretung] für die Gremienarbeit; Art. 6 Abs. 1 lit. a (Einwilligung) für Verteiler-Abos und freiwillige Angaben in Umfragen; Art. 6 Abs. 1 lit. f für Sicherheitsprotokoll und Spamschutz |
-| **Betroffene** | Mitglieder und Gäste der Organisation; Eltern, Lehrkräfte, Schulleitungen, Verwaltung und weitere Absender*innen von E-Mails; Teilnehmende an Umfragen, Anmeldungen und Verteilern |
-| **Datenkategorien** | Mitglieder: Name, E-Mail, Profilbild, Funktion/Amtszeit, Inhalte (Nachrichten, Beiträge, Kommentare, Dateien), Anmeldeprotokoll mit gekürzter IP. Externe: Name, E-Mail-Adresse, Inhalt der Nachricht samt Anhängen, ggf. Kontaktdaten (Institution, Funktion, Telefon). Öffentlichkeit: Formulareingaben, ggf. Name/E-Mail |
-| **Besondere Kategorien (Art. 9)** | Nicht vorgesehen; in Elternanfragen können jedoch Gesundheits- oder Sozialdaten von Kindern enthalten sein → sparsam weitergeben, Löschfristen nutzen |
-| **Empfänger** | Mitglieder der jeweiligen Organisation (rollenbasiert, Gäste nur freigegebene Projekte); Hoster [Name, AV-Vertrag vom …]; E-Mail-Anbieter [Name, AV-Vertrag vom …] |
-| **Drittlandübermittlung** | Keine [bei Hosting in der EU]; Web-Push läuft über den Push-Dienst des jeweiligen Browsers (nur Titel und Link der Benachrichtigung) |
-| **Löschfristen** | Papierkorb [30] Tage; Nachrichten [unbegrenzt / X Jahre]; öffentliche Einsendungen [2] Jahre; Sicherheitsprotokoll 1 Jahr; unbestätigte Anfragen 7 Tage; Konten auf Wunsch sofort (Inhalte in gemeinsamen Bereichen werden anonymisiert); Mitgliedschaften nach Ende der Amtszeit ohne Zugriff, [Löschung nach … ] |
-| **Technische und organisatorische Maßnahmen** | HTTPS; Passwörter mit modernem Hash (bcrypt/argon2); optionale Zwei-Faktor-Anmeldung; Sperre nach wiederholten Fehlversuchen; „Überall abmelden“; Postfach-Passwörter verschlüsselt (aus `APP_SECRET`); Anhänge außerhalb des Web-Roots, Auslieferung nur nach Rechteprüfung; externe Bilder in E-Mails blockiert; Sicherheitsprotokoll; tägliche Datensicherung [Ort, Aufbewahrung]; Updates [Rhythmus] |
+| **Zwecke** | Kommunikation der Mitglieder (E-Mail-Postfach, interne Nachrichten, Forum), Organisation von Sitzungen, Beschlüssen, Abstimmungen, Terminen und Aufgaben, Ablage von Dokumenten, Kontakt zu Eltern und Institutionen, Beteiligung der Öffentlichkeit (Kontaktformular, Umfragen, Anmeldungen, Verteiler, Forum mit geschlossenen Gruppen und privaten Nachrichten, vertraulicher Kontakt, Meldung von Wahlergebnissen) |
+| **Rechtsgrundlagen** | Art. 6 Abs. 1 lit. e DSGVO i. V. m. [Landesschulgesetz, § … Elternvertretung] für die Gremienarbeit; Art. 6 Abs. 1 lit. a (Einwilligung) für Verteiler-Abos, freiwillige Angaben in Umfragen, Teilnahme am Forum, vertrauliche Gespräche und Push-Benachrichtigungen; Art. 6 Abs. 1 lit. f für Sicherheitsprotokoll und Spamschutz |
+| **Betroffene** | Mitglieder und Gäste der Organisation; Eltern, Lehrkräfte, Schulleitungen, Verwaltung und weitere Absender*innen von E-Mails; Teilnehmende an Umfragen, Anmeldungen, Verteilern und am Forum; gewählte Vertretungen der Einrichtungen; Personen, die sich vertraulich melden |
+| **Datenkategorien** | Mitglieder: Name, E-Mail, Profilbild, Funktion/Amtszeit, Inhalte (Nachrichten, Beiträge, Kommentare, Dateien), Passkeys (nur öffentlicher Schlüssel), Zu- und Absagen, Abwesenheit, Kenntnisnahmen, Anmeldeprotokoll mit gekürzter IP und Browserkennung. Externe: Name, E-Mail-Adresse, Inhalt der Nachricht samt Anhängen, ggf. Kontaktdaten (Institution, Funktion, Telefon, Anschrift, Geburtstag, Notizen). Öffentlichkeit: Formulareingaben, ggf. Name/E-Mail; Forum: E-Mail-Adresse, Benutzername, Profil, Beiträge, private Nachrichten |
+| **Besondere Kategorien (Art. 9)** | Nicht vorgesehen; in Elternanfragen, im Forum und in vertraulichen Gesprächen können jedoch Gesundheits- oder Sozialdaten von Kindern enthalten sein → sparsam weitergeben, Löschfristen nutzen |
+| **Empfänger** | Mitglieder der jeweiligen Organisation (rollenbasiert, Gäste nur freigegebene Projekte); Hoster [Name, AV-Vertrag vom …]; E-Mail-Anbieter [Name, AV-Vertrag vom …]; Versanddienst für Systemmails [Name, AV-Vertrag vom …]; Push-Dienste der Browser; [KI-Anbieter, falls der Bereich „KI-Agenten“ eingeschaltet ist] |
+| **Drittlandübermittlung** | Hosting in der EU: keine. Ausnahmen: Web-Push über den Push-Dienst des jeweiligen Browsers (meist USA; Inhalt Ende-zu-Ende verschlüsselt); Gravatar (USA) nur auf Knopfdruck der Person; [KI-Anbieter]; [Unterauftragnehmer des Versanddienstes, siehe dessen Liste] |
+| **Löschfristen** | Papierkorb und Spam [30] Tage; Nachrichten samt Kontaktanfragen [unbegrenzt / X Jahre]; Umfrage-Antworten und Anmeldungen [2] Jahre; vertrauliche Gespräche [6] Monate nach der letzten Nachricht; bearbeitete Wahlmeldungen 30 Tage; archivierte Forengruppen 12 Monate; Sicherheitsprotokoll 1 Jahr; unbestätigte Anfragen 7 Tage; Prüfwert der IP-Adresse für den Spamschutz 1 Tag; Konten auf Wunsch sofort (Inhalte in gemeinsamen Bereichen werden anonymisiert); Mitgliedschaften nach Ende der Amtszeit ohne Zugriff, [Löschung nach … ] |
+| **Technische und organisatorische Maßnahmen** | HTTPS; Passwörter mit modernem Hash (bcrypt/argon2); optionale Zwei-Faktor-Anmeldung (je Organisation verpflichtend einstellbar) und Passkeys; Sperre nach wiederholten Fehlversuchen; „Überall abmelden“; Postfach-Passwörter verschlüsselt (aus `APP_SECRET`); Anhänge außerhalb des Web-Roots, Auslieferung nur nach Rechteprüfung; externe Bilder in E-Mails blockiert; Sicherheitsprotokoll; tägliche Datensicherung [Ort, Aufbewahrung]; Updates [Rhythmus] |
 
 ## Muster: Datenschutzerklärung
 
@@ -325,31 +326,47 @@ Vorlage zum Einfügen unter `/admin/legal` – Angaben in eckigen Klammern ergä
 [Name der Stadtelternvertretung / des Trägervereins]
 [Anschrift]
 E-Mail: [Kontaktadresse]
+[Datenschutzbeauftragte*r: Name und Kontakt, falls benannt]
+
+[Nur wenn die Installation auch für andere Organisationen betrieben wird: Für Konten, Anmeldung und den Betrieb der Plattform sind wir verantwortlich. Für die Inhalte, die eine Organisation in Rokoso verarbeitet – Postfach, Kontakte, Sitzungen, öffentliche Seite, Forum –, ist diese Organisation verantwortlich; wir verarbeiten sie in ihrem Auftrag.]
 
 ## Worum es geht
 
-Rokoso ist die Arbeitsplattform der [Stadtelternvertretung …]. Mitglieder organisieren hier E-Mails, Sitzungen, Beschlüsse, Termine, Aufgaben und Dateien. Ein Konto bekommt nur, wer sich registriert oder eingeladen wird.
+Rokoso ist die Arbeitsplattform der [Stadtelternvertretung …]. Mitglieder organisieren hier E-Mails, Sitzungen, Beschlüsse, Termine, Aufgaben und Dateien. Eltern erreichen die Organisationen über deren öffentliche Seiten und tauschen sich im Forum aus. Ein Konto bekommt nur, wer sich registriert oder eingeladen wird.
 
 ## Welche Daten wir verarbeiten
 
-- **Konto:** Name, E-Mail-Adresse, Passwort (nur als Hash), optional Profilbild und Zwei-Faktor-Schlüssel.
-- **Mitarbeit:** Mitgliedschaften mit Funktion und Amtszeit sowie alles, was ihr in Rokoso schreibt oder hochladet.
-- **E-Mails der Organisation:** Die Postfächer der Organisationen werden abgerufen und für die Mitglieder angezeigt, einschließlich Absender, Inhalt und Anhängen.
-- **Öffentliche Seiten und Formulare:** Eingaben in Kontaktformulare, Umfragen, Anmeldungen und Verteiler, bei Verteilern mit Bestätigung per E-Mail (Double-Opt-in).
-- **Forum:** Wer im Forum einer Organisation mitschreibt, legt ein Konto mit E-Mail-Adresse an (Anmeldung per Link) und ein Forumprofil mit Benutzername, optional Name, Selbstbeschreibung und Profilbild. Ein Profilbild von Gravatar (Automattic Inc., USA) wird nur auf Wunsch der Person einmalig abgerufen; dabei erhält Gravatar eine Prüfsumme (SHA-256) der E-Mail-Adresse und die IP-Adresse des Servers, das Bild wird danach bei uns gespeichert. Beiträge, Gefällt-mir-Angaben und das Profil sind je nach Kategorie öffentlich oder für angemeldete Forenmitglieder sichtbar; Lesezeichen, Lesestand und Benachrichtigungen nur für euch. Private Nachrichten lesen nur die Beteiligten; die Moderation sieht eine Nachricht nur, wenn jemand sie meldet. Wer das Forum verlässt oder das Konto löscht, dessen Beiträge und Nachrichten bleiben ohne Namen stehen.
-- **Sicherheitsprotokoll:** Anmeldungen und sicherheitsrelevante Änderungen mit gekürzter IP-Adresse, ein Jahr lang.
+- **Konto:** Name, E-Mail-Adresse, Passwort (nur als Hash), optional Profilbild, Zwei-Faktor-Schlüssel und Passkeys. Von einem Passkey speichern wir nur den öffentlichen Schlüssel, seinen Namen und die letzte Nutzung; Fingerabdruck oder Gesicht bleiben auf eurem Gerät. Dazu kommen eure Einstellungen.
+- **Mitarbeit:** Mitgliedschaften mit Funktion, Amtszeit und Vertretung sowie alles, was ihr in Rokoso schreibt oder hochladet. Andere Mitglieder eurer Organisation sehen auch Zu- und Absagen zu Sitzungen, eingetragene Abwesenheiten und bei Themen mit Bitte um Kenntnisnahme, wer wann bestätigt hat.
+- **E-Mails der Organisation:** Die Postfächer der Organisationen werden abgerufen und für die Mitglieder angezeigt, einschließlich Absender, Inhalt und Anhängen. Bei gesendeten E-Mails speichern wir, ob der Mailserver sie angenommen hat und welche Adressen nicht erreichbar waren.
+- **Kontakte und Einrichtungen:** Organisationen speichern Ansprechpersonen und gewählte Vertretungen von Schulen und Kitas, je nach Angabe mit Name, Funktion, E-Mail-Adresse, Telefon, Anschrift, Geburtstag und Notizen. Die Angaben stammen von den Personen selbst, aus E-Mails an die Organisation, aus den Einrichtungen oder deren Trägern.
+- **Öffentliche Seiten und Formulare:** Eingaben in Kontaktformulare (auch Anhänge), Umfragen, Anmeldungen und Verteiler, bei Verteilern mit Bestätigung per E-Mail (Double-Opt-in). Einrichtungen können ihr Wahlergebnis melden, mit Name und Kontaktdaten der gewählten Vertretungen und der meldenden Person.
+- **Vertraulicher Kontakt:** Nachrichten und die freiwillige E-Mail-Adresse werden verschlüsselt gespeichert; lesen können sie nur die Vertrauenspersonen der Organisation, die E-Mail-Adresse wird niemandem angezeigt. Zum Gespräch speichern wir weder IP-Adresse noch Uhrzeit, nur das Datum.
+- **Forum:** Wer im Forum einer Organisation mitschreibt, legt ein Konto mit E-Mail-Adresse an (Anmeldung per Link, Mindestalter 16 Jahre) und ein Forumprofil mit Benutzername, optional Name, Selbstbeschreibung und Profilbild. Ein Profilbild von Gravatar (Automattic Inc., USA) wird nur auf Wunsch der Person einmalig abgerufen; dabei erhält Gravatar eine Prüfsumme (SHA-256) der E-Mail-Adresse und die IP-Adresse des Servers, das Bild wird danach bei uns gespeichert. Beiträge, Gefällt-mir-Angaben und das Profil sind je nach Kategorie öffentlich oder für angemeldete Forenmitglieder sichtbar, öffentliche Beiträge auch für Suchmaschinen. Beiträge in geschlossenen Gruppen lesen nur deren Mitglieder, die Moderation nur gemeldete. Lesezeichen, Lesestand und Benachrichtigungen sind nur für euch sichtbar. Private Nachrichten lesen nur die Beteiligten; die Moderation sieht eine Nachricht nur, wenn jemand sie meldet. Wer das Forum verlässt oder das Konto löscht, dessen Beiträge und Nachrichten bleiben ohne Namen stehen.
+- **Sicherheitsprotokoll:** Anmeldungen und sicherheitsrelevante Änderungen mit gekürzter IP-Adresse und Kennung des Browsers (User-Agent), ein Jahr lang.
+- **Schutz vor Spam und Missbrauch:** Beim Absenden öffentlicher Formulare speichern wir für etwa einen Tag einen nicht umkehrbaren Prüfwert der IP-Adresse, um massenhafte Einsendungen zu begrenzen. Das gilt auch für den vertraulichen Kontakt; mit den Einsendungen ist der Prüfwert nicht verknüpft. Aufrufe von Forenthemen zählen wir ohne Personenbezug; ein Prüfwert aus IP-Adresse und Browserkennung verhindert eine Stunde lang doppeltes Zählen.
 - **Server-Logs:** Der Webserver protokolliert Zugriffe mit IP-Adresse; [Aufbewahrung beim Hoster, z. B. 7 Tage].
+
+Ohne die Pflichtangaben in den Formularen können wir das Konto nicht anlegen oder das Anliegen nicht bearbeiten. Eine automatisierte Entscheidungsfindung oder Profilbildung findet nicht statt.
 
 ## Zwecke und Rechtsgrundlagen
 
-- Gremienarbeit der Elternvertretung: Art. 6 Abs. 1 lit. e DSGVO i. V. m. [Landesschulgesetz, § …].
-- Konto und Nutzung der Plattform: Art. 6 Abs. 1 lit. b DSGVO.
-- Verteiler-Abos und freiwillige Angaben: Einwilligung, Art. 6 Abs. 1 lit. a DSGVO, jederzeit widerrufbar.
-- Sicherheitsprotokoll und Spamschutz: berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO.
+- Gremienarbeit der Elternvertretung, einschließlich Kontakten und Meldung von Wahlergebnissen: Art. 6 Abs. 1 lit. e DSGVO i. V. m. [Landesschulgesetz, § …].
+- Konto und Nutzung der Plattform und des Forums: Art. 6 Abs. 1 lit. b DSGVO.
+- Verteiler-Abos, Angaben in öffentlichen Formularen, vertraulicher Kontakt, Forum-Mails, Push-Benachrichtigungen und Gravatar: Einwilligung, Art. 6 Abs. 1 lit. a DSGVO, jederzeit widerrufbar. Enthält eine Nachricht besonders geschützte Angaben, etwa zur Gesundheit, gilt die Einwilligung auch dafür (Art. 9 Abs. 2 lit. a DSGVO).
+- Sicherheitsprotokoll und Spamschutz: berechtigtes Interesse an einem sicheren Betrieb, Art. 6 Abs. 1 lit. f DSGVO.
 
 ## E-Mails von Rokoso
 
-Rokoso schickt nur E-Mails an Personen mit Konto bzw. auf deren eigene Anfrage: Bestätigung der Adresse, Passwort zurücksetzen, Benachrichtigungen (einzeln oder als tägliche Zusammenfassung), auf Wunsch eine tägliche Übersicht neuer E-Mails in den Postfächern der eigenen Organisationen (Datum, Absender, Betreff und die ersten 100 Zeichen) sowie Bestätigungen zu Formularen auf den öffentlichen Seiten der Organisationen (Bestätigungslink, auf Wunsch eine Kopie der eigenen Nachricht) und Anmeldelinks und – nur nach eigener Einstellung – Benachrichtigungen aus den Foren. Einladungen verschickt Rokoso nicht selbst; sie kommen persönlich von der einladenden Person oder aus dem Postfach der jeweiligen Organisation. Benachrichtigungsmails lassen sich im Profil oder mit einem Klick in der Mail abbestellen. Die Mails gehen über [Versanddienst, z. B. Mailjet SAS, Paris] als Auftragsverarbeiter; Öffnungen und Klicks werden nicht gezählt.
+Rokoso schickt nur E-Mails an Personen mit Konto bzw. auf deren eigene Anfrage:
+
+- Bestätigung der Adresse, Anmeldelinks und Passwort zurücksetzen,
+- Benachrichtigungen mit dem Namen der handelnden Person und dem Betreff, einzeln oder als tägliche bzw. wöchentliche Zusammenfassung (wöchentlich mit den nächsten Terminen, Sitzungen und Aufgaben),
+- auf Wunsch eine tägliche Übersicht neuer E-Mails in den Postfächern der eigenen Organisationen (Datum, Absender, Betreff und die ersten 100 Zeichen),
+- nur nach eigener Einstellung Benachrichtigungen aus den Foren mit dem Anfang des Beitrags (bis 240 Zeichen), bei privaten Nachrichten nur mit dem Benutzernamen,
+- Bestätigungen zu Formularen auf den öffentlichen Seiten der Organisationen (Bestätigungslink, auf Wunsch eine Kopie der eigenen Nachricht) und beim vertraulichen Kontakt einen Hinweis ohne Inhalt, wenn eine Antwort da ist.
+
+Einladungen verschickt Rokoso nicht selbst; sie kommen persönlich von der einladenden Person oder aus dem Postfach der jeweiligen Organisation. Benachrichtigungsmails lassen sich im Profil oder mit einem Klick in der Mail abbestellen. Wo eine Organisation das eingerichtet hat, könnt ihr auf Benachrichtigungen per E-Mail antworten; eure Antwort geht dann an das Postfach der Organisation, und Rokoso übernimmt ihren Text als Beitrag oder Kommentar. Die Mails gehen über [Versanddienst, z. B. Mailjet SAS, Paris] als Auftragsverarbeiter; Öffnungen und Klicks werden nicht gezählt.
 
 ## Cookies und Speicher im Browser
 
@@ -360,31 +377,56 @@ Rokoso verwendet nur Cookies und Browser-Speicher, die für den Betrieb nötig s
 | `PHPSESSID` | Sitzung: hält euch nach der Anmeldung angemeldet, auch beim Absenden von Formularen | bis zum Schließen des Browsers bzw. zur Abmeldung |
 | `REMEMBERME` | nur wenn ihr „Angemeldet bleiben“ wählt | 30 Tage, „Überall abmelden“ macht es ungültig |
 | `__Host-csrf-token_…` | Schutz vor gefälschten Formularen (CSRF) | wird nach dem Absenden gelöscht |
+| `locale` | von euch gewählte Sprache der öffentlichen Seiten, des Forums und der Anmeldung | 1 Jahr |
+| `public_theme` | von euch gewähltes helles oder dunkles Farbschema der öffentlichen Seiten | 1 Jahr |
 | `nav_collapsed` | ob die Navigation eingeklappt ist | 1 Jahr |
 | `panel_…` | von euch eingestellte Spaltenbreite je Seite | 1 Jahr |
 | `today_org` | auf „Heute“ gewählte Organisation, wenn ihr mehreren angehört | 1 Jahr |
 
 Außerdem nutzt Rokoso den Speicher eures Browsers:
 
-- **Formular-Sicherung (Local Storage):** Was ihr in ein Formular schreibt, wird bis zum Absenden auf eurem Gerät zwischengespeichert, damit nichts verloren geht. Die Sicherung wird beim Absenden gelöscht und verfällt nach 7 Tagen. Auf den öffentlichen Seiten und beim vertraulichen Kontakt ist sie abgeschaltet.
+- **Formular-Sicherung (Local Storage):** Was ihr in ein Formular schreibt, wird bis zum Absenden auf eurem Gerät zwischengespeichert, damit nichts verloren geht. Die Sicherung wird beim Absenden gelöscht und verfällt nach 7 Tagen. In den Formularen der öffentlichen Seiten und beim vertraulichen Kontakt ist sie abgeschaltet.
+- **Entwürfe im Forum (Local Storage):** Eine angefangene Antwort bleibt auf eurem Gerät, bis ihr sie abschickt oder verwerft.
+- **Editor (Local Storage):** ob ihr mit formatiertem Text oder mit Markdown schreibt.
 - **Sitzungsspeicher (Session Storage):** merkt sich kurzzeitig, welches Suchfeld den Fokus hatte; wird beim Schließen des Tabs gelöscht.
-- **App-Cache:** Wer Rokoso als App installiert, bekommt eine Offline-Seite und das App-Symbol im Cache des Browsers, keine Inhalte.
+- **App-Cache:** Der Browser legt eine Offline-Seite, das App-Symbol und feste Programmdateien ab, damit Rokoso schneller lädt und sich als App installieren lässt – keine Inhalte.
 
 Ihr könnt Cookies und Browser-Speicher jederzeit in den Einstellungen eures Browsers löschen; danach müsst ihr euch neu anmelden.
 
 ## Push-Benachrichtigungen
 
-Wer Push-Benachrichtigungen einschaltet, bekommt sie über den Push-Dienst des eigenen Browsers (z. B. Google, Mozilla, Apple). Dabei werden nur Titel und Link der Benachrichtigung übertragen, verschlüsselt. Bei Beiträgen in geschlossenen Gruppen des Forums enthält die Benachrichtigung nur den Namen der Gruppe und wer geschrieben hat. Bei privaten Nachrichten im Forum nennen Benachrichtigung und E-Mail nur, wer geschrieben hat, nicht den Inhalt.
+Wer Push-Benachrichtigungen einschaltet, bekommt sie über den Push-Dienst des eigenen Browsers (z. B. Google, Mozilla, Apple). Wir speichern dafür die Adresse, die der Push-Dienst eurem Gerät gibt. Übertragen werden der kurze Text der Benachrichtigung (z. B. wer geschrieben hat und der Betreff), der Link und die Zahl der ungelesenen Benachrichtigungen, bei neuen E-Mails auf Wunsch auch Absender und Betreff. Der Inhalt ist Ende-zu-Ende verschlüsselt: Der Push-Dienst erfährt nur, dass und wann euer Gerät eine Nachricht bekommt. Bei Beiträgen in geschlossenen Gruppen des Forums enthält die Benachrichtigung nur den Namen der Gruppe und wer geschrieben hat, bei privaten Nachrichten nur, wer geschrieben hat. Welche Benachrichtigungen kommen, stellt ihr im Profil ein; dort oder im Browser schaltet ihr sie auch wieder ab.
+
+## KI-Agenten
+
+[Streichen, wenn keine Organisation den Bereich eingeschaltet hat.] Eine Organisation kann erlauben, dass Mitglieder einen KI-Assistenten (z. B. Claude von Anthropic, USA) mit Rokoso verbinden. Das ist standardmäßig aus. Der Assistent sieht höchstens, was das Mitglied selbst sieht, und nur die Bereiche, die es freigibt; was er liest, geht an den Anbieter des KI-Dienstes. Was er anlegt, ist in Rokoso gekennzeichnet; E-Mails verschicken oder etwas endgültig löschen kann er nicht. Mitglieder können den Zugang jederzeit im Profil widerrufen.
 
 ## Empfänger
 
-Inhalte sehen nur die Mitglieder der jeweiligen Organisation, je nach Rolle; Gäste nur freigegebene Projekte. Technische Dienstleister: [Hoster, Sitz] für den Betrieb der Plattform und [Versanddienst, Sitz] nur für die Systemmails von Rokoso (siehe „E-Mails von Rokoso“); mit beiden besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO. Die E-Mails der Elternvertretungen selbst – Korrespondenz, Antworten, Rundschreiben, Sitzungs- und Termineinladungen – laufen nicht über den Versanddienst, sondern über deren eigene Postfächer bei [E-Mail-Anbieter der Organisation]; Rokoso ruft sie dort ab und versendet über deren Postausgangsserver. Eine Übermittlung in Drittländer findet nicht statt[, außer …].
+Inhalte sehen nur die Mitglieder der jeweiligen Organisation, je nach Rolle; Gäste nur freigegebene Projekte. Öffentlich sind nur Inhalte, die eine Organisation auf ihrer öffentlichen Seite zeigt, öffentliche Beiträge im Forum und Dateien, für die jemand einen Freigabelink erstellt hat (für alle, die den Link kennen, bis er abläuft). Mit einem Kalender-Abo ruft das Kalenderprogramm eurer Wahl eure Termine über einen geheimen Link ab.
+
+Technische Dienstleister: [Hoster, Sitz] für den Betrieb der Plattform und [Versanddienst, Sitz] nur für die Systemmails von Rokoso (siehe „E-Mails von Rokoso“); mit beiden besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO. Die E-Mails der Elternvertretungen selbst – Korrespondenz, Antworten, Rundschreiben, Sitzungs- und Termineinladungen – laufen nicht über den Versanddienst, sondern über deren eigene Postfächer bei [E-Mail-Anbieter der Organisation]; Rokoso ruft sie dort ab und versendet über deren Postausgangsserver.
+
+Die Plattform wird in [Deutschland / der EU] betrieben. Daten gelangen nur in diesen Fällen in Länder außerhalb der EU: über den Push-Dienst eures Browsers, wenn ihr Push einschaltet; an Gravatar, wenn ihr euer Bild von dort übernehmt[; an den Anbieter eines KI-Assistenten, wenn ein Mitglied ihn verbindet][; an Unterauftragnehmer des Versanddienstes in den USA, z. B. für dessen Kundensupport, auf Grundlage von … (Angemessenheitsbeschluss / Standardvertragsklauseln)].
 
 ## Speicherdauer
 
-Gelöschte Inhalte bleiben [30] Tage im Papierkorb. Einsendungen über öffentliche Formulare werden nach [2] Jahren gelöscht, unbestätigte Anfragen nach 7 Tagen, das Sicherheitsprotokoll nach einem Jahr, archivierte Gruppen des Forums zwölf Monate nach dem Archivieren. Ein Konto kann jederzeit im Profil gelöscht werden; Beiträge in gemeinsamen Bereichen bleiben dann unter „Gelöschtes Konto“ erhalten.
+| Daten | Löschung |
+|---|---|
+| Konto | jederzeit selbst im Profil; Beiträge in gemeinsamen Bereichen bleiben unter „Gelöschtes Konto“ erhalten |
+| E-Mails, interne Nachrichten und Kontaktanfragen | nach der Frist der jeweiligen Organisation [unbegrenzt / X Jahre]; Papierkorb und Spam nach [30] Tagen |
+| Umfrage-Antworten und Anmeldungen zu Veranstaltungen | nach [2] Jahren |
+| Unbestätigte Anfragen über öffentliche Formulare | nach 7 Tagen |
+| Verteiler | Austragen jederzeit; den Kontakteintrag löscht die Organisation auf Wunsch |
+| Vertrauliche Gespräche | [6] Monate nach der letzten Nachricht |
+| Gemeldete Wahlergebnisse | 30 Tage nach der Bearbeitung; übernommene Kontaktdaten, solange das Amt besteht und die Organisation sie braucht |
+| Gruppen im Forum | zwölf Monate nach dem Archivieren |
+| Sicherheitsprotokoll | nach einem Jahr |
+| Datensicherungen | werden nach [Zeitraum] überschrieben |
+
+Die Fristen für Nachrichten, Papierkorb, Umfragen, Anmeldungen und vertrauliche Gespräche legt jede Organisation in ihren Einstellungen fest. E-Mails liegen zusätzlich im Postfach beim E-Mail-Anbieter der Organisation; dort löscht Rokoso nichts.
 
 ## Eure Rechte
 
-Ihr habt das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Im Profil unter „Konto und Daten“ könnt ihr eure Daten herunterladen und das Konto löschen. Außerdem könnt ihr euch bei einer Datenschutz-Aufsichtsbehörde beschweren, z. B. [Landesbeauftragte*r für den Datenschutz …].
+Ihr habt das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung (der Widerruf gilt für die Zukunft). Im Profil unter „Konto und Daten“ könnt ihr eure Daten herunterladen und das Konto löschen. Außerdem könnt ihr euch bei einer Datenschutz-Aufsichtsbehörde beschweren, z. B. [Landesbeauftragte*r für den Datenschutz …].
 ```

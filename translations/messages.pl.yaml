@@ -935,7 +935,29 @@ public:
     nav: Strony publiczne
     pages: Strony
     privacy:
-        default: '%name% przetwarza twoje dane wyłącznie w celu obsługi twojej sprawy. Prośby o potwierdzenie są usuwane po siedmiu dniach.'
+        basis: 'Podstawą prawną jest twoja zgoda (art. 6 ust. 1 lit. a RODO). Możesz ją w każdej chwili wycofać na przyszłość.'
+        confidential: 'O rozmowie nie zapisujemy adresu IP ani godziny, tylko datę.'
+        confirm: 'Jeśli prosimy o potwierdzenie e-mailem, a ty nie potwierdzisz, usuwamy twoje dane po siedmiu dniach.'
+        contact: 'Zapisujemy imię i nazwisko, adres e-mail, wiadomość i załączniki, aby zająć się twoją sprawą i ci odpowiedzieć.'
+        contact_keep: 'Usuwamy wiadomość, gdy nie jest już potrzebna do naszej pracy.'
+        contact_years: 'Wiadomości są usuwane automatycznie. Okres w latach: %years%.'
+        cookies: 'Używamy tylko niezbędnych plików cookie, na przykład do logowania oraz do wybranego przez ciebie języka lub wyglądu. Nie ma śledzenia ani reklam.'
+        cookies_title: 'Pliki cookie i ochrona przed spamem'
+        forum: 'Na potrzeby forum zapisujemy twój adres e-mail, nazwę użytkownika, dobrowolne dane w profilu i twoje wpisy. Publiczne wpisy może czytać każdy, także bez konta, i mogą je znaleźć wyszukiwarki. Twój adres e-mail widzą tylko administratorzy organizacji.'
+        forum_leave: 'Jeśli opuścisz forum, twoje wpisy pozostaną bez twojego imienia i nazwy.'
+        forum_private: 'Wpisy w grupach zamkniętych czytają tylko członkowie grupy, a wiadomości prywatne tylko uczestnicy rozmowy. Moderacja widzi z nich tylko to, co zostanie zgłoszone.'
+        intro: '%name% odpowiada za dane, które podajesz na tych stronach, i używa ich tylko do wymienionych tu celów. Mogą je czytać członkowie organizacji, o ile nie podano tu inaczej.'
+        operator: 'Kto prowadzi platformę Rokoso, jacy usługodawcy biorą w tym udział i jakie są pliki cookie, opisuje <a href="%url%" class="link">polityka prywatności platformy</a>.'
+        participation_title: 'Ankiety i zgłoszenia'
+        report: 'Zapisujemy imiona, nazwiska i dane kontaktowe wybranych przedstawicieli oraz imię, nazwisko i adres e-mail osoby zgłaszającej, aby sprawdzić zgłoszenie i skontaktować się z wybranymi. Zgłoszenie usuwamy 30 dni po jego rozpatrzeniu. Dane kontaktowe wybranych przechowujemy tak długo, jak są potrzebne do naszej pracy.'
+        rights: 'Możesz uzyskać dostęp do swoich danych, zażądać ich poprawienia, usunięcia, ograniczenia przetwarzania lub przeniesienia oraz sprzeciwić się przetwarzaniu. W tym celu skontaktuj się z: %name%. Możesz też złożyć skargę do organu ochrony danych.'
+        rights_title: 'Twoje prawa'
+        signups: 'Przy zgłoszeniu na wydarzenie zapisujemy imię i nazwisko, adres e-mail i liczbę osób.'
+        spam: 'Aby nikt nie wysyłał formularzy masowo, przez około jeden dzień przechowujemy wartość kontrolną twojego adresu IP, a nie sam adres. Nie jest ona powiązana z twoimi danymi.'
+        submission_keep: 'Usuwamy te dane, gdy nie są nam już potrzebne.'
+        submission_years: 'Te dane są usuwane automatycznie. Okres w latach: %years%.'
+        subscribe: 'Zapisujemy imię i nazwisko oraz adres e-mail, aby wysyłać ci informacje. Subskrypcja działa dopiero po potwierdzeniu e-mailem. Możesz się wypisać w każdej chwili za pomocą linku w potwierdzeniu.'
+        surveys: 'W ankietach zapisujemy twoje odpowiedzi. Imię i nazwisko oraz adres e-mail zapisujemy tylko wtedy, gdy ankieta o nie pyta.'
         title: Ochrona danych
     report:
         consent: Zgłoszone osoby zgadzają się na przekazanie swoich danych kontaktowych. Są one wykorzystywane wyłącznie do pracy rady.

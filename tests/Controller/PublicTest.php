@@ -8,6 +8,7 @@ use App\Entity\CalendarItem;
 use App\Entity\Contact;
 use App\Entity\ContactGroup;
 use App\Entity\EventSignup;
+use App\Entity\LegalText;
 use App\Entity\MailAccount;
 use App\Entity\Message;
 use App\Entity\Organization;
@@ -16,6 +17,7 @@ use App\Entity\Survey;
 use App\Entity\SurveyQuestion;
 use App\Entity\User;
 use App\Enum\Feature;
+use App\Enum\LegalDocument;
 use App\Enum\OrganizationRole;
 use App\Enum\SurveyQuestionType;
 use App\Participation\PublicGuard;
@@ -140,6 +142,37 @@ final class PublicTest extends AppTestCase
         $this->client->request('GET', '/p/sev-test');
         self::assertResponseStatusCodeSame(404);
         self::assertTrue($settings->isContactEnabled(), 'switches stay stored');
+    }
+
+    public function testDefaultPrivacyNoticeDescribesTheOfferedParts(): void
+    {
+        $this->org->setName('SEV <Nord>')->setMessageRetentionYears(5)->setSubmissionRetentionYears(null);
+        $this->em()->flush();
+        $this->client->request('GET', '/p/sev-test/privacy');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.markdown bdi', 'SEV <Nord>');
+        self::assertSelectorTextContains('.markdown', 'Frist in Jahren: 5.');
+        self::assertSelectorTextContains('.markdown', 'Wir löschen diese Angaben, wenn wir sie nicht mehr brauchen.');
+        self::assertSelectorTextNotContains('.markdown', 'Für das Forum');
+        self::assertSelectorTextNotContains('.markdown', 'Vertrauenspersonen');
+        self::assertSelectorNotExists('.markdown a[href="/privacy"]', 'no privacy policy of the platform published');
+
+        $this->settings->setForumEnabled(true)->setConfidentialEnabled(true)->setSurveysEnabled(false)->setEventsEnabled(false)->setSpamInvisible(false);
+        $this->em()->persist((new LegalText(LegalDocument::Privacy))->setContent('Datenschutz der Plattform'));
+        $this->em()->flush();
+        $this->client->request('GET', '/p/sev-test/privacy');
+        self::assertSelectorTextContains('.markdown', 'Für das Forum');
+        self::assertSelectorTextContains('.markdown', 'Vertrauenspersonen');
+        self::assertSelectorTextNotContains('.markdown', 'Umfragen');
+        self::assertSelectorTextNotContains('.markdown', 'IP-Adresse, nicht die Adresse selbst');
+        self::assertSelectorExists('.markdown a[href="/privacy"]');
+
+        // an own text replaces the default completely
+        $settings = $this->em()->find(PublicSettings::class, $this->settings->getId()) ?? throw new \LogicException();
+        $settings->setPrivacyNotice('Unser **eigener** Hinweis');
+        $this->em()->flush();
+        $this->client->request('GET', '/p/sev-test/privacy');
+        self::assertSelectorTextSame('.markdown', 'Unser eigener Hinweis');
     }
 
     public function testDisabledFeaturesAndUnknownPagesAreNotFound(): void
